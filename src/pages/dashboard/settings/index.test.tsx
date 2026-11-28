@@ -35,7 +35,7 @@ describe("SettingsPage", () => {
     renderSettings("/settings");
     expect(screen.getByRole("heading", { name: "Settings & profile" })).toBeInTheDocument();
     for (const [name, href] of [
-      ["Personal info", "/settings/general"],
+      ["Profile", "/settings/general"],
       ["Security", "/settings/security"],
       ["People & Groups", "/settings/beneficiary"],
       ["Privacy & Account", "/settings/privacy"],

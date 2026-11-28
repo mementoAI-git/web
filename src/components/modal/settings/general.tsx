@@ -9,7 +9,7 @@ export default function General() {
   const { user } = useStore();
 
   return (
-    <SettingsSubpage title={<>Personal <em>info</em></>}>
+    <SettingsSubpage title="Profile">
       <div className="page-stagger flex flex-col gap-10">
         <SettingsAbout key={user?._id} />
         <div className="page-stagger flex flex-col gap-4" style={{ "--page-stagger-start": 2 } as CSSProperties}>

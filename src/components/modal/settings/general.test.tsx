@@ -23,7 +23,7 @@ function renderGeneral() {
 describe("General", () => {
   it("links back to the settings overview", () => {
     renderGeneral();
-    expect(screen.getByRole("heading", { name: "Personal info" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Profile" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to settings" })).toHaveAttribute("href", "/settings");
   });
 

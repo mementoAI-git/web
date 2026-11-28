@@ -10,7 +10,7 @@ import { PageHeading } from "@/pages/dashboard/component/page-heading";
 import { SettingsProfileHeader } from "./settings-profile-header";
 
 const sections = [
-  { to: "/settings/general", label: "Personal info", Icon: UserRound },
+  { to: "/settings/general", label: "Profile", Icon: UserRound },
   { to: "/settings/security", label: "Security", Icon: LockKeyhole },
   { to: "/settings/beneficiary", label: "People & Groups", Icon: UsersRound },
   { to: "/settings/privacy", label: "Privacy & Account", Icon: ShieldCheck },
