@@ -113,6 +113,18 @@ jobs:
           fi
           echo "Build output OK — $(find dist -type f | wc -l) files, $(du -sh dist | cut -f1) total"
 
+      # Dev is for the team only: ask search engines not to list or crawl it.
+      # Production builds keep index.html's "index, follow".
+      - name: Keep dev out of search engines
+        run: |
+          find dist -name '*.html' -exec sed -i 's|<meta name="robots" content="[^"]*"|<meta name="robots" content="noindex, nofollow"|' {} +
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          if grep -rl 'content="index, follow"' dist --include='*.html'; then
+            echo "::error::A dev page still asks to be indexed"
+            exit 1
+          fi
+          grep -q 'content="noindex, nofollow"' dist/index.html
+
       # Artifacts count against the account's storage quota; the Actions cache does not.
       - name: Save build bundle
         uses: actions/cache/save@v4
