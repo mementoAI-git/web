@@ -48,7 +48,7 @@ const StoriesEmptyState = ({ filter, onViewAll }: { filter: string; onViewAll: (
       <EmptyHeader>
         <EmptyMedia>{isAll ? <span aria-hidden="true" className="text-4xl">🍄</span> : isBookmarked ? <Bookmark aria-hidden="true" className="size-8" /> : <Trash2 aria-hidden="true" className="size-8" />}</EmptyMedia>
         <EmptyTitle>{isAll ? "No stories yet" : isBookmarked ? "No bookmarked stories" : "No deleted stories"}</EmptyTitle>
-        <EmptyDescription>{isAll ? "Start creating your first story to see it here." : isBookmarked ? "Bookmark stories to keep your favourites here." : "Deleted stories stay here for 30 days. Restore them before they are permanently removed."}</EmptyDescription>
+        <EmptyDescription>{isAll ? "Start creating your first story to see it here." : isBookmarked ? "Bookmark stories to keep your favourites here." : "Deleted stories stay here for 14 days. Restore them before they are permanently removed."}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button size="lg" onClick={() => isAll ? open("create-memory") : onViewAll()}>

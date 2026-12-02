@@ -12,7 +12,7 @@ export const UPGRADE_COPY: Record<
   voice_mode: {
     title: "You’ve used this month’s free voice minutes",
     description:
-      "Free includes 90 minutes of voice mode each month. Upgrade to Pro to keep talking with Memento without a limit.",
+      "Free includes 60 minutes of voice mode each month. Upgrade to Pro for more time to talk with Memento.",
   },
   supermemory: {
     title: "Supermemory is a Pro feature",

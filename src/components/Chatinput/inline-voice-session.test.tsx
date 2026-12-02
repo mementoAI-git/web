@@ -41,7 +41,7 @@ describe("InlineVoiceSession", () => {
     subscription.pro = false;
     subscription.secondsLeft = 45 * 60;
     render(<InlineVoiceSession onEnd={vi.fn()} />);
-    expect(screen.getByRole("dialog")).toHaveTextContent("You have 45 minutes of voice mode left this month. Free includes 90 minutes a month.");
+    expect(screen.getByRole("dialog")).toHaveTextContent("You have 45 minutes of voice mode left this month. Free includes 60 minutes a month.");
     expect(screen.queryByTestId("voice-session")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(screen.getByTestId("voice-session")).toBeInTheDocument();
@@ -51,7 +51,7 @@ describe("InlineVoiceSession", () => {
     subscription.secondsLeft = 45 * 60;
     render(<InlineVoiceSession onEnd={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Upgrade to Pro" }));
-    expect(screen.getByTestId("pricing")).toHaveTextContent("Talk without a limit");
+    expect(screen.getByTestId("pricing")).toHaveTextContent("Get more voice time");
   });
   it("goes straight to the upgrade flow when the month's free minutes are used", () => {
     subscription.pro = false;

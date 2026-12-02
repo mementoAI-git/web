@@ -32,7 +32,7 @@ export const FREE_MINUTES_ENDING_SOON_PROMPT =
 export const FREE_MINUTES_UP_PROMPT =
   "Their free voice minutes for this month are used up. Say a short, warm goodbye in one sentence now, and mention they can upgrade to Pro to keep talking.";
 
-export const FREE_MINUTES_UP_MESSAGE = "You’ve used this month’s 90 free voice minutes. Upgrade to Pro to keep talking.";
+export const FREE_MINUTES_UP_MESSAGE = "You’ve used this month’s 60 free voice minutes. Upgrade to Pro to keep talking.";
 
 /** What to say near and at the end of a call, for whichever limit ends it. */
 export function callLimitWording(reason: VoiceCallTime["reason"]) {

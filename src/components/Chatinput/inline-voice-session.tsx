@@ -31,7 +31,7 @@ export function InlineVoiceSession({ connectionPersonId, memoryId, history = [],
         <PricingOverlay
           open
           onOpenChange={(open) => !open && onEnd()}
-          title={usedUp ? UPGRADE_COPY.voice_mode.title : "Talk without a limit"}
+          title={usedUp ? UPGRADE_COPY.voice_mode.title : "Get more voice time"}
           description={usedUp ? UPGRADE_COPY.voice_mode.description : "Pro includes unlimited voice conversations with Memento."}
           dismissLabel="Let me think about it"
         />

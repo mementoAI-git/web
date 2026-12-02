@@ -13,7 +13,7 @@ export async function moveMemoryToDeleted(memoryId: string) {
   toast.success("Memory moved to Deleted", {
     id: `memory-deleted:${memoryId}`,
     duration: MEMORY_UNDO_DURATION,
-    description: "You can restore it for 30 days.",
+    description: "You can restore it for 14 days.",
     action: {
       label: "Undo",
       onClick: () => {

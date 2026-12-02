@@ -19,7 +19,7 @@ export function FreeVoiceMinutesDialog({
   onUpgrade: () => void;
   onClose: () => void;
 }) {
-  const description = `${describeFreeVoiceMinutes(secondsLeft)} Upgrade to Pro to talk without a limit.`;
+  const description = `${describeFreeVoiceMinutes(secondsLeft)} Upgrade to Pro for more voice time.`;
   return (
     <FormDialog title="Voice mode is free to try" description={description} onClose={onClose}>
       <p className="mb-8 text-base leading-6 text-text-neutral-weak">{description}</p>

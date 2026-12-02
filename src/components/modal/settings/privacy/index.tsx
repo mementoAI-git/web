@@ -32,8 +32,7 @@ export default function Privacy() {
         </span>
         <ul className="ml-4 list-outside list-disc font-inter text-sm font-normal leading-5 text-v3-text-weak">
           <li>
-            Memento AI encrypts your information and shared data before it ever hits our servers. This means that only you have access to your
-            info. The members of our staff do not.
+            Memento AI encrypts your information and shared data in transit and at rest.
           </li>
           <li>
             You have control over your conversations and data, and you can change your preferences anytime in your Privacy Settings.

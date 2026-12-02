@@ -1,7 +1,7 @@
 import type { SubscriptionSummary } from "./types";
 
 /** Free members' monthly voice allowance, in minutes. */
-export const FREE_VOICE_MINUTES = 90;
+export const FREE_VOICE_MINUTES = 60;
 
 /**
  * Seconds of voice mode a free member has left this month, or null when the
@@ -16,7 +16,7 @@ export function describeFreeVoiceMinutes(secondsLeft: number | null): string {
   if (secondsLeft === null) {
     return `Free includes ${FREE_VOICE_MINUTES} minutes of voice mode each month.`;
   }
-  // Say "minutes left" outright: "5 of your 90" read as five lots of 90.
+  // Say "minutes left" outright: "5 of your 60" read as five lots of 90.
   const minutes = Math.floor(secondsLeft / 60);
   const left =
     minutes < 1 ? "less than a minute" : `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;

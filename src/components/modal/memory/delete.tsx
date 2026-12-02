@@ -43,7 +43,7 @@ export function DeleteMemory({ data: { memory } }: DeleteMemoryProps) {
     <DeletePromptModal
       onClose={() => { if (!pending.current) close("delete-memory"); }}
       title={permanently ? "Delete memory permanently?" : "Move memory to Deleted?"}
-      description={permanently ? "This memory and its unshared attachments will be permanently removed. This cannot be undone." : "This memory will leave your stories. You can restore it from Deleted for 30 days before it is permanently removed."}
+      description={permanently ? "This memory and its unshared attachments will be permanently removed. This cannot be undone." : "This memory will leave your stories. You can restore it from Deleted for 14 days before it is permanently removed."}
       confirmLabel={permanently ? "Delete permanently" : "Move to Deleted"}
       onConfirm={() => void handleDelete()}
       loading={submitting}

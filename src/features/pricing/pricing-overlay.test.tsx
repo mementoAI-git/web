@@ -77,9 +77,9 @@ describe("PricingOverlay subscription states", () => {
     expect(document.querySelectorAll('[data-slot="card"]')).toHaveLength(2);
     expect(screen.getByRole("button", { name: "Current plan" })).toBeDisabled();
     expect(screen.getByText("$9.99")).toBeInTheDocument();
-    expect(screen.queryByText("$79.00")).not.toBeInTheDocument();
+    expect(screen.queryByText("$94.99")).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("radio", { name: "Annual" }));
-    expect(screen.getByText("$79.00")).toBeInTheDocument();
+    expect(screen.getByText("$94.99")).toBeInTheDocument();
     expect(screen.queryByText("$9.99")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Upgrade" })).toBeEnabled();
     expect(document.querySelectorAll('[data-slot="card"]')).toHaveLength(2);

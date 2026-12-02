@@ -115,7 +115,7 @@ export function StoryActionsSheet({
               Delete this story?
             </p>
             <p className="mb-10 text-center font-inter text-[15px] leading-[23px] text-text-neutral-weak">
-              You can restore it from Deleted for 30 days.
+              You can restore it from Deleted for 14 days.
             </p>
             <div className="flex w-full gap-3">
               <button

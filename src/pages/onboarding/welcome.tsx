@@ -88,8 +88,9 @@ export default function WelcomePage() {
           MEMENTO IS PRIVATE BY DESIGN
         </p>
         <p className="text-sm leading-5">
-          Your entries on Memento AI are encrypted and only visible to you. You
-          decide what to share, when to share, and with whom.
+          Your entries are private to your account by default and encrypted in
+          transit and at rest. You decide what to share, when to share, and with
+          whom.
         </p>
       </aside>
       <OnboardingActions>
