@@ -12,6 +12,7 @@ import AuthEntryLayout from "../components/entry-layout";
 import { AuthFieldMotion } from "../components/auth-motion";
 import { extractSession } from "@/api/contract-adapter";
 import { getMementoClientHeaders } from "@/api/client-metadata";
+import { skipsOnboardingAtSignIn } from "@/features/onboarding-groot/onboarding-status";
 
 export default function TwoFactorPage() {
   const navigate = useNavigate();
@@ -94,7 +95,7 @@ export default function TwoFactorPage() {
       setAuth?.(session);
       await clearCache().catch(() => undefined);
       if (controller.signal.aborted) return;
-      navigate(session.onboarded ? authRedirect(searchParams.get("redirect")) : "/onboarding", { replace: true });
+      navigate(skipsOnboardingAtSignIn(session) ? authRedirect(searchParams.get("redirect")) : "/onboarding", { replace: true });
     } catch {
       if (!controller.signal.aborted) toast.error("Something went wrong. Please try again.");
     } finally {

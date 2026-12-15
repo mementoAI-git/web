@@ -83,6 +83,8 @@ export interface IUser {
   dob: string;
   country: string;
   password: string;
+  /** Sent by the API; the password itself never is. */
+  has_password?: boolean;
   onboarded: boolean;
   onboarding_status: "never" | "skipped" | "completed";
   providers: string[];

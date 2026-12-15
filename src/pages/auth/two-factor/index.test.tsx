@@ -80,7 +80,35 @@ describe("TwoFactorPage", () => {
     });
   });
 
-  it("navigates to /onboarding when server returns onboarded: false", async () => {
+  it("navigates to /onboarding when onboarding has never been started", async () => {
+    server.use(
+      http.post("http://localhost:3000/api/auth/2fa/verify", () =>
+        HttpResponse.json({
+          success: true,
+          message: "Login successful",
+          data: {
+            access_token: "mock-token",
+            refresh_token: "mock-refresh",
+            expires_at: new Date(Date.now() + 3600000).toISOString(),
+            refresh_expires_at: new Date(Date.now() + 86400000).toISOString(),
+            onboarded: false,
+            onboarding_status: "never",
+          },
+        }),
+      ),
+    );
+
+    const user = userEvent.setup();
+    renderWithProviders(<TwoFactorPage />);
+    await fillCode(user, "123456");
+    await user.click(screen.getByRole("button", { name: /verify/i }));
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/onboarding", { replace: true });
+    });
+  });
+
+  it("goes into the app when onboarding was skipped", async () => {
     server.use(
       http.post("http://localhost:3000/api/auth/2fa/verify", () =>
         HttpResponse.json({
@@ -104,7 +132,7 @@ describe("TwoFactorPage", () => {
     await user.click(screen.getByRole("button", { name: /verify/i }));
 
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith("/onboarding", { replace: true });
+      expect(mockNavigate).toHaveBeenCalledWith("/overview", { replace: true });
     });
   });
 
