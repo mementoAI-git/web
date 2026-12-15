@@ -10,6 +10,7 @@ import useFetcher from "@/hooks/use-fetcher";
 import AuthEntryLayout from "./entry-layout";
 import { extractSession } from "@/api/contract-adapter";
 import { useStore } from "@/hooks/use-store";
+import { skipsOnboardingAtSignIn } from "@/features/onboarding-groot/onboarding-status";
 
 const emptyCode = () => Array<string>(6).fill("");
 
@@ -101,7 +102,7 @@ function EmailCodeForm({
         const session = extractSession(result);
         if (session) {
           setAuth?.(session);
-          navigate(session.onboarded ? "/overview" : "/onboarding", {
+          navigate(skipsOnboardingAtSignIn(session) ? "/overview" : "/onboarding", {
             replace: true,
           });
           return;

@@ -27,6 +27,7 @@ import AuthSocials from "../components/auth-social";
 
 import { extractSession } from "@/api/contract-adapter";
 import { getMementoClientHeaders } from "@/api/client-metadata";
+import { skipsOnboardingAtSignIn } from "@/features/onboarding-groot/onboarding-status";
 
 const schema = yup.object().shape({
   email: yup
@@ -77,10 +78,10 @@ export default function LoginPage() {
           await clearCache();
 
           const redirectPath = searchParams.get("redirect");
-          if (redirectPath && session.onboarded) {
+          if (redirectPath && skipsOnboardingAtSignIn(session)) {
             navigate(authRedirect(redirectPath), { replace: true });
           } else {
-            navigate(session.onboarded ? "/overview" : "/onboarding");
+            navigate(skipsOnboardingAtSignIn(session) ? "/overview" : "/onboarding");
           }
         }
       } catch (err) {
@@ -138,7 +139,7 @@ export default function LoginPage() {
       toast.success(completeData?.message ?? "Logged in");
       setAuth?.(session);
       await clearCache();
-      navigate(session.onboarded ? authRedirect(searchParams.get("redirect")) : "/onboarding", {
+      navigate(skipsOnboardingAtSignIn(session) ? authRedirect(searchParams.get("redirect")) : "/onboarding", {
         replace: true,
       });
     } catch (err) {

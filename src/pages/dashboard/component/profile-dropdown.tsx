@@ -15,6 +15,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { useSubscription } from "@/contexts/subscription";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useStore } from "@/hooks/use-store";
+import { useLogout } from "@/hooks/use-logout";
 import { isEmpty } from "@/utility";
 import { cn } from "@/utility";
 import { useNavigate } from "react-router-dom";
@@ -58,7 +59,8 @@ export function ProfileDropdown({
   subtitle?: string;
   contentClassName?: string;
 }) {
-  const { user, unsetAuth } = useStore();
+  const { user } = useStore();
+  const { logout } = useLogout();
   const { tier, isLoading: subscriptionLoading } = useSubscription();
   const navigate = useNavigate();
   const rawName = [user?.first_name, user?.last_name]
@@ -75,9 +77,9 @@ export function ProfileDropdown({
 
   const isMobile = useIsMobile();
 
+  // Sign out fully before leaving, so the session is never left behind.
   const handleLogout = () => {
-    unsetAuth?.();
-    navigate("/login");
+    void logout();
   };
 
   const triggerClassName = cn(

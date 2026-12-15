@@ -44,8 +44,11 @@ export default function AcceptInviteForm({ data }: { data: IBeneficiary }) {
     schema,
     async onSubmit(payload) {
       if (isMutating) return;
-      const result = await trigger({ ...payload, invite_id: inviteId });
-      if (result.success) {
+      const result = await trigger({ ...payload, invite_id: inviteId }).catch(
+        () => null,
+      );
+      // On failure the request helper has already shown the error.
+      if (result?.success) {
         toast.success(result?.message);
         if (!isEmpty(result?.data?.token)) {
           navigate(`/set-password?token=${result?.data?.token}`);

@@ -12,6 +12,7 @@ import { clearCache } from "@/utility";
 import { authRedirect } from "@/utility/auth-redirect";
 import AuthLayout from "../components/layout";
 import { extractSession, normalizeApiError } from "@/api/contract-adapter";
+import { skipsOnboardingAtSignIn } from "@/features/onboarding-groot/onboarding-status";
 
 export default function OAuthCallbackPage() {
   const { provider } = useParams<{ provider: string }>();
@@ -51,7 +52,7 @@ export default function OAuthCallbackPage() {
         clearReferral();
         setAuth?.(session);
         await clearCache();
-        navigate(session.onboarded ? "/overview" : "/onboarding");
+        navigate(skipsOnboardingAtSignIn(session) ? "/overview" : "/onboarding");
       })
       .catch((error: unknown) => {
         setCallbackError(normalizeApiError(error).message);

@@ -31,11 +31,11 @@ const schema = yup.object().shape({
   new_password: yup
     .string()
     .required("New Password is required")
-    .min(6, "Password must be at least 6 characters long")
+    .min(8, "Password must be at least 8 characters long")
     .matches(/[A-Z]/, "Password must contain at least one uppercase letter")
     .matches(/[a-z]/, "Password must contain at least one lowercase letter")
     .matches(/[0-9]/, "Password must contain at least one number")
-    .matches(/[!@#$%^&*(),.?":{}|<>]/, "Password must contain at least one special character"),
+    .matches(/[^A-Za-z0-9\s]/, "Password must contain at least one special character"),
   c_password: yup
     .string()
     .oneOf([yup.ref("new_password"), null], "Passwords must match")
