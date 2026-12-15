@@ -182,7 +182,7 @@ test.describe("routing", () => {
 async function profile(request: APIRequestContext, token: string) {
   const res = await api(request, "get", "/users/profile", { token });
   expect(res.status).toBe(200);
-  return res.body.data as Record<string, any>;
+  return res.body.data as Record<string, unknown>;
 }
 
 async function newMemberAtOnboarding(page: Page, request: APIRequestContext, tag: string) {
@@ -409,7 +409,7 @@ async function setSubscription(request: APIRequestContext, token: string, fields
     .join(", ");
   mongo(`db.subscriptions.updateOne({user_id: ${JSON.stringify(String(me._id))}}, {$set: {${set}}})`);
   const summary = await api(request, "get", "/billing/subscription", { token });
-  return summary.body.data as Record<string, any>;
+  return summary.body.data as Record<string, unknown>;
 }
 
 const proPolar = (periodEnd: Date) => ({

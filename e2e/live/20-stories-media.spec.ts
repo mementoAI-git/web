@@ -119,7 +119,7 @@ async function writeStory(page: Page, title: string, body: string) {
   await expect(page.getByText(/Story published/i)).toBeHidden();
 }
 
-type Story = { _id: string; title: string; body: string; visibility: string; status: string; attachments: any[] };
+type Story = { _id: string; title: string; body: string; visibility: string; status: string; attachments: Array<{ type: string }> };
 async function myStories(request: APIRequestContext, token: string, query = ""): Promise<Story[]> {
   const res = await api(request, "get", `/memories/stories?page=1&limit=100${query}`, { token });
   expect(res.status).toBe(200);
@@ -165,7 +165,7 @@ async function previewMediaKinds(page: Page, count: number): Promise<string[]> {
 
 async function fileCount(request: APIRequestContext, token: string): Promise<number> {
   const res = await api(request, "get", "/files?page=1&limit=100", { token });
-  const data: any = res.body.data;
+  const data = res.body.data as unknown[] | { docs?: unknown[] } | null;
   return (Array.isArray(data) ? data : data?.docs ?? []).length;
 }
 
@@ -413,7 +413,7 @@ test.describe("media", () => {
     await page.getByRole("button", { name: "Dismiss", exact: true }).click();
 
     const story = await findStory(request, token, title);
-    expect(story.attachments.map((a: any) => a.type).sort()).toEqual(
+    expect(story.attachments.map((a) => a.type).sort()).toEqual(
       expect.arrayContaining(["audio/wav", "image/png", ...(webm ? ["video/webm"] : [])]),
     );
 
@@ -567,7 +567,7 @@ test.describe("voice recording", () => {
     await publish(page);
     await expect(page.getByText(/Story published/i)).toBeVisible({ timeout: 30_000 });
     const story = await findStory(request, token, title);
-    expect(story.attachments.some((a: any) => String(a.type).startsWith("audio/")), "the voice recording is not attached").toBe(true);
+    expect(story.attachments.some((a) => String(a.type).startsWith("audio/")), "the voice recording is not attached").toBe(true);
     await openStory(page, story._id);
     expect(await previewMediaKinds(page, 1)).toContain("audio");
   });

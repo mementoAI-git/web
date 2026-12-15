@@ -72,6 +72,8 @@ export function sixDigitCode(text: string): string {
   return match[1];
 }
 
+// Live tests read loosely shaped API JSON; callers narrow `data` where it matters.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function api<T = any>(
   request: APIRequestContext,
   method: "get" | "post" | "put" | "patch" | "delete",
@@ -80,13 +82,13 @@ async function api<T = any>(
 ): Promise<{ status: number; body: { success?: boolean; message?: string; data: T } }> {
   const res = await request[method](`${API}${path}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
-    data: data as any,
+    data: data as Record<string, unknown> | undefined,
   });
-  let body: any = null;
+  let body: { success?: boolean; message?: string; data: T };
   try {
     body = await res.json();
   } catch {
-    body = { data: null };
+    body = { data: null as T };
   }
   return { status: res.status(), body };
 }
