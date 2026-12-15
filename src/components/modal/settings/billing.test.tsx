@@ -77,6 +77,38 @@ describe("Billing", () => {
       screen.getByRole("progressbar", { name: "Storage used" }),
     ).toHaveAttribute("aria-valuenow", "35");
   });
+  it("shows a free member's voice minutes and connections beside storage", async () => {
+    server.use(
+      http.get(`${base}/subscription`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            tier: "free",
+            status: "active",
+            usage: {
+              storage_used_bytes: 0,
+              storage_limit_bytes: 200 * 1024 ** 2,
+              beneficiary_count: 1,
+              voice_seconds_limit: 3600,
+              voice_seconds_used: 900,
+              voice_seconds_left: 2700,
+            },
+          },
+        }),
+      ),
+    );
+    renderWithProviders(<Billing />, { auth: true });
+    expect(await screen.findByText("15 / 60 min Used")).toBeInTheDocument();
+    expect(screen.getByText("45 of 60 free min left")).toBeInTheDocument();
+    expect(screen.getByText("1 / 2 connections Used")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "People used" })).toHaveAttribute("aria-valuenow", "50");
+  });
+  it("shows Pro voice mode and connections without limits", async () => {
+    pro();
+    renderWithProviders(<Billing />, { auth: true });
+    expect(await screen.findByText("Unlimited")).toBeInTheDocument();
+    expect(screen.getByText("Your plan has no limit on connections.")).toBeInTheDocument();
+  });
   it("uses actual past due status instead of displaying Active", async () => {
     pro("past_due");
     renderWithProviders(<Billing />, { auth: true });

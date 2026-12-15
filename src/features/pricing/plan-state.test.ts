@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPlanState } from "./plan-state";
+import { getPlanState, paidPlanBody } from "./plan-state";
 import type { SubscriptionSummary } from "./types";
 
 const FUTURE = "2099-01-15T12:00:00.000Z";
@@ -159,5 +159,24 @@ describe("while the plan is unknown", () => {
       expect(plan.pro).toEqual({ label, action: null });
       expect(plan.free).toEqual({ label, canDowngrade: false });
     }
+  });
+});
+
+describe("app store plans", () => {
+  it.each([
+    ["apple", /App Store/],
+    ["google", /Google Play/],
+  ] as const)("a %s plan points to its store and offers no web action", (provider, store) => {
+    const plan = state({ provider, billing_interval: "monthly", can_manage_subscription: false });
+    expect(plan.note).toMatch(store);
+    expect(plan.pro.action).toBeNull();
+    expect(paidPlanBody({ provider, status: "active" })).toMatch(store);
+  });
+});
+
+describe("the paid plan card", () => {
+  it("does not promise full access while a payment is failing", () => {
+    expect(paidPlanBody({ provider: "polar", status: "past_due" })).toMatch(/payment didn’t go through/);
+    expect(paidPlanBody({ provider: "polar", status: "active" })).toMatch(/full access/);
   });
 });

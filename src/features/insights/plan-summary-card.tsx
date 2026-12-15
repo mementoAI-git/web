@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CircleArrowUp } from "lucide-react";
 import { useSubscriptionSummary } from "@/features/pricing/use-subscription-summary";
+import { paidPlanBody } from "@/features/pricing/plan-state";
 
 export function PlanSummaryCard({
   onNavigate,
@@ -33,7 +34,7 @@ export function PlanSummaryCard({
         <p className="insights-plan-body mt-1 max-w-sm font-inter text-xs text-text-neutral-weak sm:text-sm">
           {isFree
             ? "Upgrade for full access to Pro features, expanded storage, and richer memory context."
-            : "You have full access to Pro features, expanded storage, and richer memory context."}
+            : paidPlanBody(summary)}
         </p>
       </div>
       <Button

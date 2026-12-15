@@ -5,6 +5,7 @@ import SideBarItem from "./sidebar-item";
 import { ProfileDropdown } from "./profile-dropdown";
 import Logo from "@/components/logo";
 import { useModal } from "@/hooks/use-modal";
+import { useSubscription } from "@/contexts/subscription";
 import { Button } from "@/components/ui/button";
 import {
   Sidebar,
@@ -35,6 +36,8 @@ export function DashboardSideBar({
 }: DashboardSideBarProps) {
   const location = useLocation();
   const { open } = useModal();
+  // Paid members manage their plan from Settings; no upsell for them.
+  const { isProOrAbove } = useSubscription();
 
   const pathname = location.pathname;
 
@@ -120,22 +123,22 @@ export function DashboardSideBar({
                     open("create-feedback");
                   }}
                 />
-                <SideBarItem
-                  icon={upArrowIcon}
-                  title="Upgrade plan"
-                  tone="brand"
-                  onClick={() => {
-                    open("pricing");
-                  }}
-                />
+                {isProOrAbove ? null : (
+                  <SideBarItem
+                    icon={upArrowIcon}
+                    title="Upgrade plan"
+                    tone="brand"
+                    onClick={() => {
+                      open("pricing");
+                    }}
+                  />
+                )}
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
           <div className={compact ? "hidden" : "px-4 pb-8"}>
-            <ProfileDropdown
-              subtitle="Host user"
-              contentClassName={profileMenuClassName}
-            />
+            {/* Under the name: the member's plan ("Free" or "Pro"). */}
+            <ProfileDropdown contentClassName={profileMenuClassName} />
           </div>
         </SidebarFooter>
       </Sidebar>

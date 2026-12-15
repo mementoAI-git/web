@@ -2,7 +2,7 @@
  * Subscription / billing types aligned with docs/PRICING_BACKEND_HANDOFF.md and PRD §4.1.
  */
 
-export type BillingProvider = "polar";
+export type BillingProvider = "polar" | "apple" | "google";
 
 export type SubscriptionStatus =
   | "trialing"

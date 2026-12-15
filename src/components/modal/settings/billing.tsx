@@ -17,7 +17,9 @@ import { useFeatureFlags } from "@/contexts/feature-flags";
 import { reportFetcherError } from "@/api/report-fetcher-error";
 import { openCustomerPortal } from "@/features/pricing/open-customer-portal";
 import { PricingOverlay } from "@/features/pricing/pricing-overlay";
+import { paidPlanBody } from "@/features/pricing/plan-state";
 import { StorageUsageCard } from "@/features/pricing/storage-usage-card";
+import { PlanUsageCards } from "@/features/pricing/plan-usage-cards";
 import { normalizeInvoices } from "@/features/pricing/billing-adapters";
 import type { BillingAccount } from "@/features/pricing/types";
 import { cn } from "@/utility";
@@ -264,9 +266,7 @@ export default function Billing() {
                       </span>
                     </div>
                     <p className="text-sm leading-5">
-                      {status === "active" || status === "trialing"
-                        ? "You have full access to Pro features, expanded storage, and richer memory context."
-                        : "Manage your subscription to review your plan and payment status."}
+                      {paidPlanBody(summary)}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
@@ -324,11 +324,17 @@ export default function Billing() {
             </section>
           )}
           {!isLoading && summary && canViewUsage ? (
-            <StorageUsageCard
-              variant="billing"
-              usage={summary.usage}
-              isProOrAbove={isProOrAbove}
-            />
+            <>
+              <StorageUsageCard
+                variant="billing"
+                usage={summary.usage}
+                isProOrAbove={isProOrAbove}
+              />
+              <PlanUsageCards
+                usage={summary.usage}
+                isProOrAbove={isProOrAbove}
+              />
+            </>
           ) : null}
           <section
             aria-labelledby="billing-details-title"

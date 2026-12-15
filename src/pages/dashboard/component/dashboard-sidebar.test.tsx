@@ -93,7 +93,7 @@ describe("DashboardSideBar", () => {
     expect(screen.getByRole("button", { name: "Overview" })).toBeInTheDocument();
   });
 
-  it("composes the approved shadcn sidebar structure", () => {
+  it("composes the approved shadcn sidebar structure", async () => {
     const { container } = renderWithProviders(<DashboardSideBar />, {
       route: "/chat",
       auth: true,
@@ -141,7 +141,8 @@ describe("DashboardSideBar", () => {
       "text-text-brand-strong",
     );
     expect(screen.queryByText("Unlock more with Pro")).not.toBeInTheDocument();
-    expect(screen.getByText("Host user")).toBeInTheDocument();
+    expect(screen.queryByText("Host user")).not.toBeInTheDocument();
+    expect(await screen.findByText("Free")).toBeInTheDocument();
   });
 
   it("opens Invite friends without navigating to settings", async () => {
