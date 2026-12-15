@@ -931,10 +931,11 @@ describe("CreateMemory", () => {
     await user.click(screen.getByRole("button", { name: "Details" }));
 
     expect(screen.getByText("Who can see this story?")).toHaveClass("text-text-neutral-strong");
+    // New stories default to Private, so the hint must say so.
     expect(
-      screen.getByText("Stories are visible to all connections by default. Choose", { exact: false }),
-    ).toHaveTextContent("Stories are visible to all connections by default. Choose Private to hide them.");
-    expect(screen.getByText("Private", { selector: "span" })).toHaveClass("text-text-error-strong");
+      screen.getByText("—only you can see them. Choose", { exact: false }),
+    ).toHaveTextContent("Stories are private by default—only you can see them. Choose Everyone or specific people to share.");
+    expect(screen.getByText("private by default", { selector: "span" })).toHaveClass("text-text-neutral-strong");
     expect(screen.getByTestId("story-visibility-icon")).toHaveAttribute("src", privateIcon);
     expect(screen.getByLabelText("Who can see this story?")).toHaveClass("bg-fill-neutral-weak");
     await user.click(screen.getByLabelText("Who can see this story?"));

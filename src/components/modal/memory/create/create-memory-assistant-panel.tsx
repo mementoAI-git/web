@@ -49,9 +49,9 @@ export function CreateMemoryAssistantPanel({
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="hide-scrollbar flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-4">
           <div className="space-y-1">
-            <p className="font-inter text-sm font-semibold text-text-neutral-strong">Memento AI</p>
+            <p className="font-inter text-sm font-semibold text-text-neutral-strong">Your Memento</p>
             <p className="font-inter text-sm leading-6 text-text-neutral-weak">
-              Hi, I&apos;m Memento AI. I have full context on your stories and memories, and can
+              Hi, I&apos;m your Memento. I have full context on your stories and memories, and can
               help you shape this story. Try asking for title ideas, stronger tags, or what details
               might be missing.
             </p>
@@ -83,7 +83,7 @@ export function CreateMemoryAssistantPanel({
                 <div key={message.id} className="flex flex-col gap-2">
                   {message.role === "assistant" ? (
                     <p className="font-inter text-sm font-semibold text-text-neutral-strong">
-                      Memento AI
+                      Your Memento
                     </p>
                   ) : null}
 

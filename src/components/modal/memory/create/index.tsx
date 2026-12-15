@@ -15,7 +15,7 @@ import { postFetcher } from "@/api/fetcher";
 import { paginatedResponseFetcher } from "@/api/domain-fetchers";
 import endpoint from "@/api/endpoint";
 import { parseSubscriptionGateError } from "@/features/pricing/subscription-errors";
-import { cn, isEmpty } from "@/utility";
+import { cn } from "@/utility";
 import { toast } from "sonner";
 import { mutate } from "swr";
 import { v4 as uuidv4 } from "uuid";
@@ -257,7 +257,7 @@ function CreateMemoryBase({
   }, [isDetailsOpen]);
 
   const { trigger, isMutating } = useSWRMutation(endpoint.memories, postFetcher);
-  const { files, handleUpload, retryUpload, handleDeleteFile, setFiles } = useFileUpload({ retainFailures: true });
+  const { files, handleUpload, retryUpload, handleDeleteFile, cancelUpload, setFiles } = useFileUpload({ retainFailures: true });
   const seededAttachments = useRef(false);
   useEffect(() => {
     if (seededAttachments.current || !data?.attachments?.length) return;
@@ -330,7 +330,8 @@ function CreateMemoryBase({
       if (!canUse("memory.create")) {
         return toast.error("Creating memories is currently disabled.");
       }
-      if (isEmpty(p.title)) return toast.error("Title is required");
+      // Not the isEmpty helper: it treats titles like "0" or "null" as empty.
+      if (!String(p.title ?? "").trim()) return toast.error("Title is required");
       const bodyHtml = editor?.getHTML() || "";
       const hasContent = editor?.getText()?.trim() || files.length > 0;
       if (!hasContent) {
@@ -638,10 +639,16 @@ function CreateMemoryBase({
       const f = files.find((f) => f.id === fileId);
       if (!f) return;
       try {
+        // Abort the upload if it’s still in flight.
+        cancelUpload(fileId);
         const stored = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) ?? "[]") as MemoryDraft[];
-        // Keep saved/restored assets alive; removal detaches them from this draft.
-        if (disposableDraftUploads([f], stored).length) await handleDeleteFile(f);
-        else setFiles((prev) => prev.filter((file) => file.id !== fileId));
+        // If the upload already completed, delete the file from the server.
+        if (f.uploadedFile?._id) {
+          if (disposableDraftUploads([f], stored).length) await handleDeleteFile(f);
+          else setFiles((prev) => prev.filter((file) => file.id !== fileId));
+        } else {
+          setFiles((prev) => prev.filter((file) => file.id !== fileId));
+        }
         const next = stored.map((draft) => draft.id === activeDraftIdRef.current
           ? { ...draft, attachments: (draft.attachments ?? []).filter((attachment) => attachment._id !== f.uploadedFile?._id) }
           : draft);
@@ -652,7 +659,7 @@ function CreateMemoryBase({
         toast.error("Couldn’t remove the attachment. Please try again.");
       }
     },
-    [files, handleDeleteFile, setFiles],
+    [files, handleDeleteFile, cancelUpload, setFiles],
   );
 
   const handleAddAudioFile = (file: File, duration?: number) => {
