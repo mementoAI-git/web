@@ -50,3 +50,6 @@ yarn.lock
 
 # PostHog wizard working files
 .posthog-wizard-cache/
+
+# Playwright output
+test-results/
