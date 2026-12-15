@@ -51,7 +51,7 @@ export default function WelcomePage() {
         />
         <OnboardingTitle className="sm:max-w-[325px]">
           Hey there, <em className="text-text-brand-strong">welcome</em> to
-          Memento AI
+          Memento
         </OnboardingTitle>
         <p className="text-sm leading-5">
           I’m your personal interactive companion for self-reflection, memory

@@ -10,6 +10,7 @@ import { StoreProvider } from "@/hooks/use-store";
 import AuthCheck from "@/components/layouts/auth-check";
 import OnboardingGuard from "@/components/layouts/onboarding-guard";
 import SummaryPage from "./summary";
+import BeneficiaryPage from "./beneficiary";
 import { useSkipOnboarding } from "./use-skip-onboarding";
 
 vi.mock("@/lib/posthog", () => ({ default: { __loaded: false, capture: vi.fn() } }));
@@ -36,6 +37,7 @@ function renderFlow(route: string) {
             <Route path="/onboarding" element={<div><header /><AuthCheck><Outlet /></AuthCheck></div>}>
               <Route index element={<span>Welcome to Memento</span>} />
               <Route path="summary" element={<SummaryPage />} />
+              <Route path="beneficiary" element={<BeneficiaryPage />} />
               <Route path="nickname" element={<SkipButton />} />
             </Route>
             <Route path="/overview" element={<AuthCheck><OnboardingGuard><span>Overview</span></OnboardingGuard></AuthCheck>} />
@@ -70,6 +72,9 @@ describe("finishing onboarding", () => {
     postFetcher.mockResolvedValue({ success: true, data: null });
     renderFlow("/onboarding/summary");
     await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+    // The summary saves the answers, then the people step is last.
+    expect(await screen.findByText(/let’s invite your people/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByText("Overview")).toBeInTheDocument();
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.queryByText("Welcome to Memento")).not.toBeInTheDocument();

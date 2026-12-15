@@ -20,7 +20,7 @@ describe("OnboardPage", () => {
     );
     expect(
       screen.getByRole("heading", {
-        name: /hey there, welcome to memento ai/i,
+        name: /hey there, welcome to memento$/i,
       }),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("link", { name: "Continue" }));

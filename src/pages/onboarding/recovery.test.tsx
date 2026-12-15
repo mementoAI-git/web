@@ -21,6 +21,7 @@ function renderFlow(route: string) {
       <Route path="/onboarding/nickname" element={<Nickname />} />
       <Route path="/onboarding/misc" element={<Misc />} />
       <Route path="/onboarding/summary" element={<Summary />} />
+      <Route path="/onboarding/beneficiary" element={<h1>People step</h1>} />
       <Route path="/overview" element={<h1>Overview destination</h1>} />
     </Routes>
   </StoreValueProvider>, { route, auth: true });
@@ -82,7 +83,7 @@ it("does not complete or erase answers on an unsuccessful completion response", 
   expect(setUser).not.toHaveBeenCalled();
   fail = false;
   await user.click(screen.getByRole("button", { name: "Continue" }));
-  expect(await screen.findByText("Overview destination")).toBeInTheDocument();
+  expect(await screen.findByText("People step")).toBeInTheDocument();
   expect(sessionStorage.getItem(key)).toBeNull();
 });
 

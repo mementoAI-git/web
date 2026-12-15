@@ -61,8 +61,8 @@ export default function NicknamePage() {
           How should we address <em className="text-text-brand-strong">you</em>
         </OnboardingTitle>
         <p className="max-w-[372px] text-sm leading-5 text-text-neutral-strong">
-          We’ll use your name to personalize your experience and how Memento AI
-          talks to you.
+          We’ll use your name to personalize your experience and how your
+          Memento talks to you.
         </p>
       </div>
       <form

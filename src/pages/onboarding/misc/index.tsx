@@ -9,6 +9,7 @@ import { AboutInput } from "../components/about-input";
 import { cn } from "@/lib/utils";
 import { onboardingAssets as assets } from "../assets";
 import {
+  appendInspiration,
   inspirationOptions,
   lifeAreaOptions,
   reasonOptions,
@@ -49,6 +50,17 @@ export default function MiscPage() {
   const [attempt, setAttempt] = useState(0);
   const [dictating, setDictating] = useState(false);
   const loadedFor = useRef<string | null>(null);
+  // Add the idea's sentence starter, then put the caret after it to keep typing.
+  const addInspiration = (prompt: string) => {
+    setDraft((value) => ({ ...value, about: appendInspiration(value.about, prompt) }));
+    requestAnimationFrame(() => {
+      const field = document.getElementById("onboarding-about");
+      if (!(field instanceof HTMLTextAreaElement)) return;
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+      field.scrollTop = field.scrollHeight;
+    });
+  };
   useEffect(() => {
     if (!loadSaved || !user?._id || loadedFor.current === user._id) return;
     setLoadingSaved(true);
@@ -162,7 +174,7 @@ export default function MiscPage() {
         </div>
         <p className="font-geist text-xl leading-7 text-text-neutral-strong">
           {draft.step === 1
-            ? "First off, what brings you to Memento AI?"
+            ? "First off, what brings you to Memento?"
             : draft.step === 2
               ? "Share anything you think would help Memento learn about you. Just something to give us a starting point."
               : "Pick 2 to 3 areas. We’ll prioritize prompts and suggestions around these to help you start."}
@@ -171,7 +183,7 @@ export default function MiscPage() {
         {draft.step === 1 && (
           <div
             role="group"
-            aria-label="What brings you to Memento AI?"
+            aria-label="What brings you to Memento?"
             className="flex flex-col gap-2.5"
           >
             {reasonOptions.map((option) => {
@@ -226,12 +238,16 @@ export default function MiscPage() {
               </p>
               <div className="flex flex-wrap gap-2">
                 {inspirationOptions.map((option) => (
-                  <span
+                  <button
                     key={option.label}
-                    className="rounded-full border border-stroke-neutral-weak bg-bg-neutral px-[15px] py-2.5 text-xs leading-4 text-text-neutral-strong"
+                    type="button"
+                    disabled={dictating || draft.about.length >= ABOUT_LIMIT}
+                    aria-label={`${option.label}: add “${option.prompt.trim()}…” to your introduction`}
+                    onClick={() => addInspiration(option.prompt)}
+                    className="cursor-pointer rounded-full border border-stroke-neutral-weak bg-bg-neutral px-[15px] py-2.5 text-xs leading-4 text-text-neutral-strong transition-[transform,background-color,border-color] duration-150 ease-out hover:border-stroke-neutral-strong hover:bg-fill-neutral-weaker focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-brand-strong active:scale-[0.97] disabled:cursor-not-allowed disabled:text-text-neutral-disabled disabled:hover:border-stroke-neutral-weak disabled:hover:bg-bg-neutral motion-reduce:transition-none"
                   >
                     {option.label}
-                  </span>
+                  </button>
                 ))}
               </div>
             </div>

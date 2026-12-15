@@ -29,10 +29,16 @@ export default function OnboardLayout() {
       )}
     >
       {!isWelcome && (
-        <header className="relative flex h-[72px] shrink-0 items-center justify-end border-b border-stroke-neutral-weak px-4 md:h-[88px] md:justify-between md:px-10 md:pt-5 md:pb-[19px]">
+        <header
+          className={cn(
+            "relative flex h-[72px] shrink-0 items-center border-b border-stroke-neutral-weak px-4 md:h-[88px] md:justify-between md:px-10 md:pt-5 md:pb-[19px]",
+            isBeneficiary ? "justify-between" : "justify-end",
+          )}
+        >
+          {/* Phones show the wordmark only where there are no step dots or Skip. */}
           <Link
             to="/"
-            className="max-md:hidden font-garamond text-[32px] font-medium leading-10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stroke-brand-strong"
+            className={cn(!isBeneficiary && "max-md:hidden", "font-garamond text-[32px] font-medium leading-10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stroke-brand-strong")}
           >
             Memento.
           </Link>
@@ -41,19 +47,22 @@ export default function OnboardLayout() {
             ref={setHeaderSlot}
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 md:hidden"
           />
-          <OnboardingButton
-            variant="outline"
-            onClick={() => void skip()}
-            disabled={busy}
-            className="w-[119px] gap-1 px-0"
-          >
-            Skip
-            <img
-              src={assets["19031-32001/imgArrowNarrowRight"]}
-              alt=""
-              className="dark:invert"
-            />
-          </OnboardingButton>
+          {/* The people step has its own "Skip for now". */}
+          {!isBeneficiary && (
+            <OnboardingButton
+              variant="outline"
+              onClick={() => void skip()}
+              disabled={busy}
+              className="w-[119px] gap-1 px-0"
+            >
+              Skip
+              <img
+                src={assets["19031-32001/imgArrowNarrowRight"]}
+                alt=""
+                className="dark:invert"
+              />
+            </OnboardingButton>
+          )}
         </header>
       )}
       <OnboardingHeaderSlot.Provider value={headerSlot}>
