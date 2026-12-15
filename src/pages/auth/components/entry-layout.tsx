@@ -107,7 +107,7 @@ function EntryIllustration({ recovery }: { recovery: boolean }) {
           <mark>things</mark> disappear.
         </p>
         <p className="mt-4 text-xs text-text-neutral-weak">
-          Get started on Memento AI
+          Get started on Memento
         </p>
         <div
           className="mt-3 flex justify-center [&>img+img]:-ml-2"

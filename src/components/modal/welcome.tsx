@@ -18,7 +18,7 @@ const features = [
     bg: "#E4F4F6",
   },
   {
-    title: "Have a conversation with Memento AI",
+    title: "Have a conversation with your Memento",
     subtitle:
       "Converse naturally. Whether you want to reflect, ask questions, or just talk. Your AI listens and learns with you.",
     icon: welcomeIcon2,
@@ -66,7 +66,7 @@ export default function Welcome() {
       <div className="overflow-y-auto hide-scrollbar flex-1 !space-y-[20px]">
         <div className="flex flex-col gap-1">
           <h4 className="font-garamond text-[32px] leading-[38px] font-medium text-gray-950/90">
-            Welcome to Memento AI v1.0
+            Welcome to Memento
           </h4>
           <span className="font-garamond text-[24px] leading-[32px] font-[400] text-gray-950/80">
             Your new space to reflect, remember, and preserve what truly matters.

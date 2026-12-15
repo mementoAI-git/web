@@ -17,7 +17,7 @@ export default function Privacy() {
   return (
     <div className="page-stagger flex w-full flex-col gap-6 sm:gap-8">
       <p className="font-inter text-sm text-v3-text-weak text-pretty">
-        Memento AI believes in transparent data practices. Learn how your information is protected when using our products, and visit our
+        Memento believes in transparent data practices. Learn how your information is protected when using our products, and visit our
         {" "}<a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-v3-brand-strong underline">Privacy Policy</a> and
         {" "}<a href={TERMS_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-v3-brand-strong underline">Terms</a> pages for more details.
       </p>
@@ -28,19 +28,19 @@ export default function Privacy() {
           How we protect your information
         </span>
         <span className="font-inter text-sm font-normal leading-5 text-v3-text-weak">
-          Memento AI employs industry-standard security measures to protect your data.
+          Memento employs industry-standard security measures to protect your data.
         </span>
         <ul className="ml-4 list-outside list-disc font-inter text-sm font-normal leading-5 text-v3-text-weak">
           <li>
-            Memento AI encrypts your information and shared data in transit and at rest.
+            Memento encrypts your information and shared data in transit and at rest.
           </li>
           <li>
             You have control over your conversations and data, and you can change your preferences anytime in your Privacy Settings.
           </li>
           <li>
-            Memento AI promptly deletes your data when requested, except for safety violations or feedback you&apos;ve shared.
+            Memento promptly deletes your data when requested, except for safety violations or feedback you&apos;ve shared.
           </li>
-          <li>Memento AI doesn&apos;t sell your data to third parties.</li>
+          <li>Memento doesn&apos;t sell your data to third parties.</li>
         </ul>
       </div>
 

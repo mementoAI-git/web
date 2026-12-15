@@ -51,7 +51,7 @@
     {
       "name": "Chat with AI",
       "short_name": "Chat",
-      "description": "Start a conversation with Memento AI",
+      "description": "Start a conversation with your Memento",
       "url": "/chat",
       "icons": [
         {

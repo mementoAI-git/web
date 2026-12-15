@@ -28,7 +28,7 @@ export default function PasswordResetSuccess({
               Password reset successful
             </DialogTitle>
             <DialogDescription className="text-xs leading-[18px] text-text-neutral-weak">
-              You can continue using Memento AI by logging in with your new
+              You can continue using Memento by logging in with your new
               password.
             </DialogDescription>
           </div>
