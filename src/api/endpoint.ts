@@ -103,6 +103,8 @@ export default {
   aiPromptMessage: "/ai/prompt/messages",
   transcription: "/ai/transcribe-audio",
   startConversation: "/ai/conversation/new",
+  renameConversation: "/ai/conversation/:id/rename",
+  deleteConversation: "/ai/conversation/:id",
   ephemeralToken: "/ai/ephemeral-token",
   /** POST /ai/voice/tools/:name runs a server-side voice tool. */
   voiceTools: "/ai/voice/tools",

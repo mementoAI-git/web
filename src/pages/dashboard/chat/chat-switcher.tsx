@@ -2,12 +2,14 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useSWR from "swr";
 import { ChevronDown } from "lucide-react";
+import { toast } from "sonner";
 import {
   getPeople,
   getConnectionSettings,
   PEOPLE_ENDPOINT,
   type Person,
 } from "@/api/people";
+import { renameConversation, deleteConversation } from "@/api/memory-lifecycle";
 import { useStore } from "@/hooks/use-store";
 import { useModal } from "@/hooks/use-modal";
 import { useVoiceSession } from "@/contexts/voice-session";
@@ -15,7 +17,13 @@ import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 import { ChatDesignIcon } from "@/components/chat-design-icon";
 import { getProfileAvatarUrl } from "@/utility/profile-avatar";
-import { FormDialogContent } from "@/components/modal/form-dialog";
+import {
+  FormDialog,
+  FormDialogContent,
+  FormDialogField,
+  FormDialogFooter,
+  FormDialogInput,
+} from "@/components/modal/form-dialog";
 import {
   Dialog,
   DialogHeader,
@@ -25,11 +33,23 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { getFetcher } from "@/api/fetcher";
+import endpoint from "@/api/endpoint";
+import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import GroupManagement from "@/components/modal/settings/beneficiary&group/group";
 import { useFeatureFlags } from "@/contexts/feature-flags";
@@ -94,6 +114,42 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
   const [section, setSection] = useState("people");
   const [removeOnOpen, setRemoveOnOpen] = useState(false);
   const [editing, setEditing] = useState<Person | null>(null);
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [renameValue, setRenameValue] = useState("");
+  const [saving, setSaving] = useState(false);
+  const conversationId = user?.primary_conversation_id;
+
+  const handleRename = async () => {
+    const trimmed = renameValue.trim();
+    if (!trimmed || !conversationId) return;
+    setSaving(true);
+    try {
+      await renameConversation(conversationId, trimmed);
+      toast.success("Conversation renamed");
+      setRenameOpen(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not rename the conversation");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!conversationId) return;
+    setSaving(true);
+    try {
+      await deleteConversation(conversationId);
+      toast.success("Conversation deleted");
+      setDeleteOpen(false);
+      navigate("/chat/new", { replace: true });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete the conversation");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const { data, error, isLoading, mutate } = useSWR(
     user?._id ? [PEOPLE_ENDPOINT, user._id] : null,
     getPeople,
@@ -260,7 +316,7 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                     <ChatDesignIcon name="more" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="people-menu">
+                <DropdownMenuContent align="end" className="people-menu z-[130]">
                   <DropdownMenuItem
                     onSelect={() => {
                       setOpen(false);
@@ -276,6 +332,35 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                     }}
                   >
                     Blocked people
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={!conversationId}
+                    onSelect={() => {
+                      setRenameValue("");
+                      setOpen(false);
+                      setRenameOpen(true);
+                      // Start from the current name when it has one.
+                      if (conversationId) {
+                        void getFetcher(endpoint.memory.replace(":id", conversationId), undefined as never)
+                          .then((res) => {
+                            const title = (res?.data as { title?: string } | null)?.title?.trim();
+                            if (title) setRenameValue((current) => current || title);
+                          })
+                          .catch(() => undefined);
+                      }
+                    }}
+                  >
+                    Rename
+                  </DropdownMenuItem>
+                  <DropdownMenuItem
+                    disabled={!conversationId}
+                    variant="destructive"
+                    onSelect={() => {
+                      setOpen(false);
+                      setDeleteOpen(true);
+                    }}
+                  >
+                    Delete conversation
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -358,7 +443,7 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
                           align="end"
-                          className="people-menu"
+                          className="people-menu z-[130]"
                         >
                           <DropdownMenuItem
                             onSelect={() => select(person.user_id)}
@@ -412,7 +497,7 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                           <ChatDesignIcon name="more" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="people-menu">
+                      <DropdownMenuContent align="end" className="people-menu z-[130]">
                         <DropdownMenuItem
                           onSelect={() =>
                             openModal("resend-invite", {
@@ -482,6 +567,51 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
           }}
         />
       )}
+      {renameOpen && (
+        <FormDialog
+          title="Rename conversation"
+          description="Give this conversation a new name."
+          onClose={() => setRenameOpen(false)}
+          busy={saving}
+        >
+          <form onSubmit={(e) => { e.preventDefault(); void handleRename(); }}>
+            <FormDialogField label="Name" htmlFor="rename-conversation">
+              <FormDialogInput
+                id="rename-conversation"
+                autoFocus
+                value={renameValue}
+                onChange={(e) => setRenameValue(e.target.value)}
+                placeholder="Conversation name"
+                maxLength={200}
+              />
+            </FormDialogField>
+            <FormDialogFooter
+              submitLabel="Rename"
+              busyLabel="Renaming"
+              busy={saving}
+              disabled={!renameValue.trim()}
+              onDismiss={() => setRenameOpen(false)}
+            />
+          </form>
+        </FormDialog>
+      )}
+      <AlertDialog open={deleteOpen} onOpenChange={(o) => !saving && setDeleteOpen(o)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this conversation?</AlertDialogTitle>
+            <AlertDialogDescription>
+              All messages in this conversation will be permanently removed. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={saving}>Cancel</AlertDialogCancel>
+            <Button variant="destructive" disabled={saving} onClick={() => void handleDelete()}>
+              {saving && <Spinner data-icon="inline-start" />}
+              Delete conversation
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { mutate } from "swr";
 import endpoint from "./endpoint";
-import { del, post } from "./mutations";
+import { del, patch, post } from "./mutations";
 import { resolvePath } from "@/utility";
 import type { IMemory } from "@/utility/interface";
 import type { ApiResponse } from "./interface";
@@ -52,4 +52,31 @@ export function memoryActionError(error: unknown, fallback: string): string {
     return error.message;
   }
   return fallback;
+}
+
+export async function renameConversation(id: string, title: string): Promise<{ _id: string; title: string }> {
+  const response = await patch<{ _id: string; title: string }>(
+    resolvePath(endpoint.renameConversation, { id }),
+    { title },
+  );
+  if (response.success === false || !response.data?._id) {
+    throw new Error(response.message || "The conversation could not be renamed. Please try again.");
+  }
+  void mutate(isMemoryCacheKey).catch(() => undefined);
+  void mutate(endpoint.profile).catch(() => undefined);
+  window.dispatchEvent(new Event(MEMORY_CHANGED_EVENT));
+  return response.data;
+}
+
+export async function deleteConversation(id: string): Promise<{ _id: string }> {
+  const response = await del<{ _id: string }>(
+    resolvePath(endpoint.deleteConversation, { id }),
+  );
+  if (response.success === false || !response.data?._id) {
+    throw new Error(response.message || "The conversation could not be deleted. Please try again.");
+  }
+  void mutate(isMemoryCacheKey).catch(() => undefined);
+  void mutate(endpoint.profile).catch(() => undefined);
+  window.dispatchEvent(new Event(MEMORY_CHANGED_EVENT));
+  return response.data;
 }
