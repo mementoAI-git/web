@@ -6,10 +6,13 @@ import StoriesDetails from "./details";
 vi.mock("@/hooks/use-store", () => ({
   useStore: () => ({ user: null, setHeaderTitle: vi.fn() }),
 }));
-const detail = vi.hoisted(() => ({prompt_type: undefined as string | undefined}));
+const detail = vi.hoisted(() => ({prompt_type: undefined as string | undefined, error: undefined as unknown}));
 vi.mock("swr", async (importOriginal) => ({
   ...(await importOriginal<typeof import("swr")>()),
-  default: () => ({ data: { data: { _id: "story-1", prompt_type: detail.prompt_type } }, isLoading: false }),
+  default: () =>
+    detail.error
+      ? { data: undefined, error: detail.error, isLoading: false }
+      : { data: { data: { _id: "story-1", prompt_type: detail.prompt_type } }, isLoading: false },
 }));
 
 const openModal = vi.fn();
@@ -25,6 +28,7 @@ vi.mock("./mobile-details", () => ({
 beforeEach(() => {
   vi.clearAllMocks();
   detail.prompt_type = undefined;
+  detail.error = undefined;
   Object.defineProperty(window, "innerWidth", {
     configurable: true,
     writable: true,
@@ -72,4 +76,23 @@ it("redirects an old reflection story link to its topic conversation", async () 
   renderStoryLink();
   expect(await screen.findByText("Reflection conversation")).toBeVisible();
   expect(openModal).not.toHaveBeenCalled();
+});
+
+describe("a story that is gone", () => {
+  it.each([390, 1024])("says a deleted story isn't available at %ipx, without opening the viewer", (width) => {
+    window.innerWidth = width;
+    detail.error = { httpStatus: 404, message: "Memory not found" };
+    renderStoryLink();
+    expect(screen.getByRole("heading", { name: "This story isn’t available" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Go to My Stories" })).toHaveAttribute("href", "/stories");
+    expect(openModal).not.toHaveBeenCalled();
+    expect(screen.queryByText("Stories library")).not.toBeInTheDocument();
+  });
+
+  it("still opens the viewer, with its retry, when loading fails for another reason", () => {
+    detail.error = { httpStatus: 500, message: "Server error" };
+    renderStoryLink();
+    expect(openModal).toHaveBeenCalledWith("view-memory", { memoryId: "story-1" });
+    expect(screen.queryByText("This story isn’t available")).not.toBeInTheDocument();
+  });
 });

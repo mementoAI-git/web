@@ -124,7 +124,8 @@ export function usePublicShareGate(
 
   const dialog = (
     <AlertDialog open={pending !== null} onOpenChange={(open) => !open && !saving && setPending(null)}>
-      <AlertDialogContent className="z-[130]" overlayClassName="z-[125]">
+      {/* Above the phone publish sheet (react-modal-sheet, z-index 9999) that opens it. */}
+      <AlertDialogContent className="z-[10010]" overlayClassName="z-[10005]">
         <AlertDialogHeader>
           <AlertDialogTitle>Make this story public?</AlertDialogTitle>
           <AlertDialogDescription>
