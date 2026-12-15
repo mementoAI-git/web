@@ -33,6 +33,26 @@ if (import.meta.env.DEV) {
   (await import("@/dev/preview-transport")).installPreviewAxios(axios);
 }
 
+/**
+ * The error text a member sees. Server faults and transport errors carry
+ * wording like "Internal server error" or "Request failed with status code
+ * 500"; those become plain copy. Messages the API wrote for members stay.
+ */
+export function memberFacingError(error: AxiosError<IResponse>): string {
+  const serverMessage = error.response?.data?.message;
+  if (!error.response) {
+    return "Couldn’t reach Memento. Check your connection and try again.";
+  }
+  if (
+    typeof serverMessage !== "string" ||
+    !serverMessage.trim() ||
+    /internal server error|status code \d+/i.test(serverMessage)
+  ) {
+    return "Something went wrong on our side. Please try again.";
+  }
+  return serverMessage;
+}
+
 function readAuthFromStorage(): { access_token?: string } | null {
   try {
     const raw = localStorage.getItem(storageKeys.auth);
@@ -119,8 +139,8 @@ export const deleteFetcher: MutationFetcher = async (url, body = { arg: {} }) =>
   return handleRequest("delete", url, body);
 };
 
-export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<string, unknown> & { file?: File; onProgress?: (p: number) => void } }) => {
-  const { file, onProgress, ...payload } = arg;
+export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<string, unknown> & { file?: File; onProgress?: (p: number) => void; signal?: AbortSignal } }) => {
+  const { file, onProgress, signal, ...payload } = arg;
   const formData = new FormData();
   if (file) {
     formData.append("file", file, file.name);
@@ -153,6 +173,10 @@ export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<stri
         },
       ],
     };
+
+    if (signal) {
+      config.signal = signal;
+    }
 
     if (onProgress) {
       config.onUploadProgress = (event: AxiosProgressEvent) => {
@@ -199,7 +223,7 @@ export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<stri
         }
       }
 
-      message = axiosError.response?.data?.message || axiosError.message;
+      message = memberFacingError(axiosError);
 
       toast.error(message);
 
@@ -331,7 +355,7 @@ const handleRequest = async <T = unknown>(
 
     if (Axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<IResponse>;
-      message = axiosError.response?.data?.message || axiosError.message;
+      message = memberFacingError(axiosError);
 
       if (method !== "get") {
         toast.error(message);
