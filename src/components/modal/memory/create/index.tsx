@@ -7,6 +7,7 @@ import { EditorContent, useEditorState } from "@tiptap/react";
 import { useModal } from "@/hooks/use-modal";
 import { useStore } from "@/hooks/use-store";
 import { shouldCelebrateFirstStory } from "@/features/ceremony/first-story";
+import { recoveredTakeMessage, useRecoveredRecording } from "@/features/recording/use-recovered-recording";
 import { useLocation, useNavigate } from "react-router-dom";
 import useForm from "@/hooks/use-form";
 import useFileUpload from "@/hooks/use-file-upload";
@@ -154,26 +155,6 @@ function getDraftSignature({ title, body, tags, attachments }: Pick<MemoryDraft,
   return JSON.stringify({ title: title.trim(), body, tags, attachments });
 }
 
-const DRAFT_STATUS_DOT_CLASS = {
-  empty: "bg-text-neutral-weaker",
-  saving: "bg-fill-warning-strong",
-  saved: "bg-fill-success-strong",
-} as const;
-
-function DraftStatusDot({ status }: { status: keyof typeof DRAFT_STATUS_DOT_CLASS }) {
-  return (
-    <span
-      aria-hidden
-      data-slot="draft-status-dot"
-      data-status={status}
-      className={cn(
-        "size-1.5 shrink-0 rounded-full transition-colors duration-150 motion-reduce:transition-none",
-        DRAFT_STATUS_DOT_CLASS[status],
-      )}
-    />
-  );
-}
-
 // ─── CreateMemory ─────────────────────────────────────────────────────────────
 
 interface CreateMemoryProps {
@@ -286,6 +267,8 @@ function CreateMemoryBase({
   }, [user?.email, quickCaptureDraftNonce]);
 
   const publishingRef = useRef(false);
+  // Set while closing the editor saves the story, as the mobile app does on ×.
+  const savingOnCloseRef = useRef(false);
   const handoffRef = useRef(data?.onHandedOff);
   const settleHandoff = useCallback((outcome: "published" | "draft" = "draft") => {
     const handoff = handoffRef.current;
@@ -316,6 +299,21 @@ function CreateMemoryBase({
     } catch {
       /* The story is published; a leftover draft is the only cost. */
     }
+  };
+
+  // When saving on close fails (offline, say), the story stays on this device under Drafts
+  // so the editor can still close without losing it.
+  const keepOnDeviceAfterFailedClose = () => {
+    if (!savingOnCloseRef.current) return false;
+    try {
+      persistDraftRef.current();
+    } catch {
+      toast.error("Couldn’t save your story. It’s still here, so try again.");
+      return true;
+    }
+    toast.error("Couldn’t reach Memento. Your story is kept on this device under Drafts.");
+    close("create-memory", { force: true });
+    return true;
   };
 
   const { values, handleChange, handleSubmit, handleValue, setValues } = useForm({
@@ -372,6 +370,11 @@ function CreateMemoryBase({
             });
           }
           mutate((key) => typeof key === "string" && key.startsWith(endpoint.stories));
+          if (savingOnCloseRef.current) {
+            toast.success("Story saved");
+            close("create-memory", { force: true });
+            return;
+          }
           const firstStory = await shouldCelebrateFirstStory(user?._id);
           open("share-post", { id: result.data?._id || result.data?.id, firstStory });
           setValues(initial);
@@ -380,16 +383,19 @@ function CreateMemoryBase({
           setSelectedAccess([]);
           setShareAudience("private");
         } else {
+          if (keepOnDeviceAfterFailedClose()) return;
           toast.error(
             typeof result?.message === "string" ? result.message : "Could not save your story. Try again.",
           );
         }
       } catch (err) {
+        if (keepOnDeviceAfterFailedClose()) return;
         if (parseSubscriptionGateError(err)) {
           setShowUploadGate(true);
         }
       } finally {
         publishingRef.current = false;
+        savingOnCloseRef.current = false;
       }
     },
   });
@@ -436,8 +442,16 @@ function CreateMemoryBase({
   const queueFileUploadRef = useRef(queueFileUpload);
   queueFileUploadRef.current = queueFileUpload;
 
-  const latestCloseStateRef = useRef({ saved: false, recording: false, uploading: false, hasDraftContent: false });
+  const latestCloseStateRef = useRef({
+    saved: false,
+    recording: false,
+    uploading: false,
+    failedUploads: false,
+    hasDraftContent: false,
+    hasStoryContent: false,
+  });
   const persistDraftRef = useRef<() => void>(() => undefined);
+  const submitRef = useRef<() => unknown>(() => undefined);
 
   const {
     editor,
@@ -516,8 +530,11 @@ function CreateMemoryBase({
   useEffect(() => {
     if (!registerCloseGuard) return;
     return registerCloseGuard("create-memory", () => {
-      const { saved, recording, uploading, hasDraftContent } = latestCloseStateRef.current;
-      // Closing keeps the story as a draft. Only what a draft can't hold yet stops it.
+      const { saved, recording, uploading, failedUploads, hasDraftContent, hasStoryContent } =
+        latestCloseStateRef.current;
+      // As in the mobile app, closing saves the story to the account. Only what can't be
+      // saved yet stops it.
+      if (savingOnCloseRef.current || publishingRef.current) return false;
       if (recording) {
         toast.error("Finish or cancel your recording first.");
         return false;
@@ -525,6 +542,19 @@ function CreateMemoryBase({
       if (uploading) {
         toast.error("Wait for your uploads to finish, or remove unfinished files.");
         return false;
+      }
+      if (hasStoryContent) {
+        if (failedUploads) {
+          toast.error("Retry or remove the files that didn’t upload, then close.");
+          return false;
+        }
+        if (canUse("memory.create")) {
+          savingOnCloseRef.current = true;
+          void Promise.resolve(submitRef.current()).finally(() => {
+            savingOnCloseRef.current = false;
+          });
+          return false;
+        }
       }
       if (hasDraftContent && !saved) {
         try {
@@ -536,7 +566,7 @@ function CreateMemoryBase({
       }
       return true;
     });
-  }, [registerCloseGuard]);
+  }, [canUse, registerCloseGuard]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -668,6 +698,17 @@ function CreateMemoryBase({
     },
     [files, handleDeleteFile, cancelUpload, setFiles],
   );
+
+  // A recording cut off when this browser last closed mid-take is offered back here.
+  const storyRecordingKey = user?._id ? `story:${user._id}` : undefined;
+  const keptRecording = useRecoveredRecording(storyRecordingKey);
+  const openAudioRecorder = () => {
+    if (keptRecording.recovered) {
+      toast.error("Add or discard your earlier recording first.");
+      return;
+    }
+    setShowAudioRecorder(true);
+  };
 
   const handleAddAudioFile = (file: File, duration?: number) => {
     const reader = new FileReader();
@@ -832,6 +873,7 @@ function CreateMemoryBase({
     setSavedDraftSignature(getDraftSignature(nextDraft));
   }, [drafts, editor, files, tags, values.title]);
   persistDraftRef.current = persistDraft;
+  submitRef.current = handleSubmit;
 
   const handleSlashCommandSelect = (command: (typeof SLASH_COMMANDS)[0]) => {
     selectSlashCommand(command);
@@ -852,16 +894,16 @@ function CreateMemoryBase({
     !isUploading &&
     savedDraftSignature === currentDraftSignature &&
     drafts.some((draft) => getDraftSignature(draft) === savedDraftSignature);
-  const hasAutosavableContent = values.title.trim().length > 0 || bodyPlainText.trim().length > 0;
-  const draftStatus = !hasAutosavableContent ? "empty" : isCurrentDraftSaved ? "saved" : "saving";
-  const draftStatusAnnouncement = (
-    <span className="sr-only" role="status">
-      {isCurrentDraftSaved ? "Draft saved" : "Not saved"}
-    </span>
-  );
+  // Stories save to the account on close, so Drafts only holds what that couldn't reach:
+  // a story kept on this device when saving failed, or one left open when the tab closed.
+  // The story being edited keeps a local copy for that, but isn't listed.
+  const listedDrafts = drafts.filter((draft) => draft.id !== activeDraftIdRef.current);
+  const showDrafts = quickCaptureKeys.length > 0 || listedDrafts.length > 0;
   latestCloseStateRef.current = {
     recording: showAudioRecorder,
     uploading: files.some((file) => !file.uploadedFile?._id && !file.uploadFailed),
+    failedUploads: files.some((file) => file.uploadFailed),
+    hasStoryContent: bodyPlainText.trim().length > 0 || files.length > 0,
     hasDraftContent:
       files.some((file) => Boolean(file.uploadedFile)) ||
       values.title.trim().length > 0 ||
@@ -1041,7 +1083,7 @@ function CreateMemoryBase({
     >
       <DropdownMenuLabel className="drafts-menu-header flex items-center justify-between">
         <span>Drafts</span>
-        {quickCaptureKeys.length > 0 || drafts.length > 0 ? (
+        {quickCaptureKeys.length > 0 || listedDrafts.length > 0 ? (
           <Button type="button" onClick={handleClearAllDrafts} variant="ghost" className="drafts-menu-clear">
             Clear all
             <img src={draftClearIcon} alt="" aria-hidden="true" width={16} height={16} />
@@ -1055,7 +1097,7 @@ function CreateMemoryBase({
         className="drafts-menu-list"
         role="region"
         aria-label="Saved drafts"
-        tabIndex={quickCaptureKeys.length + drafts.length > 4 ? 0 : -1}
+        tabIndex={quickCaptureKeys.length + listedDrafts.length > 4 ? 0 : -1}
         onKeyDown={(event) => {
           if (event.target === event.currentTarget && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"].includes(event.key)) {
             event.stopPropagation();
@@ -1073,14 +1115,14 @@ function CreateMemoryBase({
           () => handleDeleteQuickCaptureDraft(key),
         );
       })}
-      {drafts.map((draft) => renderDraftRow(
+      {listedDrafts.map((draft) => renderDraftRow(
         draft.id,
         draft.title || "Untitled draft",
         new Date(draft.updatedAt).toLocaleString(undefined, { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }),
         () => handleLoadDraft(draft),
         () => handleDeleteDraft(draft.id),
       ))}
-      {quickCaptureKeys.length === 0 && drafts.length === 0 ? (
+      {quickCaptureKeys.length === 0 && listedDrafts.length === 0 ? (
         <Empty className="drafts-menu-empty p-6">
           <EmptyHeader>
             <EmptyTitle>Draft is empty</EmptyTitle>
@@ -1165,7 +1207,33 @@ function CreateMemoryBase({
     <AudioAttachmentRecorder
       onFinish={handleAddAudioFile}
       onClose={() => setShowAudioRecorder(false)}
+      recoveryKey={storyRecordingKey}
     />
+  ) : keptRecording.recovered ? (
+    <div
+      role="status"
+      className="flex flex-col gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 sm:flex-row sm:items-center"
+    >
+      <p className="min-w-0 flex-1 font-inter text-sm text-text-neutral-strong">
+        <span className="block font-semibold">Not saved yet</span>
+        {recoveredTakeMessage(keptRecording.recovered)}
+      </p>
+      <div className="flex shrink-0 gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={keptRecording.discard}>
+          Discard
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => {
+            const take = keptRecording.take();
+            if (take) handleAddAudioFile(take.file, take.seconds);
+          }}
+        >
+          Add
+        </Button>
+      </div>
+    </div>
   ) : null;
 
   const composerSection = (
@@ -1233,6 +1301,7 @@ function CreateMemoryBase({
           <Separator orientation="vertical" className="mx-1 h-5 bg-stroke-neutral-weak" />
 
           <div className="ml-auto">
+            {showDrafts ? (
             <DropdownMenu
               modal={false}
               onOpenChange={(open) => {
@@ -1246,13 +1315,12 @@ function CreateMemoryBase({
                   size="sm"
                   className="gap-1.5 font-inter text-sm text-text-neutral-weak hover:text-text-neutral-strong"
                 >
-                  <DraftStatusDot status={draftStatus} />
                   Drafts
                 </Button>
               </DropdownMenuTrigger>
               {draftsDropdownContent}
             </DropdownMenu>
-            {draftStatusAnnouncement}
+            ) : null}
           </div>
         </div>
       <div className="flex min-h-[280px] flex-1 flex-col overflow-hidden">
@@ -1400,7 +1468,7 @@ function CreateMemoryBase({
                 variant="ghost"
                 size="icon-lg"
                 disabled={showAudioRecorder}
-                onClick={() => setShowAudioRecorder(true)}
+                onClick={openAudioRecorder}
                 className="rounded-xl text-icon-neutral-strong hover:bg-fill-neutral-weaker"
                 title="Record audio"
                 aria-label="Record audio"
@@ -1633,13 +1701,14 @@ function CreateMemoryBase({
             <button
               type="button"
               onClick={handleClose}
-              aria-label="Cancel editing"
+              aria-label="Close and save"
               className="flex h-[34px] items-center gap-1.5 rounded-full story-composer-tint px-3 font-geist text-sm font-medium text-text-neutral-weak"
             >
               <ArrowLeft aria-hidden className="size-4" />
-              Cancel
+              Close
             </button>
             <div className="flex items-center gap-2">
+              {showDrafts ? (
               <DropdownMenu
                 modal={false}
                 onOpenChange={(open) => {
@@ -1651,13 +1720,12 @@ function CreateMemoryBase({
                     type="button"
                     className="flex h-[34px] items-center gap-1.5 rounded-full story-composer-tint px-3 font-geist text-sm font-medium text-text-neutral-weak"
                   >
-                    <DraftStatusDot status={draftStatus} />
                     Drafts
                   </button>
                 </DropdownMenuTrigger>
                 {draftsDropdownContent}
               </DropdownMenu>
-              {draftStatusAnnouncement}
+              ) : null}
               <Button
                 type="button"
                 disabled={!canContinue}
@@ -1730,7 +1798,7 @@ function CreateMemoryBase({
               size="icon"
               aria-label="Record audio"
               disabled={showAudioRecorder}
-                onClick={() => setShowAudioRecorder(true)}
+                onClick={openAudioRecorder}
               className="size-9 shrink-0 rounded-[10px] story-composer-tint text-icon-neutral-strong"
             >
               <Mic className="size-5" />
@@ -2071,6 +2139,7 @@ function CreateMemoryBase({
                   <span>{formattedToday}</span>
                 </div>
                 <div className="flex min-w-0 items-center justify-end gap-2 xl:gap-3">
+                  {showDrafts ? (
                   <DropdownMenu
                     modal={false}
                     onOpenChange={(open) => {
@@ -2079,13 +2148,12 @@ function CreateMemoryBase({
                   >
                     <DropdownMenuTrigger asChild>
                       <Button type="button" variant="ghost" size="sm" className="gap-1.5">
-                        <DraftStatusDot status={draftStatus} />
                         Drafts
                       </Button>
                     </DropdownMenuTrigger>
                     {draftsDropdownContent}
                   </DropdownMenu>
-                  {draftStatusAnnouncement}
+                  ) : null}
                   <Button
                     type="button"
                     size="lg"
@@ -2264,7 +2332,7 @@ function CreateMemoryBase({
                           variant="ghost"
                           size="icon"
                           disabled={showAudioRecorder}
-                onClick={() => setShowAudioRecorder(true)}
+                onClick={openAudioRecorder}
                           className="size-9 rounded-[10px] text-icon-neutral-strong hover:bg-fill-neutral-weak"
                           aria-label="Record audio"
                           title="Record audio"
