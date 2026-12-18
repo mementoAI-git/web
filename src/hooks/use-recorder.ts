@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { isEmpty } from "@/utility";
+import { recordingBlockedMessage, trackRecording } from "@/features/microphone/microphone-owner";
 
 export default function useRecorder(stream: MediaStream | null, mimeType = "video/mp4") {
   const [timer, setTimer] = useState(0);
@@ -11,6 +13,13 @@ export default function useRecorder(stream: MediaStream | null, mimeType = "vide
 
   const start = () => {
     if (!recorderRef.current) return;
+    // A call (or another recording) has the microphone: say so and let it go.
+    const blocked = recordingBlockedMessage();
+    if (blocked) {
+      toast.error(blocked);
+      stop();
+      return;
+    }
     recorderRef.current.start(1000);
     chunksRef.current = [];
   };
@@ -61,6 +70,7 @@ export default function useRecorder(stream: MediaStream | null, mimeType = "vide
   const setupRecorder = useCallback(() => {
     if (!stream) return;
     recorderRef.current = new MediaRecorder(stream, { mimeType });
+    trackRecording(recorderRef.current);
 
     recorderRef.current.onstart = () => {
       timerRef.current = setInterval(() => {

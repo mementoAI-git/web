@@ -24,6 +24,7 @@ import { useTheme } from "@/contexts/theme";
 import { useModal } from "@/hooks/use-modal";
 import useFileUpload from "@/hooks/use-file-upload";
 import { useVoiceCapture } from "@/hooks/use-voice-capture";
+import { recoveredTakeMessage } from "@/features/recording/use-recovered-recording";
 import { useFeatureFlags } from "@/contexts/feature-flags";
 import { QuickCaptureMediaStack } from "@/components/modal/memory/quick-capture/media-stack";
 import type { IFile, IOnUploadPayload } from "@/utility/interface";
@@ -207,6 +208,7 @@ export function OverviewCaptureCard({
       }
       void saveRecording(file, duration);
     },
+    recoveryKey: userId ? `overview:${userId}` : undefined,
   });
   /** Saves a finished recording as a private story the AI names from its transcript, like mobile. */
   async function saveRecording(file: File, duration: number) {
@@ -423,6 +425,26 @@ export function OverviewCaptureCard({
             />
           </div>
         )}
+        {recording.recovered && !showRecording ? (
+          <div
+            role="status"
+            data-capture-actions
+            className="mb-4 flex flex-col gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 sm:flex-row sm:items-center"
+          >
+            <p className="min-w-0 flex-1 font-inter text-sm text-text-neutral-strong">
+              <span className="block font-semibold">Not saved yet</span>
+              {recoveredTakeMessage(recording.recovered)}
+            </p>
+            <div className="flex shrink-0 gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={recording.discardRecovered}>
+                Discard
+              </Button>
+              <Button type="button" size="sm" onClick={recording.saveRecovered}>
+                Save
+              </Button>
+            </div>
+          </div>
+        ) : null}
         {showRecording ? (
           <FloatingVoiceRecorder
             phase={recording.phase}

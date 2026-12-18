@@ -330,10 +330,13 @@ export function AudioAttachmentRecorder({
   onFinish,
   onClose,
   className,
+  recoveryKey,
 }: {
   onFinish: (file: File, durationSeconds: number) => void;
   onClose: () => void;
   className?: string;
+  /** Keeps the take in this browser until it's handed back (see useVoiceCapture). */
+  recoveryKey?: string;
 }) {
   const recording = useVoiceCapture({
     mode: "audio",
@@ -341,6 +344,7 @@ export function AudioAttachmentRecorder({
       onFinish(file, durationSeconds);
       onClose();
     },
+    recoveryKey,
   });
   return (
     <RecorderPanel

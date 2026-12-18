@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { recordingBlockedMessage, trackRecording } from "@/features/microphone/microphone-owner";
 import { transcribeAudio } from "@/api/fetcher";
 import { createLiveDictation } from "@/lib/live-dictation";
 import { RECORDING_FORMATS } from "@/features/media/recording-formats";
+import { recordingJournal } from "@/features/recording/recording-journal";
+import { useRecoveredRecording } from "@/features/recording/use-recovered-recording";
 
 export type VoiceCapturePhase =
   | "idle"
@@ -13,9 +16,19 @@ export type VoiceCapturePhase =
 
 export type VoiceCaptureOptions =
   /** Speech becomes text; the audio itself is discarded. */
-  | { mode: "text"; onTranscript: (text: string) => void }
+  | { mode: "text"; onTranscript: (text: string) => void; recoveryKey?: undefined }
   /** The audio is kept and handed back as a file. */
-  | { mode: "audio"; onAudio: (file: File, durationSeconds: number) => void };
+  | {
+      mode: "audio";
+      onAudio: (file: File, durationSeconds: number) => void;
+      /**
+       * Keeps the take in this browser while recording, so one cut off by the tab
+       * closing is offered back (as `recovered`) the next time this recorder mounts.
+       * Include the account, e.g. `overview:<userId>`.
+       */
+      recoveryKey?: string;
+    };
+
 
 /**
  * Maps loudness to a bar height the way the mobile recorder does. Speech is quiet in
@@ -64,6 +77,17 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
   const elapsed = useRef(0);
   const latest = useRef(options);
   latest.current = options;
+  const recoveryKey = options.mode === "audio" ? options.recoveryKey : undefined;
+  // A take cut off last time (the tab closed, or the page was left mid-recording).
+  const kept = useRecoveredRecording(recoveryKey);
+  const recovered = kept.recovered;
+  function saveRecovered() {
+    const current = latest.current;
+    if (current.mode !== "audio") return;
+    const take = kept.take();
+    if (take) current.onAudio(take.file, take.seconds);
+  }
+  const discardRecovered = kept.discard;
 
   function release() {
     clearInterval(timer.current);
@@ -93,6 +117,7 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
     setPhase("idle");
     setError("");
     setCanRetry(false);
+    if (recoveryKey) void recordingJournal.finish(recoveryKey);
   }
 
   async function transcribe(attempt: number) {
@@ -151,6 +176,17 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
   async function start() {
     if (recorder.current || phase === "starting" || phase === "transcribing" || phase === "saving")
       return;
+    // Starting again would replace the take that was kept last time.
+    if (recovered) {
+      setError("Save or discard your earlier recording first.");
+      return;
+    }
+    // A call (or another recording) has the microphone, as in the mobile app.
+    const blocked = recordingBlockedMessage();
+    if (blocked) {
+      setError(blocked);
+      return;
+    }
     const attempt = ++generation.current;
     setPhase("starting");
     setError("");
@@ -201,9 +237,13 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
           audioBitsPerSecond: RECORDING_BITRATE,
         });
         recorder.current = rec;
+        trackRecording(rec);
         const chunks: Blob[] = [];
         rec.ondataavailable = (event) => {
-          if (event.data.size) chunks.push(event.data);
+          if (!event.data.size) return;
+          chunks.push(event.data);
+          const key = latest.current.recoveryKey;
+          if (key) void recordingJournal.add(key, event.data, elapsed.current);
         };
         rec.onstop = async () => {
           const recognition = speech.current;
@@ -234,6 +274,8 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
           const current = latest.current;
           if (current.mode === "audio") {
             setPhase("idle");
+            // Handed over now; the caller keeps it if saving fails.
+            if (current.recoveryKey) void recordingJournal.finish(current.recoveryKey);
             current.onAudio(
               new File([blob], `recording-${Date.now()}.${audioExtension(blob.type)}`, {
                 type: blob.type.split(";")[0].trim(),
@@ -272,6 +314,8 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
           setError("Recording stopped unexpectedly. Please try again.");
         };
         rec.start(1000);
+        const key = latest.current.recoveryKey;
+        if (key) void recordingJournal.start(key, rec.mimeType || format || "audio/webm");
       };
       launch(
         RECORDING_FORMATS.filter(
@@ -382,5 +426,9 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
     cancel,
     togglePause,
     retry: () => transcribe(generation.current),
+    /** A take kept from last time, waiting for Save or Discard. */
+    recovered,
+    saveRecovered,
+    discardRecovered,
   };
 }
