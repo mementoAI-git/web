@@ -61,6 +61,9 @@ import {
   BlockedPeopleDialog,
   ConnectionSettingsDialog,
 } from "../people/connection-settings";
+import { configuredDigitalMindName, useDigitalMind } from "@/features/chat/digital-mind";
+import { DigitalMindAvatar } from "@/features/chat/digital-mind-avatar";
+import { DigitalMindDialog } from "@/features/chat/digital-mind-dialog";
 import "../people/people-motion.css";
 
 export function ConnectionSummary({ person }: { person: Person }) {
@@ -118,7 +121,10 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [renameValue, setRenameValue] = useState("");
   const [saving, setSaving] = useState(false);
+  const [customizeOpen, setCustomizeOpen] = useState(false);
   const conversationId = user?.primary_conversation_id;
+  const mind = useDigitalMind(user?._id);
+  const ownerName = [user?.first_name, user?.last_name].filter(Boolean).join(" ") || undefined;
 
   const handleRename = async () => {
     const trimmed = renameValue.trim();
@@ -176,9 +182,7 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
   const selectedPerson = data?.connections.find(
     (person) => person.user_id === selected,
   );
-  const personalName =
-    [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
-    "My Memento";
+  const personalName = mind.name;
   const selectedName = selected
     ? selectedPerson?.name || "Loading Memento…"
     : personalName;
@@ -197,10 +201,10 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
             <button
               type="button"
               data-connection-details={selected || undefined}
-              aria-label={selected ? `About ${selectedName}` : "My Memento"}
+              aria-label={selected ? `About ${selectedName}` : "Customize your Memento"}
               onClick={() => {
                 if (!selected) {
-                  setOpen(true);
+                  setCustomizeOpen(true);
                   return;
                 }
                 const next = new URLSearchParams(location.search);
@@ -212,17 +216,23 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
               }}
               className="flex h-full min-w-0 items-center gap-2 rounded-l-full pl-1 pr-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
             >
-              <UserAvatar
-                alt=""
-                size="md"
-                userId={selected || user?._id}
-                name={selectedName}
-                src={
-                  selected
-                    ? selectedPerson?.avatar_url
-                    : getProfileAvatarUrl(user)
-                }
-              />
+              {selected ? (
+                <UserAvatar
+                  alt=""
+                  size="md"
+                  userId={selected}
+                  name={selectedName}
+                  src={selectedPerson?.avatar_url}
+                />
+              ) : (
+                <DigitalMindAvatar
+                  profile={mind}
+                  size={32}
+                  userId={user?._id}
+                  userName={ownerName}
+                  userImage={getProfileAvatarUrl(user)}
+                />
+              )}
               <span className="min-w-0 max-[359px]:sr-only">
                 <span className="block truncate text-sm font-medium leading-4">
                   {selectedName}
@@ -232,8 +242,10 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                     <ConnectionSummary person={selectedPerson} />
                   ) : selected ? (
                     "Connection"
+                  ) : configuredDigitalMindName(mind) ? (
+                    "Your Memento"
                   ) : (
-                    "My Memento"
+                    "Customize"
                   )}
                 </span>
               </span>
@@ -288,17 +300,16 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                 onClick={() => select()}
                 aria-current={!selected ? "true" : undefined}
               >
-                <UserAvatar
-                  alt=""
-                  size="lg"
-                  className="data-[size=lg]:size-12"
+                <DigitalMindAvatar
+                  profile={mind}
+                  size={48}
                   userId={user?._id}
-                  name="My Memento"
-                  src={getProfileAvatarUrl(user)}
+                  userName={ownerName}
+                  userImage={getProfileAvatarUrl(user)}
                 />
                 <span className="min-w-0 flex-1 pr-8">
                   <span className="block truncate text-base font-medium leading-6">
-                    My Memento
+                    {mind.name}
                   </span>
                   <span className="block text-sm leading-5 text-text-neutral-weaker">
                     Your personal conversation
@@ -311,12 +322,20 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                     variant="ghost"
                     size="icon"
                     className={menuTrigger}
-                    aria-label="My Memento options"
+                    aria-label={`${mind.name} options`}
                   >
                     <ChatDesignIcon name="more" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="people-menu z-[130]">
+                  <DropdownMenuItem
+                    onSelect={() => {
+                      setOpen(false);
+                      setCustomizeOpen(true);
+                    }}
+                  >
+                    Customize
+                  </DropdownMenuItem>
                   <DropdownMenuItem
                     onSelect={() => {
                       setOpen(false);
@@ -567,6 +586,7 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
           }}
         />
       )}
+      {customizeOpen && <DigitalMindDialog onClose={() => setCustomizeOpen(false)} />}
       {renameOpen && (
         <FormDialog
           title="Rename conversation"

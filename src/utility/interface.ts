@@ -114,6 +114,10 @@ export interface IUser {
   bg_music?: string;
   chat_voice?: string | null;
   chat_voice_provider?: "gemini" | "elevenlabs" | null;
+  /** Your Memento's name and look, shared with the app; null until customised. */
+  digital_mind?: { name: string; style: string; colour: string } | null;
+  /** When the member agreed to chat and voice reaching the AI service. */
+  ai_consent?: { version: number; accepted_at: string } | null;
   fullname?: string | null;
   newsletter_subscriber: boolean;
   created_at: string;
@@ -329,4 +333,6 @@ export interface IMessage {
   is_voice?: boolean;
   /** The voice call this message came from. */
   voice_session_id?: string;
+  /** Emoji reactions: the member's own, and your Memento's on the member's messages. */
+  reactions?: { member?: string; memento?: string };
 }

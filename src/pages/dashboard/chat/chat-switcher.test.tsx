@@ -53,12 +53,34 @@ describe("Memento switcher", () => {
       ),
     );
   });
+  it("customizes your Memento's name from the chat header, as in the app", async () => {
+    const user = userEvent.setup();
+    localStorage.removeItem("memento.digital-mind");
+    let sent: unknown = null;
+    server.use(
+      http.put("http://localhost:3000/api/users/digital-mind", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ success: true, data: { digital_mind: sent } });
+      }),
+    );
+    renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
+    await user.click(screen.getByRole("button", { name: "Customize your Memento" }));
+    const dialog = screen.getByRole("dialog", { name: "Customize your Memento" });
+    await user.type(within(dialog).getByLabelText("Name"), "Sage");
+    await user.click(within(dialog).getByRole("radio", { name: "Diamond" }));
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(screen.getByRole("button", { name: "Customize your Memento" })).toHaveTextContent("Sage");
+    expect(sent).toEqual({ name: "Sage", style: "diamond", colour: "orange" });
+    const saved = JSON.parse(localStorage.getItem("memento.digital-mind") ?? "{}");
+    expect(Object.values(saved)).toEqual([{ name: "Sage", style: "diamond", colour: "orange" }]);
+    localStorage.removeItem("memento.digital-mind");
+  });
   it("switches contexts in Chat and restores the personal conversation route", async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
     expect(
-      screen.getByRole("button", { name: "My Memento" }),
-    ).toHaveTextContent("Test User");
+      screen.getByRole("button", { name: "Customize your Memento" }),
+    ).toHaveTextContent("My Memento");
     await user.click(screen.getByRole("button", { name: "Change Memento" }));
     expect(screen.getByRole("dialog")).toHaveAccessibleName("Chat spaces");
     expect(

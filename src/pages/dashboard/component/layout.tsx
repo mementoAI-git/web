@@ -1,4 +1,6 @@
 import { VoiceSessionProvider } from "@/contexts/voice-session";
+import { AiConsentDialogHost } from "@/features/chat/ai-consent-dialog";
+import { DigitalMindAccountSync } from "@/features/chat/digital-mind-dialog";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/utility";
 import { Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";
@@ -89,6 +91,8 @@ export default function DashboardLayout() {
         <VoiceSessionProvider>
         <div data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className="bg-background w-full h-full flex flex-col md:flex-row overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           <Modal />
+          <AiConsentDialogHost />
+          <DigitalMindAccountSync />
           <div
             data-open={sidebarOpen}
             className="navigation-sidebar-scrim fixed inset-0 bg-overlay-backdrop z-40 md:hidden"

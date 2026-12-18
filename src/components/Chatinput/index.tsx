@@ -1,6 +1,8 @@
 import { DictationRecorder } from "@/components/recorder/voice-recorder";
 import { ChatDesignIcon } from "@/components/chat-design-icon";
 import { useVoiceSession } from "@/contexts/voice-session";
+import { useStore } from "@/hooks/use-store";
+import { ensureAiConsent, hasAiConsentNow } from "@/features/chat/ai-consent";
 import { buildPromptWithReplyQuote } from "@/utility/chat-reply-prompt";
 import { TimesIcon } from "@/components/icons";
 import { cn, toBase64 } from "@/utility";
@@ -87,6 +89,7 @@ function ChatinputImpl({
 }: ChatinputImplProps) {
   const location = useLocation();
   const voice = useVoiceSession();
+  const { user } = useStore();
   const [voiceSending, setVoiceSending] = useState(false);
   const navigate = useNavigate();
   const voiceRouteMatch = location.pathname.match(/^\/chat\/([^/]+)\/voice\/?$/);
@@ -304,7 +307,11 @@ function ChatinputImpl({
       } finally {
         setVoiceSending(false);
       }
-    } else onSend?.(payload);
+    } else {
+      // First message: ask for AI consent first. Not now keeps the draft unsent.
+      if (!hasAiConsentNow(user?._id) && !(await ensureAiConsent(user?._id))) return;
+      onSend?.(payload);
+    }
     if (draftStorageKey) {
       try {
         localStorage.removeItem(draftStorageKey);

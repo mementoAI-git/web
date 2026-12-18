@@ -105,6 +105,12 @@ export default {
   startConversation: "/ai/conversation/new",
   renameConversation: "/ai/conversation/:id/rename",
   deleteConversation: "/ai/conversation/:id",
+  userDigitalMind: "/users/digital-mind",
+  userAiConsent: "/users/ai-consent",
+  messageReaction: "/ai/prompt/messages/:id/reaction",
+  archiveExport: "/exports/archive",
+  archiveExportById: "/exports/archive/:id",
+  archiveExportDownload: "/exports/archive/:id/download",
   ephemeralToken: "/ai/ephemeral-token",
   /** POST /ai/voice/tools/:name runs a server-side voice tool. */
   voiceTools: "/ai/voice/tools",

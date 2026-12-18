@@ -13,6 +13,7 @@ import {
 } from "@/features/pricing/subscription-errors";
 import endpoint from "./endpoint";
 import { getMementoClientHeaders } from "./client-metadata";
+import { currentDigitalMindHeaders } from "@/features/chat/digital-mind";
 import {
   extractSession,
   normalizeApiError,
@@ -76,6 +77,10 @@ axios.interceptors.request.use((config) => {
   if (auth?.access_token) {
     const { access_token } = auth;
     config.headers.Authorization = `Bearer ${access_token}`;
+  }
+  // Chat and voice requests carry your Memento's chosen name, as in the app.
+  if ((config.url ?? "").startsWith("/ai/")) {
+    for (const [name, value] of Object.entries(currentDigitalMindHeaders())) config.headers.set(name, value);
   }
 
   return config;
@@ -249,6 +254,7 @@ export const streamlineFetcher = async (url: string, { arg }: { arg: Record<stri
       "Content-Type": "application/json",
       ...getMementoClientHeaders(),
       ...CHAT_FEATURES_HEADER,
+      ...currentDigitalMindHeaders(),
       Authorization: `Bearer ${auth?.access_token}`,
     },
     signal,

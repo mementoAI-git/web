@@ -38,6 +38,9 @@
 }
 
 :root {
+  /* Your Memento's avatar colours without a matching V3 token (same as the app). */
+  --digital-mind-yellow: #f5c800;
+  --digital-mind-pink: #d91daa;
   --color-primary: var(--v3-brand-strong);
   --color-secondary: rgba(0, 6, 38, 0.9);
   --color-surface: #f5f6fa;
