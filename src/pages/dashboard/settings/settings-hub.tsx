@@ -1,11 +1,10 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { ChevronRight, CreditCard, LockKeyhole, LogOut, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 import { useFeatureFlags } from "@/contexts/feature-flags";
 import { PlanSummaryCard } from "@/features/insights/plan-summary-card";
 import { OnboardingReminderCard } from "@/features/onboarding-groot/components/OnboardingReminderCard";
-import { useLogout } from "@/hooks/use-logout";
+import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { PageHeading } from "@/pages/dashboard/component/page-heading";
 import { SettingsProfileHeader } from "./settings-profile-header";
 
@@ -22,15 +21,8 @@ const rowClass = "settings-card settings-row h-[60px] w-full px-5 text-left text
 export function SettingsHub() {
   const navigate = useNavigate();
   const { canUse } = useFeatureFlags();
-  const { logout, loading } = useLogout();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
   const canUseBilling = canUse("settings.billing_tab", true);
-  const signOut = async () => {
-    try {
-      await logout();
-    } catch {
-      toast.error("Couldn’t log you out. Please try again.");
-    }
-  };
 
   return (
     <div className="flex flex-col gap-10">
@@ -64,15 +56,15 @@ export function SettingsHub() {
           <button
             type="button"
             className={rowClass}
-            disabled={loading}
-            onClick={() => void signOut()}
+            onClick={() => setConfirmingLogout(true)}
           >
             <span className="flex min-w-0 items-center gap-4">
               <LogOut className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-              {loading ? "Logging out…" : "Logout"}
+              Logout
             </span>
           </button>
         </div>
+        <LogoutConfirmDialog open={confirmingLogout} onOpenChange={setConfirmingLogout} />
       </div>
     </div>
   );

@@ -586,6 +586,7 @@ test.describe("password and sessions", () => {
       await page.getByRole("button", { name: /Ada/ }).last().click();
       await page.getByRole("menuitem", { name: "Log out" }).click();
     }
+    await page.getByRole("alertdialog", { name: "Log out of this device?" }).getByRole("button", { name: "Log out" }).click();
     await expect(page).toHaveURL(/\/login/);
     expect(await page.evaluate(() => localStorage.getItem("memento:auth"))).toBeNull();
     expect((await api(request, "get", "/users/profile", { token })).status).toBe(401);
@@ -594,15 +595,17 @@ test.describe("password and sessions", () => {
     watch.assertClean();
   });
 
-  test("log out of all devices from settings ends every session", async ({ page, request }) => {
+  test("log out of all devices from settings ends the other sessions and keeps this one", async ({ page, request }) => {
     const watch = watchForBreakage(page);
     const { account } = await readyMember(page, request, "logout-all");
     const otherDevice = await apiLogin(request, account);
     await page.goto("/settings/privacy");
     await page.getByRole("button", { name: "Log out", exact: true }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Log out of all devices" }).click();
-    await expect(page).toHaveURL(/\/login/);
+    await page.getByRole("dialog", { name: "Log out of all other devices?" }).getByRole("button", { name: "Log out", exact: true }).click();
+    await toast(page, /other devices/i);
     expect((await api(request, "get", "/users/profile", { token: otherDevice })).status).toBe(401);
+    const token = await page.evaluate(() => JSON.parse(localStorage.getItem("memento:auth")!).access_token as string);
+    expect((await api(request, "get", "/users/profile", { token })).status).toBe(200);
     watch.assertClean();
   });
 });
@@ -616,15 +619,16 @@ test("profile name edit persists after reload", async ({ page, request }) => {
   const { token } = await readyMember(page, request, "profile");
   await page.goto("/settings/general");
   const form = page.getByRole("form", { name: "Your name and birthday" });
-  const name = form.getByLabel("Name", { exact: true });
-  await expect(name).toHaveValue("Ada Lovelace");
-  await name.fill("Grace Brewster Hopper");
+  await expect(form.getByLabel("First name")).toHaveValue("Ada");
+  await expect(form.getByLabel("Last name")).toHaveValue("Lovelace");
+  await form.getByLabel("First name").fill("Grace");
+  await form.getByLabel("Last name").fill("Brewster Hopper");
   await form.getByRole("button", { name: "Save changes" }).click();
   await toast(page, /updated|success/i);
   await page.reload();
-  await expect(page.getByRole("form", { name: "Your name and birthday" }).getByLabel("Name", { exact: true })).toHaveValue(
-    "Grace Brewster Hopper",
-  );
+  const saved = page.getByRole("form", { name: "Your name and birthday" });
+  await expect(saved.getByLabel("First name")).toHaveValue("Grace");
+  await expect(saved.getByLabel("Last name")).toHaveValue("Brewster Hopper");
   const profile = await api(request, "get", "/users/profile", { token });
   expect(profile.body.data).toMatchObject({ first_name: "Grace", last_name: "Brewster Hopper" });
   watch.assertClean();

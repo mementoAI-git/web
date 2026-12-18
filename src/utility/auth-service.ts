@@ -141,18 +141,15 @@ class AuthService {
   }
 
   /** Revoke other sessions before the current one; preserve local access if either fails. */
-  async logoutAllDevices(): Promise<void> {
+  /** Signs out every other device; this one stays signed in, as in the mobile app. */
+  async logoutOtherDevices(): Promise<void> {
     const auth = this.getAuthData();
     if (!auth) throw new Error("Your session is unavailable. Please sign in again.");
-    const config = {
+    const response = await Axios.delete(`${baseURL}/auth/logout/other`, {
       headers: { Authorization: `Bearer ${auth.access_token}`, ...getMementoClientHeaders() },
       data: { refresh_token: auth.refresh_token },
-    };
-    for (const path of ["/auth/logout/other", endpoint.logout]) {
-      const response = await Axios.delete(`${baseURL}${path}`, config);
-      if (response.data?.success === false) throw new Error(response.data.message || "Couldn’t log out of all devices.");
-    }
-    this.clearAuth();
+    });
+    if (response.data?.success === false) throw new Error(response.data.message || "Couldn’t log out of your other devices.");
   }
 
   async logout(): Promise<void> {

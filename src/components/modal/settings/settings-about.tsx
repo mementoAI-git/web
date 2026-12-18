@@ -116,12 +116,16 @@ export function SettingsAbout() {
                 id={`${id}-bio`}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                maxLength={500}
+                maxLength={600}
                 disabled={saving}
                 autoFocus
                 className="max-h-60 min-h-[188px] overflow-y-auto"
                 placeholder="Write a little about yourself…"
+                aria-describedby={`${id}-bio-count`}
               />
+              <p id={`${id}-bio-count`} className="text-right text-xs tabular-nums text-text-neutral-weak">
+                {draft.length}/600
+              </p>
             </FormDialogField>
             <FormDialogFooter
               submitLabel="Save changes"

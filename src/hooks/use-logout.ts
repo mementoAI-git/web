@@ -12,13 +12,12 @@ export const useLogout = () => {
   const { unsetAuth } = useStore();
 
   const pending = useRef(false);
-  const logout = useCallback(async (options: { allDevices?: boolean; localOnly?: boolean } = {}) => {
+  const logout = useCallback(async (options: { localOnly?: boolean } = {}) => {
     if (pending.current) return;
     pending.current = true;
     try {
       setLoading(true);
-      if (options.allDevices) await authService.logoutAllDevices();
-      else if (options.localOnly) authService.clearAuth();
+      if (options.localOnly) authService.clearAuth();
       else await unsetAuth?.();
       await clearCache().catch(() => undefined);
       navigate("/login", { replace: true });

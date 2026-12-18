@@ -30,12 +30,14 @@ describe("General", () => {
   it("shows About me above the editable profile fields", () => {
     renderGeneral();
     expect(screen.getByRole("heading", { name: "About me" })).toBeInTheDocument();
-    expect(screen.getByLabelText("Name")).toHaveValue("Test User");
+    expect(screen.getByLabelText("First name")).toHaveValue("Test");
+    expect(screen.getByLabelText("Last name")).toHaveValue("User");
     expect(screen.getByLabelText(/Display name/)).toHaveValue("Tester");
     expect(screen.getByLabelText("Birthday")).toHaveValue("1990-01-01");
     expect(screen.getByLabelText("Email address")).toHaveAttribute("readonly");
     expect(screen.getByLabelText("Phone number")).toHaveValue("+1234567890");
-    expect(screen.getByLabelText("Location")).toHaveValue("");
+    expect(screen.getByLabelText("Country")).toHaveValue("US");
+    expect(screen.getByLabelText("City/Location")).toHaveValue("");
   });
 
   it("saves each profile card on its own", async () => {
@@ -43,14 +45,14 @@ describe("General", () => {
     const identity = within(screen.getByRole("form", { name: "Your name and birthday" }));
     const contact = within(screen.getByRole("form", { name: "Your contact details" }));
     expect(identity.getByRole("button", { name: "Save changes" })).toBeDisabled();
-    await userEvent.type(identity.getByLabelText("Name"), " Jr");
+    await userEvent.type(identity.getByLabelText("Last name"), " Jr");
     expect(identity.getByRole("button", { name: "Save changes" })).toBeEnabled();
     expect(contact.getByRole("button", { name: "Save changes" })).toBeDisabled();
   });
 
   it("offers Add on empty fields and moves focus to the field", async () => {
     renderGeneral();
-    await userEvent.click(screen.getByRole("button", { name: "Add location" }));
-    expect(screen.getByLabelText("Location")).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Add city/location" }));
+    expect(screen.getByLabelText("City/Location")).toHaveFocus();
   });
 });

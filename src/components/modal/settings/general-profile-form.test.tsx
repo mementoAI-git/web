@@ -72,17 +72,17 @@ describe("inline profile editing", () => {
     );
     renderWithProviders(<Harness />, { auth: true });
     const user = userEvent.setup();
-    await user.type(screen.getByLabelText("Location"), "Lagos");
+    await user.type(screen.getByLabelText("City/Location"), "Lagos");
     await user.click(contact().getByRole("button", { name: "Save changes" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Please try again later",
     );
-    expect(screen.getByLabelText("Location")).toHaveValue("Lagos");
+    expect(screen.getByLabelText("City/Location")).toHaveValue("Lagos");
     await user.click(contact().getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(screen.queryByRole("alert")).not.toBeInTheDocument(),
     );
-    expect(screen.getByLabelText("Location")).toHaveValue("Lagos");
+    expect(screen.getByLabelText("City/Location")).toHaveValue("Lagos");
     expect(requests).toBe(2);
   });
 
@@ -95,7 +95,7 @@ describe("inline profile editing", () => {
     await user.type(screen.getByLabelText(/^Display name/), "Draft nickname");
     await user.click(screen.getByRole("button", { name: "Refresh profile" }));
     expect(screen.getByLabelText(/^Display name/)).toHaveValue("Draft nickname");
-    expect(screen.getByLabelText("Name")).toHaveValue("Refreshed User");
+    expect(screen.getByLabelText("First name")).toHaveValue("Refreshed");
   });
 
   it("supports clearing optional fields, including birthday", async () => {
@@ -120,7 +120,7 @@ describe("inline profile editing", () => {
     );
   });
 
-  it("splits a single name field into first and last name", async () => {
+  it("saves first name, last name and country as their own fields", async () => {
     const submitted = vi.fn();
     server.use(
       http.put("*/users/profile", async ({ request }) => {
@@ -130,18 +130,24 @@ describe("inline profile editing", () => {
     );
     renderWithProviders(<Harness />, { auth: true });
     const user = userEvent.setup();
-    await user.clear(screen.getByLabelText("Name"));
-    await user.type(screen.getByLabelText("Name"), "Ada King Lovelace");
+    await user.clear(screen.getByLabelText("First name"));
+    await user.type(screen.getByLabelText("First name"), "Ada");
+    await user.clear(screen.getByLabelText("Last name"));
+    await user.type(screen.getByLabelText("Last name"), "King Lovelace");
     await user.click(identity().getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(submitted).toHaveBeenCalledWith({ first_name: "Ada", last_name: "King Lovelace" }),
     );
+    await user.clear(screen.getByLabelText("Country"));
+    await user.type(screen.getByLabelText("Country"), "Nigeria");
+    await user.click(contact().getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(submitted).toHaveBeenCalledWith({ country: "Nigeria" }));
   });
 
-  it("does not allow saving an empty name", async () => {
+  it("does not allow saving an empty first name", async () => {
     renderWithProviders(<Harness />, { auth: true });
     const user = userEvent.setup();
-    await user.clear(screen.getByLabelText("Name"));
+    await user.clear(screen.getByLabelText("First name"));
     expect(identity().getByRole("button", { name: "Save changes" })).toBeDisabled();
   });
 
@@ -159,18 +165,18 @@ describe("inline profile editing", () => {
       }),
     );
     renderWithProviders(<Harness />, { auth: true });
-    fireEvent.change(screen.getByLabelText("Location"), {
+    fireEvent.change(screen.getByLabelText("City/Location"), {
       target: { value: "Lagos" },
     });
     const form = screen.getByRole("form", { name: "Your contact details" });
     fireEvent.submit(form);
     fireEvent.submit(form);
     await waitFor(() => expect(submitted).toHaveBeenCalledTimes(1));
-    expect(screen.getByLabelText("Location")).toBeDisabled();
+    expect(screen.getByLabelText("City/Location")).toBeDisabled();
     expect(screen.getByRole("button", { name: "Saving…" })).toBeDisabled();
     release();
     await waitFor(() =>
-      expect(screen.getByLabelText("Location")).toBeEnabled(),
+      expect(screen.getByLabelText("City/Location")).toBeEnabled(),
     );
     expect(submitted).toHaveBeenCalledTimes(1);
   });

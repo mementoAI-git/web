@@ -15,7 +15,7 @@ import { UserAvatar } from "@/components/user-avatar";
 import { useSubscription } from "@/contexts/subscription";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useStore } from "@/hooks/use-store";
-import { useLogout } from "@/hooks/use-logout";
+import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { isEmpty } from "@/utility";
 import { cn } from "@/utility";
 import { useNavigate } from "react-router-dom";
@@ -60,7 +60,7 @@ export function ProfileDropdown({
   contentClassName?: string;
 }) {
   const { user } = useStore();
-  const { logout } = useLogout();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
   const { tier, isLoading: subscriptionLoading } = useSubscription();
   const navigate = useNavigate();
   const rawName = [user?.first_name, user?.last_name]
@@ -78,9 +78,8 @@ export function ProfileDropdown({
   const isMobile = useIsMobile();
 
   // Sign out fully before leaving, so the session is never left behind.
-  const handleLogout = () => {
-    void logout();
-  };
+  const handleLogout = () => setConfirmingLogout(true);
+  const logoutDialog = <LogoutConfirmDialog open={confirmingLogout} onOpenChange={setConfirmingLogout} />;
 
   const triggerClassName = cn(
     "flex w-full items-center gap-2 rounded-xl bg-fill-neutral-weak px-2 py-2 outline-none",
@@ -125,16 +124,20 @@ export function ProfileDropdown({
 
   if (isMobile) {
     return (
-      <AccountSheet
-        triggerClassName={triggerClassName}
-        triggerContent={triggerContent}
-        onSettings={() => navigate("/settings")}
-        onLogout={handleLogout}
-      />
+      <>
+        <AccountSheet
+          triggerClassName={triggerClassName}
+          triggerContent={triggerContent}
+          onSettings={() => navigate("/settings")}
+          onLogout={handleLogout}
+        />
+        {logoutDialog}
+      </>
     );
   }
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger className={triggerClassName}>
         {triggerContent}
@@ -193,6 +196,8 @@ export function ProfileDropdown({
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
+    {logoutDialog}
+    </>
   );
 }
 

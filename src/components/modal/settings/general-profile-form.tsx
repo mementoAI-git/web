@@ -11,11 +11,13 @@ import Spinner from "@/components/spinner";
 import { SettingsFieldRow } from "@/pages/dashboard/settings/settings-field-row";
 
 type FieldKey =
-  | "name"
+  | "first_name"
+  | "last_name"
   | "nickname"
   | "dob"
   | "email"
   | "phone_number"
+  | "country"
   | "location";
 
 type Field = {
@@ -25,13 +27,32 @@ type Field = {
   type?: string;
   autoComplete: string;
   readOnly?: boolean;
+  /** Suggestions shown while typing, e.g. country names. */
+  suggestions?: string[];
 };
+
+/** Country names in English, as the mobile app saves them. */
+const COUNTRY_NAMES = (() => {
+  if (typeof Intl === "undefined" || !("DisplayNames" in Intl)) return [];
+  const names = new Intl.DisplayNames(["en"], { type: "region" });
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const found = new Set<string>();
+  for (const a of letters) for (const b of letters) {
+    const code = a + b;
+    // Q* and X* are private-use codes; EU, EZ and UN aren't countries.
+    if (/^[QX]/.test(code) || ["EU", "EZ", "UN", "ZZ"].includes(code)) continue;
+    const name = names.of(code);
+    if (name && name !== code) found.add(name);
+  }
+  return [...found].sort((x, y) => x.localeCompare(y));
+})();
 
 const sections: { label: string; fields: Field[] }[] = [
   {
     label: "Your name and birthday",
     fields: [
-      { key: "name", label: "Name", placeholder: "Your name", autoComplete: "name" },
+      { key: "first_name", label: "First name", placeholder: "Your first name", autoComplete: "given-name" },
+      { key: "last_name", label: "Last name", placeholder: "Your last name", autoComplete: "family-name" },
       {
         key: "nickname",
         label: "Display name",
@@ -59,8 +80,15 @@ const sections: { label: string; fields: Field[] }[] = [
         autoComplete: "tel",
       },
       {
+        key: "country",
+        label: "Country",
+        placeholder: "Choose your country",
+        autoComplete: "country-name",
+        suggestions: COUNTRY_NAMES,
+      },
+      {
         key: "location",
-        label: "Location",
+        label: "City/Location",
         placeholder: "e.g. New York, USA",
         autoComplete: "address-level2",
       },
@@ -82,12 +110,7 @@ function ProfileSection({ label, fields }: { label: string; fields: Field[] }) {
   const [edits, setEdits] = useState<Partial<Record<FieldKey, string>>>({});
   const [error, setError] = useState<string | null>(null);
   const saving = useRef(false);
-  const fullName = [user?.first_name, user?.last_name]
-    .filter(Boolean)
-    .join(" ");
-
   const savedValue = (key: FieldKey) => {
-    if (key === "name") return fullName;
     const value = String(user?.[key] ?? "");
     return key === "dob" ? normalizeDate(value) : value;
   };
@@ -95,16 +118,11 @@ function ProfileSection({ label, fields }: { label: string; fields: Field[] }) {
   for (const key of Object.keys(edits) as FieldKey[]) {
     const value = edits[key]!.trim();
     if (value === savedValue(key).trim()) continue;
-    if (key === "name") {
-      const [first = "", ...rest] = value.split(/\s+/);
-      payload.first_name = first;
-      payload.last_name = rest.join(" ");
-    } else {
-      payload[key] = value;
-    }
+    payload[key] = value;
   }
   const hasChanges = Object.keys(payload).length > 0;
-  const nameCleared = edits.name !== undefined && !edits.name.trim();
+  // A first name is required, as in the mobile app.
+  const nameCleared = edits.first_name !== undefined && !edits.first_name.trim();
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -156,6 +174,7 @@ function ProfileSection({ label, fields }: { label: string; fields: Field[] }) {
                 type={field.type ?? "text"}
                 autoComplete={field.autoComplete}
                 placeholder={field.placeholder}
+                list={field.suggestions ? `${inputId}-options` : undefined}
                 className="settings-value-input"
                 data-empty={value ? undefined : ""}
                 readOnly={field.readOnly}
@@ -169,6 +188,13 @@ function ProfileSection({ label, fields }: { label: string; fields: Field[] }) {
                   setError(null);
                 }}
               />
+              {field.suggestions ? (
+                <datalist id={`${inputId}-options`}>
+                  {field.suggestions.map((option) => (
+                    <option key={option} value={option} />
+                  ))}
+                </datalist>
+              ) : null}
               {!value && !field.readOnly ? (
                 <Button
                   type="button"
