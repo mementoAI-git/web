@@ -3,6 +3,7 @@
 import { useState } from "react";
 import DeleteAccount from "./delete-account";
 import LogoutAccount from "./logout-account";
+import ExportArchive from "./export-archive";
 import { createPortal } from "react-dom";
 import { cn } from "@/utility";
 import { PRIVACY_URL, TERMS_URL } from "@/utility/legal-links";
@@ -10,6 +11,7 @@ import { PRIVACY_URL, TERMS_URL } from "@/utility/legal-links";
 export default function Privacy() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+  const [showExport, setShowExport] = useState(false);
 
   const actionRowBase = "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between";
   const actionButtonBase = "w-full sm:w-auto rounded-full px-4 py-2 text-sm font-semibold motion-safe:transition-opacity motion-safe:duration-150";
@@ -51,16 +53,17 @@ export default function Privacy() {
         </span>
         <div className="flex flex-col gap-4">
           <div className={actionRowBase}>
-            <span className="font-inter text-sm text-v3-text-weak">Export your information</span>
+            <span className="font-inter text-sm text-v3-text-weak">Export your archive</span>
             <button
               type="button"
-              disabled
+              onClick={() => setShowExport(true)}
               className={cn(
                 actionButtonBase,
-                "cursor-not-allowed border border-v3-stroke-weak text-v3-text-weaker",
+                "border border-v3-stroke-weak text-v3-text-strong hover:bg-v3-fill-weak",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-stroke-strong focus-visible:ring-offset-2",
               )}
             >
-              Coming soon...
+              Export
             </button>
           </div>
           <div className={actionRowBase}>
@@ -122,6 +125,8 @@ export default function Privacy() {
           />,
           document.body,
         )}
+
+      {showExport && <ExportArchive close={() => setShowExport(false)} />}
 
       {showLogoutConfirm &&
         createPortal(
