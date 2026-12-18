@@ -455,13 +455,8 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
           memory={memory}
           trigger="horizontal"
           triggerRef={optionsButtonRef}
-          onEdit={beginEditing}
           onShare={() => push?.("share-memory", { memory })}
           onDelete={() => push?.("delete-memory", { memory })}
-          onViewDetails={() => {
-            detailsReturnFocusRef.current = optionsButtonRef.current;
-            setDetailsOpen(true);
-          }}
         />
       ) : null}
       <Button

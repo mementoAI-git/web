@@ -478,7 +478,7 @@ describe("ViewMemory", () => {
     expect(details).toHaveFocus();
   });
 
-  it("keeps the header simple and opens share, bookmark, and Details from options", async () => {
+  it("keeps the header simple and offers the mobile app's story options", async () => {
     const user = userEvent.setup();
     renderStory();
     const header = screen.getByLabelText("Story navigation");
@@ -491,17 +491,8 @@ describe("ViewMemory", () => {
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Story actions" }));
     expect(
-      screen.getByRole("menuitem", { name: "Share story" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("menuitem", { name: "Add bookmark" }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("menuitem", { name: "Details" }));
-    expect(
-      screen.getByRole("dialog", { name: "Story Details" }),
-    ).toBeInTheDocument();
-    await user.keyboard("{Escape}");
-    expect(screen.getByRole("button", { name: "Story actions" })).toHaveFocus();
+      screen.getAllByRole("menuitem").map((item) => item.textContent),
+    ).toEqual(["Share", "Copy link", "Add bookmark", "Edit details", "Delete story"]);
   });
 
   it("keeps media in the right column and shows the attachment count only in Details", async () => {

@@ -6,6 +6,7 @@ import calendarIcon from "@/assets/icon/uim_calendar.svg";
 import { EditorContent, useEditorState } from "@tiptap/react";
 import { useModal } from "@/hooks/use-modal";
 import { useStore } from "@/hooks/use-store";
+import { shouldCelebrateFirstStory } from "@/features/ceremony/first-story";
 import { useLocation, useNavigate } from "react-router-dom";
 import useForm from "@/hooks/use-form";
 import useFileUpload from "@/hooks/use-file-upload";
@@ -330,22 +331,27 @@ function CreateMemoryBase({
       if (!canUse("memory.create")) {
         return toast.error("Creating memories is currently disabled.");
       }
-      // Not the isEmpty helper: it treats titles like "0" or "null" as empty.
-      if (!String(p.title ?? "").trim()) return toast.error("Title is required");
       const bodyHtml = editor?.getHTML() || "";
       const hasContent = editor?.getText()?.trim() || files.length > 0;
       if (!hasContent) {
         return toast.error("Please add some content or a media file before continuing");
       }
       const uploadedFiles = files.filter((f) => f.uploadedFile).map((f) => f.uploadedFile._id);
+      // As in the mobile app, the title is optional: an untitled story is saved as a
+      // quick note, and Memento gives it a title once it has read it.
+      // Not the isEmpty helper: it treats titles like "0" or "null" as empty.
+      const title = String(p.title ?? "").trim();
       const payload = buildCreateMemoryPayload(
-        p.title,
+        title || "Quick note",
         bodyHtml,
         tags,
         "save",
         selectedAccess,
         shareAudience,
-        uploadedFiles.length > 0 ? { attachments: uploadedFiles } : {},
+        {
+          ...(uploadedFiles.length > 0 ? { attachments: uploadedFiles } : {}),
+          capture_source: title ? "standard" : "quick",
+        },
       );
 
       publishingRef.current = true;
@@ -366,7 +372,8 @@ function CreateMemoryBase({
             });
           }
           mutate((key) => typeof key === "string" && key.startsWith(endpoint.stories));
-          open("share-post", { id: result.data?._id || result.data?.id });
+          const firstStory = await shouldCelebrateFirstStory(user?._id);
+          open("share-post", { id: result.data?._id || result.data?.id, firstStory });
           setValues(initial);
           setFiles([]);
           setTags([]);

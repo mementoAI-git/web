@@ -119,7 +119,7 @@ async function writeStory(page: Page, title: string, body: string) {
   await expect(page.getByText(/Story published/i)).toBeHidden();
 }
 
-type Story = { _id: string; title: string; body: string; visibility: string; status: string; attachments: Array<{ type: string }> };
+type Story = { _id: string; title: string; body: string; visibility: string; status: string; capture_source?: string; attachments: Array<{ type: string }> };
 async function myStories(request: APIRequestContext, token: string, query = ""): Promise<Story[]> {
   const res = await api(request, "get", `/memories/stories?page=1&limit=100${query}`, { token });
   expect(res.status).toBe(200);
@@ -223,12 +223,22 @@ test.describe("written stories", () => {
     const { token } = await readyMember(page, request, "story-empty");
     await openComposer(page);
     await publish(page);
-    await expect(toast(page, "Title is required")).toBeVisible();
+    await expect(toast(page, /add some content or a media file/i)).toBeVisible();
 
     await titleField(page).fill("Only a title");
     await publish(page);
     await expect(toast(page, /add some content or a media file/i)).toBeVisible();
     expect(await myStories(request, token)).toHaveLength(0);
+  });
+
+  test("an untitled story saves as a quick note for Memento to name", async ({ page, request }) => {
+    const { token } = await readyMember(page, request, "story-untitled");
+    await openComposer(page);
+    await bodyField(page).fill("We walked to the lighthouse after dinner.");
+    await publish(page);
+    await expect.poll(async () => (await myStories(request, token)).length, { timeout: 15_000 }).toBe(1);
+    const [story] = await myStories(request, token);
+    expect(story.capture_source).toBe("quick");
   });
 
   test("a whitespace-only story is blocked", async ({ page, request }) => {
@@ -245,7 +255,7 @@ test.describe("written stories", () => {
 
   test("a story titled \"0\" can be saved", async ({ page, request }) => {
     // BUG: the composer's isEmpty() (src/utility/index.ts:135) treats "0", "null"
-    // and "undefined" as empty, so these titles get "Title is required".
+    // and "undefined" as empty, so these titles became quick notes.
     const { token } = await readyMember(page, request, "story-zero");
     await openComposer(page);
     await titleField(page).fill("0");
@@ -254,7 +264,7 @@ test.describe("written stories", () => {
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${SHOTS}/title-zero.png` });
     const saved = await myStories(request, token);
-    expect(saved.map((s) => s.title), "title \"0\" is rejected as \"Title is required\"").toContain("0");
+    expect(saved.map((s) => s.title), "title \"0\" is kept as the member wrote it").toContain("0");
   });
 
   test("a 20,000 character story saves whole", async ({ page, request }) => {

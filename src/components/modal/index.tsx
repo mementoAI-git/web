@@ -40,6 +40,7 @@ import { useState, useEffect } from "react";
 import { EXIT_ANIMATED_MODALS, ModalClosingContext, modalCloseMs } from "./modal-presence";
 // import { DatePickerFilter } from "../Memories/MemoriesFilter";
 import ShareMemory from "./memory/share-memory";
+import StoryDetailsEditor from "./memory/story-details-editor";
 import SelectBeneficiary from "./select-beneficiary";
 import { Feedback } from "./feedback";
 import type { IGroup, IMemory } from "@/utility/interface";
@@ -78,6 +79,7 @@ const MODAL_COMPONENTS = {
   "create-memory": CreateMemory,
   "quick-capture": QuickCapture,
   "delete-memory": DeleteMemory,
+  "story-details": StoryDetailsEditor,
   "bookmark-memory": BookmarkMemory,
   "set-tag-permission": SetTagPermissions,
   prompt: PromptInput,
