@@ -13,6 +13,8 @@ import { ChatLinkCard } from "./chat-link-preview";
 import { pullSharedLinks } from "./chat-link-utils";
 import { buildConversationAssetIndex, splitStackedMedia } from "./conversation-assets";
 import { ChatConfirmCard, ChatReplySources, ChatShareCard, MementoLinkChip } from "./chat-memory-links";
+import { ReactionBadges, ReactionPicker } from "./message-reactions";
+import type { MessageReactions } from "@/features/chat/message-reactions";
 import { parseMementoLink, splitConfirmations } from "./memento-links";
 import { ChatDoneCard } from "./chat-action-cards";
 
@@ -44,6 +46,10 @@ interface IBubbleProps {
   hostChatDeepDive?: boolean
   modelLabel?: string
   linkMetadata?: ILinkMetadata[]
+  /** Saved reactions: the member's own and your Memento's. */
+  reactions?: MessageReactions
+  /** Set or clear the member's reaction; hidden until the message is saved. */
+  onReact?: (emoji: string) => void
 }
 
 interface ITypingBubbleProps extends Pick<IBubbleProps, "text" | "modelLabel" | "topic"> {
@@ -75,6 +81,8 @@ export default function Bubble({
   hostChatDeepDive = false,
   linkMetadata = [],
   metaActions,
+  reactions,
+  onReact,
 }: IBubbleProps) {
 
   const isUser = role === "user"
@@ -245,9 +253,10 @@ export default function Bubble({
             </div>
           ) : null}
         </div> : null}
+        {showSurface ? <ReactionBadges reactions={reactions} isUser={isUser} onReact={onReact} /> : null}
         {showSourceCards ? <ChatReplySources text={text} /> : null}
         {metaVisible &&
-          (timeLabel || canCopy || metaActions || (onReply && hasReplyableContent)) && (
+          (timeLabel || canCopy || metaActions || onReact || (onReply && hasReplyableContent)) && (
             <div
             className={cn(
               "mt-1 flex w-fit max-w-full flex-wrap items-center gap-1 px-0.5",
@@ -287,6 +296,7 @@ export default function Bubble({
                 Reply
               </button>
             ) : null}
+            {onReact && !sendFailed ? <ReactionPicker selected={reactions?.member} onReact={onReact} /> : null}
             {metaActions}
           </div>
         )}

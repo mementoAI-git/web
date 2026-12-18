@@ -1,3 +1,5 @@
+import { mergeSavedMessages, saveMessageReaction, toggleReaction } from "@/features/chat/message-reactions";
+import { fetcher } from "@/api/fetcher";
 import { plainTextFromQuickCaptureNote } from "@/lib/quick-capture-drafts";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -154,6 +156,44 @@ export default function History({
     }
   }, [getMessages, setMessages, containerRef, memory?._id, toastId]);
 
+  // After each reply: pick up the saved copies, so messages sent here get ids
+  // (needed to react) and show the reaction your Memento may leave a moment later.
+  const lastMessage = messages[messages.length - 1];
+  const replyKey = lastMessage && lastMessage.role !== "user" ? `${messages.length}:${lastMessage.text?.length ?? 0}` : null;
+  useEffect(() => {
+    if (!replyKey || !memory?._id || memory._id === "new") return;
+    let cancelled = false;
+    const refresh = async () => {
+      try {
+        const { data } = await fetcher<{ messages?: Partial<IMessage>[] }>(
+          `${endpoint.aiPromptMessage}/${memory._id}?limit=12`,
+        );
+        if (!cancelled && data?.messages) setMessages((prev) => mergeSavedMessages(prev, data.messages ?? []));
+      } catch {
+        // Quiet: the next reply or a reload brings them in.
+      }
+    };
+    const timers = [2500, 9000].map((delay) => setTimeout(() => void refresh(), delay));
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [replyKey, memory?._id, setMessages]);
+
+  const react = useCallback(
+    (message: Partial<IMessage>, emoji: string) => {
+      const id = message._id;
+      if (!id) return;
+      const before = message.reactions;
+      const member = toggleReaction(before?.member, emoji);
+      const apply = (reactions: IMessage["reactions"]) =>
+        setMessages((prev) => prev.map((row) => (row._id === id ? { ...row, reactions } : row)));
+      apply({ ...before, member: member ?? undefined });
+      saveMessageReaction(id, member).catch(() => apply(before));
+    },
+    [setMessages],
+  );
+
   // This effect now handles both the initial and subsequent infinite scroll fetches
   useEffect(() => {
     // We only fetch if the element is intersecting, there's a 'next' page, and we are not already loading
@@ -254,6 +294,8 @@ export default function History({
                       onRetry={failed ? onRetryFailedMessage : undefined}
                       replyQuote={storedReply}
                       hostChatDeepDive={hostChatDeepDive && isAi}
+                      reactions={m.reactions}
+                      onReact={m._id && !failed ? (emoji) => react(m, emoji) : undefined}
                       onReply={
                         onReplyToMessage && replyBody
                           ? () =>
