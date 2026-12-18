@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { screen, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { toast } from "sonner";
@@ -252,11 +252,15 @@ it("keeps checking after checkout until the payment unlocks Pro", async () => {
       });
     }),
   );
-  const success = vi.spyOn(toast, "success");
   renderWithProviders(<Billing />, { auth: true, route: "/settings/billing?checkout=success" });
 
-  await waitFor(() => expect(success).toHaveBeenCalledWith("Payment confirmed. Welcome to Pro."), { timeout: 8000 });
+  // As in the mobile app, a confirmed Pro upgrade is celebrated.
+  const welcome = await screen.findByRole("dialog", { name: "Welcome to Memento Pro" }, { timeout: 8000 });
+  expect(within(welcome).getByText("More voice mode time")).toBeInTheDocument();
+  expect(within(welcome).getByText("Bigger storage (10 GB)")).toBeInTheDocument();
   expect(calls).toBeGreaterThanOrEqual(3);
+  fireEvent.click(within(welcome).getByRole("button", { name: "Continue" }));
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Welcome to Memento Pro" })).not.toBeInTheDocument());
 }, 15000);
 
 it("reports cancelled checkout without claiming plan changes", async () => {

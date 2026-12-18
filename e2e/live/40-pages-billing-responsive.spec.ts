@@ -27,7 +27,7 @@ const GREETING = /(morning|afternoon|evening|welcome back|back at it|ready to re
 /** Every main route with text that proves its main content rendered. */
 const ROUTES: { path: string; main: RegExp; url?: RegExp }[] = [
   { path: "/overview", main: GREETING },
-  { path: "/chat", main: /Chat with your Memento/, url: /\/chat(\/new)?$/ },
+  { path: "/chat", main: /What shall we talk about\?/, url: /\/chat(\/new)?$/ },
   { path: "/stories", main: /No stories yet/ },
   { path: "/explore", main: /Growing Up/ },
   { path: "/explore/categories", main: /Growing Up/ },

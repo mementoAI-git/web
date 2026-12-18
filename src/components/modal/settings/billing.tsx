@@ -3,6 +3,7 @@ import dayjs from "dayjs";
 import { useNavigate, useLocation } from "react-router-dom";
 import { CircleArrowUp, CreditCard, FileText, Pencil } from "lucide-react";
 import { toast } from "sonner";
+import { ProWelcomeDialog } from "./pro-welcome-dialog";
 import useSWR from "swr";
 
 import endpoint from "@/api/endpoint";
@@ -101,6 +102,7 @@ export default function Billing() {
   // Polar confirms payment by webhook, usually just after the redirect back,
   // so keep checking for a while until the plan changes to a paid one.
   const [awaitingPayment, setAwaitingPayment] = useState(false);
+  const [welcomePro, setWelcomePro] = useState(false);
   const tierAtReturn = useRef<string | null | undefined>(undefined);
   const currentTier = summary?.tier;
   useEffect(() => {
@@ -111,7 +113,8 @@ export default function Billing() {
     }
     if ((currentTier === "pro" || currentTier === "legacy") && currentTier !== tierAtReturn.current) {
       setAwaitingPayment(false);
-      toast.success(currentTier === "legacy" ? "Payment confirmed. Welcome to Legacy." : "Payment confirmed. Welcome to Pro.");
+      if (currentTier === "pro") setWelcomePro(true);
+      else toast.success("Payment confirmed. Welcome to Legacy.");
     }
   }, [awaitingPayment, currentTier]);
   useEffect(() => {
@@ -202,6 +205,7 @@ export default function Billing() {
 
   return (
     <div className="page-stagger flex w-full flex-col gap-4 font-geist text-text-neutral-strong">
+      {welcomePro ? <ProWelcomeDialog onClose={() => setWelcomePro(false)} /> : null}
       <PricingOverlay
         open={manageOpen}
         onOpenChange={setManageOpen}

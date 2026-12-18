@@ -151,7 +151,7 @@ test.describe("chat with your Memento", () => {
 
     await page.goto("/chat");
     await expect(page).toHaveURL(/\/chat\/new/);
-    await expect(page.getByText("Chat with your Memento")).toBeVisible();
+    await expect(page.getByText("What shall we talk about?")).toBeVisible();
 
     const first = "My grandmother baked bread by the sea every Sunday morning.";
     await sendChat(page, first);
