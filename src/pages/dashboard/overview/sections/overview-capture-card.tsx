@@ -1,8 +1,8 @@
 import { reportFetcherError } from "@/api/report-fetcher-error";
 import "../overview-motion.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { SquarePen } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Maximize2, PhoneCall } from "lucide-react";
+import { cn } from "@/utility";
 import { toast } from "sonner";
 import useSWRMutation from "swr/mutation";
 import { mutate } from "swr";
@@ -19,7 +19,6 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-import { OverviewDesignIcon } from "@/components/overview-design-icon";
 import { useTheme } from "@/contexts/theme";
 import { useModal } from "@/hooks/use-modal";
 import useFileUpload from "@/hooks/use-file-upload";
@@ -33,7 +32,6 @@ import { FloatingVoiceRecorder } from "@/components/recorder/floating-voice-reco
 import microphoneLight from "@/assets/icon/overview-recording/microphone-light.svg";
 import microphoneDark from "@/assets/icon/overview-recording/microphone-dark.svg";
 import trash from "@/assets/icon/overview-recording/trash.svg";
-import transcriptMicrophone from "@/assets/icon/overview-recording/microphone-transcript.svg";
 
 const MAX_VOICE_BYTES = 15 * 1024 * 1024;
 
@@ -106,7 +104,6 @@ export function OverviewCaptureCard({
 }) {
   const { resolvedTheme } = useTheme();
   const { open } = useModal();
-  const navigate = useNavigate();
   const { trigger: saveThought, isMutating: saving } = useSWRMutation(
     endpoint.memoriesQuickCapture,
     postFetcher,
@@ -373,6 +370,47 @@ export function OverviewCaptureCard({
   // Under 375px wide the buttons and the microphone stop fitting on one row,
   // so everything gets a little tighter instead of the microphone dropping a line.
   const compactPill = "max-[374px]:gap-1.5 max-[374px]:px-3";
+  // Opens the full story editor, carrying any draft text and recordings with it.
+  const continueAsStory = () =>
+    open?.("create-memory", {
+      payload: hasText ? { body: storyBodyFromText(text) } : {},
+      onHandedOff: (outcome: "published" | "draft") =>
+        letGoOfHandedOffDraft(userId, text, attachmentIds, outcome),
+      ...(files.length
+        ? {
+            attachments: files.flatMap((file) =>
+              file.uploadedFile ? [{ file: file.uploadedFile, duration: file.duration }] : [],
+            ),
+          }
+        : {}),
+    });
+
+  const recordButton = (
+    <Button
+      disabled={busy || saving}
+      variant="outline"
+      size="icon"
+      aria-label={hasDraft ? "Record more" : "Record your thoughts"}
+      onClick={() => void recording.start()}
+      className={roundButton}
+    >
+      <RecordingIcon src={dark ? microphoneDark : microphoneLight} />
+    </Button>
+  );
+
+  const expandButton = (
+    <Button
+      disabled={busy || saving || uploadsPending}
+      variant="outline"
+      size="icon"
+      aria-label={hasDraft ? "Continue as a full story" : "Write a full story"}
+      onClick={() => (hasDraft ? continueAsStory() : open?.("create-memory"))}
+      className={roundButton}
+    >
+      <Maximize2 className="size-[18px] text-icon-neutral-strong" strokeWidth={1.75} aria-hidden />
+    </Button>
+  );
+
   return (
     <div
       className="overview-capture-resize t-resize"
@@ -462,128 +500,56 @@ export function OverviewCaptureCard({
             data-open="true"
             className="t-panel-slide relative flex items-start justify-between gap-4 max-[374px]:gap-2"
           >
-            <div className="flex min-w-0 flex-wrap items-center gap-3 max-[374px]:gap-2">
-              {hasDraft ? (
-                <>
-                  <Button
-                    key="save-transcript"
-                    type="button"
-                    size="lg"
-                    disabled={busy || saving || uploadsPending}
-                    onClick={() => void saveNow()}
-                    className="rounded-[64px]"
-                  >
-                    {saving ? "Saving…" : "Save now"}
-                  </Button>
-                  <Button
-                    key="use-as-story"
-                    variant="outline"
-                    size="lg"
-                    disabled={busy || saving || uploadsPending}
-                    onClick={() =>
-                      open?.("create-memory", {
-                        payload: hasText ? { body: storyBodyFromText(text) } : {},
-                        onHandedOff: (outcome: "published" | "draft") =>
-                          letGoOfHandedOffDraft(userId, text, attachmentIds, outcome),
-                        ...(files.length
-                          ? {
-                              attachments: files.flatMap((file) =>
-                                file.uploadedFile
-                                  ? [
-                                      {
-                                        file: file.uploadedFile,
-                                        duration: file.duration,
-                                      },
-                                    ]
-                                  : [],
-                              ),
-                            }
-                          : {}),
-                      })
-                    }
-                    className="rounded-[64px] border-stroke-neutral-weak bg-black/[0.04] text-text-neutral-strong shadow-none hover:bg-black/[0.06] dark:bg-white/[0.08] dark:hover:bg-white/[0.12]"
-                  >
-                    Use as story
-                  </Button>
-                  {hasText && <Button
-                    key="discuss-transcript"
-                    variant="ghost"
-                    size="lg"
-                    disabled={busy || saving}
-                    onClick={() =>
-                      navigate("/chat", { state: { overviewDiscussion: text } })
-                    }
-                    className="rounded-[64px] bg-transparent text-text-neutral-weak shadow-none hover:bg-fill-neutral-weak hover:text-text-neutral-strong dark:hover:bg-fill-neutral-weak"
-                  >
-                    Discuss
-                  </Button>}
-                </>
-              ) : (
-                <>
-                  <Button
-                    key="voice-conversation"
-                    disabled={busy}
-                    onClick={onVoiceConversation}
-                    className={`h-10 gap-2 rounded-[64px] border border-stroke-neutral-weak bg-white px-4 font-geist text-sm font-semibold text-overview-voice [background-image:none] hover:bg-white/90 dark:border-transparent ${compactPill}`}
-                  >
-                    <OverviewDesignIcon name="phone" /> Talk
-                  </Button>
-                  <Button
-                    key="write-story"
-                    type="button"
-                    size="lg"
-                    disabled={busy}
-                    onClick={() => open?.("create-memory")}
-                    className={`rounded-[64px] ${compactPill}`}
-                  >
-                    <SquarePen className="size-5 shrink-0" aria-hidden /> Write
-                  </Button>
-                </>
-              )}
-            </div>
-            <div className="ml-auto flex shrink-0 items-center gap-2">
-              {hasDraft && (
+            {/* As in the app. Empty: Talk leads in the call green, with record and expand
+                as round buttons on the right. With a draft, Save is the one main action on
+                the right and the tools move left. */}
+            {hasDraft ? (
+              <>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  {recordButton}
+                  {expandButton}
+                  {files.length > 0 ? (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Clear this draft"
+                      disabled={busy || saving}
+                      onClick={() => setClearOpen(true)}
+                      className={cn(roundButton, "border-stroke-error-weak bg-fill-error-weak text-icon-error-strong hover:bg-fill-error-weak/80")}
+                    >
+                      <img src={trash} alt="" aria-hidden width={20} height={20} className="size-5 shrink-0" />
+                    </Button>
+                  ) : null}
+                </div>
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Clear text"
-                  disabled={busy || saving}
-                  onClick={() => setClearOpen(true)}
-                  className="size-[42px] shrink-0 rounded-full border border-stroke-error-weak bg-fill-error-weak p-[10px] text-icon-error-strong backdrop-blur-[1px] hover:bg-fill-error-weak/80"
+                  key="save-transcript"
+                  type="button"
+                  size="lg"
+                  aria-label="Save as a quick note"
+                  disabled={busy || saving || uploadsPending}
+                  onClick={() => void saveNow()}
+                  className="ml-auto rounded-[64px]"
                 >
-                  <img
-                    src={trash}
-                    alt=""
-                    aria-hidden
-                    width={20}
-                    height={20}
-                    className="size-5 shrink-0"
-                  />
+                  {saving ? "Saving…" : "Save"}
                 </Button>
-              )}
-              <Button
-                disabled={busy || saving}
-                variant="outline"
-                size="icon"
-                aria-label={hasDraft ? "Record more" : "Record your thoughts"}
-                onClick={() => void recording.start()}
-                className={
-                  hasDraft
-                    ? "size-[42px] shrink-0 rounded-full border-stroke-neutral-strong bg-transparent p-[10px] text-icon-neutral-weak backdrop-blur-[1px]"
-                    : roundButton
-                }
-              >
-                <RecordingIcon
-                  src={
-                    hasDraft
-                      ? transcriptMicrophone
-                      : dark
-                        ? microphoneDark
-                        : microphoneLight
-                  }
-                />
-              </Button>
-            </div>
+              </>
+            ) : (
+              <>
+                <Button
+                  key="voice-conversation"
+                  disabled={busy}
+                  onClick={onVoiceConversation}
+                  aria-label="Talk to Memento"
+                  className={`h-10 gap-2 rounded-[64px] border-0 bg-fill-overview-voice px-4 font-geist text-sm font-semibold text-white [background-image:none] hover:bg-fill-overview-voice/90 ${compactPill}`}
+                >
+                  <PhoneCall className="size-[17px] shrink-0" strokeWidth={2} aria-hidden /> Talk
+                </Button>
+                <div className="ml-auto flex shrink-0 items-center gap-2.5">
+                  {recordButton}
+                  {expandButton}
+                </div>
+              </>
+            )}
           </div>
         <AlertDialog open={clearOpen} onOpenChange={setClearOpen}>
           <AlertDialogContent>
