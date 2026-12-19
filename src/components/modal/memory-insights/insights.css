@@ -368,7 +368,7 @@
   flex: none;
 }
 .insights-plan {
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
   padding: 16px;
 }

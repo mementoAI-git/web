@@ -33,7 +33,7 @@ function renderSettings(route: string) {
 describe("SettingsPage", () => {
   it("shows the overview with a link to every section", async () => {
     renderSettings("/settings");
-    expect(screen.getByRole("heading", { name: "Settings & profile" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Settings" })).toBeInTheDocument();
     for (const [name, href] of [
       ["Profile", "/settings/general"],
       ["Security", "/settings/security"],

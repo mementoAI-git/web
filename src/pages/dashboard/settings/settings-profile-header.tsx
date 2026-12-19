@@ -2,15 +2,12 @@ import { useMemo } from "react";
 import dayjs from "dayjs";
 import { Share2 } from "lucide-react";
 import { toast } from "sonner";
-import Spinner from "@/components/spinner";
-import { cn, isEmpty } from "@/utility";
+import { Link } from "react-router-dom";
 import endpoint from "@/api/endpoint";
 import useFetcher from "@/hooks/use-fetcher";
 import { useStore } from "@/hooks/use-store";
 import { UserAvatar } from "@/components/user-avatar";
-import { useProfileAvatarUpload } from "./use-profile-avatar-upload";
-
-const AVATAR_INPUT_ID = "settings-profile-avatar-input";
+import { getProfileAvatarUrl } from "@/utility/profile-avatar";
 const actionClass =
   "inline-flex h-8 items-center justify-center rounded-md bg-fill-neutral-weak px-3 font-inter text-sm text-text-neutral-strong transition-colors hover:bg-fill-neutral-weak/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
 
@@ -19,7 +16,6 @@ export function SettingsProfileHeader() {
   const { trigger: publishProfile, isMutating: sharing } = useFetcher(
     endpoint.shareProfile,
   );
-  const { previewImage, isMutating, handleUpload } = useProfileAvatarUpload();
   const rawDisplayName = [user?.first_name, user?.last_name]
     .filter(Boolean)
     .join(" ")
@@ -68,66 +64,34 @@ export function SettingsProfileHeader() {
   };
 
   return (
-    <header className="settings-card flex w-full flex-wrap items-center gap-4 p-4">
-      <div className="flex min-w-0 flex-1 basis-full items-center gap-3 sm:basis-auto sm:gap-4">
-        <label
-          htmlFor={AVATAR_INPUT_ID}
-          className={cn(
-            // 40px on phones, 64px from sm up.
-            "relative block size-10 shrink-0 cursor-pointer overflow-hidden rounded-full sm:size-16",
-            "focus-within:ring-2 focus-within:ring-stroke-neutral-strong focus-within:ring-offset-2",
-          )}
-          title="Change profile photo"
-        >
+    // As in the app: a centred photo, name and join date. It opens Profile,
+    // where the photo is changed.
+    <header className="flex w-full flex-col items-center">
+      <Link
+        to="/settings/general"
+        className="group flex flex-col items-center gap-3 rounded-2xl px-4 py-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+        aria-label={`${displayName}. Open Profile`}
+      >
+        <span className="block size-24 overflow-hidden rounded-full">
           <UserAvatar
-            alt="Profile"
-            src={!isEmpty(previewImage) ? previewImage : undefined}
+            alt=""
+            src={getProfileAvatarUrl(user) || undefined}
             name={rawDisplayName || undefined}
             email={user?.email}
             userId={user?._id}
             size="lg"
             className="!size-full !rounded-full"
           />
-          <span className="sr-only">Change profile photo</span>
-          <input
-            id={AVATAR_INPUT_ID}
-            type="file"
-            accept="image/*"
-            name="file"
-            className="sr-only"
-            disabled={isMutating}
-            aria-busy={isMutating}
-            onChange={handleUpload}
-          />
-          {isMutating && (
-            <div className="absolute inset-0 flex items-center justify-center rounded-full bg-fill-neutral-strong/25">
-              <Spinner
-                loading
-                className="!mr-0 !size-5 text-text-neutral-strong"
-              />
-            </div>
-          )}
-        </label>
-        <div className="min-w-0 flex-1 space-y-1 text-left">
-          <h2 className="break-words text-xl font-bold text-text-neutral-strong sm:text-2xl">
+        </span>
+        <span className="flex flex-col items-center gap-1">
+          <span className="break-words font-inter text-2xl font-bold text-text-neutral-strong group-hover:underline group-hover:underline-offset-4">
             {displayName}
-          </h2>
-          <p className="flex flex-wrap items-center justify-start gap-y-1 text-left text-sm text-text-neutral-weak">
-            {user?.email && <span className="max-w-full truncate" title={user.email}>{user.email}</span>}
-            {memberSince && (
-              <span className="inline-flex items-center">
-                {user?.email && (
-                  <span
-                    className="mx-2 size-1 shrink-0 rounded-full bg-current"
-                    aria-hidden
-                  />
-                )}
-                <span>Joined {memberSince}</span>
-              </span>
-            )}
-          </p>
-        </div>
-      </div>
+          </span>
+          {memberSince ? (
+            <span className="font-inter text-sm text-text-neutral-weak">Joined {memberSince}</span>
+          ) : null}
+        </span>
+      </Link>
       <div className="hidden">
         <button
           type="button"

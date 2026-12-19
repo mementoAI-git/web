@@ -226,7 +226,7 @@ export default function Billing() {
         >
           {[
             ["overview", "Overview"],
-            ["invoices", "Recent invoices"],
+            ["invoices", "Invoices"],
           ].map(([value, label]) => (
             <TabsTrigger
               key={value}

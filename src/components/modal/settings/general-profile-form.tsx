@@ -47,23 +47,10 @@ const COUNTRY_NAMES = (() => {
   return [...found].sort((x, y) => x.localeCompare(y));
 })();
 
+// One "Profile details" list in the app's order and wording.
 const sections: { label: string; fields: Field[] }[] = [
   {
-    label: "Your name and birthday",
-    fields: [
-      { key: "first_name", label: "First name", placeholder: "Your first name", autoComplete: "given-name" },
-      { key: "last_name", label: "Last name", placeholder: "Your last name", autoComplete: "family-name" },
-      {
-        key: "nickname",
-        label: "Display name",
-        placeholder: "How we greet you",
-        autoComplete: "nickname",
-      },
-      { key: "dob", label: "Birthday", type: "date", autoComplete: "bday" },
-    ],
-  },
-  {
-    label: "Your contact details",
+    label: "Profile details",
     fields: [
       {
         key: "email",
@@ -73,8 +60,17 @@ const sections: { label: string; fields: Field[] }[] = [
         readOnly: true,
       },
       {
+        key: "nickname",
+        label: "Display name (Nickname)",
+        placeholder: "How Memento greets you",
+        autoComplete: "nickname",
+      },
+      { key: "first_name", label: "First Name", placeholder: "Your first name", autoComplete: "given-name" },
+      { key: "last_name", label: "Last Name", placeholder: "Your last name", autoComplete: "family-name" },
+      { key: "dob", label: "Birthday", type: "date", autoComplete: "bday" },
+      {
         key: "phone_number",
-        label: "Phone number",
+        label: "Phone",
         type: "tel",
         placeholder: "Enter phone number",
         autoComplete: "tel",

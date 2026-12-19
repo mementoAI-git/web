@@ -86,7 +86,7 @@ export function SettingsAbout() {
         </div>
         {bio.trim() || personaReady ? (
           <p className="whitespace-pre-wrap text-sm leading-5 text-text-neutral-weak">
-            {bio.trim() || "Write a little about yourself, in your own words."}
+            {bio.trim() || "Add a few words about yourself."}
           </p>
         ) : !personaError ? (
           <p role="status" className="text-sm text-text-neutral-weak">Loading your introduction…</p>

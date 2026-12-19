@@ -68,7 +68,7 @@ describe("Security settings — PasskeyManager", () => {
     await user.click(within(dialog).getByRole("button", { name: "Remove passkey" }));
     await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
     expect(screen.queryByText("Test laptop")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Add passkey" })).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Add a passkey" })).toHaveFocus();
   });
 
   it("shows 'No passkeys registered yet' when list is empty", async () => {
@@ -116,7 +116,7 @@ describe("Security settings — PasskeyManager", () => {
   it("shows 'Add a passkey' button", async () => {
     await renderSecurity();
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /add passkey/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /add a passkey/i })).toBeInTheDocument();
     });
   });
 
@@ -126,11 +126,11 @@ describe("Security settings — PasskeyManager", () => {
 
     await renderSecurity();
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /add passkey/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /add a passkey/i })).toBeInTheDocument();
     });
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: /add passkey/i }));
+    await user.click(screen.getByRole("button", { name: /add a passkey/i }));
 
     await waitFor(() => {
       expect(mockStartRegistration).toHaveBeenCalledOnce();
@@ -144,12 +144,12 @@ describe("Security settings — PasskeyManager", () => {
 
     await renderSecurity();
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /add passkey/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /add a passkey/i })).toBeInTheDocument();
     });
 
     const user = userEvent.setup();
     // Should not throw
-    await user.click(screen.getByRole("button", { name: /add passkey/i }));
+    await user.click(screen.getByRole("button", { name: /add a passkey/i }));
     await waitFor(() => {
       expect(mockStartRegistration).toHaveBeenCalledOnce();
     });
@@ -209,7 +209,7 @@ describe("Security settings — PasskeyManager", () => {
   it("renders the Two-factor authentication section", async () => {
     await renderSecurity();
     await waitFor(() => {
-      expect(screen.getByText(/2-factor authentication/i)).toBeInTheDocument();
+      expect(screen.getByText(/two-factor authentication/i)).toBeInTheDocument();
     });
   });
 

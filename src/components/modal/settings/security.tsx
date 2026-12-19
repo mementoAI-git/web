@@ -19,6 +19,8 @@ import { deleteFetcher, fetcher } from "@/api/fetcher";
 import { FormDialog, FormDialogFooter } from "@/components/modal/form-dialog";
 import { SettingsSubpage } from "@/pages/dashboard/settings/settings-subpage";
 import TwoFactorAuthenticator from "./two-fa";
+import { createPortal } from "react-dom";
+import LogoutAccount from "./privacy/logout-account";
 
 const initial = {
   new_password: "",
@@ -52,8 +54,8 @@ function ChangePasswordDialog() {
     <>
       <div className="settings-row min-h-9 flex-wrap">
         <span className="text-sm text-text-neutral-strong">Password</span>
-        <Button type="button" variant="ghost" className="settings-pill h-9 px-4" onClick={() => setOpen(true)}>
-          Change password
+        <Button type="button" variant="ghost" className="settings-pill h-9 px-4" onClick={() => setOpen(true)} aria-label="Change password">
+          Change
         </Button>
       </div>
       {open ? (
@@ -224,6 +226,7 @@ function PasskeyManager() {
 
   return (
     <section aria-label="Passkeys" className="settings-card flex flex-col gap-9 p-4 sm:p-6">
+      <div className="flex flex-col gap-2">
       <div className="settings-row min-h-9 flex-wrap">
         <div className="flex min-w-0 items-center gap-1.5 text-sm text-text-neutral-strong">
           Passkeys
@@ -234,9 +237,13 @@ function PasskeyManager() {
           ) : null}
         </div>
         <Button ref={addButtonRef} type="button" variant="ghost" className="settings-pill h-9 px-4" disabled={adding || Boolean(deletingId)} onClick={handleAddPasskey}>
-          Add passkey
+          Add a passkey
           {adding ? <Spinner loading className="!size-4" /> : null}
         </Button>
+      </div>
+      <p className="text-sm text-text-neutral-weak">
+        Sign in without a password using your fingerprint, face, or screen lock.
+      </p>
       </div>
       {error && <Button variant="outline" className="self-start" onClick={retry}>Retry loading passkeys</Button>}
       {isLoading ? (
@@ -298,6 +305,23 @@ function PasskeyManager() {
   );
 }
 
+/** As in the app, the last Security card. This device stays signed in. */
+function LogOutEverywhere() {
+  const [open, setOpen] = useState(false);
+  return (
+    <section aria-label="Log out of all devices" className="settings-card flex flex-col gap-2 p-4 sm:p-6">
+      <div className="settings-row min-h-9 flex-wrap">
+        <span className="text-sm text-text-neutral-strong">Log out of all devices</span>
+        <Button type="button" variant="ghost" className="settings-pill h-9 px-4" onClick={() => setOpen(true)} aria-label="Log out of all devices">
+          Log out
+        </Button>
+      </div>
+      <p className="text-sm text-text-neutral-weak">End all active sessions on other devices.</p>
+      {open ? createPortal(<LogoutAccount open={open} close={() => setOpen(false)} />, document.body) : null}
+    </section>
+  );
+}
+
 export default function Security() {
   return (
     <SettingsSubpage title="Security">
@@ -307,6 +331,7 @@ export default function Security() {
           <TwoFactorAuthenticator />
         </section>
         <PasskeyManager />
+        <LogOutEverywhere />
       </div>
     </SettingsSubpage>
   );

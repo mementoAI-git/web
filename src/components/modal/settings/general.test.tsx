@@ -30,24 +30,32 @@ describe("General", () => {
   it("shows About me above the editable profile fields", () => {
     renderGeneral();
     expect(screen.getByRole("heading", { name: "About me" })).toBeInTheDocument();
-    expect(screen.getByLabelText("First name")).toHaveValue("Test");
-    expect(screen.getByLabelText("Last name")).toHaveValue("User");
+    expect(screen.getByLabelText("First Name")).toHaveValue("Test");
+    expect(screen.getByLabelText("Last Name")).toHaveValue("User");
     expect(screen.getByLabelText(/Display name/)).toHaveValue("Tester");
     expect(screen.getByLabelText("Birthday")).toHaveValue("1990-01-01");
     expect(screen.getByLabelText("Email address")).toHaveAttribute("readonly");
-    expect(screen.getByLabelText("Phone number")).toHaveValue("+1234567890");
+    expect(screen.getByLabelText("Phone")).toHaveValue("+1234567890");
     expect(screen.getByLabelText("Country")).toHaveValue("US");
     expect(screen.getByLabelText("City/Location")).toHaveValue("");
   });
 
-  it("saves each profile card on its own", async () => {
+  it("lists the profile details in the app's order, with Save off until something changes", async () => {
     renderGeneral();
-    const identity = within(screen.getByRole("form", { name: "Your name and birthday" }));
-    const contact = within(screen.getByRole("form", { name: "Your contact details" }));
-    expect(identity.getByRole("button", { name: "Save changes" })).toBeDisabled();
-    await userEvent.type(identity.getByLabelText("Last name"), " Jr");
-    expect(identity.getByRole("button", { name: "Save changes" })).toBeEnabled();
-    expect(contact.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    const details = within(screen.getByRole("form", { name: "Profile details" }));
+    const labels = ["Email address", "Display name (Nickname)", "First Name", "Last Name", "Birthday", "Phone", "Country", "City/Location"];
+    const fields = labels.map((label) => details.getByLabelText(label));
+    fields.slice(1).forEach((field, i) => {
+      expect(fields[i].compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+    expect(details.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    await userEvent.type(details.getByLabelText("Last Name"), " Jr");
+    expect(details.getByRole("button", { name: "Save changes" })).toBeEnabled();
+  });
+
+  it("puts the profile photo at the top of Profile", () => {
+    renderGeneral();
+    expect(screen.getByLabelText(/change profile photo/i)).toHaveAttribute("type", "file");
   });
 
   it("offers Add on empty fields and moves focus to the field", async () => {

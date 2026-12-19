@@ -8,8 +8,8 @@ import { server } from "@/test/mocks/server";
 import { initialStates, StoreValueProvider } from "@/hooks/use-store";
 import { GeneralProfileForm } from "./general-profile-form";
 
-const contact = () => within(screen.getByRole("form", { name: "Your contact details" }));
-const identity = () => within(screen.getByRole("form", { name: "Your name and birthday" }));
+const contact = () => within(screen.getByRole("form", { name: "Profile details" }));
+const identity = () => within(screen.getByRole("form", { name: "Profile details" }));
 
 function Harness() {
   const [user, setUser] = useState(mockUser);
@@ -95,7 +95,7 @@ describe("inline profile editing", () => {
     await user.type(screen.getByLabelText(/^Display name/), "Draft nickname");
     await user.click(screen.getByRole("button", { name: "Refresh profile" }));
     expect(screen.getByLabelText(/^Display name/)).toHaveValue("Draft nickname");
-    expect(screen.getByLabelText("First name")).toHaveValue("Refreshed");
+    expect(screen.getByLabelText("First Name")).toHaveValue("Refreshed");
   });
 
   it("supports clearing optional fields, including birthday", async () => {
@@ -113,7 +113,7 @@ describe("inline profile editing", () => {
     });
     await user.click(identity().getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(submitted).toHaveBeenCalledWith({ dob: "" }));
-    await user.clear(screen.getByLabelText("Phone number"));
+    await user.clear(screen.getByLabelText("Phone"));
     await user.click(contact().getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(submitted).toHaveBeenCalledWith({ phone_number: "" }),
@@ -130,10 +130,10 @@ describe("inline profile editing", () => {
     );
     renderWithProviders(<Harness />, { auth: true });
     const user = userEvent.setup();
-    await user.clear(screen.getByLabelText("First name"));
-    await user.type(screen.getByLabelText("First name"), "Ada");
-    await user.clear(screen.getByLabelText("Last name"));
-    await user.type(screen.getByLabelText("Last name"), "King Lovelace");
+    await user.clear(screen.getByLabelText("First Name"));
+    await user.type(screen.getByLabelText("First Name"), "Ada");
+    await user.clear(screen.getByLabelText("Last Name"));
+    await user.type(screen.getByLabelText("Last Name"), "King Lovelace");
     await user.click(identity().getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(submitted).toHaveBeenCalledWith({ first_name: "Ada", last_name: "King Lovelace" }),
@@ -147,7 +147,7 @@ describe("inline profile editing", () => {
   it("does not allow saving an empty first name", async () => {
     renderWithProviders(<Harness />, { auth: true });
     const user = userEvent.setup();
-    await user.clear(screen.getByLabelText("First name"));
+    await user.clear(screen.getByLabelText("First Name"));
     expect(identity().getByRole("button", { name: "Save changes" })).toBeDisabled();
   });
 
@@ -168,7 +168,7 @@ describe("inline profile editing", () => {
     fireEvent.change(screen.getByLabelText("City/Location"), {
       target: { value: "Lagos" },
     });
-    const form = screen.getByRole("form", { name: "Your contact details" });
+    const form = screen.getByRole("form", { name: "Profile details" });
     fireEvent.submit(form);
     fireEvent.submit(form);
     await waitFor(() => expect(submitted).toHaveBeenCalledTimes(1));

@@ -22,14 +22,15 @@ it("renders nothing until the plan is known", () => {
 });
 
 it.each([
-  [{ tier: "pro", status: "active" }, "You’re on Memento Pro"],
-  [{ tier: "pro", status: "trialing" }, "You’re on a Memento Pro trial"],
-  [{ tier: "legacy", status: "active" }, "You’re on Memento Legacy"],
-])("sends paid members to billing: %o", async (summary, title) => {
+  [{ tier: "pro", status: "active" }, "You’re on Memento Pro", "Active", "Manage plan"],
+  [{ tier: "pro", status: "trialing" }, "You’re on Memento Pro", "Trial", "Manage plan"],
+  [{ tier: "legacy", status: "active" }, "Your Legacy plan", "Active", "Manage"],
+])("sends paid members to billing: %o", async (summary, title, status, action) => {
   const user = userEvent.setup();
   setup(summary);
   expect(screen.getByText(title)).toBeVisible();
-  await user.click(screen.getByRole("button", { name: "Manage plan" }));
+  expect(screen.getByText(status)).toBeVisible();
+  await user.click(screen.getByRole("button", { name: action }));
   expect(onNavigate).toHaveBeenCalledWith("/settings/billing");
 });
 

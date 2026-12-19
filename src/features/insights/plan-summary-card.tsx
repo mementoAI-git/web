@@ -1,8 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CircleArrowUp } from "lucide-react";
 import { useSubscriptionSummary } from "@/features/pricing/use-subscription-summary";
-import { paidPlanBody } from "@/features/pricing/plan-state";
+import type { SubscriptionSummary } from "@/features/pricing/types";
+
+/** The app's plan status line: "Active", "Trial", "Past due" and so on. */
+function planStatusLabel(summary: SubscriptionSummary) {
+  if (summary.cancel_at_period_end) return "Cancels at period end";
+  if (summary.status === "trialing") return "Trial";
+  if (summary.status === "past_due") return "Past due";
+  if (summary.status === "paused") return "Paused";
+  if (summary.status === "cancelled") return "Cancelled";
+  return "Active";
+}
 
 export function PlanSummaryCard({
   onNavigate,
@@ -12,13 +21,12 @@ export function PlanSummaryCard({
   const { summary } = useSubscriptionSummary();
   if (!summary) return null;
   const isFree = summary.tier === "free";
+  // The app's copy: a short title, and on paid plans a status line.
   const title = isFree
     ? "Unlock more with Pro"
-    : summary.status === "trialing"
-      ? "You’re on a Memento Pro trial"
-      : summary.tier === "legacy"
-        ? "You’re on Memento Legacy"
-        : "You’re on Memento Pro";
+    : summary.tier === "legacy"
+      ? "Your Legacy plan"
+      : "You’re on Memento Pro";
   return (
     <section
       aria-label="Your plan"
@@ -31,11 +39,11 @@ export function PlanSummaryCard({
         <h3 className="insights-plan-title font-inter text-base font-semibold text-text-neutral-strong">
           {title}
         </h3>
-        <p className="insights-plan-body mt-1 max-w-sm font-inter text-xs text-text-neutral-weak sm:text-sm">
-          {isFree
-            ? "Upgrade for full access to Pro features, expanded storage, and richer memory context."
-            : paidPlanBody(summary)}
-        </p>
+        {isFree ? null : (
+          <p className="insights-plan-body mt-1 max-w-sm font-inter text-xs text-text-neutral-weak sm:text-sm">
+            {planStatusLabel(summary)}
+          </p>
+        )}
       </div>
       <Button
         size="sm"
@@ -47,8 +55,7 @@ export function PlanSummaryCard({
           onNavigate(isFree ? "/pricing" : "/settings/billing");
         }}
       >
-        {isFree && <CircleArrowUp data-icon="inline-start" aria-hidden />}
-        {isFree ? "Upgrade" : "Manage plan"}
+        {isFree ? "Upgrade" : summary.tier === "legacy" ? "Manage" : "Manage plan"}
       </Button>
     </section>
   );
