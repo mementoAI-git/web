@@ -149,3 +149,47 @@ button.settings-row:focus-visible {
   border-bottom-left-radius: 20px;
   border-bottom-right-radius: 20px;
 }
+
+/* The Settings home's lists, as in the app: one rounded tray per group with
+   rows flush inside it, and hairline dividers that start under the label
+   (past the 20px icon) and stop at the chevrons' right edge. */
+.settings-tray {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--insights-card);
+}
+.settings-tray-row {
+  position: relative;
+  display: flex;
+  min-height: 56px;
+  width: 100%;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  text-align: left;
+  transition: background-color 150ms ease;
+}
+.settings-tray-row:hover {
+  background: var(--fill-neutral-weak);
+}
+.settings-tray-row:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--stroke-neutral-strong);
+}
+.settings-tray-row + .settings-tray-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 56px;
+  right: 20px;
+  height: 1px;
+  transform: scaleY(0.5);
+  background: var(--stroke-neutral-weak);
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-tray-row {
+    transition: none;
+  }
+}
