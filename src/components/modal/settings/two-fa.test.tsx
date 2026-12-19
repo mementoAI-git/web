@@ -27,14 +27,14 @@ describe("Two-factor authentication status", () => {
     renderStatus(true);
     expect(screen.getByText("On")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Turn off 2FA" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Set up authenticator" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Setup 2FA" })).not.toBeInTheDocument();
     expect(screen.queryByText(/adds a verification step/)).not.toBeInTheDocument();
   });
 
   it("shows the current disabled status and setup action", () => {
     renderStatus(false);
     expect(screen.getByText("Off")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Set up authenticator" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Setup 2FA" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Turn off 2FA" })).not.toBeInTheDocument();
   });
 });

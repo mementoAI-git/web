@@ -155,7 +155,7 @@ describe("Billing", () => {
     );
     const user = userEvent.setup();
     renderWithProviders(<Billing />, { auth: true });
-    await user.click(screen.getByRole("tab", { name: "Invoices" }));
+    await user.click(screen.getByRole("tab", { name: "Recent invoices" }));
     expect(await screen.findByText("INV-001")).toBeInTheDocument();
     expect(screen.getByText("$15.00")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "View invoice" })).toHaveAttribute(

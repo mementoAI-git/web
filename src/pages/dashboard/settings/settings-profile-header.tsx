@@ -1,13 +1,17 @@
 import { useMemo } from "react";
 import dayjs from "dayjs";
-import { Share2 } from "lucide-react";
+import { Camera, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
+import Spinner from "@/components/spinner";
+import { isEmpty } from "@/utility";
 import endpoint from "@/api/endpoint";
 import useFetcher from "@/hooks/use-fetcher";
 import { useStore } from "@/hooks/use-store";
 import { UserAvatar } from "@/components/user-avatar";
-import { getProfileAvatarUrl } from "@/utility/profile-avatar";
+import { useProfileAvatarUpload } from "./use-profile-avatar-upload";
+
+const AVATAR_INPUT_ID = "settings-profile-avatar-input";
 const actionClass =
   "inline-flex h-8 items-center justify-center rounded-md bg-fill-neutral-weak px-3 font-inter text-sm text-text-neutral-strong transition-colors hover:bg-fill-neutral-weak/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
 
@@ -16,6 +20,7 @@ export function SettingsProfileHeader() {
   const { trigger: publishProfile, isMutating: sharing } = useFetcher(
     endpoint.shareProfile,
   );
+  const { previewImage, isMutating, handleUpload } = useProfileAvatarUpload();
   const rawDisplayName = [user?.first_name, user?.last_name]
     .filter(Boolean)
     .join(" ")
@@ -64,18 +69,18 @@ export function SettingsProfileHeader() {
   };
 
   return (
-    // As in the app: a centred photo, name and join date. It opens Profile,
-    // where the photo is changed.
-    <header className="flex w-full flex-col items-center">
-      <Link
-        to="/settings/general"
-        className="group flex flex-col items-center gap-3 rounded-2xl px-4 py-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
-        aria-label={`${displayName}. Open Profile`}
+    // A centred photo, name and join date, as in the app. Click the photo to
+    // change it; the name opens Profile.
+    <header className="flex w-full flex-col items-center gap-3">
+      <label
+        htmlFor={AVATAR_INPUT_ID}
+        className="relative block size-24 cursor-pointer rounded-full focus-within:ring-2 focus-within:ring-stroke-neutral-strong focus-within:ring-offset-2"
+        title="Change profile photo"
       >
-        <span className="block size-24 overflow-hidden rounded-full">
+        <span className="block size-full overflow-hidden rounded-full">
           <UserAvatar
-            alt=""
-            src={getProfileAvatarUrl(user) || undefined}
+            alt="Profile"
+            src={!isEmpty(previewImage) ? previewImage : undefined}
             name={rawDisplayName || undefined}
             email={user?.email}
             userId={user?._id}
@@ -83,14 +88,37 @@ export function SettingsProfileHeader() {
             className="!size-full !rounded-full"
           />
         </span>
-        <span className="flex flex-col items-center gap-1">
-          <span className="break-words font-inter text-2xl font-bold text-text-neutral-strong group-hover:underline group-hover:underline-offset-4">
-            {displayName}
-          </span>
-          {memberSince ? (
-            <span className="font-inter text-sm text-text-neutral-weak">Joined {memberSince}</span>
-          ) : null}
+        <span className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2 border-bg-neutral-solid bg-fill-neutral-strong text-text-inverse-strong">
+          <Camera className="size-4" strokeWidth={1.75} aria-hidden />
         </span>
+        <span className="sr-only">Change profile photo</span>
+        <input
+          id={AVATAR_INPUT_ID}
+          type="file"
+          accept="image/*"
+          name="file"
+          className="sr-only"
+          disabled={isMutating}
+          aria-busy={isMutating}
+          onChange={handleUpload}
+        />
+        {isMutating ? (
+          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-fill-neutral-strong/25">
+            <Spinner loading className="!mr-0 !size-5 text-text-neutral-strong" />
+          </span>
+        ) : null}
+      </label>
+      <Link
+        to="/settings/general"
+        className="group flex flex-col items-center gap-1 rounded-xl px-3 py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+        aria-label={`${displayName}. Open Profile`}
+      >
+        <span className="break-words font-inter text-2xl font-bold text-text-neutral-strong group-hover:underline group-hover:underline-offset-4">
+          {displayName}
+        </span>
+        {memberSince ? (
+          <span className="font-inter text-sm text-text-neutral-weak">Joined {memberSince}</span>
+        ) : null}
       </Link>
       <div className="hidden">
         <button

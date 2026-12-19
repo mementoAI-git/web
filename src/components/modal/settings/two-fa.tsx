@@ -34,10 +34,10 @@ export default function TwoFactorAuthenticator() {
   const hasPassword = user?.has_password === true;
 
   return (
-    <div className="flex flex-col gap-2">
+    <>
       <div className="settings-row min-h-9 flex-wrap">
         <div className="flex min-w-0 items-center gap-1.5 text-sm text-text-neutral-strong">
-          Two-factor authentication
+          2-Factor Authentication
           {isReady ? (
             <span
               className={cn(
@@ -68,18 +68,11 @@ export default function TwoFactorAuthenticator() {
             disabled={enabling}
             onClick={handleSetup2FA}
           >
-            Set up authenticator
+            Setup 2FA
             {enabling ? <Spinner loading className="!size-4" /> : null}
           </Button>
         )}
       </div>
-      {isReady ? (
-        <p className="text-sm text-text-neutral-weak">
-          {isEnabled
-            ? "You’ll enter a code from your authenticator app when you sign in on a new device."
-            : "Add a verification step each time you try to sign in on a new device."}
-        </p>
-      ) : null}
       {confirmOpen ? (
         <Disable2FADialog
           hasPassword={hasPassword}
@@ -87,7 +80,7 @@ export default function TwoFactorAuthenticator() {
           onClose={() => setConfirmOpen(false)}
         />
       ) : null}
-    </div>
+    </>
   );
 }
 

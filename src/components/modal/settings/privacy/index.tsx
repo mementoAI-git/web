@@ -2,14 +2,15 @@
 
 import { useState } from "react";
 import DeleteAccount from "./delete-account";
+import LogoutAccount from "./logout-account";
 import ExportArchive from "./export-archive";
 import { createPortal } from "react-dom";
-import { ShieldCheck } from "lucide-react";
 import { cn } from "@/utility";
 import { PRIVACY_URL, TERMS_URL } from "@/utility/legal-links";
 
 export default function Privacy() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [showExport, setShowExport] = useState(false);
 
   const actionRowBase = "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between";
@@ -25,8 +26,7 @@ export default function Privacy() {
 
       {/* Protection Info Card */}
       <div className="settings-card flex flex-col gap-4 p-4 sm:p-6">
-        <span className="flex items-center gap-2 font-inter text-sm font-semibold text-v3-text-strong">
-          <ShieldCheck className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+        <span className="font-inter text-sm font-semibold text-v3-text-strong">
           How we protect your information
         </span>
         <span className="font-inter text-sm font-normal leading-5 text-v3-text-weak">
@@ -37,19 +37,19 @@ export default function Privacy() {
             Memento encrypts your information and shared data in transit and at rest.
           </li>
           <li>
-            You control your conversations and data, and can change your sharing preferences at any time.
+            You have control over your conversations and data, and you can change your preferences anytime in your Privacy Settings.
           </li>
           <li>
-            Memento deletes your account data when requested, subject to legal and safety obligations.
+            Memento promptly deletes your data when requested, except for safety violations or feedback you&apos;ve shared.
           </li>
-          <li>Memento doesn’t sell your personal data to third parties.</li>
+          <li>Memento doesn&apos;t sell your data to third parties.</li>
         </ul>
       </div>
 
       {/* Privacy Settings Card */}
       <div className="settings-card flex flex-col gap-4 p-4 sm:p-6">
         <span className="font-inter text-sm font-semibold text-v3-text-strong">
-          Privacy Settings
+          Privacy settings
         </span>
         <div className="flex flex-col gap-4">
           <div className={actionRowBase}>
@@ -67,13 +67,47 @@ export default function Privacy() {
             </button>
           </div>
           <div className={actionRowBase}>
+            <span className="font-inter text-sm text-v3-text-weak">Shared stories/conversations</span>
+            <button
+              type="button"
+              disabled
+              className={cn(
+                actionButtonBase,
+                "cursor-not-allowed border border-v3-stroke-weak text-v3-text-weaker",
+              )}
+            >
+              Coming soon...
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Account Settings Card */}
+      <div className="settings-card flex flex-col gap-4 p-4 sm:p-6">
+        <span className="font-inter text-sm font-semibold text-v3-text-strong">Account Settings</span>
+        <div className="flex flex-col gap-4">
+          <div className={actionRowBase}>
+            <span className="font-inter text-sm text-v3-text-weak">Log out of all devices</span>
+            <button
+              type="button"
+              onClick={() => setShowLogoutConfirm(true)}
+              className={cn(
+                actionButtonBase,
+                "border border-v3-stroke-weak text-v3-text-strong hover:bg-v3-fill-weak",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-stroke-strong focus-visible:ring-offset-2",
+              )}
+            >
+              Log out
+            </button>
+          </div>
+          <div className={actionRowBase}>
             <span className="font-inter text-sm text-v3-text-weak">Delete your account</span>
             <button
               type="button"
               onClick={() => setShowDeleteConfirm(true)}
               className={cn(
                 actionButtonBase,
-                "border border-v3-stroke-weak text-text-error-strong hover:bg-v3-fill-weak",
+                "bg-[color:var(--fill-error-solid)] text-white hover:opacity-90",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-error-strong focus-visible:ring-offset-2",
               )}
             >
@@ -94,6 +128,14 @@ export default function Privacy() {
 
       {showExport && <ExportArchive close={() => setShowExport(false)} />}
 
+      {showLogoutConfirm &&
+        createPortal(
+          <LogoutAccount
+            close={() => setShowLogoutConfirm(false)}
+            open={showLogoutConfirm}
+          />,
+          document.body,
+        )}
     </div>
   );
 }

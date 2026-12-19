@@ -78,7 +78,7 @@ describe("SettingsAbout", () => {
   it("allows a genuinely empty introduction only after a successful load", async () => {
     server.use(http.get(`${base}/users/persona`, () => HttpResponse.json({ success: true, data: null })));
     setup(true);
-    await screen.findByText("Add a few words about yourself.");
+    await screen.findByText("Write a little about yourself, in your own words.");
     expect(screen.getByRole("button", { name: "Edit" })).toBeEnabled();
   });
 

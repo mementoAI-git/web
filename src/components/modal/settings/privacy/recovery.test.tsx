@@ -16,13 +16,12 @@ vi.stubGlobal("ResizeObserver", class {
   disconnect() {}
 });
 
-function show(tab = "privacy") {
-  renderWithProviders(<Routes><Route path="/settings/:tab" element={<SettingsPage />} /><Route path="/login" element={<p>Login destination</p>} /></Routes>, { auth: true, route: `/settings/${tab}` });
+function show() {
+  renderWithProviders(<Routes><Route path="/settings/:tab" element={<SettingsPage />} /><Route path="/login" element={<p>Login destination</p>} /></Routes>, { auth: true, route: "/settings/privacy" });
 }
-// As in the app, logging out of all devices is on Security; deleting the account is on Privacy.
-it.each([["Log out of all devices", "security"], ["Delete account", "privacy"]])("returns keyboard focus to %s after cancellation", async (name, tab) => {
+it.each(["Log out", "Delete account"])("returns keyboard focus to %s after cancellation", async (name) => {
   const user = userEvent.setup();
-  show(tab);
+  show();
   const trigger = screen.getByRole("button", { name, exact: true });
   await user.click(trigger);
   await screen.findByRole("dialog");
@@ -69,8 +68,8 @@ it("logs out only the other devices and keeps this one signed in", async () => {
   );
   const success = vi.spyOn(toast, "success");
   success.mockClear();
-  show("security");
-  await userEvent.click(screen.getByRole("button", { name: "Log out of all devices", exact: true }));
+  show();
+  await userEvent.click(screen.getByRole("button", { name: "Log out", exact: true }));
   const dialog = await screen.findByRole("dialog", { name: "Log out of all other devices?" });
   await userEvent.click(within(dialog).getByRole("button", { name: "Log out", exact: true }));
   await waitFor(() => expect(within(dialog).getByRole("button", { name: "Log out", exact: true })).toBeEnabled());

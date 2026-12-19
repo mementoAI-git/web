@@ -149,12 +149,12 @@ describe("SettingsProfileHeader", () => {
     expect(screen.queryByText("Top dimension")).not.toBeInTheDocument();
   });
 
-  it("leaves changing the photo to Profile", () => {
+  it("changes the photo from the header", () => {
     renderWithProviders(<SettingsProfileHeader />, {
       route: "/settings/general",
       auth: true,
     });
     expect(screen.queryByAltText("Profile banner")).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(/change profile photo/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/change profile photo/i)).toHaveAttribute("type", "file");
   });
 });
