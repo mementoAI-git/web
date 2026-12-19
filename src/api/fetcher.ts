@@ -309,11 +309,22 @@ export async function postJsonQuiet(url: string, body: unknown): Promise<boolean
   }
 }
 
-/** Transcribe transient audio or an existing file, retaining errors for inline recovery. */
-export async function transcribeAudio(recording: string | File, signal?: AbortSignal): Promise<{ full_text?: string }> {
+/**
+ * Transcribe transient audio or an existing file, retaining errors for inline recovery.
+ * `cleanup` is for dictation into a text box: fillers go, and self-corrections keep only
+ * the final version. Recordings kept as memories stay word-for-word.
+ */
+export async function transcribeAudio(
+  recording: string | File,
+  signal?: AbortSignal,
+  { cleanup = false }: { cleanup?: boolean } = {},
+): Promise<{ full_text?: string }> {
   try {
     const body = typeof recording === "string" ? { file_id: recording } : new FormData();
-    if (body instanceof FormData) body.append("file", recording as File, (recording as File).name);
+    if (body instanceof FormData) {
+      body.append("file", recording as File, (recording as File).name);
+      if (cleanup) body.append("cleanup", "true");
+    }
     const res = await axios.post(endpoint.transcription, body, {
       signal,
       headers: { "Content-Type": body instanceof FormData ? undefined : "application/json" },

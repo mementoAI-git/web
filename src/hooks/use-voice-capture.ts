@@ -136,6 +136,7 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
           type: recording.type.split(";")[0].trim(),
         }),
         controller.signal,
+        { cleanup: true },
       ), new Promise<never>((_, reject) => {
         timeout = setTimeout(() => {
           reject(new Error("Transcription is taking too long. Your recording is ready to retry."));
@@ -145,10 +146,12 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
       if (attempt !== generation.current) return;
       if (!result)
         throw new Error("Your recording couldn’t be transcribed. Try again.");
-      if (result.full_text?.trim()) {
+      const text = result.full_text?.trim() || heard.current;
+      if (text) {
         const receiver = latest.current;
-        if (receiver.mode === "text") receiver.onTranscript(result.full_text.trim());
+        if (receiver.mode === "text") receiver.onTranscript(text);
       } else setError("No speech was detected. Try recording again.");
+      heard.current = "";
       pending.current = null;
     } catch (cause) {
       if (attempt !== generation.current) return;
@@ -188,6 +191,7 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
       return;
     }
     const attempt = ++generation.current;
+    heard.current = "";
     setPhase("starting");
     setError("");
     // Made here, before anything async, while the browser still counts this as the tap.
@@ -248,26 +252,26 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
         rec.onstop = async () => {
           const recognition = speech.current;
           const recognized = await recognition?.finish();
-          heard.current = recognition?.heard().trim() ?? "";
+          // The browser's quick guess is only a backup: the full recording goes to the
+          // server's speech model, which is far more accurate.
+          heard.current = recognized?.trim() || recognition?.heard().trim() || "";
           recognition?.cancel();
           if (attempt !== generation.current) return;
           if (speech.current === recognition) speech.current = null;
           release();
           recorder.current = null;
           if (attempt !== generation.current) return;
-          if (recognized?.trim()) {
-            const receiver = latest.current;
-            if (receiver.mode === "text") receiver.onTranscript(recognized.trim());
-            pending.current = null;
-            setCanRetry(false);
-            setPhase("idle");
-            return;
-          }
           const blob = new Blob(chunks, {
             type: rec.mimeType || format || "audio/webm",
           });
           if (!blob.size) {
             setPhase("idle");
+            const receiver = latest.current;
+            if (heard.current && receiver.mode === "text") {
+              receiver.onTranscript(heard.current);
+              heard.current = "";
+              return;
+            }
             setError("No audio was recorded. Try again.");
             return;
           }
