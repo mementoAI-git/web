@@ -72,7 +72,6 @@ export function DashboardOverlayFrame({ children }: PropsWithChildren) {
         >
           <DashboardSideBar
             onCollapse={() => setExpanded(false)}
-            profileMenuClassName="z-[120]"
           />
         </div>
         <div

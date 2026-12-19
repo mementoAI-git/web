@@ -253,7 +253,8 @@ describe("DashboardHeader", () => {
     renderDashboardHeader(<DashboardHeaderWithConversationChrome memory={null} onOpenSettings={onOpenSettings} />, { route: "/chat/new" });
     expect(screen.queryByRole("button", { name: "Read AI replies aloud" })).not.toBeInTheDocument();
     const settings = screen.getByRole("button", { name: "Chat settings" });
-    expect(settings.parentElement?.lastElementChild).toBe(settings);
+    // Chat settings sits last among the page actions, just before the account menu.
+    expect(settings.nextElementSibling).toHaveAttribute("aria-label", "Account menu");
     await user.click(settings);
     expect(onOpenSettings).toHaveBeenCalledOnce();
   });

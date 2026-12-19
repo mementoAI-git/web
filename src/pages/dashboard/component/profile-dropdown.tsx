@@ -19,6 +19,7 @@ import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { isEmpty } from "@/utility";
 import { cn } from "@/utility";
 import { useNavigate } from "react-router-dom";
+import { useModal } from "@/hooks/use-modal";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,8 +32,11 @@ import {
   Check,
   ChevronsUpDown,
   ChevronRight,
+  CircleArrowUp,
   CircleHelp,
+  Link2,
   LogOut,
+  MessageSquareText,
   Settings,
   Twitter,
   UsersRound,
@@ -54,14 +58,19 @@ export function ProfileDropdown({
   hideName = false,
   subtitle,
   contentClassName,
+  variant = "full",
 }: {
   hideName?: boolean;
   subtitle?: string;
   contentClassName?: string;
+  /** "avatar": just the photo, for the header's top right. */
+  variant?: "full" | "avatar";
 }) {
+  const { open } = useModal();
+  const isAvatar = variant === "avatar";
   const { user } = useStore();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
-  const { tier, isLoading: subscriptionLoading } = useSubscription();
+  const { tier, isLoading: subscriptionLoading, isProOrAbove } = useSubscription();
   const navigate = useNavigate();
   const rawName = [user?.first_name, user?.last_name]
     .filter(Boolean)
@@ -81,7 +90,9 @@ export function ProfileDropdown({
   const handleLogout = () => setConfirmingLogout(true);
   const logoutDialog = <LogoutConfirmDialog open={confirmingLogout} onOpenChange={setConfirmingLogout} />;
 
-  const triggerClassName = cn(
+  const triggerClassName = isAvatar
+    ? "flex size-10 shrink-0 items-center justify-center rounded-full outline-none transition-transform duration-150 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-v3-brand-strong focus-visible:ring-offset-2"
+    : cn(
     "flex w-full items-center gap-2 rounded-xl bg-fill-neutral-weak px-2 py-2 outline-none",
     "transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-fill-neutral-weak active:scale-[0.98]",
     "focus-visible:ring-2 focus-visible:ring-v3-brand-strong focus-visible:ring-offset-2",
@@ -97,10 +108,10 @@ export function ProfileDropdown({
           email={user?.email}
           userId={user?._id}
           size="lg"
-          className="!rounded-full"
+          className={cn("!rounded-full", isAvatar && "!size-10")}
         />
       </span>
-      {!hideName && (
+      {!hideName && !isAvatar && (
         <div className="flex w-full min-w-0 flex-1 items-center gap-2">
           <div className="flex min-w-0 flex-1 flex-col items-start gap-0 text-left">
             <span className="w-full truncate font-inter text-sm font-semibold text-foreground">
@@ -128,6 +139,7 @@ export function ProfileDropdown({
         <AccountSheet
           triggerClassName={triggerClassName}
           triggerContent={triggerContent}
+          triggerLabel={isAvatar ? "Account menu" : undefined}
           onSettings={() => navigate("/settings")}
           onLogout={handleLogout}
         />
@@ -139,11 +151,11 @@ export function ProfileDropdown({
   return (
     <>
     <DropdownMenu>
-      <DropdownMenuTrigger className={triggerClassName}>
+      <DropdownMenuTrigger className={triggerClassName} aria-label={isAvatar ? "Account menu" : undefined}>
         {triggerContent}
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        align="start"
+        align={isAvatar ? "end" : "start"}
         sideOffset={8}
         aria-label="Account menu"
         className={cn(
@@ -160,6 +172,24 @@ export function ProfileDropdown({
             <Settings className={lucideItemIcon} strokeWidth={2} />
             <span className={itemLabelClass}>Settings</span>
           </DropdownMenuItem>
+          {isAvatar ? (
+            <>
+              <DropdownMenuItem onClick={() => open("invite-friends")} className={itemRowClass}>
+                <Link2 className={lucideItemIcon} strokeWidth={2} />
+                <span className={itemLabelClass}>Invite friends</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => open("create-feedback")} className={itemRowClass}>
+                <MessageSquareText className={lucideItemIcon} strokeWidth={2} />
+                <span className={itemLabelClass}>Feedback</span>
+              </DropdownMenuItem>
+              {isProOrAbove ? null : (
+                <DropdownMenuItem onClick={() => open("pricing")} className={cn(itemRowClass, "text-text-brand-strong")}>
+                  <CircleArrowUp className="shrink-0 text-icon-brand-strong" strokeWidth={2} />
+                  <span className={itemLabelClass}>Upgrade plan</span>
+                </DropdownMenuItem>
+              )}
+            </>
+          ) : null}
           <DropdownMenuItem onClick={handleLogout} className={itemRowClass}>
             <LogOut className={lucideItemIcon} strokeWidth={2} />
             <span className={itemLabelClass}>Log out</span>
@@ -215,7 +245,9 @@ function AccountSheet({
   triggerContent,
   onSettings,
   onLogout,
+  triggerLabel,
 }: {
+  triggerLabel?: string;
   triggerClassName: string;
   triggerContent: ReactNode;
   onSettings: () => void;
@@ -234,6 +266,7 @@ function AccountSheet({
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-label={triggerLabel}
         onClick={() => setOpen(true)}
         className={triggerClassName}
       >

@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { topNavigations, bottomNavigations } from "./navigation";
 import SideBarItem from "./sidebar-item";
-import { ProfileDropdown } from "./profile-dropdown";
 import Logo from "@/components/logo";
 import { useModal } from "@/hooks/use-modal";
 import { useSubscription } from "@/contexts/subscription";
@@ -25,14 +24,11 @@ import upArrowIcon from "@/assets/icon/sidebar/up-arrow.svg";
 type DashboardSideBarProps = {
   onCollapse?: () => void;
   compact?: boolean;
-  /** Lifts the profile menu when the sidebar sits above an overlay. */
-  profileMenuClassName?: string;
 };
 
 export function DashboardSideBar({
   onCollapse,
   compact = false,
-  profileMenuClassName,
 }: DashboardSideBarProps) {
   const location = useLocation();
   const { open } = useModal();
@@ -136,10 +132,8 @@ export function DashboardSideBar({
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-          <div className={compact ? "hidden" : "px-4 pb-8"}>
-            {/* Under the name: the member's plan ("Free" or "Pro"). */}
-            <ProfileDropdown contentClassName={profileMenuClassName} />
-          </div>
+          {/* The account menu is in the header, at the top right. */}
+          <div className="pb-6" />
         </SidebarFooter>
       </Sidebar>
     </SidebarProvider>

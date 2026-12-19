@@ -18,6 +18,7 @@ import { useModal } from "@/hooks/use-modal";
 import { useStore } from "@/hooks/use-store";
 import StreakTracker from "@/components/streak-tracker";
 import { Link, useLocation, useMatch } from "react-router-dom";
+import { ProfileDropdown } from "./profile-dropdown";
 import { cn } from "@/utility";
 import { SearchIcon as IconSearch } from "@/components/icons";
 import { useConversationChrome } from "@/contexts/conversation-chrome";
@@ -309,7 +310,8 @@ function DashboardPageHeader({
             className={cn(
               convIconBtn,
               !railExpanded && "sidebar-reopen-button",
-              usesOverviewNav && !mainSidebarCollapsed && "md:hidden",
+              // Computers and tablets have the rail; the menu is for phones.
+              "md:hidden",
             )}
             aria-expanded={railExpanded}
             aria-label={
@@ -469,6 +471,7 @@ function DashboardPageHeader({
               </button>
             </StreakTracker>
           )}
+          <ProfileDropdown variant="avatar" />
           {pathForTitle === "stories" && actions.showStoriesActions ? (
             <div className="hidden h-10 items-stretch xl:flex">
               <StoriesActionButtons

@@ -18,6 +18,7 @@ import { useStoryMobileViewport } from "@/components/modal/memory/story-reader-u
 import { isSkyCardPage } from "./sky-card-page";
 import { DashboardHeader } from "./dashboard-header";
 import { DashboardSideBar } from "./dashboard-sidebar";
+import { NavRail } from "./nav-rail";
 import { DashboardChatSidebar } from "./dashboard-chat-sidebar";
 import Modal from "@/components/modal";
 import { ConversationChromeProvider } from "@/contexts/conversation-chrome";
@@ -109,8 +110,10 @@ export default function DashboardLayout() {
             className="navigation-sidebar-scrim fixed inset-0 bg-overlay-backdrop z-40 md:hidden"
             onClick={() => setSidebarOpen(false)}
           />
+          {/* Computers and tablets get the slim rail; phones keep the side menu. */}
+          <NavRail className="hidden md:flex" />
           <div
-              inert={isMobile ? !sidebarOpen : mainSidebarCollapsed}
+              inert={isMobile ? !sidebarOpen : true}
               data-open={sidebarOpen}
               onClick={(event) => {
                 // Items that open a modal stay on this route, so they close it here.
@@ -121,7 +124,7 @@ export default function DashboardLayout() {
                 sidebarOpen
                   ? "translate-x-0"
                   : "-translate-x-full md:translate-x-0",
-                "fixed md:relative inset-y-0 left-0 z-50 md:z-auto",
+                "fixed inset-y-0 left-0 z-50 md:hidden",
                 "navigation-sidebar",
                 "w-[80%] shrink-0 overflow-hidden rounded-r-[12px] md:rounded-none",
                 "md:w-[252px]",

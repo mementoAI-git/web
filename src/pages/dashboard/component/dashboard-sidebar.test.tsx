@@ -142,7 +142,8 @@ describe("DashboardSideBar", () => {
     );
     expect(screen.queryByText("Unlock more with Pro")).not.toBeInTheDocument();
     expect(screen.queryByText("Host user")).not.toBeInTheDocument();
-    expect(await screen.findByText("Free")).toBeInTheDocument();
+    // The account menu moved to the header's top right.
+    expect(screen.queryByRole("button", { name: /account menu/i })).not.toBeInTheDocument();
   });
 
   it("opens Invite friends without navigating to settings", async () => {
