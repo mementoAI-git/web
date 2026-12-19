@@ -89,10 +89,21 @@ export default function DashboardLayout() {
       <WebsiteReflectionSync />
       <OnboardingGuard>
         <VoiceSessionProvider>
-        <div data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className="bg-background w-full h-full flex flex-col md:flex-row overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+        <div data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className="bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           <Modal />
           <AiConsentDialogHost />
           <DigitalMindAccountSync />
+          {!isSettingsRoute && !isMobileStoryRoute ? (
+            // App-wide strips sit above the whole page, sidebar included.
+            // One at a time, in priority order: the first that renders shows;
+            // the next appears once it is dismissed or done.
+            <div className="shrink-0 [&>*:not(:first-child)]:hidden">
+              <OnboardingNudgeBanner />
+              <TrialBanner />
+              <SecurityNudgeBanner />
+            </div>
+          ) : null}
+          <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden md:flex-row">
           <div
             data-open={sidebarOpen}
             className="navigation-sidebar-scrim fixed inset-0 bg-overlay-backdrop z-40 md:hidden"
@@ -134,15 +145,6 @@ export default function DashboardLayout() {
                     onMainSidebarToggle={handleMainSidebarToggle}
                   />
                 ) : null}
-                {!isSettingsRoute && !isMobileStoryRoute ? (
-                  // One banner at a time, in priority order: the first that
-                  // renders shows; the next appears once it is dismissed or done.
-                  <div className="shrink-0 [&>*:not(:first-child)]:hidden">
-                    <OnboardingNudgeBanner />
-                    <TrialBanner />
-                    <SecurityNudgeBanner />
-                  </div>
-                ) : null}
                 <div
                   className="flex flex-1 flex-col overflow-hidden md:flex-row"
                 >
@@ -170,6 +172,7 @@ export default function DashboardLayout() {
           </main>
           {/* A full-height third column, filled by panels such as Chat settings. */}
           <div id={DASHBOARD_RIGHT_COLUMN_ID} className="hidden min-h-0 shrink-0 md:flex" />
+          </div>
         </div>
       </VoiceSessionProvider>
       </OnboardingGuard>

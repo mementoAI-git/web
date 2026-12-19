@@ -1,6 +1,4 @@
 import type { AriaRole, MouseEvent, ReactNode } from "react";
-import { useLocation } from "react-router-dom";
-import { dashboardInset } from "@/pages/dashboard/component/dashboard-inset";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/utility";
 
@@ -21,9 +19,9 @@ type StripBannerProps = {
 const INTERACTIVE = "a, button, input, select, textarea, [role='button']";
 
 /**
- * Shared dashboard strip banner surface. Neutral tokens keep it adaptive across
- * every theme. It matches the header's z-index and follows it in the DOM, so it
- * paints above the nav blur, while portaled overlays that come later still cover it.
+ * Shared app-wide strip banner: a full-width strip across the top of the page,
+ * above the sidebar and header. Theme tokens keep it adaptive in every theme;
+ * portaled overlays still cover it.
  */
 export function StripBanner({
   children,
@@ -31,7 +29,6 @@ export function StripBanner({
   role = "status",
   onActivate,
 }: StripBannerProps) {
-  const { pathname } = useLocation();
   const handleClick = onActivate
     ? (event: MouseEvent<HTMLDivElement>) => {
         const target = event.target as HTMLElement;
@@ -41,17 +38,14 @@ export function StripBanner({
       }
     : undefined;
   return (
-    <div
-      className={cn(
-        "relative z-[45] w-full min-w-0 shrink-0 pb-3",
-        dashboardInset(pathname),
-      )}
-    >
+    // A solid page-colour base under an amber tint, so the strip stays opaque
+    // over the sky and glass backgrounds in every theme.
+    <div className="relative z-[45] w-full min-w-0 shrink-0 bg-bg-neutral-solid">
       <div
         className={cn(
-          "w-full rounded-xl border border-stroke-neutral-weak bg-fill-neutral-weak text-text-neutral-strong",
+          "w-full border-b border-stroke-warning-strong/30 bg-fill-warning-strong/15 text-text-neutral-strong",
           onActivate &&
-            "cursor-pointer transition-colors hover:border-stroke-neutral-strong motion-reduce:transition-none",
+            "cursor-pointer transition-colors hover:bg-fill-warning-strong/20 motion-reduce:transition-none",
           className,
         )}
         role={role}

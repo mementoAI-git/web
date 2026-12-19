@@ -5,14 +5,17 @@ import { renderWithProviders } from "@/test";
 import { StripBanner, StripBannerAction } from "./strip-banner-frame";
 
 describe("StripBanner", () => {
-  it("renders a theme-adaptive neutral surface as a status region by default", () => {
+  it("renders a full-width amber strip as a status region by default", () => {
     renderWithProviders(<StripBanner>Reminder</StripBanner>);
 
     const banner = screen.getByRole("status");
     expect(banner).toHaveTextContent("Reminder");
-    expect(banner.className).toMatch(/\bbg-fill-neutral-weak\b/);
-    expect(banner.className).toMatch(/\bborder-stroke-neutral-weak\b/);
+    expect(banner.className).toContain("bg-fill-warning-strong/15");
+    expect(banner.className).toMatch(/\bborder-b\b/);
+    expect(banner.className).not.toMatch(/\brounded/);
     expect(banner.className).toMatch(/\btext-text-neutral-strong\b/);
+    // The tint sits on a solid base, so sky and glass pages don't show through.
+    expect(banner.parentElement?.className).toMatch(/\bbg-bg-neutral-solid\b/);
   });
 
   it("stacks at the header's level so it paints above the nav blur", () => {
@@ -32,7 +35,7 @@ describe("StripBanner", () => {
 
     const banner = screen.getByRole("banner");
     expect(banner.className).toMatch(/\bpx-4\b/);
-    expect(banner.className).toMatch(/\bbg-fill-neutral-weak\b/);
+    expect(banner.className).toContain("bg-fill-warning-strong/15");
   });
 
   it("runs its main action when the surface is clicked", async () => {

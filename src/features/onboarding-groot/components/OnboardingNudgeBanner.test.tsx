@@ -58,8 +58,7 @@ describe("OnboardingNudgeBanner", () => {
     expect(screen.getByText(/finish setting up your memento/i)).toBeInTheDocument();
     const banner = container.querySelector('[role="banner"]');
     expect(banner?.className).toMatch(/\bw-full\b/);
-    expect(banner?.className).toMatch(/\bbg-fill-neutral-weak\b/);
-    expect(banner?.className).toMatch(/\bborder-stroke-neutral-weak\b/);
+    expect(banner?.className).toContain("bg-fill-warning-strong/15");
     expect(banner?.className).not.toMatch(/-info-/);
   });
 
