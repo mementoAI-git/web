@@ -489,9 +489,11 @@ describe("CreateMemory", () => {
     expect(screen.queryByTestId("desktop-paper-grain")).not.toBeInTheDocument();
     expect(screen.queryByTestId("desktop-story-environment")).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText(/give this story a title/i)).toBeInTheDocument();
-    for (const name of ["Save story", "Add attachment", "Insert emoji", "Record audio", "Record video"]) {
+    for (const name of ["Save story", "Add attachment", "Insert emoji", "Record audio"]) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
+    // Video recording isn't ready, so the composer doesn't offer it yet.
+    expect(screen.queryByRole("button", { name: "Record video" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Details" })).not.toBeInTheDocument();
   });
 
@@ -519,6 +521,12 @@ describe("CreateMemory", () => {
     for (const name of ["Add attachment", "Record audio", "Bold", "Bullet list", "Numbered list"]) {
       expect(toolbar).toContainElement(screen.getByRole("button", { name }));
     }
+    // One visible divider splits media from formatting.
+    const dividers = toolbar?.querySelectorAll('[data-slot="story-toolbar-divider"]');
+    expect(dividers).toHaveLength(1);
+    expect(dividers?.[0]).toHaveClass("w-px", "h-6");
+    expect(dividers?.[0].previousElementSibling).toContainElement(screen.getByRole("button", { name: "Record audio" }));
+    expect(dividers?.[0].nextElementSibling).toContainElement(screen.getByRole("button", { name: "Bold" }));
     localStorage.removeItem("create-memory-drafts");
   });
 

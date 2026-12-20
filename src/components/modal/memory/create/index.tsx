@@ -1818,7 +1818,7 @@ function CreateMemoryBase({
       >
         {fileInputs}
         <div className={cn(
-          "relative grid h-full grid-rows-[auto_minmax(0,1fr)] gap-5 xl:gap-8",
+          "relative grid h-full grid-rows-[auto_minmax(0,1fr)] gap-4 xl:gap-5",
           presentation === "overlay-c" ? "album-c-composer" : isCenteredOverlay
             ? "min-h-0 py-6 pl-[max(225px,22%,min(254px,calc((100dvh-48px)*0.31)))] pr-6 xl:py-8 xl:pr-8"
             : "min-h-[720px] py-6 pl-[max(225px,22%,calc((100dvh-32px)*0.31))] pr-6 xl:py-10 xl:pl-[max(250px,22%,calc((100dvh-72px)*0.31))] xl:pr-10",
@@ -1858,9 +1858,10 @@ function CreateMemoryBase({
             <div
               className="grid min-h-0 grid-cols-1"
             >
-              <section className="flex min-h-0 min-w-0 flex-col pr-1">
+              <section className="flex min-h-0 min-w-0 flex-col">
                 <div className="flex min-h-0 flex-1 flex-col">
-                  <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2 pt-2 xl:px-3 xl:pt-3">
+                  {/* The writing lines up with the date above it. */}
+                  <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain pb-2">
                     <div
                       data-testid="desktop-composer-scroll-surface"
                       className="flex min-h-full min-w-0 max-w-[760px] flex-col"
@@ -1928,9 +1929,9 @@ function CreateMemoryBase({
                     {/* One glassy bar, centred under the page, like the app's editor toolbar. */}
                     <div
                       data-slot="story-toolbar"
-                      className="flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] backdrop-blur-xl backdrop-saturate-150"
+                      className="flex max-w-full flex-wrap items-center justify-center gap-1 rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] backdrop-blur-xl backdrop-saturate-150"
                     >
-                      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                      <div className="flex min-w-0 flex-wrap items-center gap-1">
                         <DropdownMenu
                           modal={false}
                           onOpenChange={(open) => {
@@ -2013,8 +2014,6 @@ function CreateMemoryBase({
                           </Popover>
                         </div>
 
-                        <Separator orientation="vertical" className="h-5 bg-stroke-neutral-weak" />
-
                         <Button
                           type="button"
                           variant="ghost"
@@ -2028,23 +2027,11 @@ function CreateMemoryBase({
                           <Mic className="size-5" />
                         </Button>
 
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => {
-                            setVideoRecordedFile(null);
-                            setShowVideoRecorder(true);
-                          }}
-                          className="size-9 rounded-full text-icon-neutral-strong hover:bg-fill-neutral-weak"
-                          aria-label="Record video"
-                          title="Record video"
-                        >
-                          <Video className="size-5" />
-                        </Button>
+                        {/* Video recording isn't ready yet, so it stays off the toolbar. */}
                       </div>
 
-                      <Separator orientation="vertical" className="h-5 bg-stroke-neutral-weak" />
+                      {/* Media on the left, formatting on the right. */}
+                      <span aria-hidden data-slot="story-toolbar-divider" className="mx-1.5 h-6 w-px shrink-0 bg-stroke-neutral-strong/60" />
                       <div className="flex min-w-0 flex-wrap items-center gap-1 pr-1">
                         {nextToolbarButton(
                           formattingState.bold,
@@ -2076,7 +2063,6 @@ function CreateMemoryBase({
                           <LinkIcon width={15} height={10} />,
                           "Link",
                         )}
-                        <Separator orientation="vertical" className="h-5 bg-stroke-neutral-weak" />
                         {nextToolbarButton(
                           formattingState.bulletList,
                           () => editor?.chain().focus().toggleBulletList().run(),
