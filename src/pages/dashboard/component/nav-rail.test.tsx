@@ -13,6 +13,6 @@ describe("NavRail", () => {
     expect(screen.getByRole("link", { name: "My Stories" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("button", { name: "Write a story" })).toBeInTheDocument();
-    expect(nav).toContainElement(screen.getByRole("link", { name: "Memento home" }));
+    expect(nav).not.toContainElement(screen.queryByRole("link", { name: "Memento home" }));
   });
 });

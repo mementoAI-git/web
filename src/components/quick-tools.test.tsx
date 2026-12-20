@@ -75,7 +75,7 @@ describe("QuickTools", () => {
 
   it("shows Quick note and Add people without story, voice mode or links", async () => {
     await openTools();
-    expect(screen.queryByRole("button", { name: /^Theme: / })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Theme: / })).toHaveClass("col-span-2");
     expect(screen.getByRole("dialog", { name: "Quick tools" })).toHaveClass("w-[315px]");
     const player = screen.getByRole("region", { name: "Music player" });
     expect(player).toHaveClass("bg-fill-neutral-weak");

@@ -19,7 +19,7 @@ const isActiveLink = (pathname: string, link: string) => {
 };
 
 const itemClass =
-  "flex size-11 items-center justify-center rounded-xl text-icon-neutral-weak transition-colors hover:bg-fill-neutral-weak hover:text-icon-neutral-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong motion-reduce:transition-none";
+  "flex size-10 items-center justify-center rounded-xl text-icon-neutral-weak transition-colors hover:bg-fill-neutral-weak hover:text-icon-neutral-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong motion-reduce:transition-none";
 
 /**
  * The slim navigation rail for computers and tablets: the Memento mark on top, the
@@ -35,18 +35,11 @@ export function NavRail({ className }: { className?: string }) {
       <nav
         aria-label="Main"
         className={cn(
-          "navigation-sidebar relative z-[46] h-full w-[88px] shrink-0 flex-col items-center",
+          "navigation-sidebar relative z-[46] h-full w-16 shrink-0 flex-col items-center",
           className,
         )}
       >
-        <Link
-          to="/overview"
-          aria-label="Memento home"
-          className="mt-6 rounded-lg font-garamond text-3xl leading-none text-text-neutral-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong"
-        >
-          M.
-        </Link>
-        <div className="flex flex-1 flex-col items-center justify-center gap-3">
+        <div className="flex flex-1 flex-col items-center justify-center gap-2">
           {railLinks.map(({ title, link, icon, emoji }) => {
             const active = isActiveLink(pathname, link);
             return (
@@ -59,9 +52,9 @@ export function NavRail({ className }: { className?: string }) {
                     className={cn(itemClass, active && "bg-fill-neutral-weak text-icon-neutral-strong")}
                   >
                     {emoji ? (
-                      <span className="select-none text-[23.896px] leading-none" aria-hidden>{emoji}</span>
+                      <span className="select-none text-xl leading-none" aria-hidden>{emoji}</span>
                     ) : (
-                      <img src={icon} alt="" aria-hidden className="size-6 shrink-0 object-contain" />
+                      <img src={icon} alt="" aria-hidden className="size-5 shrink-0 object-contain" />
                     )}
                   </Link>
                 </TooltipTrigger>
@@ -75,9 +68,9 @@ export function NavRail({ className }: { className?: string }) {
                 type="button"
                 aria-label="Write a story"
                 onClick={() => open("create-memory")}
-                className="mt-2 flex size-14 items-center justify-center rounded-full bg-fill-brand-strong text-text-inverse-strong shadow-sm transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-brand-strong focus-visible:ring-offset-2 active:scale-[0.97] motion-reduce:transition-none"
+                className="mt-2 flex size-12 items-center justify-center rounded-full bg-fill-brand-strong text-text-inverse-strong shadow-sm transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-brand-strong focus-visible:ring-offset-2 active:scale-[0.97] motion-reduce:transition-none"
               >
-                <SquarePen className="size-6" strokeWidth={2} aria-hidden />
+                <SquarePen className="size-5" strokeWidth={2} aria-hidden />
               </button>
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={8}>Write a story</TooltipContent>

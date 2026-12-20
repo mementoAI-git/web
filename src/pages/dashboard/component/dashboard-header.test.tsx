@@ -14,6 +14,21 @@ import { useStore } from "@/hooks/use-store";
 import { DashboardHeader } from "./dashboard-header";
 import type { IMemory } from "@/utility/interface";
 
+vi.mock("@/hooks/use-background-music", () => ({
+  useBackgroundMusic: () => ({
+    stopTrack: vi.fn(), pauseTrack: vi.fn(), resumeTrack: vi.fn(), setVolume: vi.fn(), playTrack: vi.fn(),
+    isPlaying: false, currentTrack: "moonlight", volume: 50,
+    audioFiles: [{ title: "Moonlight", key: "moonlight" }],
+  }),
+}));
+
+// The Quick tools popover measures itself.
+vi.stubGlobal("ResizeObserver", class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+});
+
 const noop = () => {};
 
 function DashboardHeaderWithConversationChrome({
@@ -77,31 +92,29 @@ describe("DashboardHeader", () => {
     expect(onOpenSettings).toHaveBeenCalledOnce();
   });
 
-  it("exposes theme options in the top navigation", () => {
+  it("keeps the theme in Quick tools and shows the full logo", async () => {
+    const user = userEvent.setup();
     renderDashboardHeader(<DashboardHeader />);
-    expect(
-      screen.getByRole("button", { name: "Choose theme" }),
-    ).toBeVisible();
-    expect(screen.getByRole("button", { name: "Quick tools" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Choose theme" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Memento home" })).toHaveTextContent("memento.");
+    await user.click(screen.getByRole("button", { name: "Quick tools" }));
+    expect(await screen.findByRole("button", { name: /^Theme: / })).toBeVisible();
   });
 
   it("renders the original inline SVG icons and switches their colours with the theme", async () => {
     const user = userEvent.setup();
     renderDashboardHeader(<DashboardHeader />);
-    const themeButton = screen.getByRole("button", { name: "Choose theme" });
     const toolsButton = screen.getByRole("button", { name: "Quick tools" });
     const originalToolsFill = toolsButton.querySelector("svg path")?.getAttribute("fill");
-    expect(themeButton.querySelector("svg path")).not.toBeNull();
     expect(toolsButton.querySelector("svg path")).not.toBeNull();
     expect(screen.getByRole("img", { name: "Streak" }).tagName.toLowerCase()).toBe("svg");
     expect(screen.getByRole("img", { name: "Streak" }).querySelector("linearGradient")).not.toBeNull();
-    expect(themeButton.querySelector("img")).toBeNull();
     expect(toolsButton.querySelector("img")).toBeNull();
-    await user.click(themeButton);
+    await user.click(toolsButton);
+    await user.click(await screen.findByRole("button", { name: /^Theme: / }));
     // Dark is the default, so switch to a light theme.
     await user.click(screen.getByRole("menuitemradio", { name: "Light sky", exact: true }));
     expect(toolsButton.querySelector("svg path")?.getAttribute("fill")).not.toBe(originalToolsFill);
-    expect(themeButton).toHaveClass("size-10", "rounded-full");
   });
 
   it("shows the streak control in the default header", () => {
@@ -135,9 +148,6 @@ describe("DashboardHeader", () => {
       "rounded-full",
       "bg-fill-neutral-weak",
     );
-    expect(
-      screen.getByRole("button", { name: "Choose theme" }),
-    ).toHaveClass("size-10", "rounded-full");
     const streakIcon = screen.getByRole("img", { name: "Streak" });
     expect(streakIcon).toHaveClass("size-5");
     expect(streakIcon.parentElement).toHaveClass(
@@ -227,8 +237,7 @@ describe("DashboardHeader", () => {
 
     expect(screen.getByRole("button", { name: "Quick tools" })).toHaveClass("size-10", "rounded-full", "bg-fill-neutral-weak");
     expect(screen.getByRole("button", { name: "Quick tools" }).querySelector("svg path")).not.toBeNull();
-    expect(screen.getByRole("button", { name: "Choose theme" })).toHaveClass("size-10", "rounded-full", "bg-fill-neutral-weak");
-    expect(screen.getByRole("button", { name: "Choose theme" }).querySelector("svg path")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Choose theme" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Chat settings" })).toHaveClass("size-10", "rounded-full", "bg-fill-neutral-weak");
     expect(screen.queryByRole("img", { name: "Streak" })).not.toBeInTheDocument();
     expect(

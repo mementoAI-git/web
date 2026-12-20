@@ -3,7 +3,6 @@ import { ChatSwitcher } from "../chat/chat-switcher";
 import "@/components/motion/icon-swap.css";
 import { OverviewDesignIcon } from "@/components/overview-design-icon";
 import { QuickTools } from "@/components/quick-tools";
-import { ThemeSwitcher } from "@/components/theme-switcher";
 import zapIcon from "@/assets/icon/zap.svg";
 import {
   ChevronLeft,
@@ -19,6 +18,7 @@ import { useStore } from "@/hooks/use-store";
 import StreakTracker from "@/components/streak-tracker";
 import { Link, useLocation, useMatch } from "react-router-dom";
 import { ProfileDropdown } from "./profile-dropdown";
+import Logo from "@/components/logo";
 import { cn } from "@/utility";
 import { SearchIcon as IconSearch } from "@/components/icons";
 import { useConversationChrome } from "@/contexts/conversation-chrome";
@@ -72,7 +72,7 @@ interface DashboardHeaderProps {
     searchLabel: string;
     closeLabel: string;
     searchExpanded?: boolean;
-    /** Adds the theme switcher and streak to the overlay's controls. */
+    /** Adds the streak to the overlay's controls. */
     showAccountControls?: boolean;
     onSearch: () => void;
     onClose: () => void;
@@ -176,14 +176,6 @@ export function DashboardHeader(props: DashboardHeaderProps) {
         >
           <IconSearch aria-hidden />
         </Button>
-        {overlay.showAccountControls ? (
-          <ThemeSwitcher
-            lightIcon={<OverviewDesignIcon name="sun" />}
-            darkIcon={<OverviewDesignIcon name="sun" />}
-            className={cn(overviewActionClass, "max-md:hidden")}
-            contentClassName="navigation-menu"
-          />
-        ) : null}
         <QuickTools
           overview
           icon={<OverviewDesignIcon name="tools" />}
@@ -282,6 +274,8 @@ function DashboardPageHeader({
       className={cn(
         "navigation-header dashboard-header-surface relative z-[45] w-full h-[60px] flex items-center",
         dashboardInset(location.pathname),
+        // The logo sits near the left edge, over the rail.
+        "md:pl-5",
         showChatWorkspace
           ? "sm:h-[86px] sm:items-center"
           : usesOverviewNav
@@ -335,6 +329,14 @@ function DashboardPageHeader({
               </span>
             </span>
           </button>
+          {/* On computers the full logo heads the page, above the slim rail. */}
+          <Link
+            to="/overview"
+            aria-label="Memento home"
+            className="mr-2 hidden shrink-0 rounded-lg no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong md:inline-flex"
+          >
+            <Logo className="text-[26px] font-normal leading-9 text-text-neutral-strong sm:text-[26px]" />
+          </Link>
           {chatVoiceMatch?.params?.id ? (
             <Link
               to={`/chat/${chatVoiceMatch.params.id}`}
@@ -407,20 +409,6 @@ function DashboardPageHeader({
               <IconSearch aria-hidden />
             </Button>
           ) : null}
-          <ThemeSwitcher
-            lightIcon={
-              usesOverviewNav ? <OverviewDesignIcon name="sun" /> : undefined
-            }
-            darkIcon={
-              usesOverviewNav ? <OverviewDesignIcon name="sun" /> : undefined
-            }
-            className={cn(
-              overviewActionClass,
-              // Phones reach it from the side menu.
-              "max-md:hidden",
-            )}
-            contentClassName="navigation-menu"
-          />
           <QuickTools
             overview={usesOverviewNav}
             icon={

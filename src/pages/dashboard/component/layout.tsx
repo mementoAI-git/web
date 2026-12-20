@@ -27,7 +27,7 @@ import { DASHBOARD_RIGHT_COLUMN_ID } from "@/components/memory/chat-settings-inl
 
 export default function DashboardLayout() {
   const isMobile = useIsMobile();
-  const mainRef = useRef<HTMLElement>(null);
+  const shellRef = useRef<HTMLDivElement>(null);
   const restoreSidebarFocus = useRef(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mainSidebarCollapsed, setMainSidebarCollapsed] = useState(false);
@@ -68,7 +68,7 @@ export default function DashboardLayout() {
   useLayoutEffect(() => {
     if (!restoreSidebarFocus.current) return;
     restoreSidebarFocus.current = false;
-    const toggles = mainRef.current?.querySelectorAll<HTMLButtonElement>("[data-sidebar-toggle]");
+    const toggles = shellRef.current?.querySelectorAll<HTMLButtonElement>("[data-sidebar-toggle]");
     const visibleToggle = Array.from(toggles ?? []).find((button) => getComputedStyle(button).display !== "none");
     visibleToggle?.focus();
   }, [sidebarOpen, mainSidebarCollapsed]);
@@ -90,7 +90,7 @@ export default function DashboardLayout() {
       <WebsiteReflectionSync />
       <OnboardingGuard>
         <VoiceSessionProvider>
-        <div data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className="bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+        <div ref={shellRef} data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className="bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           <Modal />
           <AiConsentDialogHost />
           <DigitalMindAccountSync />
@@ -103,6 +103,17 @@ export default function DashboardLayout() {
               <TrialBanner />
               <SecurityNudgeBanner />
             </div>
+          ) : null}
+          <DashboardHeaderActionsProvider>
+          <ConversationChromeProvider>
+          {/* The top bar spans the page under the strips; the rail and page sit below it. */}
+          {!isVoiceChatRoute && !isMobileStoryRoute ? (
+            <DashboardHeader
+              onMenuClick={() => setSidebarOpen(true)}
+              mobileSidebarOpen={sidebarOpen}
+              mainSidebarCollapsed={mainSidebarCollapsed}
+              onMainSidebarToggle={handleMainSidebarToggle}
+            />
           ) : null}
           <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden md:flex-row">
           <div
@@ -137,17 +148,7 @@ export default function DashboardLayout() {
                 handleMainSidebarToggle();
               }} />
             </div>
-          <main ref={mainRef} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-            <DashboardHeaderActionsProvider>
-              <ConversationChromeProvider>
-                {!isVoiceChatRoute && !isMobileStoryRoute ? (
-                  <DashboardHeader
-                    onMenuClick={() => setSidebarOpen(true)}
-                    mobileSidebarOpen={sidebarOpen}
-                    mainSidebarCollapsed={mainSidebarCollapsed}
-                    onMainSidebarToggle={handleMainSidebarToggle}
-                  />
-                ) : null}
+          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                 <div
                   className="flex flex-1 flex-col overflow-hidden md:flex-row"
                 >
@@ -170,12 +171,12 @@ export default function DashboardLayout() {
                     <DashboardChatSidebar onClose={() => setChatOpen(false)} />
                   </aside>
                 </div>
-              </ConversationChromeProvider>
-            </DashboardHeaderActionsProvider>
           </main>
           {/* A full-height third column, filled by panels such as Chat settings. */}
           <div id={DASHBOARD_RIGHT_COLUMN_ID} className="hidden min-h-0 shrink-0 md:flex" />
           </div>
+          </ConversationChromeProvider>
+          </DashboardHeaderActionsProvider>
         </div>
       </VoiceSessionProvider>
       </OnboardingGuard>

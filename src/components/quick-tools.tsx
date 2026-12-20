@@ -89,16 +89,18 @@ function ToolsContent({
               </span>
             </Button>
           ))}
-          {/* Phones have no theme switcher in the header. */}
-          {stacked && (
-            <ThemeSwitcher
+          {/* The theme lives here, not in the header. */}
+          <ThemeSwitcher
               contentClassName="navigation-menu z-[60]"
               renderTrigger={(currentLabel) => (
                 <Button
                   type="button"
                   variant="ghost"
                   aria-label={`Theme: ${currentLabel}`}
-                  className="sky-card relative h-auto w-full min-w-0 flex-row items-center justify-start gap-3 overflow-hidden rounded-xl border border-stroke-neutral-weak bg-fill-neutral-weak p-3 text-text-neutral-strong hover:bg-fill-neutral-weak"
+                  className={cn(
+                    "sky-card relative h-auto w-full min-w-0 flex-row items-center justify-start gap-3 overflow-hidden rounded-xl border border-stroke-neutral-weak bg-fill-neutral-weak p-3 text-text-neutral-strong hover:bg-fill-neutral-weak",
+                    !stacked && "col-span-2",
+                  )}
                 >
                   <span aria-hidden="true" className="relative flex size-6 shrink-0 items-center justify-center text-xl leading-none">
                     🌗
@@ -108,7 +110,6 @@ function ToolsContent({
                 </Button>
               )}
             />
-          )}
         </div>
       </section>
     </div>
