@@ -19,6 +19,9 @@ const SEAM = 242; // where the front page starts once the spine is gone
 const HALF = 320 - SEAM; // half-ring width, seam to past the eyelet
 const GAP = 10; // tube length across the gap between the pages
 const TOP = RING_Y - 40, ROWS = 84;
+// The ring's thickness: tube and eyelets shrink by this much, its length stays the same
+// so it still crosses from the page behind to the front page.
+const THIN = 0.62;
 
 async function build(file, suffix) {
   const { data, info } = await sharp(path.join(dir, file)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -78,9 +81,47 @@ async function build(file, suffix) {
       out[o + 3] = Math.round(a * 255);
     }
   }
-  await sharp(out, { raw: { width: W, height: ROWS, channels: 4 } })
+  const thin = thinRing(out, W, { cx, eyeDx, eyeY: eyeY + 0.5, tubeY: (tubeTop + tubeBottom + 1) / 2 });
+  await sharp(thin.data, { raw: { width: W, height: thin.rows, channels: 4 } })
     .webp({ quality: 92, alphaQuality: 100 }).toFile(path.join(dir, `album-ring${suffix}.webp`));
-  return [W, ROWS];
+  return [W, thin.rows];
+}
+
+// Redraws the ring THIN times as thick. Eyelets shrink about their centres and stay where
+// they are; the tube between them loses height and stretches to meet them.
+function thinRing(src, W, { cx, eyeDx, eyeY, tubeY }) {
+  const rows = 2 * Math.ceil(EYELET.r * THIN + 4);
+  const cy = rows / 2;
+  const sample = (x, y) => {
+    // Bilinear, premultiplied, transparent outside the source.
+    const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
+    const acc = [0, 0, 0, 0];
+    for (const [dx, dy, w] of [[0, 0, (1 - fx) * (1 - fy)], [1, 0, fx * (1 - fy)], [0, 1, (1 - fx) * fy], [1, 1, fx * fy]]) {
+      const sx = x0 + dx, sy = y0 + dy;
+      if (sx < 0 || sy < 0 || sx >= W || sy >= ROWS || !w) continue;
+      const o = (sy * W + sx) * 4, a = src[o + 3] / 255;
+      acc[0] += src[o] * a * w; acc[1] += src[o + 1] * a * w; acc[2] += src[o + 2] * a * w; acc[3] += a * w;
+    }
+    return acc;
+  };
+  // The visible tube runs between the eyelets' edges. Map it onto the source's visible
+  // tube so its ends and reflection keep their proportions as the eyelets shrink.
+  const tubeEnd = eyeDx - EYELET.r * THIN + 1;
+  const stretch = (eyeDx - EYELET.r + 1) / tubeEnd;
+  const data = Buffer.alloc(W * rows * 4);
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < W; x++) {
+      const dx = x + 0.5 - cx, dy = y + 0.5 - cy, side = Math.sign(dx) || 1;
+      const inEye = Math.hypot(Math.abs(dx) - eyeDx, dy) <= EYELET.r * THIN + 1;
+      const p = inEye
+        ? sample(cx + side * (eyeDx + (Math.abs(dx) - eyeDx) / THIN) - 0.5, eyeY + dy / THIN - 0.5)
+        : Math.abs(dx) <= tubeEnd ? sample(cx + dx * stretch - 0.5, tubeY + dy / THIN - 0.5) : [0, 0, 0, 0];
+      const o = (y * W + x) * 4, a = p[3];
+      if (a > 0) for (let c = 0; c < 3; c++) data[o + c] = Math.round(Math.min(255, p[c] / a));
+      data[o + 3] = Math.round(Math.min(1, a) * 255);
+    }
+  }
+  return { data, rows };
 }
 
 (async () => {
