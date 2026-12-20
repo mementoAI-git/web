@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { formatRecordingClock } from "./recording-clock";
+import { STORY_CARD_BORDER } from "./grid-helpers";
 
 /** Designer waveform for recording cards: bar heights in px, centred on one line. */
 const RECORDING_WAVEFORM = [12.99, 12.99, 20.41, 24.12, 20.41, 31.54, 20.41, 12.99, 24.12, 20.41, 8.04];
@@ -19,7 +20,8 @@ export function RecordingCard({ duration, className, children }: {
   return (
     <div
       className={cn(
-        "relative flex aspect-[174.5/237] w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border border-stroke-neutral-weaker bg-v3-fill-weaker transition-[filter] duration-150 motion-reduce:transition-none group-hover/card:brightness-[0.97]",
+        "relative flex aspect-[174.5/237] w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-xl bg-v3-fill-weaker transition-[filter] duration-150 motion-reduce:transition-none group-hover/card:brightness-[0.97]",
+        STORY_CARD_BORDER,
         className,
       )}
     >

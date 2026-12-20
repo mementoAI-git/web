@@ -30,6 +30,7 @@ import {
   getCardSeed,
   hasAtLeastRenderedBodyLines,
   pickBySeed,
+  STORY_CARD_BORDER,
 } from "./grid-helpers";
 
 const DEFAULT_VIEWPORT_WIDTH = 1280;
@@ -144,7 +145,8 @@ function StoriesGridItem({
       return (
         <div
           className={cn(
-            "relative w-full overflow-hidden border border-v3-stroke-weak bg-v3-fill-weaker shadow-sm transition-[filter] duration-150 motion-reduce:transition-none group-hover/card:brightness-[0.97]",
+            "relative w-full overflow-hidden bg-v3-fill-weaker shadow-sm transition-[filter] duration-150 motion-reduce:transition-none group-hover/card:brightness-[0.97]",
+            STORY_CARD_BORDER,
             cardRadiusClass,
             mediaAspectClass,
           )}
@@ -175,7 +177,7 @@ function StoriesGridItem({
     if (recordingMedia) {
       return (
         // Same seeded height and corners as the other cards, as on mobile.
-        <RecordingCard duration={recordingMedia.duration} className={cn(cardRadiusClass, mediaAspectClass, "border-0")}>
+        <RecordingCard duration={recordingMedia.duration} className={cn(cardRadiusClass, mediaAspectClass)}>
           <QuickCaptureProcessingBadge
             memory={memory}
             variant="overlay"
@@ -190,8 +192,9 @@ function StoriesGridItem({
       <div
         data-slot="story-text-card"
         className={cn(
-          "relative flex w-full flex-col overflow-hidden border border-stroke-neutral-weaker shadow-sm transition-[filter] duration-150 motion-reduce:transition-none group-hover/card:brightness-[0.97]",
+          "relative flex w-full flex-col overflow-hidden shadow-sm transition-[filter] duration-150 motion-reduce:transition-none group-hover/card:brightness-[0.97]",
           "backdrop-blur-md",
+          STORY_CARD_BORDER,
           cardRadiusClass,
           "bg-fill-neutral-weak",
           isMobile ? "gap-2 p-3.5" : "gap-3 p-5",

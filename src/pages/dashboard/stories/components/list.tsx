@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { STORY_CARD_BORDER } from "./grid-helpers";
 import { storyDestination } from "@/lib/story-destination";
 import { DeletedMemoryStatus } from "./deleted-memory-status";
 import { QuickCaptureProcessingBadge } from "@/components/memory/quick-capture-processing-badge";
@@ -28,7 +30,7 @@ function StoryCard({ memory }: { memory: IMemory }) {
 
   return (
     <article
-      className="cursor-pointer rounded-2xl border border-v3-stroke-weak bg-fill-neutral-weak p-4 transition-colors hover:bg-fill-neutral-weaker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:bg-fill-neutral-weaker motion-reduce:transition-none"
+      className={cn("cursor-pointer rounded-2xl bg-fill-neutral-weak p-4 transition-colors hover:bg-fill-neutral-weaker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:bg-fill-neutral-weaker motion-reduce:transition-none", STORY_CARD_BORDER)}
       onClick={openStory}
       role="button"
       tabIndex={0}
@@ -85,7 +87,7 @@ export function StoriesList({
           Array.from({ length: 3 }).map((_, index) => (
             <div
               key={index}
-              className="h-[74px] animate-pulse rounded-2xl border border-v3-stroke-weak bg-v3-fill-weaker"
+              className={cn("h-[74px] animate-pulse rounded-2xl bg-v3-fill-weaker", STORY_CARD_BORDER)}
             />
           ))
         ) : showEmpty ? (

@@ -311,15 +311,23 @@ describe("StoriesGrid", () => {
     ).toHaveClass("bg-fill-neutral-weak");
   });
 
-  it("uses the theme-aware weaker stroke on text-only cards", () => {
+  it("gives text, photo and recording cards the same border", () => {
+    const docs: IMemory[] = [
+      memory,
+      { ...memory, _id: "photo", attachments: [{ _id: "img", name: "a.jpg", type: "image/jpeg", url: "/a.jpg", size: 1 }] },
+      { ...memory, _id: "rec", body: "", attachments: [{ _id: "aud", name: "a.m4a", type: "audio/mp4", url: "/a.m4a", size: 1, duration: 12 }] },
+    ];
     const { container } = renderWithProviders(
-      <StoriesGrid data={pagination(false)} />,
+      <StoriesGrid data={{ ...pagination(false), docs }} />,
       { route: "/stories", auth: true },
     );
 
-    expect(
-      container.querySelector('[data-slot="story-text-card"]'),
-    ).toHaveClass("border-stroke-neutral-weaker");
+    const cards = [...container.querySelectorAll("article a > div > div:first-child")];
+    expect(cards).toHaveLength(3);
+    for (const card of cards) {
+      expect(card).toHaveClass("border", "border-stroke-neutral-weak");
+      expect(card).not.toHaveClass("border-0");
+    }
   });
 
   it("shows the card's focus ring for keyboard focus only", () => {

@@ -34,3 +34,6 @@ export function hasAtLeastRenderedBodyLines(
 
   return lineTops.size >= minimum;
 }
+
+/** Every story card and list row shares this outline, so photos, text and recordings read as one set. */
+export const STORY_CARD_BORDER = "border border-stroke-neutral-weak";
