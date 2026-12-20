@@ -116,18 +116,17 @@ export default function BackgroundMusic({ compact = false }: { compact?: boolean
       void handleTrackSelect((selectedIndex + direction + audioFiles.length) % audioFiles.length);
     };
     return (
-      <section aria-label="Music player" className="sky-card music-player-panel flex h-fit shrink-0 flex-col gap-3 rounded-xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4">
+      <section aria-label="Music player" className="sky-card music-player-panel flex h-fit shrink-0 flex-col gap-2 rounded-xl border border-stroke-neutral-weak bg-fill-neutral-weak p-3">
         <div className="flex items-center gap-3">
-          <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-fill-neutral-strong text-text-inverse-strong">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-fill-neutral-strong text-text-inverse-strong">
             <Disc3
-              className="music-player-disc size-12"
+              className="music-player-disc size-9"
               style={{ animationPlayState: isPlaying ? "running" : "paused" }}
               strokeWidth={1}
               aria-hidden
             />
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <span className="text-xs text-text-neutral-weak">Music</span>
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <span className="truncate text-sm font-medium text-text-neutral-strong" aria-live="polite">
               {selectedTrack?.title ?? "No music available"}
             </span>

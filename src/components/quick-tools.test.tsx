@@ -68,15 +68,18 @@ describe("QuickTools", () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
     await openTools();
     const button = within(screen.getByRole("region", { name: "Quick actions" })).getByRole("button", { name: "Quick note" });
-    expect(button).toHaveClass("flex-row", "items-center", "p-3");
+    expect(button).toHaveClass("flex-row", "items-center", "py-2");
     expect(button).not.toHaveClass("h-[85px]");
     expect(screen.getByRole("button", { name: /^Theme: / })).toBeInTheDocument();
   });
 
   it("shows Quick note and Add people without story, voice mode or links", async () => {
     await openTools();
-    expect(screen.getByRole("button", { name: /^Theme: / })).toHaveClass("col-span-2");
-    expect(screen.getByRole("dialog", { name: "Quick tools" })).toHaveClass("w-[315px]");
+    expect(screen.getByRole("dialog", { name: "Quick tools" })).toHaveClass("w-[252px]");
+    // All three actions are full-width rows, never a pair with one left over.
+    for (const name of ["Quick note", "Add people", /^Theme: /]) {
+      expect(screen.getByRole("button", { name })).toHaveClass("w-full", "flex-row");
+    }
     const player = screen.getByRole("region", { name: "Music player" });
     expect(player).toHaveClass("bg-fill-neutral-weak");
     const actions = screen.getByRole("region", { name: "Quick actions" });
