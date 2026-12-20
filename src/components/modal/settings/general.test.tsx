@@ -44,15 +44,15 @@ describe("General", () => {
     renderGeneral();
     const identity = within(screen.getByRole("form", { name: "Your name and birthday" }));
     const contact = within(screen.getByRole("form", { name: "Your contact details" }));
-    expect(identity.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    expect(identity.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
     await userEvent.type(identity.getByLabelText("Last name"), " Jr");
     expect(identity.getByRole("button", { name: "Save changes" })).toBeEnabled();
-    expect(contact.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    expect(contact.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
   });
 
-  it("offers Add on empty fields and moves focus to the field", async () => {
+  it("shows a placeholder in empty fields instead of an Add button", () => {
     renderGeneral();
-    await userEvent.click(screen.getByRole("button", { name: "Add city/location" }));
-    expect(screen.getByLabelText("City/Location")).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Add city/location" })).not.toBeInTheDocument();
+    expect(screen.getByLabelText("City/Location")).toHaveAttribute("placeholder", "e.g. New York, USA");
   });
 });

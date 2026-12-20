@@ -145,6 +145,27 @@ describe("inline profile editing", () => {
     await waitFor(() => expect(submitted).toHaveBeenCalledWith({ country: "Nigeria" }));
   });
 
+  it("picks the phone country by flag and saves the number internationally", async () => {
+    const submitted = vi.fn();
+    server.use(
+      http.put("*/users/profile", async ({ request }) => {
+        submitted(await request.json());
+        return HttpResponse.json({ success: true });
+      }),
+    );
+    renderWithProviders(<Harness />, { auth: true });
+    const user = userEvent.setup();
+    await user.selectOptions(screen.getByLabelText(/^(Phone country|Choose phone country)/), "NG");
+    await user.clear(screen.getByLabelText("Phone number"));
+    await user.type(screen.getByLabelText("Phone number"), "07064463371");
+    expect(screen.getByLabelText("Phone number")).toHaveValue("0706 446 3371");
+    expect(screen.getByLabelText("Phone country, Nigeria")).toBeInTheDocument();
+    await user.click(contact().getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(submitted).toHaveBeenCalledWith({ phone_number: "+234 706 446 3371" }),
+    );
+  });
+
   it("cancel drops unsaved edits", async () => {
     renderWithProviders(<Harness />, { auth: true });
     const user = userEvent.setup();

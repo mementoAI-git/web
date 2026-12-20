@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/spinner";
 import { ChevronDown } from "lucide-react";
+import { PhoneField } from "./phone-field";
+import { browserCountry, countryCodeFromName } from "@/features/account/phone-country";
 import { SettingsFieldRow } from "@/pages/dashboard/settings/settings-field-row";
 
 type FieldKey =
@@ -90,7 +92,7 @@ const sections: { label: string; fields: Field[] }[] = [
         key: "phone_number",
         label: "Phone number",
         type: "tel",
-        placeholder: "Enter phone number",
+        placeholder: "Phone number",
         autoComplete: "tel",
       },
       {
@@ -197,7 +199,19 @@ function ProfileSection({ label, fields }: { label: string; fields: Field[] }) {
               hint={field.hint}
               className={field.wide ? "sm:col-span-2" : undefined}
             >
-              {options ? (
+              {field.key === "phone_number" ? (
+                <PhoneField
+                  id={inputId}
+                  value={value}
+                  placeholder={field.placeholder}
+                  // The number's own country first, then the profile's country, then the browser's.
+                  fallbackCountry={
+                    countryCodeFromName(edits.country ?? savedValue("country")) ??
+                    browserCountry()
+                  }
+                  onChange={change}
+                />
+              ) : options ? (
                 <>
                   <select
                     id={inputId}

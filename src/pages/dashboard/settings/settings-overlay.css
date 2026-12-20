@@ -80,6 +80,26 @@ button.settings-row:focus-visible {
 .settings-value-input[data-trailing] {
   padding-right: 44px !important;
 }
+/* Phone: the flag and dialling code sit before the number; an invisible select over them picks the country. */
+.settings-value-input[data-phone] {
+  padding-left: var(--phone-prefix) !important;
+}
+.settings-phone-country {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: var(--phone-prefix);
+  height: 44px;
+  cursor: pointer;
+  opacity: 0;
+}
+.settings-phone-country:disabled {
+  cursor: default;
+}
+.settings-phone-country:focus-visible ~ .settings-value-input {
+  border-color: var(--stroke-neutral-strong) !important;
+}
 select.settings-value-input {
   appearance: none;
   cursor: pointer;
