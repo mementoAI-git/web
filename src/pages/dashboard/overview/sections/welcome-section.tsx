@@ -19,6 +19,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { TypographyH1 } from "@/components/ui/typography";
+import { pageTitleProps } from "@/pages/dashboard/component/page-title";
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -95,7 +96,7 @@ export default function WelcomeSection() {
           alt=""
           className="size-9 shrink-0"
         />
-        <TypographyH1 className="t-stagger-line min-w-0 font-garamond text-[32px] font-normal leading-[40px] tracking-normal text-text-neutral-strong">
+        <TypographyH1 {...pageTitleProps()} className="t-stagger-line min-w-0 font-garamond text-[32px] font-normal leading-[40px] tracking-normal text-text-neutral-strong">
           {greeting}
           {(user?.nickname || user?.first_name || user?.last_name) && (
             <i className="text-text-neutral-weak">

@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { useEffect, useState } from "react";
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test";
@@ -200,7 +200,7 @@ describe("DashboardHeader", () => {
     expect(shell?.querySelector(".dashboard-header-blur")).toHaveAttribute("aria-hidden", "true");
     expect(shell).not.toHaveClass("bg-card");
     expect(shell).not.toHaveClass("bg-white");
-    expect(screen.getByText("overview")).toHaveClass("text-foreground");
+    expect(screen.getByText("overview").closest('[data-slot="nav-page-title"]')).toHaveClass("text-foreground");
     expect(screen.getByRole("button", { name: "Open search" })).toHaveClass("bg-fill-neutral-weak");
   });
 
@@ -343,4 +343,86 @@ it("reuses dashboard controls in a full-screen overlay without page navigation",
   expect(onSearch).toHaveBeenCalledTimes(2);
   await user.click(screen.getByRole("button", { name: "Close insights" }));
   expect(onClose).toHaveBeenCalledOnce();
+});
+
+describe("DashboardHeader page title", () => {
+  type Callback = (entries: Array<Partial<IntersectionObserverEntry>>) => void;
+  function stubIntersection() {
+    const callbacks: Callback[] = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: Callback) {
+          callbacks.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    return (entry: Partial<IntersectionObserverEntry>) =>
+      act(() => callbacks.at(-1)?.([entry]));
+  }
+  const navTitle = () =>
+    document.querySelector('[data-slot="nav-page-title"]');
+
+  it("hides the bar's title while the page heading is on screen, and shows it once it scrolls away", () => {
+    const scroll = stubIntersection();
+    renderDashboardHeader(
+      <>
+        <DashboardHeader />
+        <h2 data-page-title="page">My insights</h2>
+      </>,
+      { route: "/insights" },
+    );
+
+    expect(navTitle()).toHaveAttribute("data-state", "hidden");
+    expect(navTitle()).toHaveAttribute("aria-hidden", "true");
+
+    scroll({ isIntersecting: false, boundingClientRect: { bottom: -20 } as DOMRectReadOnly });
+    expect(navTitle()).toHaveAttribute("data-state", "shown");
+    expect(navTitle()).toHaveTextContent("insights");
+
+    scroll({ isIntersecting: true, boundingClientRect: { bottom: 200 } as DOMRectReadOnly });
+    expect(navTitle()).toHaveAttribute("data-state", "hidden");
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps the title hidden when the heading is only below the fold", () => {
+    const scroll = stubIntersection();
+    renderDashboardHeader(
+      <>
+        <DashboardHeader />
+        <h2 data-page-title="page">Good morning</h2>
+      </>,
+    );
+
+    scroll({ isIntersecting: false, boundingClientRect: { bottom: 2000 } as DOMRectReadOnly });
+    expect(navTitle()).toHaveAttribute("data-state", "hidden");
+    vi.unstubAllGlobals();
+  });
+
+  it("shows a trail for a detail heading once it scrolls away", () => {
+    const scroll = stubIntersection();
+    renderDashboardHeader(
+      <>
+        <DashboardHeader />
+        <h2 data-page-title="detail">Passions & Interests</h2>
+      </>,
+      { route: "/insights" },
+    );
+
+    expect(navTitle()).toHaveAttribute("data-state", "hidden");
+    scroll({ isIntersecting: false, boundingClientRect: { bottom: -5 } as DOMRectReadOnly });
+    expect(navTitle()).toHaveAttribute("data-state", "shown");
+    expect(navTitle()).toHaveTextContent("insightsPassions & Interests");
+    vi.unstubAllGlobals();
+  });
+
+  it("always names pages without their own heading, such as Stories", () => {
+    stubIntersection();
+    renderDashboardHeader(<DashboardHeader />, { route: "/stories" });
+    expect(navTitle()).toHaveAttribute("data-state", "shown");
+    expect(navTitle()).toHaveTextContent("my stories");
+    vi.unstubAllGlobals();
+  });
 });

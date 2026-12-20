@@ -24,6 +24,7 @@ import type {
 import { setExploreQuestionFeedback } from "@/features/explore/explore-api";
 import { toast } from "sonner";
 import ExploreCategoryImage from "@/features/explore/explore-category-image";
+import { pageTitleProps } from "@/pages/dashboard/component/page-title";
 
 interface CategoryDetailsProps {
   category: ExploreCategory;
@@ -140,7 +141,7 @@ export default function CategoryDetails({ category }: CategoryDetailsProps) {
             </div>
             <div className="flex min-w-0 flex-1 flex-col items-start justify-between gap-3 sm:gap-6">
               <div className="flex flex-col gap-1 sm:gap-4">
-                <h1 className="font-garamond text-2xl font-medium leading-tight text-text-neutral-strong sm:text-[40px] sm:leading-[48px]">
+                <h1 {...pageTitleProps("detail")} className="font-garamond text-2xl font-medium leading-tight text-text-neutral-strong sm:text-[40px] sm:leading-[48px]">
                   {category.title}
                 </h1>
                 <p className="font-garamond text-lg font-normal leading-snug text-text-neutral-strong sm:text-[24px] sm:leading-[34px]">

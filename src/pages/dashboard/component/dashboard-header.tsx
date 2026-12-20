@@ -6,13 +6,14 @@ import { QuickTools } from "@/components/quick-tools";
 import zapIcon from "@/assets/icon/zap.svg";
 import {
   ChevronLeft,
+  ChevronRight,
   PanelLeft,
   Menu,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 import dayjs from "dayjs";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useModal } from "@/hooks/use-modal";
 import { useStore } from "@/hooks/use-store";
 import StreakTracker from "@/components/streak-tracker";
@@ -24,6 +25,7 @@ import { SearchIcon as IconSearch } from "@/components/icons";
 import { useConversationChrome } from "@/contexts/conversation-chrome";
 import { Button } from "@/components/ui/button";
 import { useOverlaySidebar } from "./dashboard-overlay-frame";
+import { usePageTitle } from "./page-title";
 
 const defaultHeaderTitle: Record<string, string> = {
   memories: "my memories",
@@ -222,6 +224,18 @@ function DashboardPageHeader({
       : path;
   const { user, headerTitle } = useStore();
   const { open } = useModal();
+  const barRef = useRef<HTMLDivElement>(null);
+  const pageTitle = usePageTitle(location.pathname, barRef);
+  const sectionTitle =
+    defaultHeaderTitle[pathForTitle] ||
+    headerTitle ||
+    defaultHeaderTitle[pathForTitle.split("/")[0]];
+  // A page that names itself keeps the bar quiet until its heading scrolls away.
+  const navTitleShown = !pageTitle.kind || pageTitle.past;
+  const navTrail =
+    pageTitle.kind === "detail" && pageTitle.past && pageTitle.text
+      ? pageTitle.text
+      : null;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -268,6 +282,7 @@ function DashboardPageHeader({
 
   return (
     <div
+      ref={barRef}
       className={cn(
         "navigation-header dashboard-header-surface relative z-[45] w-full h-[60px] flex items-center",
         dashboardInset(location.pathname),
@@ -376,11 +391,29 @@ function DashboardPageHeader({
               ) : null}
             </div>
           ) : (
-            <span className="min-w-0 truncate font-inter font-semibold text-base text-foreground capitalize">
-              {truncateText(
-                defaultHeaderTitle[pathForTitle] || headerTitle,
-                32,
-              )}
+            <span
+              data-slot="nav-page-title"
+              data-state={navTitleShown ? "shown" : "hidden"}
+              aria-hidden={navTitleShown ? undefined : true}
+              className="flex min-w-0 items-center gap-1 font-inter text-base font-semibold text-foreground transition-[opacity,transform] duration-200 ease-out data-[state=hidden]:pointer-events-none data-[state=hidden]:translate-y-1 data-[state=hidden]:opacity-0 motion-reduce:transition-none"
+            >
+              <span
+                className={cn(
+                  "shrink-0 capitalize",
+                  navTrail && "text-text-neutral-weaker",
+                )}
+              >
+                {truncateText(sectionTitle, 32)}
+              </span>
+              {navTrail ? (
+                <>
+                  <ChevronRight
+                    className="size-4 shrink-0 text-text-neutral-weaker"
+                    aria-hidden
+                  />
+                  <span className="min-w-0 truncate">{navTrail}</span>
+                </>
+              ) : null}
             </span>
           )}
         </div>

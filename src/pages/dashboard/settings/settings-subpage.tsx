@@ -28,7 +28,7 @@ export function SettingsSubpage({
             <Undo2 aria-hidden />
           </Link>
         </Button>
-        <PageHeading className="break-words">{title}</PageHeading>
+        <PageHeading kind="detail" className="break-words">{title}</PageHeading>
       </div>
       <div className="page-stagger flex flex-col gap-10" style={{ "--page-stagger-start": 1 } as CSSProperties}>
         {children}

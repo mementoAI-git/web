@@ -184,7 +184,7 @@ function DetailFrame({
         >
           <Undo2 aria-hidden />
         </Button>
-        <PageHeading>
+        <PageHeading kind="detail">
           <FieldHeading label={fields[0]?.label ?? "Insight"} />
         </PageHeading>
       </div>
