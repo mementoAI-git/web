@@ -9,7 +9,7 @@ const BAR_PITCH = 5.79;
 const WAVE_HEIGHT = 32;
 const WAVE_WIDTH = BAR_PITCH * (RECORDING_WAVEFORM.length - 1) + BAR_WIDTH;
 
-/** Recording story card: weaker fill, two faint rings, a white waveform (dark on light sky, where white fades), time in a chip. */
+/** Recording story card: weaker fill, a white waveform (dark on light sky, where white fades), time in a chip. */
 export function RecordingCard({ duration, className, children }: {
   duration?: number;
   className?: string;
@@ -23,16 +23,6 @@ export function RecordingCard({ duration, className, children }: {
         className,
       )}
     >
-      <svg
-        aria-hidden
-        className="pointer-events-none absolute inset-0 h-full w-full text-v3-stroke-weak"
-        viewBox="0 0 174.5 237"
-        preserveAspectRatio="xMidYMid slice"
-        fill="none"
-      >
-        <circle cx="229.787" cy="250.518" r="134.787" stroke="currentColor" />
-        <circle cx="30.084" cy="142.631" r="153.869" stroke="currentColor" />
-      </svg>
       {children}
       <svg
         aria-hidden
