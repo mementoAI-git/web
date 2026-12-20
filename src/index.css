@@ -1553,7 +1553,8 @@ body {
   }
 
   .add-story-journal .tiptap-editor--memory-next .ProseMirror p.is-editor-empty:first-child::before {
-    color: var(--text-neutral-weaker);
+    /* A quiet prompt: the writing, not the hint, should stand out. */
+    color: color-mix(in srgb, var(--text-neutral-weaker) 60%, transparent);
   }
 
   .add-story-journal .tiptap-editor--memory-next .ProseMirror,

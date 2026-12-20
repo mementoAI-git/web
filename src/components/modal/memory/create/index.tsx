@@ -64,9 +64,6 @@ import type { ComponentRef, ReactNode } from "react";
 import { FileThumbnails } from "./file-thumbnails";
 import { disposableDraftUploads } from "./draft-attachments";
 import { getUploadDisplayKind, resolveUploadMimeType } from "./upload-display";
-import { CreateMemoryAssistantPanel } from "./create-memory-assistant-panel";
-import { CreateMemoryAssistantComingSoonPanel } from "./create-memory-assistant-coming-soon-panel";
-import { useCreateMemoryAssistant } from "./create-memory-ai";
 import { UpgradePrompt } from "@/features/pricing/upgrade-prompt";
 import { useFeatureFlags } from "@/contexts/feature-flags";
 import { StoryJournalShell } from "../story-journal-shell";
@@ -90,7 +87,6 @@ import draftDivider from "@/assets/drafts/divider.svg";
 import "./drafts-menu.css";
 import "./mobile-composer.css";
 import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
@@ -118,12 +114,7 @@ import {
   Strikethrough,
   List,
   Check,
-  ChevronsRight,
-  Circle,
-  Clock3,
-  FileText,
   Image as ImageIcon,
-  ListFilter,
   ListOrdered,
   Mic,
   Music,
@@ -139,8 +130,6 @@ const ACTIVE_BG = "bg-fill-neutral-strong text-text-inverse-strong hover:bg-fill
 const initial = { title: "", body: "", attachments: [] as string[] };
 const DRAFT_STORAGE_KEY = "create-memory-drafts";
 const MAX_DRAFTS = 10;
-type StoryComposerAssistantVariant = "available" | "coming-soon";
-const STORY_COMPOSER_ASSISTANT_VARIANT: StoryComposerAssistantVariant = "coming-soon";
 
 interface MemoryDraft {
   id: string;
@@ -205,9 +194,6 @@ function CreateMemoryBase({
   const fileInputAllRef = useRef<HTMLInputElement>(null);
   const videoRecorderRef = useRef<ComponentRef<typeof VideoRecorder>>(null);
   const titleTextareaRef = useRef<HTMLTextAreaElement>(null);
-  const detailsTriggerRef = useRef<HTMLButtonElement>(null);
-  const detailsTabRef = useRef<HTMLButtonElement>(null);
-  const hasToggledDetailsRef = useRef(false);
 
   const [showEmoji, setShowEmoji] = useState(false);
   const { resolvedTheme } = useTheme();
@@ -226,17 +212,6 @@ function CreateMemoryBase({
   const [videoRecordedFile, setVideoRecordedFile] = useState<File | null>(null);
   const [isUsingVideo, setIsUsingVideo] = useState(false);
   const [showAudioRecorder, setShowAudioRecorder] = useState(false);
-  const [activeSidebarTab, setActiveSidebarTab] = useState<"properties" | "assistant">("properties");
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-
-  useEffect(() => {
-    if (!hasToggledDetailsRef.current) return;
-    if (isDetailsOpen) {
-      detailsTabRef.current?.focus();
-    } else {
-      detailsTriggerRef.current?.focus();
-    }
-  }, [isDetailsOpen]);
 
   const { trigger, isMutating } = useSWRMutation(endpoint.memories, postFetcher);
   const { files, handleUpload, retryUpload, handleDeleteFile, cancelUpload, setFiles } = useFileUpload({ retainFailures: true });
@@ -311,7 +286,7 @@ function CreateMemoryBase({
       toast.error("Couldn’t save your story. It’s still here, so try again.");
       return true;
     }
-    toast.error("Couldn’t reach Memento. Your story is kept on this device under Drafts.");
+    toast.error("Couldn’t reach Memento. Your story is kept on this device.");
     close("create-memory", { force: true });
     return true;
   };
@@ -929,113 +904,6 @@ function CreateMemoryBase({
       }).format(new Date()),
     [],
   );
-  const normalizedStoryText = `${values.title} ${bodyPlainText}`.trim();
-  const photoCount = useMemo(
-    () =>
-      mediaFiles.filter((file) =>
-        resolveUploadMimeType(file).startsWith("image/"),
-      ).length,
-    [mediaFiles],
-  );
-  const videoCount = useMemo(
-    () =>
-      mediaFiles.filter((file) =>
-        resolveUploadMimeType(file).startsWith("video/"),
-      ).length,
-    [mediaFiles],
-  );
-  const voiceNoteCount = useMemo(
-    () =>
-      mediaFiles.filter((file) =>
-        resolveUploadMimeType(file).startsWith("audio/"),
-      ).length,
-    [mediaFiles],
-  );
-  const documentCount = documentFiles.length;
-  const uploadedFileIds = useMemo(
-    () =>
-      files
-        .map((file) => file.uploadedFile?._id)
-        .filter((fileId): fileId is string => typeof fileId === "string" && fileId.length > 0),
-    [files],
-  );
-  const {
-    input: assistantInput,
-    isWorking: isAssistantWorking,
-    messages: assistantMessages,
-    suggestions: assistantSuggestions,
-    tone: assistantTone,
-    setTone: setAssistantTone,
-    setInput: setAssistantInput,
-    submitMessage: submitAssistantMessage,
-    applyAction: applyAssistantAction,
-  } = useCreateMemoryAssistant({
-    title: values.title,
-    bodyText: bodyPlainText,
-    uploadedFileIds,
-    uploadedMediaCount: mediaFiles.length,
-    uploadedDocumentCount: documentFiles.length,
-    onApplyTitle: (nextTitle) =>
-      setValues((prev) => ({
-        ...prev,
-        title: nextTitle,
-      })),
-    onApplyTags: (nextTags) =>
-      setTags((prev) => {
-        const seen = new Set(prev.map((tag) => tag.toLowerCase()));
-        const merged = [...prev];
-        for (const tag of nextTags) {
-          const trimmed = tag.trim();
-          if (!trimmed) continue;
-          const key = trimmed.toLowerCase();
-          if (seen.has(key)) continue;
-          seen.add(key);
-          merged.push(trimmed);
-        }
-        return merged;
-      }),
-    onApplyBody: (_nextBody, nextHtml) => {
-      setValues((prev) => ({
-        ...prev,
-        body: nextHtml,
-      }));
-      editor?.commands.setContent(nextHtml);
-    },
-  });
-  const readingMinutes = useMemo(() => {
-    const words = normalizedStoryText.split(/\s+/).filter(Boolean).length;
-    if (words === 0) return 0;
-    return Math.max(1, Math.ceil(words / 200));
-  }, [normalizedStoryText]);
-  const qualityChecks = useMemo(() => {
-    const lower = normalizedStoryText.toLowerCase();
-    const tokens = normalizedStoryText.split(/\s+/).filter(Boolean);
-    const hasCharacters =
-      tokens.length >= 40 ||
-      /\b(i|we|he|she|they|mom|dad|mother|father|friend|family)\b/i.test(normalizedStoryText);
-    const hasPlaces =
-      /\b(in|at|near|inside|outside|home|school|lagos|abuja|london|paris|beach|park|room|street)\b/i.test(
-        normalizedStoryText,
-      );
-    const hasDates =
-      /\b(today|yesterday|tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december|\d{1,2}[/-]\d{1,2}([/-]\d{2,4})?)\b/i.test(
-        normalizedStoryText,
-      );
-    const hasEmotions =
-      /\b(happy|sad|angry|joy|excited|afraid|nervous|calm|love|loved|grateful|worried|proud)\b/i.test(
-        lower,
-      );
-    const hasSensoryDetails =
-      /\b(bright|dark|loud|quiet|warm|cold|soft|rough|smell|scent|taste|heard|saw|felt)\b/i.test(lower);
-
-    return [
-      { label: "Characters", complete: hasCharacters },
-      { label: "Places", complete: hasPlaces },
-      { label: "Dates", complete: hasDates },
-      { label: "Emotions", complete: hasEmotions },
-      { label: "Sensory details", complete: hasSensoryDetails },
-    ];
-  }, [normalizedStoryText]);
   const toolbarBtn = (isActive: boolean, onClick: () => void, children: ReactNode, title?: string) => (
     <Button
       type="button"
@@ -1914,187 +1782,16 @@ function CreateMemoryBase({
       title={title}
       aria-label={title}
       size="sm"
-      className="size-8 min-w-8 rounded-[8px] px-0 text-icon-neutral-strong transition-colors hover:bg-fill-neutral-weak data-[state=on]:bg-fill-neutral-weak data-[state=on]:text-text-neutral-strong [&_svg]:pointer-events-none"
+      className="size-9 min-w-9 rounded-full px-0 text-icon-neutral-strong transition-colors hover:bg-fill-neutral-weak data-[state=on]:bg-fill-neutral-weak data-[state=on]:text-text-neutral-strong [&_svg]:pointer-events-none"
     >
       {children}
     </Toggle>
-  );
-
-  const storyDetailsSection = (
-              <div className="relative min-h-0 min-w-0">
-                <div
-                  className="story-details-trigger-rail absolute inset-0 flex items-end justify-end pb-0.5"
-                  data-visible={!isDetailsOpen}
-                  aria-hidden={isDetailsOpen}
-                  inert={isDetailsOpen}
-                >
-                  <Button
-                    ref={detailsTriggerRef}
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    aria-expanded={isDetailsOpen}
-                    aria-controls="story-details-panel"
-                    onClick={() => {
-                      hasToggledDetailsRef.current = true;
-                      setIsDetailsOpen(true);
-                    }}
-                    className="gap-2 px-2 font-geist font-semibold text-text-neutral-strong hover:bg-fill-neutral-weak"
-                  >
-                    <ListFilter aria-hidden className="size-4 text-icon-neutral-strong" />
-                    Details
-                  </Button>
-                </div>
-
-                <aside
-                  id="story-details-panel"
-                  className="story-details-panel absolute inset-0 flex min-h-0 min-w-0 flex-col overflow-hidden rounded-[18px] border border-stroke-neutral-weak bg-fill-neutral-weaker"
-                  data-visible={isDetailsOpen}
-                  aria-hidden={!isDetailsOpen}
-                  inert={!isDetailsOpen}
-                >
-                  <div className={cn(
-                    "flex min-h-0 flex-1 flex-col overflow-hidden",
-                    isCenteredOverlay && "pb-14",
-                  )}>
-                  <Tabs
-                    value={activeSidebarTab}
-                    onValueChange={(value) => {
-                      if (value === "properties" || value === "assistant") {
-                        setActiveSidebarTab(value);
-                      }
-                    }}
-                    className="min-h-0 flex-1 flex-col gap-0"
-                  >
-                    <div className="mb-5 flex shrink-0 items-center gap-1 px-3 pt-4">
-                      <TabsList className="h-9 min-w-0 flex-1 rounded-[10px] bg-fill-neutral-weaker p-0">
-                        <TabsTrigger
-                          ref={detailsTabRef}
-                          value="properties"
-                          className="rounded-[8px] px-3 font-geist text-sm text-text-neutral-weak data-active:bg-fill-neutral-weak data-active:text-text-neutral-strong"
-                        >
-                          Story Details
-                        </TabsTrigger>
-                        <TabsTrigger
-                          value="assistant"
-                          className="rounded-[8px] px-3 font-geist text-sm text-text-neutral-weak data-active:bg-fill-neutral-weak data-active:text-text-neutral-strong"
-                        >
-                          Assistant
-                        </TabsTrigger>
-                      </TabsList>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-sm"
-                        aria-label="Collapse story details"
-                        title="Collapse story details"
-                        onClick={() => {
-                          hasToggledDetailsRef.current = true;
-                          setIsDetailsOpen(false);
-                        }}
-                        className={cn(
-                          "rounded-[8px] text-icon-neutral-weak hover:bg-fill-neutral-weak hover:text-icon-neutral-strong",
-                          isCenteredOverlay && "absolute bottom-[10px] right-[14px]",
-                        )}
-                      >
-                        <ChevronsRight aria-hidden className="size-4" />
-                      </Button>
-                    </div>
-
-                    <TabsContent value="properties" className="hide-scrollbar min-h-0 overflow-y-auto px-4 pb-5">
-                      <div className="flex flex-col gap-6">
-                        <AccessField
-                          value={selectedAccess}
-                          onChange={setSelectedAccess}
-                          shareAudience={shareAudience}
-                          onShareAudienceChange={setShareAudience}
-                          variant="panel"
-                          dismissOnEscape
-                        />
-
-                        <TagsField
-                          tags={tags}
-                          setTags={setTags}
-                          title={values.title ?? ""}
-                          body={bodyPlainText}
-                          variant="panel"
-                        />
-
-                        <section className="flex flex-col gap-3">
-                          <h3 className="font-geist text-base font-semibold leading-6 text-text-neutral-strong">
-                            Story quality
-                          </h3>
-                          <div className="rounded-[12px] border border-stroke-neutral-weak bg-fill-neutral-weaker px-3 py-2">
-                            {qualityChecks.map((item) => (
-                              <div key={item.label} className="flex items-center justify-between gap-3 py-1">
-                                <span className="font-geist text-sm leading-5 text-text-neutral-strong">{item.label}</span>
-                                {item.complete ? (
-                                  <Check aria-label={`${item.label} complete`} className="size-4 shrink-0 text-icon-success-strong" />
-                                ) : (
-                                  <Circle aria-label={`${item.label} incomplete`} className="size-4 shrink-0 text-icon-neutral-weaker" />
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        </section>
-
-                        <section className="space-y-3">
-                          <h3 className="font-geist text-base font-semibold leading-6 text-text-neutral-strong">
-                            Story Overview
-                          </h3>
-                          <div className="space-y-2">
-                            {[
-                              { label: "Photos", value: photoCount, icon: ImageIcon },
-                              { label: "Videos", value: videoCount, icon: Video },
-                              { label: "Voice notes", value: voiceNoteCount, icon: Mic },
-                              { label: "Documents", value: documentCount, icon: FileText },
-                              { label: "Mins read", value: readingMinutes, icon: Clock3 },
-                            ].map(({ label, value, icon: Icon }) => (
-                              <div key={label} className="flex items-center gap-2.5">
-                                <Icon className="size-4 text-icon-neutral-weak" aria-hidden />
-                                <div className="flex min-w-0 flex-1 items-center gap-1.5 font-geist text-xs leading-4 text-text-neutral-strong">
-                                  <span>{value}</span>
-                                  <span>{label}</span>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        </section>
-                      </div>
-                    </TabsContent>
-
-                    <TabsContent value="assistant" className="hide-scrollbar min-h-0 overflow-y-auto px-4 pb-5 data-active:flex data-active:flex-col">
-                      {STORY_COMPOSER_ASSISTANT_VARIANT === "coming-soon" ? (
-                        <CreateMemoryAssistantComingSoonPanel />
-                      ) : (
-                        <CreateMemoryAssistantPanel
-                          input={assistantInput}
-                          isWorking={isAssistantWorking}
-                          messages={assistantMessages}
-                          onApplyAction={(action) => {
-                            applyAssistantAction(action);
-                            setActiveSidebarTab("properties");
-                          }}
-                          onInputChange={setAssistantInput}
-                          onSubmit={submitAssistantMessage}
-                          suggestions={assistantSuggestions}
-                          tone={assistantTone}
-                          onToneChange={setAssistantTone}
-                        />
-                      )}
-                    </TabsContent>
-                  </Tabs>
-
-                  </div>
-                </aside>
-              </div>
   );
 
   return (
     <>
       <StoryJournalShell
         presentation={presentation}
-        sidebar={presentation === "overlay-c" ? storyDetailsSection : undefined}
         onClose={handleClose}
         onEscapeKeyDown={() => {
           if (showLinkInput) {
@@ -2139,29 +1836,17 @@ function CreateMemoryBase({
                   <span>{formattedToday}</span>
                 </div>
                 <div className="flex min-w-0 items-center justify-end gap-2 xl:gap-3">
-                  {showDrafts ? (
-                  <DropdownMenu
-                    modal={false}
-                    onOpenChange={(open) => {
-                      if (open) setQuickCaptureDraftNonce((n) => n + 1);
-                    }}
-                  >
-                    <DropdownMenuTrigger asChild>
-                      <Button type="button" variant="ghost" size="sm" className="gap-1.5">
-                        Drafts
-                      </Button>
-                    </DropdownMenuTrigger>
-                    {draftsDropdownContent}
-                  </DropdownMenu>
-                  ) : null}
+                  {/* As in the app: just close and a round check that saves. */}
                   <Button
                     type="button"
-                    size="lg"
+                    size="icon-lg"
                     onClick={handleSubmit}
                     disabled={isMutating || isUploading}
+                    aria-label="Save story"
+                    title="Save story"
+                    className="size-11 rounded-full [&_svg]:size-5"
                   >
-                    Publish Story
-                    <Spinner loading={isMutating} className="size-4!" />
+                    {isMutating ? <Spinner loading className="size-5!" /> : <Check aria-hidden strokeWidth={2.5} />}
                   </Button>
                   <Button type="button" variant="ghost" size="icon-lg" onClick={handleClose} aria-label="Close">
                     <X />
@@ -2171,12 +1856,11 @@ function CreateMemoryBase({
               {showUploadGate ? <div className="mt-4">{uploadGateBanner}</div> : null}
             </div>
             <div
-              className={cn("story-composer-layout grid min-h-0 gap-5 xl:gap-7", presentation === "overlay-c" && "album-c-writing-layout")}
-              data-details-open={isDetailsOpen}
+              className="grid min-h-0 grid-cols-1"
             >
               <section className="flex min-h-0 min-w-0 flex-col pr-1">
                 <div className="flex min-h-0 flex-1 flex-col">
-                  <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2 pt-8 xl:px-3 xl:pt-10">
+                  <div className="hide-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-2 pt-2 xl:px-3 xl:pt-3">
                     <div
                       data-testid="desktop-composer-scroll-surface"
                       className="flex min-h-full min-w-0 max-w-[760px] flex-col"
@@ -2190,10 +1874,10 @@ function CreateMemoryBase({
                         onChange={handleTitleChange}
                         onKeyDown={handleTitleKeyDown}
                         rows={1}
-                        className="w-full shrink-0 resize-none overflow-hidden border-0 bg-transparent p-0 font-garamond text-[clamp(2rem,3vw,2.5rem)] italic leading-[1.15] text-text-neutral-strong placeholder:text-text-neutral-weaker focus:outline-none"
+                        className="w-full shrink-0 resize-none overflow-hidden border-0 bg-transparent p-0 font-garamond text-[28px] italic leading-[1.2] text-text-neutral-strong placeholder:text-text-neutral-weaker/60 focus:outline-none xl:text-[32px]"
                       />
 
-                      <div className="relative mt-6 flex min-h-[240px] flex-1 flex-col">
+                      <div className="relative mt-4 flex min-h-[240px] flex-1 flex-col">
                         <EditorContent
                           editor={editor}
                           className="tiptap-editor tiptap-editor--memory-next min-h-[240px] w-full flex-1"
@@ -2238,10 +1922,14 @@ function CreateMemoryBase({
 
                   <div
                     data-testid="desktop-formatting-strip"
-                    className="mt-4 w-full max-w-[760px] shrink-0 px-3"
+                    className="mt-4 flex w-full shrink-0 flex-col items-center gap-3 px-3"
                   >
                     {audioRecorder}
-                    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                    {/* One glassy bar, centred under the page, like the app's editor toolbar. */}
+                    <div
+                      data-slot="story-toolbar"
+                      className="flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.18)] backdrop-blur-xl backdrop-saturate-150"
+                    >
                       <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <DropdownMenu
                           modal={false}
@@ -2254,7 +1942,7 @@ function CreateMemoryBase({
                               type="button"
                               variant="default"
                               size="icon"
-                              className="size-9 rounded-[10px] bg-fill-neutral-strong text-text-inverse-strong hover:bg-fill-neutral-strong/90"
+                              className="size-10 rounded-full bg-fill-neutral-strong text-text-inverse-strong hover:bg-fill-neutral-strong/90"
                               aria-label="Add attachment"
                               title="Add attachment"
                             >
@@ -2297,7 +1985,7 @@ function CreateMemoryBase({
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                className="size-9 rounded-[10px] text-icon-neutral-strong hover:bg-fill-neutral-weak"
+                                className="size-9 rounded-full text-icon-neutral-strong hover:bg-fill-neutral-weak"
                                 aria-label="Insert emoji"
                                 title="Insert emoji"
                               >
@@ -2333,7 +2021,7 @@ function CreateMemoryBase({
                           size="icon"
                           disabled={showAudioRecorder}
                 onClick={openAudioRecorder}
-                          className="size-9 rounded-[10px] text-icon-neutral-strong hover:bg-fill-neutral-weak"
+                          className="size-9 rounded-full text-icon-neutral-strong hover:bg-fill-neutral-weak"
                           aria-label="Record audio"
                           title="Record audio"
                         >
@@ -2348,7 +2036,7 @@ function CreateMemoryBase({
                             setVideoRecordedFile(null);
                             setShowVideoRecorder(true);
                           }}
-                          className="size-9 rounded-[10px] text-icon-neutral-strong hover:bg-fill-neutral-weak"
+                          className="size-9 rounded-full text-icon-neutral-strong hover:bg-fill-neutral-weak"
                           aria-label="Record video"
                           title="Record video"
                         >
@@ -2356,7 +2044,8 @@ function CreateMemoryBase({
                         </Button>
                       </div>
 
-                      <div className="flex min-w-0 flex-wrap items-center gap-1">
+                      <Separator orientation="vertical" className="h-5 bg-stroke-neutral-weak" />
+                      <div className="flex min-w-0 flex-wrap items-center gap-1 pr-1">
                         {nextToolbarButton(
                           formattingState.bold,
                           () => editor?.chain().focus().toggleBold().run(),
@@ -2394,12 +2083,17 @@ function CreateMemoryBase({
                           <UnorderedListIcon width={16} height={14} />,
                           "Bullet list",
                         )}
+                        {nextToolbarButton(
+                          formattingState.orderedList,
+                          () => editor?.chain().focus().toggleOrderedList().run(),
+                          <ListOrdered className="size-4" aria-hidden />,
+                          "Numbered list",
+                        )}
                       </div>
                     </div>
                   </div>
                 </div>
               </section>
-              {presentation === "overlay-c" ? null : storyDetailsSection}
             </div>
         </div>
       </StoryJournalShell>
