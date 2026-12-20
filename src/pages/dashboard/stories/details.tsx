@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import useSWR from "swr";
 import Spinner from "@/components/spinner";
 import endpoint from "@/api/endpoint";
@@ -10,6 +10,8 @@ import { useModal } from "@/hooks/use-modal";
 import { useStoryMobileViewport } from "@/components/modal/memory/story-reader-utils";
 import StoriesPage from "./index";
 import MobileStoryDetails from "./mobile-details";
+import { storyRecording } from "@/features/recording/story-recording";
+import type { IMemory } from "@/utility/interface";
 
 /** Existing story links use the same viewer as the stories library. */
 export default function StoriesDetails() {
@@ -28,6 +30,20 @@ export default function StoriesDetails() {
   }, [isReflection, id, navigate]);
   const { open, close } = useModal();
   const isMobile = useStoryMobileViewport();
+  // On phones a recording opens straight to its player over the library; computers hand off in the viewer.
+  const story = data?.data as IMemory | undefined;
+  const recording =
+    isMobile && story && story.status !== "deleted" ? storyRecording(story) : undefined;
+  // Keyed on ids, so a background refresh doesn't reopen the player and restart it.
+  const latest = useRef({ recording, story });
+  latest.current = { recording, story };
+  const recordingId = recording?._id;
+  useEffect(() => {
+    const { recording: file, story: current } = latest.current;
+    if (!recordingId || !file || !current) return;
+    open?.("file-preview", { files: [file], title: current.title, storyId: current._id });
+    return () => close?.("file-preview");
+  }, [recordingId, id, open, close]);
 
   useEffect(() => {
     if (isLoading || isReflection || unavailable || isMobile || !id) return;
@@ -44,5 +60,5 @@ export default function StoriesDetails() {
         </Button>
       </StoryUnavailable>
     );
-  return isMobile ? <MobileStoryDetails /> : <StoriesPage />;
+  return isMobile && !recording ? <MobileStoryDetails /> : <StoriesPage />;
 }

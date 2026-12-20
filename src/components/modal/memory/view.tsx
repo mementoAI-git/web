@@ -54,6 +54,7 @@ import {
   StoryReaderMeta,
 } from "./story-reader";
 import { useStoryMobileViewport } from "./story-reader-utils";
+import { storyRecording } from "@/features/recording/story-recording";
 
 interface ViewMemoryProps {
   data: { memoryId?: string; memory?: IMemory };
@@ -116,6 +117,19 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
     close?.("view-memory", { force: true });
     navigate(`/stories/${memoryId}`);
   }, [close, memoryId, navigate, showsMobilePage]);
+
+  // A recording, or a recorded voice-mode call, opens straight to its player, as on mobile.
+  const recording =
+    memory && !isEditing && memory.status !== "deleted"
+      ? storyRecording(memory)
+      : undefined;
+  const memoryTitle = memory?.title;
+  const storyId = memory?._id;
+  useEffect(() => {
+    if (!recording || showsMobilePage) return;
+    close?.("view-memory", { force: true });
+    push?.("file-preview", { files: [recording], title: memoryTitle, storyId });
+  }, [close, push, recording, memoryTitle, storyId, showsMobilePage]);
 
   useEffect(() => {
     if (remoteMemory && mode === "view" && !hasLocalSaveRef.current) {
@@ -390,7 +404,7 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
     ...addedFiles,
   ];
 
-  if (isMobile || showsMobilePage) return null;
+  if (isMobile || showsMobilePage || recording) return null;
 
   const loading = !memory && isLoading;
   const readerActions = (

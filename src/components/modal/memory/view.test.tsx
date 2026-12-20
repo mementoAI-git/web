@@ -128,6 +128,37 @@ function DiscussionRouteProbe() {
 }
 
 describe("ViewMemory", () => {
+  it("opens a recorded voice-mode call straight to its player instead of the story page", async () => {
+    const call = {
+      ...story,
+      title: "Testing the new voice mode",
+      body: "<p><strong>You</strong> Hi, can you hear me</p><p><strong>Memento</strong> I can hear you well.</p>",
+      capture_source: "voice_call" as const,
+      attachments: [{ _id: "call-audio", name: "voice-call-abc123.wav", type: "audio/wav", url: "/call.wav", size: 10 }],
+    };
+    server.use(
+      http.get("http://localhost:3000/api/memories/memory-1", () =>
+        HttpResponse.json({ success: true, data: call }),
+      ),
+    );
+    function Stack() {
+      const { state, open } = useModal();
+      return (
+        <>
+          <button type="button" onClick={() => open?.("view-memory", { memory: call })}>Open call</button>
+          <output data-testid="modal-stack">{state.map((entry) => entry.name).join(",")}</output>
+          {state[0]?.name === "view-memory" ? <ViewMemory data={{ memory: call }} isMobile={false} /> : null}
+        </>
+      );
+    }
+    renderWithProviders(<Stack />, { auth: true });
+
+    fireEvent.click(screen.getByRole("button", { name: "Open call" }));
+
+    await waitFor(() => expect(screen.getByTestId("modal-stack")).toHaveTextContent(/^file-preview$/));
+    expect(screen.queryByRole("button", { name: "Edit story" })).not.toBeInTheDocument();
+  });
+
   it("preserves saved story links in reading and editing modes", async () => {
     const user = userEvent.setup();
     const linkedStory = {

@@ -7,7 +7,9 @@ import type { IMemory } from "@/utility/interface";
  * recording, or a recorded voice conversation (whose body is its transcript).
  * Stories with a photo or video, or written text alongside audio, open as stories.
  */
-export function storyRecording(memory: Pick<IMemory, "attachments" | "body">) {
+export function storyRecording(
+  memory: Pick<IMemory, "attachments" | "body"> & Partial<Pick<IMemory, "capture_source">>,
+) {
   const attachments = memory.attachments ?? [];
   if (attachments.some((a) => ["image", "video"].includes(classifyConversationFile(a))))
     return undefined;
@@ -17,5 +19,8 @@ export function storyRecording(memory: Pick<IMemory, "attachments" | "body">) {
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/gi, " ")
     .trim();
-  return !bodyText || isVoiceConversationName(audio.name) ? audio : undefined;
+  // Voice mode saves its call with capture_source "voice_call" and a voice-call-<id>.wav clip.
+  const isVoiceCall =
+    memory.capture_source === "voice_call" || isVoiceConversationName(audio.name);
+  return !bodyText || isVoiceCall ? audio : undefined;
 }

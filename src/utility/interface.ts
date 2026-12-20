@@ -162,7 +162,7 @@ export interface IMemory {
   /** Beneficiaries with access to this story (from Add memory modal) */
   beneficiaries?: IMemoryAccessItem[];
   /** Quick Capture flow vs full Add memory */
-  capture_source?: "standard" | "quick";
+  capture_source?: "standard" | "quick" | "voice_call";
   /** AI title/tags enrichment for Quick Capture */
   enrichment_status?: "pending" | "complete" | "failed";
   /** Story visibility; omitted on older documents means private */
