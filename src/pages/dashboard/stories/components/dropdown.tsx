@@ -120,7 +120,7 @@ export function MemoryItemActions({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="navigation-menu z-[250] border border-stroke-neutral-weak bg-popover text-text-neutral-strong"
+        className="navigation-menu z-[250] bg-popover text-text-neutral-strong"
         onCloseAutoFocus={(event) => {
           if (openingOverlayRef.current) {
             event.preventDefault();
