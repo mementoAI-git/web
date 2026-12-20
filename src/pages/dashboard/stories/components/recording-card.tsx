@@ -9,7 +9,7 @@ const BAR_PITCH = 5.79;
 const WAVE_HEIGHT = 32;
 const WAVE_WIDTH = BAR_PITCH * (RECORDING_WAVEFORM.length - 1) + BAR_WIDTH;
 
-/** Recording story card: weaker fill, a white waveform (dark on light sky, where white fades), time in a chip. */
+/** Recording story card: weaker fill, a soft waveform in each theme's weak icon colour, time in a chip. */
 export function RecordingCard({ duration, className, children }: {
   duration?: number;
   className?: string;
@@ -26,7 +26,7 @@ export function RecordingCard({ duration, className, children }: {
       {children}
       <svg
         aria-hidden
-        className="relative text-icon-inverse-strong [.light-sky_&]:text-icon-neutral-strong"
+        className="relative text-icon-neutral-weak"
         width={WAVE_WIDTH}
         height={WAVE_HEIGHT}
         viewBox={`0 0 ${WAVE_WIDTH} ${WAVE_HEIGHT}`}

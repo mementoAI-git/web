@@ -112,6 +112,8 @@ function StoriesGridItem({
   const cardRadiusClass = isMobile ? "rounded-2xl" : "rounded-[20px]";
   const textBodyClampClass = pickBySeed(isMobile ? MOBILE_TEXT_BODY_CLAMPS : TEXT_BODY_CLAMPS, cardSeed);
   const textCardMinHeightClass = pickBySeed(TEXT_CARD_MIN_HEIGHTS, cardSeed);
+  // A text card already shows its title, so its actions sit in its corner instead of a caption below.
+  const isTextCard = !bannerMedia && !recordingMedia;
 
   useLayoutEffect(() => {
     const body = textBodyRef.current;
@@ -197,7 +199,7 @@ function StoriesGridItem({
         )}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <h4 className={cn("line-clamp-2 font-inter font-semibold leading-snug text-v3-text-strong", isMobile ? "text-sm" : "text-base")}>
+          <h4 className={cn("line-clamp-2 pr-9 font-inter font-semibold leading-snug text-v3-text-strong", isMobile ? "text-sm" : "text-base")}>
             {storyTitle}
           </h4>
           <QuickCaptureProcessingBadge memory={memory} variant="inline" />
@@ -248,17 +250,26 @@ function StoriesGridItem({
         </div>
       </Link>
 
-      <div
-        data-slot="story-card-caption"
-        className={cn("mt-2 flex items-center px-0.5", isMobile ? "gap-1" : "gap-8")}
-      >
-        <p className="min-w-0 flex-1 truncate text-left font-inter text-xs font-normal leading-snug text-text-neutral-weak sm:text-[13px]">
-          {storyTitle}
-        </p>
-        <div data-slot="story-card-menu" className="shrink-0 [&_button]:text-text-neutral-weaker">
+      {isTextCard ? (
+        <div
+          data-slot="story-card-menu"
+          className={cn("absolute z-10 [&_button]:text-text-neutral-weaker", isMobile ? "right-1.5 top-1.5" : "right-3 top-3.5")}
+        >
           <MemoryItemActions memory={memory} trigger="horizontal" />
         </div>
-      </div>
+      ) : (
+        <div
+          data-slot="story-card-caption"
+          className={cn("mt-2 flex items-center px-0.5", isMobile ? "gap-1" : "gap-8")}
+        >
+          <p className="min-w-0 flex-1 truncate text-left font-inter text-xs font-normal leading-snug text-text-neutral-weak sm:text-[13px]">
+            {storyTitle}
+          </p>
+          <div data-slot="story-card-menu" className="shrink-0 [&_button]:text-text-neutral-weaker">
+            <MemoryItemActions memory={memory} trigger="horizontal" />
+          </div>
+        </div>
+      )}
       {memory.status === "deleted" && <div className="mt-1 px-0.5"><DeletedMemoryStatus memory={memory} showDeletedAt /></div>}
     </article>
   );

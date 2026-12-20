@@ -207,6 +207,18 @@ describe("StoriesGrid", () => {
     expect(menuTrigger.querySelector(".lucide-ellipsis")).toBeInTheDocument();
   });
 
+  it("puts a text card's actions in its corner instead of repeating the title below", () => {
+    const { container } = renderWithProviders(<StoriesGrid data={pagination(false)} />, {
+      route: "/stories",
+      auth: true,
+    });
+
+    expect(container.querySelector('[data-slot="story-card-caption"]')).toBeNull();
+    expect(screen.getAllByText(memory.title)).toHaveLength(1);
+    expect(container.querySelector('[data-slot="story-card-menu"]')).toHaveClass("absolute");
+    expect(screen.getByRole("button", { name: "Story actions" })).toBeInTheDocument();
+  });
+
   it("shows text-only card body without tags or the AI summary", () => {
     const textMemory: IMemory = {
       ...memory,
