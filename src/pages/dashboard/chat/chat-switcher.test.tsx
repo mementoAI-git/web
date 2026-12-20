@@ -69,7 +69,7 @@ describe("Memento switcher", () => {
     await user.type(within(dialog).getByLabelText("Name"), "Sage");
     await user.click(within(dialog).getByRole("radio", { name: "Diamond" }));
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
-    expect(screen.getByRole("button", { name: "Customize your Memento" })).toHaveTextContent("Sage");
+    expect(screen.getByRole("button", { name: "Change Memento" })).toHaveTextContent("Sage");
     expect(sent).toEqual({ name: "Sage", style: "diamond", colour: "orange" });
     const saved = JSON.parse(localStorage.getItem("memento.digital-mind") ?? "{}");
     expect(Object.values(saved)).toEqual([{ name: "Sage", style: "diamond", colour: "orange" }]);
@@ -78,8 +78,9 @@ describe("Memento switcher", () => {
   it("switches contexts in Chat and restores the personal conversation route", async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
+    expect(screen.getByRole("button", { name: "Customize your Memento" })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Customize your Memento" }),
+      screen.getByRole("button", { name: "Change Memento" }),
     ).toHaveTextContent("My Memento");
     await user.click(screen.getByRole("button", { name: "Change Memento" }));
     expect(screen.getByRole("dialog")).toHaveAccessibleName("Chat spaces");
@@ -92,8 +93,9 @@ describe("Memento switcher", () => {
     expect(screen.getByTestId("location")).toHaveTextContent(
       "/chat/my-thread?person=sarah",
     );
+    expect(screen.getByRole("button", { name: "About Sarah Mitchell" })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "About Sarah Mitchell" }),
+      screen.getByRole("button", { name: "Change Memento" }),
     ).toHaveTextContent("Sarah Mitchell");
     await user.click(screen.getByRole("button", { name: "Change Memento" }));
     expect(

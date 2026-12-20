@@ -274,7 +274,7 @@ function DashboardPageHeader({
         // The logo sits near the left edge, over the rail.
         "md:pl-5",
         showChatWorkspace
-          ? "sm:h-[86px] sm:items-center"
+          ? "h-[72px] sm:h-[86px] sm:items-center"
           : usesOverviewNav
             ? "sm:h-[76px] sm:items-start sm:pb-4 sm:pt-6"
             : "border-b border-border",
@@ -345,7 +345,10 @@ function DashboardPageHeader({
             </Link>
           ) : null}
           {showChatWorkspace ? (
-            <ChatSwitcher />
+            // Centred over the chat, as in the app; nudged right on computers to sit over the page beside the rail.
+            <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 md:ml-8">
+              <ChatSwitcher />
+            </div>
           ) : showConversationNav ? (
             <div className="flex min-w-0 items-center gap-1">
               <h1
@@ -393,7 +396,8 @@ function DashboardPageHeader({
               type="button"
               variant="ghost"
               size="icon-lg"
-              className={overviewActionClass}
+              // On phones the centred chat name needs the room.
+              className={cn(overviewActionClass, showChatWorkspace && "max-sm:hidden")}
               onClick={() =>
                 host?.onSearch ? host.onSearch() : open("search-memory")
               }
@@ -411,7 +415,7 @@ function DashboardPageHeader({
             icon={
               usesOverviewNav ? <OverviewDesignIcon name="tools" /> : undefined
             }
-            className={overviewActionClass}
+            className={cn(overviewActionClass, showChatWorkspace && "max-sm:hidden")}
           />
           {showConversationNav ? (
             <>

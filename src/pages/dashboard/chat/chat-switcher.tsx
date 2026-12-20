@@ -61,7 +61,7 @@ import {
   BlockedPeopleDialog,
   ConnectionSettingsDialog,
 } from "../people/connection-settings";
-import { configuredDigitalMindName, useDigitalMind } from "@/features/chat/digital-mind";
+import { useDigitalMind } from "@/features/chat/digital-mind";
 import { DigitalMindAvatar } from "@/features/chat/digital-mind-avatar";
 import { DigitalMindDialog } from "@/features/chat/digital-mind-dialog";
 import "../people/people-motion.css";
@@ -197,7 +197,8 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
         {children ? (
           <DialogTrigger asChild>{children}</DialogTrigger>
         ) : (
-          <div className="people-control flex h-10 min-w-0 max-w-full items-center rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak">
+          // Like the app: the avatar centred, the name in a small capsule tucked underneath.
+          <div className="flex min-w-0 max-w-full flex-col items-center">
             <button
               type="button"
               data-connection-details={selected || undefined}
@@ -214,52 +215,37 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                   { replace: true },
                 );
               }}
-              className="flex h-full min-w-0 items-center gap-2 rounded-l-full pl-1 pr-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+              className="people-control rounded-full transition-transform active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
             >
               {selected ? (
                 <UserAvatar
                   alt=""
-                  size="md"
+                  size="lg"
                   userId={selected}
                   name={selectedName}
                   src={selectedPerson?.avatar_url}
+                  className="!size-10"
                 />
               ) : (
                 <DigitalMindAvatar
                   profile={mind}
-                  size={32}
+                  size={40}
                   userId={user?._id}
                   userName={ownerName}
                   userImage={getProfileAvatarUrl(user)}
                 />
               )}
-              <span className="min-w-0 max-[359px]:sr-only">
-                <span className="block truncate text-sm font-medium leading-4">
-                  {selectedName}
-                </span>
-                <span className="block truncate text-xs leading-4 text-text-neutral-weaker">
-                  {selectedPerson ? (
-                    <ConnectionSummary person={selectedPerson} />
-                  ) : selected ? (
-                    "Connection"
-                  ) : configuredDigitalMindName(mind) ? (
-                    "Your Memento"
-                  ) : (
-                    "Customize"
-                  )}
-                </span>
-              </span>
             </button>
             <DialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
+              <button
+                type="button"
                 aria-label="Change Memento"
                 aria-description={`Current Memento: ${selectedName}`}
-                className="size-9 shrink-0 rounded-full"
+                className="people-control relative -mt-1 flex max-w-[200px] items-center gap-0.5 rounded-full bg-fill-neutral-weak py-1 pl-3 pr-2 font-inter text-sm font-semibold leading-4 text-text-neutral-strong backdrop-blur-md transition-colors hover:bg-fill-neutral-weaker focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
               >
-                <ChevronDown className="size-4" aria-hidden />
-              </Button>
+                <span className="min-w-0 truncate">{selectedName}</span>
+                <ChevronDown className="size-3.5 shrink-0 text-text-neutral-weak" strokeWidth={2.4} aria-hidden />
+              </button>
             </DialogTrigger>
           </div>
         )}
