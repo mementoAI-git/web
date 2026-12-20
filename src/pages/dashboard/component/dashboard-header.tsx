@@ -309,7 +309,8 @@ function DashboardPageHeader({
           "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 lg:gap-x-4",
         )}
       >
-        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 sm:gap-3">
+        {/* On computers the page title sits on the logo's baseline, not just its centre. */}
+        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 sm:gap-3 md:items-baseline">
           <button
             type="button"
             data-sidebar-toggle=""
