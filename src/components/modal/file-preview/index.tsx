@@ -216,7 +216,8 @@ function RecordingPage({
               }}
             />
             <div className="insights-scroll">
-              <main className="page-motion mx-auto flex w-[min(100%-32px,960px)] flex-col pb-16 pt-5 sm:w-[min(100%-64px,960px)] sm:pt-9">
+              {/* The same content width as the Insights page. */}
+              <main className="page-motion mx-auto flex w-[min(100%-32px,700px)] flex-col pb-16 pt-5 sm:w-[min(100%-64px,700px)] sm:pt-9">
                 <AudioPreview
                   {...active}
                   onDelete={handleDelete}

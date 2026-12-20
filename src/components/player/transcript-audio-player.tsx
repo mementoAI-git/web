@@ -345,7 +345,7 @@ function SkipButton({ direction, onClick }: { direction: "back" | "forward"; onC
       type="button"
       onClick={onClick}
       aria-label={direction === "back" ? `Back ${SKIP_SECONDS} seconds` : `Forward ${SKIP_SECONDS} seconds`}
-      className="transcript-quiet-fill relative flex size-12 cursor-pointer items-center justify-center rounded-full bg-fill-neutral-weak sm:size-16 text-icon-neutral-strong outline-none transition-[transform,opacity] duration-150 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-95 motion-reduce:active:scale-100"
+      className="transcript-quiet-fill relative flex size-12 cursor-pointer items-center justify-center rounded-full bg-fill-neutral-weak sm:size-16 lg:size-14 text-icon-neutral-strong outline-none transition-[transform,opacity] duration-150 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-95 motion-reduce:active:scale-100"
     >
       <Icon className="size-[26px] sm:size-[30px]" strokeWidth={1.8} aria-hidden />
       {/* The rotate icons open at the top; this sits the number in the ring. */}
@@ -493,7 +493,7 @@ export default function TranscriptAudioPlayer({
     <div
       data-testid="transcript-audio-player"
       className={cn(
-        "grid w-full gap-5 text-text-neutral-strong lg:gap-x-8",
+        "grid w-full gap-5 text-text-neutral-strong lg:gap-x-6",
         "[grid-template-areas:'heading'_'player'_'transcript'] lg:[grid-template-areas:'player_heading'_'player_transcript']",
         "lg:h-[min(520px,calc(100dvh-180px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]",
       )}
@@ -534,7 +534,7 @@ export default function TranscriptAudioPlayer({
 
       <section
         aria-label="Player"
-        className="transcript-quiet-fill flex flex-col gap-5 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-5 [grid-area:player] sm:p-6 lg:min-h-0"
+        className="transcript-quiet-fill flex flex-col gap-5 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-5 [grid-area:player] sm:p-6 lg:min-h-0 lg:p-5"
       >
         {/* On phones the transcript follows the player, so its visual gives way to it. */}
         <div className={cn("flex min-h-0 flex-1 flex-col", transcriptBody && "max-lg:hidden")}>
@@ -563,7 +563,7 @@ export default function TranscriptAudioPlayer({
           type="button"
           onClick={togglePlay}
           aria-label={playing ? "Pause" : "Play"}
-          className="flex size-16 cursor-pointer items-center justify-center rounded-full bg-fill-tab-active sm:size-20 text-text-tab-active outline-none transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong focus-visible:ring-offset-2 focus-visible:ring-offset-bg-neutral-solid active:scale-95 motion-reduce:active:scale-100"
+          className="flex size-16 cursor-pointer items-center justify-center rounded-full bg-fill-tab-active sm:size-20 lg:size-[72px] text-text-tab-active outline-none transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong focus-visible:ring-offset-2 focus-visible:ring-offset-bg-neutral-solid active:scale-95 motion-reduce:active:scale-100"
         >
           {playing ? (
             <Pause aria-hidden fill="currentColor" stroke="none" className="size-[30px]" />
