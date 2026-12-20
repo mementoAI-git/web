@@ -22,7 +22,9 @@ import {
   BookmarkMinusIcon,
   EllipsisIcon,
   EllipsisVerticalIcon,
+  InfoIcon,
   Link2Icon,
+  MessageCircleIcon,
   RotateCcwIcon,
   Share2Icon,
   SlidersHorizontalIcon,
@@ -39,7 +41,8 @@ const FILTER_LABELS = {
 /**
  * A story's ••• menu, matching the mobile app: Share, Copy link and Bookmark,
  * then Edit details (who can see it, tags), then Delete story. A story in
- * Deleted offers Restore story and Delete permanently instead.
+ * Deleted offers Restore story and Delete permanently instead. The story
+ * reader adds Discuss and Story details, which it keeps out of its header.
  */
 export function MemoryItemActions({
   memory,
@@ -47,12 +50,18 @@ export function MemoryItemActions({
   onShare,
   onDelete,
   triggerRef,
+  onDiscuss,
+  onDetails,
 }: {
   memory: IMemory;
   trigger?: "horizontal" | "vertical";
   onShare?: () => void;
   onDelete?: () => void;
   triggerRef?: Ref<HTMLButtonElement>;
+  /** Talk this story through with your Memento. */
+  onDiscuss?: () => void;
+  /** Show the story's details (who can see it, overview, tags). */
+  onDetails?: () => void;
 }) {
   const openingOverlayRef = useRef(false);
   const { open, push } = useModal();
@@ -133,6 +142,12 @@ export function MemoryItemActions({
             </DropdownMenuItem>
           ) : (
             <>
+              {onDiscuss ? (
+                <DropdownMenuItem onSelect={onDiscuss}>
+                  <MessageCircleIcon />
+                  Discuss
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem
                 onSelect={() => {
                   if (onShare) {
@@ -161,6 +176,17 @@ export function MemoryItemActions({
           <>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
+              {onDetails ? (
+                <DropdownMenuItem
+                  onSelect={() => {
+                    openingOverlayRef.current = true;
+                    onDetails();
+                  }}
+                >
+                  <InfoIcon />
+                  Story details
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem onSelect={() => openOverlay("story-details")}>
                 <SlidersHorizontalIcon />
                 Edit details

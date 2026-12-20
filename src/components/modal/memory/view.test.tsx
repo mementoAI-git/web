@@ -93,6 +93,12 @@ const story = {
 
 const createRange = document.createRange.bind(document);
 
+/** Discuss and Story details live in the reader's ••• menu. */
+async function chooseStoryAction(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(screen.getByRole("button", { name: "Story actions" }));
+  await user.click(await screen.findByRole("menuitem", { name }));
+}
+
 function renderStory() {
   return renderWithProviders(
     <ViewMemory
@@ -182,7 +188,7 @@ describe("ViewMemory", () => {
     expect(editorLink).toHaveAttribute("href", "https://example.com/story");
   });
 
-  it("makes Edit story secondary and discusses the story in chat after closing the viewer", async () => {
+  it("shows Edit as the app's pencil pill and discusses the story from the menu", async () => {
     const user = userEvent.setup();
     renderWithProviders(
       <>
@@ -192,11 +198,11 @@ describe("ViewMemory", () => {
       { auth: true },
     );
     await user.click(screen.getByRole("button", { name: "Open story" }));
-    expect(screen.getByRole("button", { name: "Edit story" })).toHaveAttribute(
-      "data-variant",
-      "secondary",
-    );
-    await user.click(screen.getByRole("button", { name: "Discuss" }));
+    const edit = screen.getByRole("button", { name: "Edit story" });
+    expect(edit).toHaveAttribute("data-variant", "secondary");
+    expect(edit).toHaveTextContent(/^Edit$/);
+    expect(edit.querySelector(".lucide-pencil")).toBeInTheDocument();
+    await chooseStoryAction(user, "Discuss");
     expect(screen.getByTestId("discussion-route")).toHaveTextContent(
       JSON.stringify({
         pathname: "/chat",
@@ -455,7 +461,7 @@ describe("ViewMemory", () => {
         { timeout: 6000 },
       ),
     ).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Details" }));
+    await chooseStoryAction(userEvent.setup(), "Story details");
     expect(screen.getByText("#family")).toBeInTheDocument();
     expect(reads).toBeGreaterThan(1);
   });
@@ -492,8 +498,9 @@ describe("ViewMemory", () => {
   it("opens Details as a dialog and restores focus without closing the story", async () => {
     const user = userEvent.setup();
     renderStory();
-    const details = screen.getByRole("button", { name: "Details" });
-    await user.click(details);
+    expect(screen.queryByRole("button", { name: "Details" })).not.toBeInTheDocument();
+    const details = screen.getByRole("button", { name: "Story actions" });
+    await chooseStoryAction(user, "Story details");
     expect(
       screen.getByRole("dialog", { name: "Story Details" }),
     ).toBeInTheDocument();
@@ -515,15 +522,15 @@ describe("ViewMemory", () => {
     const header = screen.getByLabelText("Story navigation");
     expect(header).not.toHaveTextContent("#family");
     expect(header).toHaveTextContent("1 min read");
-    expect(header).toHaveTextContent("Edit story");
-    expect(header).toHaveTextContent("Discuss");
+    expect(header).toHaveTextContent("Edit");
+    expect(header).not.toHaveTextContent("Discuss");
     expect(
       screen.queryByRole("button", { name: "Share story" }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Story actions" }));
     expect(
       screen.getAllByRole("menuitem").map((item) => item.textContent),
-    ).toEqual(["Share", "Copy link", "Add bookmark", "Edit details", "Delete story"]);
+    ).toEqual(["Discuss", "Share", "Copy link", "Add bookmark", "Story details", "Edit details", "Delete story"]);
   });
 
   it("keeps media in the right column and shows the attachment count only in Details", async () => {
@@ -551,7 +558,7 @@ describe("ViewMemory", () => {
     expect(
       screen.getByRole("button", { name: "Open attachment 1: dinner.jpg" }),
     ).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Details" }));
+    await chooseStoryAction(userEvent.setup(), "Story details");
     expect(screen.getByRole("dialog", { name: "Story Details" })).toHaveTextContent("1 attachment");
   });
 

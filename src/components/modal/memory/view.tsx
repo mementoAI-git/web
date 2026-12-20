@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorContent, useEditorState } from "@tiptap/react";
-import { Link as LinkIcon, ListFilter, ListTree, X } from "lucide-react";
+import { Link as LinkIcon, ListFilter, ListTree, Pencil, X } from "lucide-react";
 import useSWR, { mutate } from "swr";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -407,35 +407,36 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
   if (isMobile || showsMobilePage || recording) return null;
 
   const loading = !memory && isLoading;
+  const discussStory = () => {
+    if (!memory || !editor) return;
+    const text = [memory.title?.trim(), editor.getText().trim()]
+      .filter(Boolean)
+      .join("\n\n");
+    handleClose();
+    navigate("/chat", { state: { overviewDiscussion: text } });
+  };
+
+  const openDetails = () => {
+    // Focus returns to the menu button once the dialog closes.
+    detailsReturnFocusRef.current = optionsButtonRef.current;
+    setDetailsOpen(true);
+  };
+
+  // As in the app: an Edit pill with a pencil; Discuss and Details live in the menu.
   const readerActions = (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button
-        ref={editButtonRef}
-        type="button"
-        variant="secondary"
-        size="lg"
-        className="bg-fill-neutral-weak text-text-neutral-strong hover:bg-fill-neutral-weak/80"
-        onClick={beginEditing}
-        disabled={!memory}
-      >
-        Edit story
-      </Button>
-      <Button
-        type="button"
-        size="lg"
-        disabled={!memory || !editor}
-        onClick={() => {
-          if (!memory || !editor) return;
-          const text = [memory.title?.trim(), editor.getText().trim()]
-            .filter(Boolean)
-            .join("\n\n");
-          handleClose();
-          navigate("/chat", { state: { overviewDiscussion: text } });
-        }}
-      >
-        Discuss
-      </Button>
-    </div>
+    <Button
+      ref={editButtonRef}
+      type="button"
+      variant="secondary"
+      size="lg"
+      aria-label="Edit story"
+      className="gap-2 bg-fill-neutral-weak text-text-neutral-strong hover:bg-fill-neutral-weak/80"
+      onClick={beginEditing}
+      disabled={!memory}
+    >
+      <Pencil aria-hidden />
+      Edit
+    </Button>
   );
 
   const headerActions = isEditing ? (
@@ -469,6 +470,8 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
           memory={memory}
           trigger="horizontal"
           triggerRef={optionsButtonRef}
+          onDiscuss={editor ? discussStory : undefined}
+          onDetails={openDetails}
           onShare={() => push?.("share-memory", { memory })}
           onDelete={() => push?.("delete-memory", { memory })}
         />
@@ -693,7 +696,8 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
   const mediaContent = (
     <StoryReaderMedia
       files={!isEditing && memory ? memory.attachments : undefined}
-      action={detailsButton}
+      // Reading, Details is in the ••• menu; editing, this is where who-can-see-it and tags change.
+      action={isEditing ? detailsButton : undefined}
     />
   );
 
