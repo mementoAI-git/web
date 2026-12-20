@@ -47,7 +47,7 @@ export default function StoriesHeader({
         variant="ghost"
         aria-label="Search memories"
         onClick={() => open("search-memory")}
-        className="h-12 min-w-0 flex-1 justify-start gap-3 rounded-xl border border-stroke-neutral-weak bg-fill-neutral-weak px-4 text-text-neutral-weak hover:bg-fill-neutral-weaker hover:text-text-neutral-strong"
+        className="h-12 min-w-0 flex-1 justify-start gap-3 rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak px-4 text-text-neutral-weak hover:bg-fill-neutral-weaker hover:text-text-neutral-strong"
       >
         <SearchIcon data-icon="inline-start" className="icon-neutral-weak" />
         <TypographyMuted className="flex-1 text-left font-inter text-base text-text-neutral-weak">

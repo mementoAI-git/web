@@ -187,7 +187,7 @@ export default function StoriesPage() {
         data-slot="stories-workspace"
         className="hide-scrollbar size-full min-h-0 w-full overflow-y-auto px-4"
       >
-        <div className="flex min-h-full w-full max-w-none flex-col gap-6 py-4 lg:gap-8">
+        <div className="mx-auto flex min-h-full w-full max-w-[1920px] flex-col gap-6 py-4 lg:gap-8">
           <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between xl:hidden">
             <MotionHeading>
               <TypographyH1 className="t-stagger-line font-garamond font-normal text-[32px] leading-tight text-v3-text-strong sm:leading-snug md:text-4xl md:leading-[48px] lg:text-[40px]">

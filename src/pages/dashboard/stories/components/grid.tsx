@@ -43,11 +43,12 @@ function getStoryKey(memory: IMemory, index: number) {
   return memory._id || `${memory.createdAt || "story"}-${index}`;
 }
 
+/** More columns on wider screens; the page stops growing at 1920px, so six is the most. */
 function getMasonryConfig(width: number) {
-  if (width >= 1800) {
+  if (width >= 1680) {
     return { columns: 6, gutter: 24 };
   }
-  if (width >= 1536) {
+  if (width >= 1280) {
     return { columns: 5, gutter: 24 };
   }
   if (width >= 1024) {

@@ -108,7 +108,7 @@ export function ProfileDropdown({
           email={user?.email}
           userId={user?._id}
           size="lg"
-          className={cn("!rounded-full", isAvatar && "!size-10")}
+          className={cn("!rounded-full", isAvatar && "!size-9")}
         />
       </span>
       {!hideName && !isAvatar && (

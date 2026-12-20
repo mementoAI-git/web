@@ -67,22 +67,6 @@ export function NavRail({ className }: { className?: string }) {
           })}
           <Tooltip>
             <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label="Write a story"
-                onClick={() => open("create-memory")}
-                className="flex size-10 items-center justify-center rounded-xl bg-fill-brand-strong text-text-inverse-strong transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-brand-strong focus-visible:ring-offset-2 active:scale-[0.97] motion-reduce:transition-none"
-              >
-                <SquarePen className="size-5" strokeWidth={1.75} aria-hidden />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={8}>Write a story</TooltipContent>
-          </Tooltip>
-        </div>
-        {/* Account places, at the foot of the rail like the full sidebar's footer. */}
-        <div className="flex flex-col items-center gap-2 pb-6">
-          <Tooltip>
-            <TooltipTrigger asChild>
               <button type="button" aria-label="Invite friends" onClick={() => open("invite-friends")} className={itemClass}>
                 <img src={linkIcon} alt="" aria-hidden className="sky-deepen-icon size-5 shrink-0 object-contain" />
               </button>
@@ -101,6 +85,19 @@ export function NavRail({ className }: { className?: string }) {
               </Link>
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={8}>Settings</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                aria-label="Write a story"
+                onClick={() => open("create-memory")}
+                className="flex size-10 items-center justify-center rounded-xl bg-fill-brand-strong text-text-inverse-strong transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-brand-strong focus-visible:ring-offset-2 active:scale-[0.97] motion-reduce:transition-none"
+              >
+                <SquarePen className="size-5" strokeWidth={1.75} aria-hidden />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={8}>Write a story</TooltipContent>
           </Tooltip>
         </div>
       </nav>
