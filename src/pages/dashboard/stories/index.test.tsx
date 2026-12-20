@@ -2,10 +2,6 @@ import userEvent from "@testing-library/user-event";
 import { act, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test";
-import {
-  DashboardHeaderActionsProvider,
-  useDashboardHeaderActions,
-} from "@/contexts/dashboard-header-actions";
 import StoriesPage from "./index";
 import { storageKeys } from "@/utility/constant";
 
@@ -322,28 +318,6 @@ describe("StoriesPage", () => {
     ).toBeTruthy();
   });
 
-  it("promotes creation actions to the desktop navigation immediately", async () => {
-    window.matchMedia = vi.fn().mockReturnValue({
-      matches: true,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-    });
-
-    function ActionsState() {
-      const { actions } = useDashboardHeaderActions();
-      return <output>{actions.showStoriesActions ? "shown" : "hidden"}</output>;
-    }
-
-    renderWithProviders(
-      <DashboardHeaderActionsProvider>
-        <StoriesPage />
-        <ActionsState />
-      </DashboardHeaderActionsProvider>,
-      { route: "/stories", auth: true },
-    );
-
-    expect(await screen.findByText("shown")).toBeInTheDocument();
-  });
   it("refreshes the infinite grid after a memory lifecycle change", async () => {
     renderWithProviders(<StoriesPage />, { route: "/stories", auth: true });
     act(() => window.dispatchEvent(new Event("memento:memory-changed")));

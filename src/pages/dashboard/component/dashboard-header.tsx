@@ -22,8 +22,6 @@ import Logo from "@/components/logo";
 import { cn } from "@/utility";
 import { SearchIcon as IconSearch } from "@/components/icons";
 import { useConversationChrome } from "@/contexts/conversation-chrome";
-import { useDashboardHeaderActions } from "@/contexts/dashboard-header-actions";
-import { StoriesActionButtons } from "@/pages/dashboard/stories/components/stories-action-buttons";
 import { Button } from "@/components/ui/button";
 import { useOverlaySidebar } from "./dashboard-overlay-frame";
 
@@ -224,7 +222,6 @@ function DashboardPageHeader({
       : path;
   const { user, headerTitle } = useStore();
   const { open } = useModal();
-  const { actions } = useDashboardHeaderActions();
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -460,15 +457,6 @@ function DashboardPageHeader({
             </StreakTracker>
           )}
           <ProfileDropdown variant="avatar" />
-          {pathForTitle === "stories" && actions.showStoriesActions ? (
-            <div className="hidden h-10 items-stretch xl:flex">
-              <StoriesActionButtons
-                compactInNav
-                onCreateMemory={() => open("create-memory")}
-                onQuickCapture={() => open("quick-capture")}
-              />
-            </div>
-          ) : null}
         </div>
       </header>
     </div>

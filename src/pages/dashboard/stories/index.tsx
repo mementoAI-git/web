@@ -27,7 +27,6 @@ import {
   TypographyH1,
   TypographyLead,
 } from "@/components/ui/typography";
-import { useDashboardHeaderActions } from "@/contexts/dashboard-header-actions";
 import { StoriesActionButtons } from "./components/stories-action-buttons";
 import { paginatedResponseFetcher } from "@/api/domain-fetchers";
 import { Button } from "@/components/ui/button";
@@ -76,12 +75,8 @@ export default function StoriesPage() {
     if (new URLSearchParams(location.search).get("filter") !== "bookmarked") return;
     setFilter("bookmarked");
   }, [location.key, location.search]);
-  const [canPromoteActionsToNav, setCanPromoteActionsToNav] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 1280 : true,
-  );
   const { open } = useModal();
   const { summary, usage, isProOrAbove } = useSubscription();
-  const { setShowStoriesActions } = useDashboardHeaderActions();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -165,33 +160,6 @@ export default function StoriesPage() {
   }, [storiesError, setStoryPageCount]);
   const { data: stats } = useSWR(endpoint.memoriesStats);
 
-  useEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      typeof window.matchMedia !== "function"
-    ) {
-      return;
-    }
-
-    const mediaQuery = window.matchMedia("(min-width: 1280px)");
-    const sync = () => setCanPromoteActionsToNav(mediaQuery.matches);
-    sync();
-    mediaQuery.addEventListener("change", sync);
-
-    return () => {
-      mediaQuery.removeEventListener("change", sync);
-    };
-  }, []);
-
-  useEffect(() => {
-    setShowStoriesActions(canPromoteActionsToNav);
-
-    return () => {
-      setShowStoriesActions(false);
-    };
-  }, [canPromoteActionsToNav, setShowStoriesActions]);
-
-  useEffect(() => () => setShowStoriesActions(false), [setShowStoriesActions]);
 
   const resultsRef = useRef<HTMLDivElement>(null);
   const requestFailed = Boolean(storiesError);

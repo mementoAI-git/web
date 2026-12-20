@@ -22,7 +22,6 @@ import { NavRail } from "./nav-rail";
 import { DashboardChatSidebar } from "./dashboard-chat-sidebar";
 import Modal from "@/components/modal";
 import { ConversationChromeProvider } from "@/contexts/conversation-chrome";
-import { DashboardHeaderActionsProvider } from "@/contexts/dashboard-header-actions";
 import { DASHBOARD_RIGHT_COLUMN_ID } from "@/components/memory/chat-settings-inline";
 
 export default function DashboardLayout() {
@@ -104,7 +103,6 @@ export default function DashboardLayout() {
               <SecurityNudgeBanner />
             </div>
           ) : null}
-          <DashboardHeaderActionsProvider>
           <ConversationChromeProvider>
           {/* The top bar spans the page under the strips; the rail and page sit below it. */}
           {!isVoiceChatRoute && !isMobileStoryRoute ? (
@@ -176,7 +174,6 @@ export default function DashboardLayout() {
           <div id={DASHBOARD_RIGHT_COLUMN_ID} className="hidden min-h-0 shrink-0 md:flex" />
           </div>
           </ConversationChromeProvider>
-          </DashboardHeaderActionsProvider>
         </div>
       </VoiceSessionProvider>
       </OnboardingGuard>
