@@ -11,6 +11,7 @@ import Spinner from "@/components/spinner";
 import { ChevronDown } from "lucide-react";
 import { PhoneField } from "./phone-field";
 import { browserCountry, countryCodeFromName } from "@/features/account/phone-country";
+import type { CountryCode } from "libphonenumber-js";
 import { SettingsFieldRow } from "@/pages/dashboard/settings/settings-field-row";
 
 type FieldKey =
@@ -125,6 +126,8 @@ function ProfileSection({ label, fields }: { label: string; fields: Field[] }) {
   // Only retain edited fields: background profile refreshes can update untouched fields.
   const [edits, setEdits] = useState<Partial<Record<FieldKey, string>>>({});
   const [error, setError] = useState<string | null>(null);
+  // Each Country choice, so the phone field can switch to it too.
+  const [countryPick, setCountryPick] = useState<{ code?: CountryCode; pick: number }>({ pick: 0 });
   const saving = useRef(false);
   const savedValue = (key: FieldKey) => {
     const value = String(user?.[key] ?? "");
@@ -209,6 +212,7 @@ function ProfileSection({ label, fields }: { label: string; fields: Field[] }) {
                     countryCodeFromName(edits.country ?? savedValue("country")) ??
                     browserCountry()
                   }
+                  pickedCountry={countryPick}
                   onChange={change}
                 />
               ) : options ? (
@@ -221,7 +225,13 @@ function ProfileSection({ label, fields }: { label: string; fields: Field[] }) {
                     data-trailing=""
                     data-empty={value ? undefined : ""}
                     value={value}
-                    onChange={(event) => change(event.target.value)}
+                    onChange={(event) => {
+                      change(event.target.value);
+                      if (field.key === "country") {
+                        const code = countryCodeFromName(event.target.value);
+                        if (code) setCountryPick((last) => ({ code, pick: last.pick + 1 }));
+                      }
+                    }}
                   >
                     <option value="">{field.placeholder}</option>
                     {options.map((option) => (

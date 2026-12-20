@@ -142,7 +142,10 @@ describe("inline profile editing", () => {
     );
     await user.selectOptions(screen.getByLabelText("Country"), "Nigeria");
     await user.click(contact().getByRole("button", { name: "Save changes" }));
-    await waitFor(() => expect(submitted).toHaveBeenCalledWith({ country: "Nigeria" }));
+    // Choosing a country also moves the phone number under that country's code.
+    await waitFor(() =>
+      expect(submitted).toHaveBeenCalledWith(expect.objectContaining({ country: "Nigeria" })),
+    );
   });
 
   it("picks the phone country by flag and saves the number internationally", async () => {
@@ -163,6 +166,29 @@ describe("inline profile editing", () => {
     await user.click(contact().getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(submitted).toHaveBeenCalledWith({ phone_number: "+234 706 446 3371" }),
+    );
+  });
+
+  it("switches the phone's country when a Country is chosen", async () => {
+    const submitted = vi.fn();
+    server.use(
+      http.put("*/users/profile", async ({ request }) => {
+        submitted(await request.json());
+        return HttpResponse.json({ success: true });
+      }),
+    );
+    renderWithProviders(<Harness />, { auth: true });
+    const user = userEvent.setup();
+    await user.clear(screen.getByLabelText("Phone number"));
+    await user.type(screen.getByLabelText("Phone number"), "07064463371");
+    await user.selectOptions(screen.getByLabelText("Country"), "Nigeria");
+    expect(screen.getByLabelText("Phone country, Nigeria")).toBeInTheDocument();
+    await user.click(contact().getByRole("button", { name: "Save changes" }));
+    await waitFor(() =>
+      expect(submitted).toHaveBeenCalledWith({
+        phone_number: "+234 706 446 3371",
+        country: "Nigeria",
+      }),
     );
   });
 

@@ -20,6 +20,7 @@ export function PhoneField({
   value,
   fallbackCountry,
   placeholder,
+  pickedCountry,
   onChange,
 }: {
   id: string;
@@ -28,6 +29,8 @@ export function PhoneField({
   /** Used when the number has no country of its own (saved country, then browser). */
   fallbackCountry?: CountryCode;
   placeholder?: string;
+  /** Choosing a Country also switches the number's country, as in the mobile app. */
+  pickedCountry?: { code?: CountryCode; pick: number };
   onChange: (value: string) => void;
 }) {
   const [initial] = useState(() => splitPhone(value, fallbackCountry));
@@ -49,6 +52,20 @@ export function PhoneField({
     own.current = composed;
     onChange(composed);
   };
+  const switchCountry = (code: CountryCode | undefined) => {
+    const formatted = formatNational(code, national.replace(/\D/g, ""));
+    setCountry(code);
+    setNational(formatted);
+    // Nothing typed yet: only the flag changes, and there's no edit to save.
+    if (formatted) emit(code, formatted);
+  };
+  const latestSwitch = useRef(switchCountry);
+  latestSwitch.current = switchCountry;
+  const pick = pickedCountry?.pick ?? 0;
+  const pickedCode = pickedCountry?.code;
+  useEffect(() => {
+    if (pick && pickedCode) latestSwitch.current(pickedCode);
+  }, [pick, pickedCode]);
   const selected = countryByCode(country);
   // Room for the flag, the dialling code and the chevron before the number.
   const prefix = { "--phone-prefix": `${(selected?.dialCode.length ?? 0) * 9 + 60}px` } as CSSProperties;
@@ -71,14 +88,9 @@ export function PhoneField({
         className="settings-phone-country"
         style={prefix}
         value={country ?? ""}
-        onChange={(event) => {
-          const code = (event.target.value || undefined) as CountryCode | undefined;
-          const digits = national.replace(/\D/g, "");
-          const formatted = formatNational(code, digits);
-          setCountry(code);
-          setNational(formatted);
-          emit(code, formatted);
-        }}
+        onChange={(event) =>
+          switchCountry((event.target.value || undefined) as CountryCode | undefined)
+        }
       >
         <option value="">Choose country</option>
         {PHONE_COUNTRIES.map((option) => (
