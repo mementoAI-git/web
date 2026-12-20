@@ -213,9 +213,6 @@ export default function Billing() {
         title="Manage plan"
         description="Choose the plan that fits your memories."
       />
-      <p className="text-sm text-text-neutral-weak">
-        Manage your subscription, invoices, and payment methods.
-      </p>
       <Tabs
         value={tab}
         onValueChange={(value) => setTab(String(value))}

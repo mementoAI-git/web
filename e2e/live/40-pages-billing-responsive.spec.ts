@@ -647,7 +647,9 @@ test.describe("themes", () => {
     await readyMember(page, request, "themes");
     // The menu offers exactly these.
     await page.goto("/overview");
-    await page.getByRole("button", { name: "Choose theme" }).click();
+    // The theme lives in Quick tools.
+    await page.getByRole("button", { name: "Quick tools" }).click();
+    await page.getByRole("button", { name: /^Theme: / }).click();
     const offered = await page.getByRole("menuitemradio").allInnerTexts();
     expect(offered.map((t) => t.trim())).toEqual(["Light sky", "Dark", "Deep sky", "System"]);
     await page.keyboard.press("Escape");
@@ -656,7 +658,8 @@ test.describe("themes", () => {
     for (const theme of THEMES) {
       await page.emulateMedia({ colorScheme: theme.scheme });
       await page.goto("/overview");
-      await page.getByRole("button", { name: "Choose theme" }).click();
+      await page.getByRole("button", { name: "Quick tools" }).click();
+      await page.getByRole("button", { name: /^Theme: / }).click();
       await page.getByRole("menuitemradio", { name: theme.label }).click();
       expect(await page.evaluate(() => localStorage.getItem("memento:theme"))).toBe(theme.value);
       const isDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
@@ -666,7 +669,7 @@ test.describe("themes", () => {
         ["/overview", GREETING],
         ["/settings", "Settings & profile"],
         ["/stories", "No stories yet"],
-        ["/settings/billing", "Manage your subscription, invoices, and payment methods."],
+        ["/settings/billing", "Recent invoices"],
       ] as const) {
         await page.goto(path);
         const target = page.getByText(text).first();

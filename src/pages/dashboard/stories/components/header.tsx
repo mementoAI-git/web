@@ -47,7 +47,7 @@ export default function StoriesHeader({
         variant="ghost"
         aria-label="Search memories"
         onClick={() => open("search-memory")}
-        className="h-12 min-w-0 flex-1 justify-start gap-3 rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak px-4 text-text-neutral-weak hover:bg-fill-neutral-weaker hover:text-text-neutral-strong"
+        className="h-10 min-w-0 flex-1 justify-start gap-3 rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak px-4 text-text-neutral-weak hover:bg-fill-neutral-weaker hover:text-text-neutral-strong"
       >
         <SearchIcon data-icon="inline-start" className="icon-neutral-weak" />
         <TypographyMuted className="flex-1 text-left font-inter text-base text-text-neutral-weak">
@@ -63,13 +63,13 @@ export default function StoriesHeader({
         onValueChange={handleChangeMode}
         aria-label="Memory view"
         data-mode={mode}
-        className="stories-view-toggle shrink-0 rounded-full bg-fill-neutral-weaker p-1"
+        className="stories-view-toggle h-10 shrink-0 items-center rounded-full bg-fill-neutral-weaker p-1"
       >
         <ToggleGroupItem
           value="grid"
           aria-label="Grid view"
           className={cn(
-            "rounded-[100px] p-2 text-icon-neutral-weak transition-colors duration-150 data-[state=on]:bg-fill-neutral-weak data-[state=on]:text-icon-neutral-strong motion-reduce:transition-none",
+            "size-8 rounded-[100px] p-0 text-icon-neutral-weak [&_svg]:size-4 transition-colors duration-150 data-[state=on]:bg-fill-neutral-weak data-[state=on]:text-icon-neutral-strong motion-reduce:transition-none",
             "hover:bg-transparent",
           )}
         >
@@ -79,7 +79,7 @@ export default function StoriesHeader({
           value="list"
           aria-label="List view"
           className={cn(
-            "rounded-[100px] p-2 text-icon-neutral-weak transition-colors duration-150 data-[state=on]:bg-fill-neutral-weak data-[state=on]:text-icon-neutral-strong motion-reduce:transition-none",
+            "size-8 rounded-[100px] p-0 text-icon-neutral-weak [&_svg]:size-4 transition-colors duration-150 data-[state=on]:bg-fill-neutral-weak data-[state=on]:text-icon-neutral-strong motion-reduce:transition-none",
             "hover:bg-transparent",
           )}
         >
