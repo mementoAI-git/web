@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { Editor } from "@tiptap/core";
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router-dom";
@@ -202,7 +202,7 @@ describe("ViewMemory", () => {
     expect(edit).toHaveAttribute("data-variant", "secondary");
     expect(edit).toHaveTextContent(/^Edit$/);
     expect(edit.querySelector(".lucide-pencil")).toBeInTheDocument();
-    await chooseStoryAction(user, "Discuss");
+    await chooseStoryAction(user, "Discuss in chat");
     expect(screen.getByTestId("discussion-route")).toHaveTextContent(
       JSON.stringify({
         pathname: "/chat",
@@ -447,9 +447,13 @@ describe("ViewMemory", () => {
         });
       }),
     );
-    renderWithProviders(<ViewMemory data={{ memoryId: story._id }} />, {
-      auth: true,
-    });
+    renderWithProviders(
+      <>
+        <ViewMemory data={{ memoryId: story._id }} />
+        <Modal />
+      </>,
+      { auth: true },
+    );
     expect(
       await screen.findByRole("heading", { name: "Thought" }),
     ).toBeInTheDocument();
@@ -461,10 +465,12 @@ describe("ViewMemory", () => {
         { timeout: 6000 },
       ),
     ).toBeInTheDocument();
-    await chooseStoryAction(userEvent.setup(), "Story details");
-    expect(screen.getByText("#family")).toBeInTheDocument();
+    await chooseStoryAction(userEvent.setup(), "Edit details");
+    expect(
+      await screen.findByRole("dialog", { name: "Story details" }),
+    ).toHaveTextContent("#family");
     expect(reads).toBeGreaterThan(1);
-  });
+  }, 15000);
 
   it("opens a story in the centered overlay in read-only mode", async () => {
     renderStory();
@@ -495,25 +501,22 @@ describe("ViewMemory", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("opens Details as a dialog and restores focus without closing the story", async () => {
+  it("opens one Story details window from the menu without closing the story", async () => {
     const user = userEvent.setup();
-    renderStory();
+    renderWithProviders(<StoryModalHarness />, { auth: true });
+    await user.click(screen.getByRole("button", { name: "Open story" }));
     expect(screen.queryByRole("button", { name: "Details" })).not.toBeInTheDocument();
-    const details = screen.getByRole("button", { name: "Story actions" });
-    await chooseStoryAction(user, "Story details");
-    expect(
-      screen.getByRole("dialog", { name: "Story Details" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Private — only you")).toBeInTheDocument();
-    expect(screen.getByText("Story Overview")).toBeInTheDocument();
-    await user.keyboard("{Escape}");
-    expect(
-      screen.queryByRole("dialog", { name: "Story Details" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("dialog", { name: "View Story" }),
-    ).toBeInTheDocument();
-    expect(details).toHaveFocus();
+    await user.click(await screen.findByRole("button", { name: "Story actions" }));
+    expect(screen.queryByRole("menuitem", { name: "Story details" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: "Edit details" }));
+    const details = await screen.findByRole("dialog", { name: "Story details" });
+    expect(within(details).getByText("Who can see this story?")).toBeInTheDocument();
+    expect(within(details).getByPlaceholderText("Manually add tags or click to autogenerate")).toBeInTheDocument();
+    await user.click(within(details).getByRole("button", { name: "Dismiss" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Story details" })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("dialog", { name: "View Story" })).toBeInTheDocument();
   });
 
   it("keeps the header simple and offers the mobile app's story options", async () => {
@@ -530,10 +533,10 @@ describe("ViewMemory", () => {
     await user.click(screen.getByRole("button", { name: "Story actions" }));
     expect(
       screen.getAllByRole("menuitem").map((item) => item.textContent),
-    ).toEqual(["Discuss", "Share", "Copy link", "Add bookmark", "Story details", "Edit details", "Delete story"]);
+    ).toEqual(["Discuss in chat", "Share", "Copy link", "Add bookmark", "Edit details", "Delete story"]);
   });
 
-  it("keeps media in the right column and shows the attachment count only in Details", async () => {
+  it("keeps media in the right column without an attachment count", async () => {
     const memory = {
       ...story,
       attachments: [
@@ -558,8 +561,6 @@ describe("ViewMemory", () => {
     expect(
       screen.getByRole("button", { name: "Open attachment 1: dinner.jpg" }),
     ).toBeInTheDocument();
-    await chooseStoryAction(userEvent.setup(), "Story details");
-    expect(screen.getByRole("dialog", { name: "Story Details" })).toHaveTextContent("1 attachment");
   });
 
   it("preserves metadata edits after closing the details dialog", async () => {

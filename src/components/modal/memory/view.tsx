@@ -416,13 +416,7 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
     navigate("/chat", { state: { overviewDiscussion: text } });
   };
 
-  const openDetails = () => {
-    // Focus returns to the menu button once the dialog closes.
-    detailsReturnFocusRef.current = optionsButtonRef.current;
-    setDetailsOpen(true);
-  };
-
-  // As in the app: an Edit pill with a pencil; Discuss and Details live in the menu.
+  // As in the app: an Edit pill with a pencil; Discuss in chat and Edit details live in the menu.
   const readerActions = (
     <Button
       ref={editButtonRef}
@@ -471,7 +465,6 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
           trigger="horizontal"
           triggerRef={optionsButtonRef}
           onDiscuss={editor ? discussStory : undefined}
-          onDetails={openDetails}
           onShare={() => push?.("share-memory", { memory })}
           onDelete={() => push?.("delete-memory", { memory })}
         />
