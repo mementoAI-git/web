@@ -207,7 +207,10 @@ function StoriesGridItem({
           ref={textBodyRef}
           data-slot="story-text-body"
           className={cn(
-            "font-inter leading-relaxed text-v3-text-weak [&_a]:underline",
+            // The title leads and the words sit back. Dark themes' weak text is nearly white, so
+            // they step down once more; light themes stay on weak so the text keeps its contrast.
+            "font-inter leading-relaxed text-text-neutral-weak dark:text-text-neutral-weaker [&_a]:underline",
+            "[&_:is(b,strong)]:font-medium [&_:is(b,strong)]:text-text-neutral-strong dark:[&_:is(b,strong)]:text-text-neutral-weak",
             isMobile ? "text-xs" : "text-sm",
             textBodyClampClass,
           )}
@@ -249,10 +252,10 @@ function StoriesGridItem({
         data-slot="story-card-caption"
         className={cn("mt-2 flex items-center px-0.5", isMobile ? "gap-1" : "gap-8")}
       >
-        <p className="min-w-0 flex-1 truncate text-left font-inter text-xs font-medium leading-snug text-v3-text-strong sm:text-[13px]">
+        <p className="min-w-0 flex-1 truncate text-left font-inter text-xs font-normal leading-snug text-text-neutral-weak sm:text-[13px]">
           {storyTitle}
         </p>
-        <div data-slot="story-card-menu" className="shrink-0">
+        <div data-slot="story-card-menu" className="shrink-0 [&_button]:text-text-neutral-weaker">
           <MemoryItemActions memory={memory} trigger="horizontal" />
         </div>
       </div>
