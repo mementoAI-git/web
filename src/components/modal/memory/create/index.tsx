@@ -1818,12 +1818,14 @@ function CreateMemoryBase({
       >
         {fileInputs}
         <div className={cn(
-          "relative grid h-full grid-rows-[auto_minmax(0,1fr)] gap-4 xl:gap-5",
+          "relative grid h-full grid-rows-[auto_minmax(0,1fr)]",
+          isCenteredOverlay ? "gap-0" : "gap-4 xl:gap-5",
           presentation === "overlay-c" ? "album-c-composer" : isCenteredOverlay
             ? cn("min-h-0 py-6 pr-6 xl:py-8 xl:pr-8", STORY_PAPER_INSET)
             : "min-h-[720px] py-6 pl-[max(225px,22%,calc((100dvh-32px)*0.31))] pr-6 xl:py-10 xl:pl-[max(250px,22%,calc((100dvh-72px)*0.31))] xl:pr-10",
         )}>
             <div>
+              {/* The date sits level with the buttons, apart from the story below. */}
               <header className="flex min-w-0 items-center justify-between gap-3">
                 <div className="flex shrink-0 items-center gap-2 font-geist text-sm text-text-neutral-weak">
                   <img
@@ -1857,7 +1859,7 @@ function CreateMemoryBase({
               {showUploadGate ? <div className="mt-4">{uploadGateBanner}</div> : null}
             </div>
             <div
-              className="grid min-h-0 grid-cols-1"
+              className={cn("grid min-h-0 grid-cols-1", isCenteredOverlay && "mt-4")}
             >
               <section className="flex min-h-0 min-w-0 flex-col">
                 <div className="flex min-h-0 flex-1 flex-col">
@@ -1876,10 +1878,13 @@ function CreateMemoryBase({
                         onChange={handleTitleChange}
                         onKeyDown={handleTitleKeyDown}
                         rows={1}
-                        className="w-full shrink-0 resize-none overflow-hidden border-0 bg-transparent p-0 font-garamond text-[28px] italic leading-[1.2] text-text-neutral-strong placeholder:text-text-neutral-weaker/60 focus:outline-none xl:text-[32px]"
+                        className={cn(
+                          "w-full shrink-0 resize-none overflow-hidden border-0 bg-transparent p-0 font-garamond text-[28px] italic leading-[1.2] text-text-neutral-strong placeholder:text-text-neutral-weaker/60 focus:outline-none xl:text-[32px]",
+                        )}
                       />
 
-                      <div className="relative mt-4 flex min-h-[240px] flex-1 flex-col">
+                      {/* The title and the body read as one story. */}
+                      <div className={cn("relative flex min-h-[240px] flex-1 flex-col", isCenteredOverlay ? "mt-2" : "mt-4")}>
                         <EditorContent
                           editor={editor}
                           className="tiptap-editor tiptap-editor--memory-next min-h-[240px] w-full flex-1"

@@ -2,9 +2,10 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderWithProviders } from "@/test";
 import albumArtwork from "@/assets/image/HD Album story bg memento.webp";
-import ringPageArtwork from "@/assets/image/album-page-rings.webp";
+import pageArtwork from "@/assets/image/album-page-paper.webp";
 import paperGrain from "@/assets/image/story-paper-grain.svg";
-import ringPaperGrain from "@/assets/image/story-paper-grain-rings.svg";
+import ringArtwork from "@/assets/image/album-ring.webp";
+import pageGrain from "@/assets/image/story-paper-grain-page.svg";
 import { StoryJournalShell, STORY_PAPER_INSET } from "./story-journal-shell";
 
 describe("StoryJournalShell paper texture", () => {
@@ -25,7 +26,10 @@ describe("StoryJournalShell paper texture", () => {
       expect(grain).toHaveClass("pointer-events-none", "absolute", "inset-0", "size-full", "object-cover", "object-left-top");
       expect(grain).toHaveStyle({ opacity: "0.1" });
       expect(artwork.nextElementSibling).toBe(grain);
-      expect(grain.nextElementSibling).toBe(screen.getByTestId("story-content"));
+      // The overlay's binder sits over the page, beneath the story.
+      const next = presentation === "overlay-b" ? screen.getByTestId("desktop-binder") : grain;
+      expect(next.nextElementSibling).toBe(screen.getByTestId("story-content"));
+      if (presentation === "overlay-b") expect(grain.nextElementSibling).toBe(next);
     },
   );
 
@@ -43,16 +47,22 @@ describe("StoryJournalShell paper texture", () => {
     },
   );
 
-  it("frames the overlay with the album page and its rings, without the leather spine", () => {
+  it("binds the overlay page with three rings across a gap to the page behind", () => {
     localStorage.setItem("memento:theme", "light");
     renderWithProviders(
       <StoryJournalShell presentation="overlay-b">
         <div>Story content</div>
       </StoryJournalShell>,
     );
-    expect(screen.getByTestId("desktop-album-artwork")).toHaveAttribute("src", ringPageArtwork);
-    expect(screen.getByTestId("desktop-paper-grain")).toHaveAttribute("src", ringPaperGrain);
-    expect(STORY_PAPER_INSET).toBe("pl-[128px]");
+    expect(screen.getByTestId("desktop-album-artwork")).toHaveAttribute("src", pageArtwork);
+    expect(screen.getByTestId("desktop-paper-grain")).toHaveAttribute("src", pageGrain);
+    expect(STORY_PAPER_INSET).toBe("pl-[132px]");
+    const binder = screen.getByTestId("desktop-binder");
+    expect(binder.querySelector('[data-slot="binder-back-page"]')).not.toBeNull();
+    expect(binder.querySelector('[data-slot="binder-gap"]')).not.toBeNull();
+    const rings = binder.querySelectorAll('[data-slot="binder-ring"]');
+    expect(rings).toHaveLength(3);
+    rings.forEach((ring) => expect(ring).toHaveAttribute("src", ringArtwork));
   });
 
   it("keeps the full album with its spine for the original presentation", () => {
@@ -64,5 +74,6 @@ describe("StoryJournalShell paper texture", () => {
     );
     expect(screen.getByTestId("desktop-album-artwork")).toHaveAttribute("src", albumArtwork);
     expect(screen.getByTestId("desktop-paper-grain")).toHaveAttribute("src", paperGrain);
+    expect(screen.queryByTestId("desktop-binder")).not.toBeInTheDocument();
   });
 });
