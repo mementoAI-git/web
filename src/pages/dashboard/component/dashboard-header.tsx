@@ -335,7 +335,7 @@ function DashboardPageHeader({
             aria-label="Memento home"
             className="mr-2 hidden shrink-0 rounded-lg no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong md:inline-flex"
           >
-            <Logo className="text-[26px] font-normal leading-9 text-text-neutral-strong sm:text-[26px]" />
+            <Logo className="text-[26px] font-normal leading-9 text-text-neutral-weak sm:text-[26px]" />
           </Link>
           {chatVoiceMatch?.params?.id ? (
             <Link

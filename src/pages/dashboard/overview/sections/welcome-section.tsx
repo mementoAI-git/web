@@ -93,9 +93,9 @@ export default function WelcomeSection() {
         <img
           src={useBrightWelcomeIcon ? brightButtonIcon : moonfaceIcon}
           alt=""
-          className="size-[34px] shrink-0 sm:size-[44px]"
+          className="size-9 shrink-0"
         />
-        <TypographyH1 className="t-stagger-line min-w-0 font-garamond text-[28px] font-normal leading-[34px] sm:leading-[1.2] tracking-normal text-text-neutral-strong sm:text-[48px] lg:text-[48px]">
+        <TypographyH1 className="t-stagger-line min-w-0 font-garamond text-[32px] font-normal leading-[40px] tracking-normal text-text-neutral-strong">
           {greeting}
           {(user?.nickname || user?.first_name || user?.last_name) && (
             <i className="text-text-neutral-weak">
