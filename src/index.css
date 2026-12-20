@@ -1481,7 +1481,7 @@ body {
     font-family: var(--font-garamond);
     font-size: 32px;
     font-weight: 700;
-    color: var(--color-gray-800);
+    color: var(--text-neutral-strong);
     line-height: 34px;
     margin-bottom: 16px;
   }
@@ -1490,7 +1490,7 @@ body {
     font-family: var(--font-garamond);
     font-size: 24px;
     line-height: 32px;
-    color: var(--color-gray-800);
+    color: var(--text-neutral-strong);
     font-weight: 700;
     margin-bottom: 16px;
   }
@@ -1499,7 +1499,7 @@ body {
     font-family: var(--font-garamond);
     font-size: 22px;
     line-height: 28px;
-    color: var(--color-gray-800);
+    color: var(--text-neutral-strong);
     font-weight: 700;
     margin-bottom: 12px;
   }
@@ -1508,7 +1508,7 @@ body {
     font-family: var(--font-garamond);
     font-size: 20px;
     line-height: 26px;
-    color: var(--color-gray-800);
+    color: var(--text-neutral-strong);
     font-weight: 700;
     margin-bottom: 12px;
   }
@@ -1524,7 +1524,7 @@ body {
   .tiptap-editor--memory-next
     .ProseMirror
     p.is-editor-empty:first-child::before {
-    color: rgba(15, 7, 0, 0.12);
+    color: color-mix(in srgb, var(--text-neutral-strong) 12%, transparent);
   }
 
   .tiptap-editor--memory-next .ProseMirror,
@@ -2355,6 +2355,26 @@ input:autofill + button { color: rgba(5, 17, 34, 0.6); }
   to {
     transform: translateY(100%);
   }
+}
+
+/* Rich text follows the theme. Typography's defaults are fixed light-theme greys,
+   which turned bold text (such as a transcript's speaker names) near-black in dark themes. */
+.prose {
+  --tw-prose-body: currentColor;
+  --tw-prose-headings: currentColor;
+  --tw-prose-lead: var(--text-neutral-weak);
+  --tw-prose-links: currentColor;
+  --tw-prose-bold: currentColor;
+  --tw-prose-counters: var(--text-neutral-weak);
+  --tw-prose-bullets: var(--text-neutral-weaker);
+  --tw-prose-hr: var(--stroke-neutral-weak);
+  --tw-prose-quotes: currentColor;
+  --tw-prose-quote-borders: var(--stroke-neutral-weak);
+  --tw-prose-captions: var(--text-neutral-weak);
+  --tw-prose-kbd: currentColor;
+  --tw-prose-code: currentColor;
+  --tw-prose-th-borders: var(--stroke-neutral-weak);
+  --tw-prose-td-borders: var(--stroke-neutral-weaker);
 }
 
 /* Story links follow the paper's local text palette, including saved legacy links. */
