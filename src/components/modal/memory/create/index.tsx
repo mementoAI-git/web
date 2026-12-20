@@ -1848,7 +1848,8 @@ function CreateMemoryBase({
                   >
                     {isMutating ? <Spinner loading className="size-5!" /> : <Check aria-hidden strokeWidth={2.5} />}
                   </Button>
-                  <Button type="button" variant="ghost" size="icon-lg" onClick={handleClose} aria-label="Close">
+                  {/* Same size as the save button beside it. */}
+                  <Button type="button" variant="ghost" size="icon-lg" onClick={handleClose} aria-label="Close" className="size-11 rounded-full [&_svg]:size-5">
                     <X />
                   </Button>
                 </div>

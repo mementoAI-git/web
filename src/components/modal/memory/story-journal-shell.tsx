@@ -89,7 +89,7 @@ export function StoryJournalShell({
           data-story-presentation={presentation}
           showCloseButton={false}
           overlayClassName={cn("story-overlay-backdrop bg-overlay-backdrop", hasStackedModal ? "z-[90]" : "z-[105]")}
-          className={cn("story-overlay-content add-story-journal block p-0", presentation === "overlay-c" ? "album-c-shell" : "h-[min(820px,calc(100dvh-48px))] w-[calc(100vw-48px)] max-w-[1120px] overflow-hidden rounded-3xl border border-stroke-neutral-weak bg-bg-neutral shadow-2xl sm:max-w-[1120px]", hasStackedModal ? "z-[95]" : "z-[110]")}
+          className={cn("story-overlay-content add-story-journal block p-0", presentation === "overlay-c" ? "album-c-shell" : "h-[min(820px,calc(100dvh-48px))] w-[calc(100vw-48px)] max-w-[896px] overflow-hidden rounded-3xl border border-stroke-neutral-weak bg-bg-neutral shadow-2xl sm:max-w-[896px]", hasStackedModal ? "z-[95]" : "z-[110]")}
           onClick={(event) => event.stopPropagation()}
           onKeyDown={onKeyDown}
           onInteractOutside={(event) => { if (hasStackedModal) event.preventDefault(); }}
