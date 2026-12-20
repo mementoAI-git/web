@@ -43,29 +43,77 @@ button.settings-row:focus-visible {
 .settings-pill:hover {
   background: color-mix(in srgb, var(--text-neutral-strong) 32%, transparent) !important;
 }
+.settings-pill-primary {
+  background: var(--fill-tab-active) !important;
+  color: var(--text-tab-active) !important;
+}
+.settings-pill-primary:hover {
+  background: color-mix(in srgb, var(--fill-tab-active) 88%, transparent) !important;
+}
+/* Fields: a quiet fill inside the card, outlined only on hover and focus. */
 .settings-value-input {
-  height: 36px !important;
-  border: 1px solid var(--stroke-neutral-weak) !important;
-  border-radius: 8px;
-  background: transparent !important;
-  padding: 0 12px !important;
+  width: 100%;
+  height: 44px !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text-neutral-strong) 6%, transparent) !important;
+  padding: 0 14px !important;
   box-shadow: none !important;
   color: var(--text-neutral-strong);
-  font-size: 16px !important;
-  text-align: right;
+  font-size: 15px !important;
+  text-align: left;
   text-overflow: ellipsis;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+.settings-value-input:hover:not(:disabled):not([readonly]) {
+  border-color: var(--stroke-neutral-weak) !important;
 }
 .settings-value-input:focus-visible {
-  outline: 2px solid var(--stroke-neutral-strong);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--stroke-neutral-strong) !important;
+  background: transparent !important;
 }
 .settings-value-input::placeholder {
   color: var(--text-neutral-weaker);
 }
-.settings-value-input[readonly] {
-  background: color-mix(in srgb, var(--text-neutral-strong) 8%, transparent) !important;
+/* Room for an action inside the right edge (Paste, the country chevron). */
+.settings-value-input[data-trailing] {
+  padding-right: 44px !important;
+}
+select.settings-value-input {
+  appearance: none;
+  cursor: pointer;
+}
+select.settings-value-input[data-empty] {
   color: var(--text-neutral-weaker);
-  cursor: not-allowed;
+}
+.settings-field-action {
+  position: absolute;
+  right: 6px;
+  z-index: 2;
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--text-neutral-weak);
+}
+button.settings-field-action:hover {
+  background: color-mix(in srgb, var(--text-neutral-strong) 10%, transparent);
+  color: var(--text-neutral-strong);
+}
+.settings-field-action:focus-visible {
+  outline: 2px solid var(--stroke-neutral-strong);
+}
+/* A value that can't be edited here reads as plain text, not a disabled box. */
+.settings-value-input[readonly] {
+  height: 24px !important;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  color: var(--text-neutral-strong);
+  cursor: default;
 }
 .settings-value-input[readonly]:focus-visible {
   outline: none;
@@ -77,52 +125,33 @@ button.settings-row:focus-visible {
 .settings-value-link {
   position: absolute;
   top: 50%;
-  right: 13px;
+  left: 15px;
   z-index: 1;
-  max-width: calc(100% - 26px);
+  max-width: calc(100% - 60px);
   overflow: hidden;
   border-radius: 4px;
   color: var(--text-neutral-strong);
-  font-size: 16px;
-  text-decoration: underline;
-  text-decoration-color: var(--text-neutral-weaker);
+  font-size: 15px;
+  text-decoration: none;
   text-overflow: ellipsis;
-  text-underline-offset: 3px;
-  transform: translateY(-50%);
   white-space: nowrap;
+  transform: translateY(-50%);
 }
 .settings-value-link:hover {
-  text-decoration-color: currentColor;
+  text-decoration: underline;
+  text-decoration-color: var(--text-neutral-weaker);
+  text-underline-offset: 3px;
 }
 .settings-value-link:focus-visible {
   outline: 2px solid var(--stroke-neutral-strong);
   outline-offset: 2px;
 }
+/* The whole date field opens the picker, so the browser's own icon isn't needed. */
 .settings-value-input::-webkit-calendar-picker-indicator {
   display: none;
 }
-.settings-value-input::-webkit-date-and-time-value {
-  text-align: right;
-}
-.settings-value-input::-webkit-datetime-edit {
-  display: inline-flex;
-  width: 100%;
-  justify-content: flex-end;
-}
 .settings-value-input[data-empty]::-webkit-datetime-edit {
   color: var(--text-neutral-weaker);
-}
-@media (max-width: 639px) {
-  .settings-value-input {
-    text-align: left;
-  }
-  .settings-value-link {
-    right: auto;
-    left: 13px;
-  }
-  .settings-value-input::-webkit-datetime-edit {
-    justify-content: flex-start;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .settings-row {

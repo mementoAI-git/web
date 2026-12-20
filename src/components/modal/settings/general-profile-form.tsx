@@ -8,6 +8,7 @@ import { useStore } from "@/hooks/use-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Spinner from "@/components/spinner";
+import { ChevronDown } from "lucide-react";
 import { SettingsFieldRow } from "@/pages/dashboard/settings/settings-field-row";
 
 type FieldKey =
@@ -27,24 +28,36 @@ type Field = {
   type?: string;
   autoComplete: string;
   readOnly?: boolean;
-  /** Suggestions shown while typing, e.g. country names. */
-  suggestions?: string[];
+  /** A note under the field. */
+  hint?: string;
+  /** Picked from a list rather than typed. */
+  options?: { value: string; label: string }[];
+  /** Fills the row on wide screens instead of sharing it. */
+  wide?: boolean;
 };
 
-/** Country names in English, as the mobile app saves them. */
-const COUNTRY_NAMES = (() => {
+function flag(code: string) {
+  return String.fromCodePoint(
+    ...[...code].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65),
+  );
+}
+
+/** Countries with their flags, saved by English name as the mobile app does. */
+const COUNTRIES = (() => {
   if (typeof Intl === "undefined" || !("DisplayNames" in Intl)) return [];
   const names = new Intl.DisplayNames(["en"], { type: "region" });
   const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const found = new Set<string>();
+  const found = new Map<string, string>();
   for (const a of letters) for (const b of letters) {
     const code = a + b;
     // Q* and X* are private-use codes; EU, EZ and UN aren't countries.
     if (/^[QX]/.test(code) || ["EU", "EZ", "UN", "ZZ"].includes(code)) continue;
     const name = names.of(code);
-    if (name && name !== code) found.add(name);
+    if (name && name !== code && !found.has(name)) found.set(name, code);
   }
-  return [...found].sort((x, y) => x.localeCompare(y));
+  return [...found]
+    .sort(([x], [y]) => x.localeCompare(y))
+    .map(([name, code]) => ({ value: name, label: `${flag(code)}  ${name}` }));
 })();
 
 const sections: { label: string; fields: Field[] }[] = [
@@ -71,6 +84,7 @@ const sections: { label: string; fields: Field[] }[] = [
         type: "email",
         autoComplete: "email",
         readOnly: true,
+        hint: "To change your email, contact support.",
       },
       {
         key: "phone_number",
@@ -84,7 +98,7 @@ const sections: { label: string; fields: Field[] }[] = [
         label: "Country",
         placeholder: "Choose your country",
         autoComplete: "country-name",
-        suggestions: COUNTRY_NAMES,
+        options: COUNTRIES,
       },
       {
         key: "location",
@@ -155,88 +169,117 @@ function ProfileSection({ label, fields }: { label: string; fields: Field[] }) {
       aria-busy={isMutating}
       className="settings-card p-4 sm:p-6"
     >
-      <fieldset disabled={!user || isMutating} className="min-w-0">
+      <fieldset
+        disabled={!user || isMutating}
+        className="grid min-w-0 gap-x-4 gap-y-5 sm:grid-cols-2"
+      >
         <legend className="sr-only">{label}</legend>
         {fields.map((field) => {
           const value = field.readOnly
             ? savedValue(field.key)
             : (edits[field.key] ?? savedValue(field.key));
           const inputId = `${id}-${field.key}`;
+          const change = (next: string) => {
+            if (field.readOnly) return;
+            setEdits((previous) => ({ ...previous, [field.key]: next }));
+            setError(null);
+          };
+          // A saved value that isn't in the list (typed on an older version) stays choosable.
+          const options =
+            field.options && value && !field.options.some((o) => o.value === value)
+              ? [{ value, label: value }, ...field.options]
+              : field.options;
           return (
             <SettingsFieldRow
               key={field.key}
               htmlFor={inputId}
               label={field.label}
+              hint={field.hint}
+              className={field.wide ? "sm:col-span-2" : undefined}
             >
-              <Input
-                id={inputId}
-                name={field.key}
-                type={field.type ?? "text"}
-                autoComplete={field.autoComplete}
-                placeholder={field.placeholder}
-                list={field.suggestions ? `${inputId}-options` : undefined}
-                className="settings-value-input"
-                data-empty={value ? undefined : ""}
-                readOnly={field.readOnly}
-                value={value}
-                onChange={(event) => {
-                  if (field.readOnly) return;
-                  setEdits((previous) => ({
-                    ...previous,
-                    [field.key]: event.target.value,
-                  }));
-                  setError(null);
-                }}
-              />
-              {field.suggestions ? (
-                <datalist id={`${inputId}-options`}>
-                  {field.suggestions.map((option) => (
-                    <option key={option} value={option} />
-                  ))}
-                </datalist>
-              ) : null}
-              {!value && !field.readOnly ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  className="settings-pill"
-                  aria-label={`Add ${field.label.toLowerCase()}`}
-                  onClick={() => {
-                    const input = document.getElementById(
-                      inputId,
-                    ) as HTMLInputElement | null;
-                    input?.focus();
-                    if (field.type === "date") input?.showPicker?.();
+              {options ? (
+                <>
+                  <select
+                    id={inputId}
+                    name={field.key}
+                    autoComplete={field.autoComplete}
+                    className="settings-value-input"
+                    data-trailing=""
+                    data-empty={value ? undefined : ""}
+                    value={value}
+                    onChange={(event) => change(event.target.value)}
+                  >
+                    <option value="">{field.placeholder}</option>
+                    {options.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <span
+                    aria-hidden="true"
+                    className="settings-field-action pointer-events-none"
+                  >
+                    <ChevronDown className="size-4" />
+                  </span>
+                </>
+              ) : (
+                <Input
+                  id={inputId}
+                  name={field.key}
+                  type={field.type ?? "text"}
+                  autoComplete={field.autoComplete}
+                  placeholder={field.placeholder}
+                  className="settings-value-input"
+                  data-empty={value ? undefined : ""}
+                  readOnly={field.readOnly}
+                  value={value}
+                  onClick={(event) => {
+                    // The whole date field opens the picker.
+                    if (field.type === "date") event.currentTarget.showPicker?.();
                   }}
-                >
-                  Add
-                </Button>
-              ) : null}
+                  onChange={(event) => change(event.target.value)}
+                />
+              )}
             </SettingsFieldRow>
           );
         })}
       </fieldset>
-      <div className="flex flex-wrap items-center justify-end gap-4 pt-3.5">
-        {error && (
-          <p role="alert" className="mr-auto text-sm text-text-error-strong">
-            {error}
-          </p>
-        )}
-        <Button
-          type="submit"
-          variant="ghost"
-          className="settings-pill h-9 px-4"
-          disabled={!user || !hasChanges || nameCleared || isMutating}
-        >
-          {isMutating && (
-            <span aria-hidden="true">
-              <Spinner loading className="!size-4" />
-            </span>
+      {/* Save appears once something has changed, instead of sitting there disabled. */}
+      {hasChanges || isMutating || error ? (
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-5">
+          {error && (
+            <p role="alert" className="mr-auto text-sm text-text-error-strong">
+              {error}
+            </p>
           )}
-          {isMutating ? "Saving…" : "Save changes"}
-        </Button>
-      </div>
+          <Button
+            type="button"
+            variant="ghost"
+            className="settings-pill h-9 px-4"
+            disabled={isMutating}
+            onClick={() => {
+              setEdits({});
+              setError(null);
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            variant="ghost"
+            className="settings-pill settings-pill-primary h-9 px-4"
+            disabled={!user || !hasChanges || nameCleared || isMutating}
+          >
+            {isMutating && (
+              <span aria-hidden="true">
+                <Spinner loading className="!size-4" />
+              </span>
+            )}
+            {isMutating ? "Saving…" : "Save changes"}
+          </Button>
+        </div>
+      ) : null}
     </form>
   );
 }

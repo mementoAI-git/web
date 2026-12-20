@@ -1,27 +1,37 @@
 import type { ReactNode } from "react";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
-/** Label on the left, its value and any inline action on the right. */
+/**
+ * A settings field, as in the mobile app: the label above, its value left-aligned
+ * below, and any action inside the field's right edge.
+ */
 export function SettingsFieldRow({
   htmlFor,
   label,
+  hint,
+  className,
   children,
 }: {
   htmlFor: string;
   label: string;
+  /** A short note under the field. */
+  hint?: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 py-3.5 first-of-type:pt-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+    <div className={cn("flex min-w-0 flex-col gap-1.5", className)}>
       <Label
         htmlFor={htmlFor}
-        className="shrink-0 text-sm font-normal text-text-neutral-strong sm:w-32"
+        className="text-[13px] font-medium text-text-neutral-weak"
       >
         {label}
       </Label>
-      <div className="flex min-w-0 flex-1 items-center justify-end gap-2">
-        {children}
-      </div>
+      <div className="relative flex min-w-0 items-center">{children}</div>
+      {hint ? (
+        <p className="text-xs text-text-neutral-weaker">{hint}</p>
+      ) : null}
     </div>
   );
 }

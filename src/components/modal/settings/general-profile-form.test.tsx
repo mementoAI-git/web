@@ -39,12 +39,12 @@ describe("inline profile editing", () => {
     );
     renderWithProviders(<Harness />, { auth: true });
     const user = userEvent.setup();
-    const save = identity().getByRole("button", { name: "Save changes" });
-    expect(save).toBeDisabled();
+    // Nothing to save yet, so no Save button.
+    expect(identity().queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
     expect(screen.getByLabelText("Email address")).toHaveAttribute("readonly");
     await user.clear(screen.getByLabelText(/^Display name/));
     await user.type(screen.getByLabelText(/^Display name/), "  New name  ");
-    await user.click(save);
+    await user.click(identity().getByRole("button", { name: "Save changes" }));
     await waitFor(() =>
       expect(submitted).toHaveBeenCalledWith({ nickname: "New name" }),
     );
@@ -54,7 +54,9 @@ describe("inline profile editing", () => {
       ),
     );
     expect(screen.getByLabelText(/^Display name/)).toHaveValue("New name");
-    expect(save).toBeDisabled();
+    await waitFor(() =>
+      expect(identity().queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument(),
+    );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
@@ -90,7 +92,7 @@ describe("inline profile editing", () => {
     renderWithProviders(<Harness />, { auth: true });
     const user = userEvent.setup();
     await user.type(screen.getByLabelText(/^Display name/), " ");
-    expect(identity().getByRole("button", { name: "Save changes" })).toBeDisabled();
+    expect(identity().queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
     await user.clear(screen.getByLabelText(/^Display name/));
     await user.type(screen.getByLabelText(/^Display name/), "Draft nickname");
     await user.click(screen.getByRole("button", { name: "Refresh profile" }));
@@ -138,10 +140,18 @@ describe("inline profile editing", () => {
     await waitFor(() =>
       expect(submitted).toHaveBeenCalledWith({ first_name: "Ada", last_name: "King Lovelace" }),
     );
-    await user.clear(screen.getByLabelText("Country"));
-    await user.type(screen.getByLabelText("Country"), "Nigeria");
+    await user.selectOptions(screen.getByLabelText("Country"), "Nigeria");
     await user.click(contact().getByRole("button", { name: "Save changes" }));
     await waitFor(() => expect(submitted).toHaveBeenCalledWith({ country: "Nigeria" }));
+  });
+
+  it("cancel drops unsaved edits", async () => {
+    renderWithProviders(<Harness />, { auth: true });
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText("City/Location"), "Lagos");
+    await user.click(contact().getByRole("button", { name: "Cancel" }));
+    expect(screen.getByLabelText("City/Location")).toHaveValue(mockUser.location ?? "");
+    expect(contact().queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
   });
 
   it("does not allow saving an empty first name", async () => {

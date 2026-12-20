@@ -17,6 +17,7 @@ import {
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu";
 import { SettingsFieldRow } from "@/pages/dashboard/settings/settings-field-row";
+import { ClipboardPaste, Plus } from "lucide-react";
 
 const commonPlatforms: SocialPlatform[] = ["x", "linkedin", "instagram"];
 
@@ -151,7 +152,7 @@ export function SettingsSocialProfiles() {
         void save();
       }}
     >
-      <fieldset disabled={disabled} className="min-w-0">
+      <fieldset disabled={disabled} className="flex min-w-0 flex-col gap-5">
         <legend className="sr-only">Social profile links</legend>
         {visibleKeys.map((key) => {
           const { label } = socialPlatforms.find(
@@ -169,7 +170,7 @@ export function SettingsSocialProfiles() {
               htmlFor={`${id}-${key}`}
               label={labelFor(key, label)}
             >
-              <div className="relative min-w-0 flex-1">
+              <div className="relative flex min-w-0 flex-1 items-center">
                 {/* Before the input so Tab still reaches it: the link unmounts while the input has focus. */}
                 {profileUrl ? (
                   <a
@@ -187,6 +188,7 @@ export function SettingsSocialProfiles() {
                   maxLength={500}
                   inputMode="url"
                   className="settings-value-input"
+                  data-trailing={value ? undefined : ""}
                   data-linked={profileUrl ? "" : undefined}
                   placeholder={`Paste ${label} link`}
                   value={focused === key ? value : displayValue}
@@ -194,24 +196,23 @@ export function SettingsSocialProfiles() {
                   onBlur={() => setFocused(null)}
                   onChange={(event) => setValue(key, event.target.value)}
                 />
+                {!value ? (
+                  <button
+                    type="button"
+                    className="settings-field-action"
+                    aria-label={`Paste ${label} link`}
+                    title="Paste"
+                    onClick={() => void paste(key)}
+                  >
+                    <ClipboardPaste aria-hidden="true" className="size-4" />
+                  </button>
+                ) : null}
               </div>
-              {!value ? (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  className="settings-pill"
-                  aria-label={`Paste ${label} link`}
-                  onClick={() => void paste(key)}
-                >
-                  Paste
-                </Button>
-              ) : null}
             </SettingsFieldRow>
           );
         })}
       </fieldset>
-      <div className="flex flex-wrap items-center justify-end gap-3 pt-3.5">
+      <div className="flex flex-wrap items-center justify-end gap-3 pt-5">
         {error && (
           <p role="alert" className="mr-auto text-sm text-text-error-strong">
             {error}
@@ -224,8 +225,9 @@ export function SettingsSocialProfiles() {
                 type="button"
                 variant="ghost"
                 disabled={disabled}
-                className="settings-pill h-9 px-4"
+                className="settings-pill mr-auto h-9 gap-1.5 px-4"
               >
+                <Plus aria-hidden="true" className="size-4" />
                 Add new
               </Button>
             </DropdownMenuTrigger>
@@ -257,14 +259,28 @@ export function SettingsSocialProfiles() {
           </DropdownMenu>
         )}
         {hasChanges ? (
-          <Button
-            type="submit"
-            variant="ghost"
-            disabled={disabled}
-            className="settings-pill h-9 px-4"
-          >
-            {saving ? "Saving…" : "Save changes"}
-          </Button>
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={disabled}
+              className="settings-pill h-9 px-4"
+              onClick={() => {
+                setDraft({});
+                setError("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="ghost"
+              disabled={disabled}
+              className="settings-pill settings-pill-primary h-9 px-4"
+            >
+              {saving ? "Saving…" : "Save changes"}
+            </Button>
+          </>
         ) : null}
       </div>
     </form>
