@@ -25,7 +25,7 @@ export default function ExplorePage() {
     <div className="page-viewport hide-scrollbar">
       <div className="container">
         <div className="mx-auto w-full max-w-[900px] pt-6 md:pt-12">
-          <DailyPromptSection />
+          <DailyPromptSection pageTitle />
         </div>
 
         <div className="space-y-6 py-6 md:py-12">

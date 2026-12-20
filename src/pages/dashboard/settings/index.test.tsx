@@ -33,7 +33,10 @@ function renderSettings(route: string) {
 describe("SettingsPage", () => {
   it("shows the overview with a link to every section", async () => {
     renderSettings("/settings");
-    expect(screen.getByRole("heading", { name: "Settings" })).toBeInTheDocument();
+    const heading = screen.getByRole("heading", { level: 1, name: "Settings" });
+    // The page names itself, so the top bar's title waits until this scrolls away.
+    expect(heading).toHaveAttribute("data-page-title", "page");
+    expect(heading).not.toHaveClass("sr-only");
     for (const [name, href] of [
       ["Profile", "/settings/general"],
       ["Security", "/settings/security"],

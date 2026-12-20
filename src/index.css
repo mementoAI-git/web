@@ -4,6 +4,14 @@
 @config "../tailwind.config.ts";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Tailwind 4 leaves buttons on the default arrow; anything you can press shows the hand. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
 /* Use installed SF Pro Rounded faces without bundling platform font files. */
 @font-face {
   font-family: "SF Pro Rounded";

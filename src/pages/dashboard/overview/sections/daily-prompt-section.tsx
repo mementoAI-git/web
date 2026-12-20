@@ -22,6 +22,7 @@ import type { DailyPromptCapturePayload } from "@/lib/quick-capture-drafts";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TypographyH2, TypographyMuted } from "@/components/ui/typography";
+import { pageTitleProps } from "@/pages/dashboard/component/page-title";
 
 function DailyPromptSkeleton() {
   return (
@@ -80,7 +81,8 @@ function toCapturePayload(row: DashboardPromptSlot): DailyPromptCapturePayload {
   };
 }
 
-export default function DailyPromptSection() {
+/** `pageTitle`: on Topics this heading names the page, so the top bar shows "Topics" once it scrolls away. */
+export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: boolean } = {}) {
   const navigate = useNavigate();
   const shuffleUrl = `${endpoint.prompts}/shuffle`;
   const { data: shuffleData, error: shuffleError, mutate: refreshShuffle } = useSWR(shuffleUrl);
@@ -130,6 +132,7 @@ export default function DailyPromptSection() {
       <div className="flex items-center justify-between gap-4">
         <TypographyH2
           id="reflection-heading"
+          {...(pageTitle ? pageTitleProps() : {})}
           className="font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px] lg:text-[32px]"
         >
           Continue <i className="text-text-neutral-weaker">reflecting</i>

@@ -43,6 +43,13 @@ vi.mock("swr", async (importOriginal) => {
 });
 
 describe("ExplorePage", () => {
+  it("lets its first heading name the page, so the top bar's Topics waits until it scrolls away", () => {
+    renderWithProviders(<ExplorePage />, { route: "/explore", auth: true });
+    const marked = document.querySelectorAll("[data-page-title]");
+    expect(marked).toHaveLength(1);
+    expect(marked[0]).toHaveTextContent("Continue reflecting");
+  });
+
   it("renders all approved categories when the API still returns old slugs", () => {
     catalogState.legacy = true;
     try {

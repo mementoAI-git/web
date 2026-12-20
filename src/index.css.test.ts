@@ -31,6 +31,10 @@ function sourceFiles(directory: string): string[] {
 }
 
 describe("dark color token compatibility", () => {
+  it("shows the pointer on every enabled button, which Tailwind 4 no longer does", () => {
+    expect(declaration('button:not(:disabled),\n  [role="button"]:not([aria-disabled="true"])', "cursor")).toBe("pointer");
+  });
+
   it("uses the approved brand orange throughout the semantic scale", () => {
     expect(declaration(":root", "--orange-1000")).toBe("#e98246");
     expect(declaration(":root", "--orange-800")).toBe(

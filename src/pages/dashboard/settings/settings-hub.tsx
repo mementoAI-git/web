@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from "react";
+import { pageTitleProps } from "@/pages/dashboard/component/page-title";
 import { ChevronRight, CreditCard, LockKeyhole, LogOut, MessageSquareText, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { Link, useNavigate } from "react-router-dom";
@@ -40,8 +41,13 @@ export function SettingsHub() {
 
   return (
     <div className="flex flex-col gap-10">
-      {/* The header already says Settings, so the page has no second title. */}
-      <h1 className="sr-only">Settings</h1>
+      {/* The page names itself; the top bar shows Settings once this scrolls away. */}
+      <h1
+        {...pageTitleProps()}
+        className="page-rise page-rise--heading min-w-0 font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px]"
+      >
+        Settings
+      </h1>
       <div className="page-stagger flex flex-col gap-4" style={{ "--page-stagger-start": 1 } as CSSProperties}>
         <SettingsProfileHeader />
         <SettingsQuickActions />
