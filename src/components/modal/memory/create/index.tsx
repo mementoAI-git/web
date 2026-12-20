@@ -66,7 +66,7 @@ import { disposableDraftUploads } from "./draft-attachments";
 import { getUploadDisplayKind, resolveUploadMimeType } from "./upload-display";
 import { UpgradePrompt } from "@/features/pricing/upgrade-prompt";
 import { useFeatureFlags } from "@/contexts/feature-flags";
-import { StoryJournalShell } from "../story-journal-shell";
+import { STORY_PAPER_INSET, StoryJournalShell } from "../story-journal-shell";
 import albumArtwork from "@/assets/image/HD Album story bg memento.webp";
 import darkAlbumArtwork from "@/assets/image/HD Album story bg memento dark.webp";
 import paperGrain from "@/assets/image/story-paper-grain.svg";
@@ -1820,7 +1820,7 @@ function CreateMemoryBase({
         <div className={cn(
           "relative grid h-full grid-rows-[auto_minmax(0,1fr)] gap-4 xl:gap-5",
           presentation === "overlay-c" ? "album-c-composer" : isCenteredOverlay
-            ? "min-h-0 py-6 pl-[max(225px,22%,min(254px,calc((100dvh-48px)*0.31)))] pr-6 xl:py-8 xl:pr-8"
+            ? cn("min-h-0 py-6 pr-6 xl:py-8 xl:pr-8", STORY_PAPER_INSET)
             : "min-h-[720px] py-6 pl-[max(225px,22%,calc((100dvh-32px)*0.31))] pr-6 xl:py-10 xl:pl-[max(250px,22%,calc((100dvh-72px)*0.31))] xl:pr-10",
         )}>
             <div>

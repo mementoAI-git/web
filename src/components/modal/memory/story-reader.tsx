@@ -10,6 +10,7 @@ import { useTheme } from "@/contexts/theme";
 import "./create/mobile-composer.css";
 import { StoryMobileMedia } from "./story-mobile-media";
 import { cn } from "@/utility";
+import { STORY_PAPER_INSET } from "./story-journal-shell";
 import type { IFile } from "@/utility/interface";
 import {
   formatStoryDate,
@@ -30,7 +31,7 @@ export function StoryReaderFrame({
   children: ReactNode;
 }) {
   return (
-    <div className="relative grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-5 py-6 pl-[max(225px,22%,min(254px,calc((100dvh-48px)*0.31)))] pr-6 xl:gap-8 xl:py-8 xl:pr-8">
+    <div className={cn("relative grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] gap-5 py-6 pr-6 xl:gap-8 xl:py-8 xl:pr-8", STORY_PAPER_INSET)}>
       <StoryReaderHeader meta={meta} actions={actions} />
       <div
         className={cn(

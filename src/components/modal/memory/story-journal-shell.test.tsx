@@ -1,7 +1,11 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderWithProviders } from "@/test";
-import { StoryJournalShell } from "./story-journal-shell";
+import albumArtwork from "@/assets/image/HD Album story bg memento.webp";
+import ringPageArtwork from "@/assets/image/album-page-rings.webp";
+import paperGrain from "@/assets/image/story-paper-grain.svg";
+import ringPaperGrain from "@/assets/image/story-paper-grain-rings.svg";
+import { StoryJournalShell, STORY_PAPER_INSET } from "./story-journal-shell";
 
 describe("StoryJournalShell paper texture", () => {
   it.each(["original", "overlay-b"] as const)(
@@ -38,4 +42,27 @@ describe("StoryJournalShell paper texture", () => {
       expect(screen.queryByTestId("desktop-paper-grain")).not.toBeInTheDocument();
     },
   );
+
+  it("frames the overlay with the album page and its rings, without the leather spine", () => {
+    localStorage.setItem("memento:theme", "light");
+    renderWithProviders(
+      <StoryJournalShell presentation="overlay-b">
+        <div>Story content</div>
+      </StoryJournalShell>,
+    );
+    expect(screen.getByTestId("desktop-album-artwork")).toHaveAttribute("src", ringPageArtwork);
+    expect(screen.getByTestId("desktop-paper-grain")).toHaveAttribute("src", ringPaperGrain);
+    expect(STORY_PAPER_INSET).toBe("pl-[128px]");
+  });
+
+  it("keeps the full album with its spine for the original presentation", () => {
+    localStorage.setItem("memento:theme", "light");
+    renderWithProviders(
+      <StoryJournalShell presentation="original">
+        <div>Story content</div>
+      </StoryJournalShell>,
+    );
+    expect(screen.getByTestId("desktop-album-artwork")).toHaveAttribute("src", albumArtwork);
+    expect(screen.getByTestId("desktop-paper-grain")).toHaveAttribute("src", paperGrain);
+  });
 });

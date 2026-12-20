@@ -3,12 +3,21 @@ import albumArtwork from "@/assets/image/HD Album story bg memento.webp";
 import darkAlbumArtwork from "@/assets/image/HD Album story bg memento dark.webp";
 import scenicBackground from "@/assets/image/bg/1.webp";
 import paperGrain from "@/assets/image/story-paper-grain.svg";
+import ringPageArtwork from "@/assets/image/album-page-rings.webp";
+import darkRingPageArtwork from "@/assets/image/album-page-rings-dark.webp";
+import ringPaperGrain from "@/assets/image/story-paper-grain-rings.svg";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/utility";
 import { useModal } from "@/hooks/use-modal";
 import { useModalClosing } from "../modal-presence";
 import { useTheme } from "@/contexts/theme";
 import { AlbumCover } from "./album-cover";
+
+/**
+ * Left padding that keeps story text clear of the rings. The full album needed ~246px
+ * for its leather spine; this page swaps the spine for a strip of the page behind.
+ */
+export const STORY_PAPER_INSET = "pl-[128px]";
 
 interface StoryJournalShellProps {
   children: ReactNode;
@@ -47,7 +56,7 @@ export function StoryJournalShell({
   const paperTexture = resolvedTheme === "light" ? (
     <img
       data-testid="desktop-paper-grain"
-      src={paperGrain}
+      src={presentation !== "original" ? ringPaperGrain : paperGrain}
       alt=""
       aria-hidden="true"
       className={cn(
@@ -59,10 +68,12 @@ export function StoryJournalShell({
   ) : null;
 
   if (presentation !== "original") {
+    // The album page without its leather spine: the rings pass from a strip of the page
+    // behind, over the front page's edge, into its eyelets.
     const page = <>
       <img
         data-testid="desktop-album-artwork"
-        src={resolvedTheme === "dark" ? darkAlbumArtwork : albumArtwork}
+        src={resolvedTheme === "dark" ? darkRingPageArtwork : ringPageArtwork}
         alt=""
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 size-full rounded-3xl object-cover object-left-top"
@@ -89,7 +100,7 @@ export function StoryJournalShell({
           data-story-presentation={presentation}
           showCloseButton={false}
           overlayClassName={cn("story-overlay-backdrop bg-overlay-backdrop", hasStackedModal ? "z-[90]" : "z-[105]")}
-          className={cn("story-overlay-content add-story-journal block p-0", presentation === "overlay-c" ? "album-c-shell" : "h-[min(820px,calc(100dvh-48px))] w-[calc(100vw-48px)] max-w-[896px] overflow-hidden rounded-3xl border border-stroke-neutral-weak bg-bg-neutral shadow-2xl sm:max-w-[896px]", hasStackedModal ? "z-[95]" : "z-[110]")}
+          className={cn("story-overlay-content add-story-journal block p-0", presentation === "overlay-c" ? "album-c-shell" : "h-[min(738px,calc((100dvh-48px)*0.9))] w-[calc(100vw-48px)] max-w-[896px] overflow-hidden rounded-3xl border border-stroke-neutral-weak bg-bg-neutral shadow-2xl sm:max-w-[896px]", hasStackedModal ? "z-[95]" : "z-[110]")}
           onClick={(event) => event.stopPropagation()}
           onKeyDown={onKeyDown}
           onInteractOutside={(event) => { if (hasStackedModal) event.preventDefault(); }}

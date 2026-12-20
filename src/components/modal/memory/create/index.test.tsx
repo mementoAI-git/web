@@ -15,9 +15,9 @@ import {
   MEMORY_ACCEPT_IMAGES,
   MEMORY_ACCEPT_VIDEOS,
 } from "@/utility/constant";
-import albumArtwork from "@/assets/image/HD Album story bg memento.webp";
+import albumArtwork from "@/assets/image/album-page-rings.webp";
 import referenceAlbum from "@/assets/image/story-overlay-c-tall-album.webp";
-import darkAlbumArtwork from "@/assets/image/HD Album story bg memento dark.webp";
+import darkAlbumArtwork from "@/assets/image/album-page-rings-dark.webp";
 
 const { editorFocusMock } = vi.hoisted(() => ({
   editorFocusMock: vi.fn(),
