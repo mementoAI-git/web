@@ -8,6 +8,8 @@ import { ThemeProvider } from "@/contexts/theme";
 import { BackgroundMusicProvider } from "@/hooks/use-background-music";
 import endpoint from "@/api/endpoint";
 import InsightsPage from ".";
+import { http, HttpResponse } from "msw";
+import { server } from "@/test/mocks/server";
 
 beforeEach(() => {
   pushModal.mockClear();
@@ -297,6 +299,37 @@ it("opens a page of sources when an observation is clicked, and comes back", asy
   expect(screen.getByTestId("location")).not.toHaveTextContent("/stories");
   await user.click(screen.getByRole("button", { name: "Back to insights" }));
   expect(tab("Observations")).toHaveAttribute("aria-selected", "true");
+});
+
+it("opens a recorded story straight to its player instead of the story view", async () => {
+  const recording = {
+    _id: "audio-1",
+    name: "recording.m4a",
+    type: "audio/mp4",
+    url: "https://files.invalid/recording.m4a",
+  };
+  server.use(
+    http.get("*/memories/story-1", () =>
+      HttpResponse.json({
+        success: true,
+        data: { _id: "story-1", title: "Why I changed careers", body: "", attachments: [recording] },
+      }),
+    ),
+  );
+  const user = userEvent.setup();
+  setup();
+  await user.click(
+    screen.getByRole("button", { name: "You value independent thinking" }),
+  );
+  await user.click(screen.getByRole("button", { name: "View Why I changed careers" }));
+  await waitFor(() =>
+    expect(pushModal).toHaveBeenCalledWith("file-preview", {
+      files: [recording],
+      title: "Why I changed careers",
+      storyId: "story-1",
+    }),
+  );
+  expect(pushModal).not.toHaveBeenCalledWith("view-memory", expect.anything());
 });
 
 it("opens a source by clicking anywhere in its row, once per click", async () => {

@@ -25,7 +25,7 @@ import { classifyConversationFile } from "@/pages/dashboard/chat/conversation/co
 import { PlaySolidIcon } from "@/components/icons";
 import { RecordingCard } from "./recording-card";
 import { formatRecordingClock } from "./recording-clock";
-import { isVoiceConversationName } from "@/utility/file-label";
+import { storyRecording } from "@/features/recording/story-recording";
 import {
   getCardSeed,
   hasAtLeastRenderedBodyLines,
@@ -87,19 +87,9 @@ function StoriesGridItem({
     (a) => ["image", "video"].includes(classifyConversationFile(a)),
   );
   const bannerMedia = memory.attachments[bannerMediaIndex];
-  const audioMediaIndex = memory.attachments.findIndex((a) =>
-    classifyConversationFile(a) === "audio",
-  );
-  const audioMedia = memory.attachments[audioMediaIndex];
-  const bodyText = useMemo(
-    () => (memory.body ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").trim(),
-    [memory.body],
-  );
   // As on mobile: a recording shows as the recording card, and so does a recorded
   // conversation, whose body is its transcript. Clicking it opens the audio player.
-  const recordingMedia = !bannerMedia && audioMedia && (!bodyText || isVoiceConversationName(audioMedia.name))
-    ? audioMedia
-    : undefined;
+  const recordingMedia = storyRecording(memory);
 
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
@@ -189,7 +179,7 @@ function StoriesGridItem({
             variant="overlay"
             className={memory.attachments.length > 1 ? "top-12" : undefined}
           />
-          {renderMediaCounter(audioMediaIndex)}
+          {renderMediaCounter(memory.attachments.indexOf(recordingMedia))}
         </RecordingCard>
       );
     }

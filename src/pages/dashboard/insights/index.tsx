@@ -9,6 +9,11 @@ import {
 import { Archive } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useModal } from "@/hooks/use-modal";
+import endpoint from "@/api/endpoint";
+import { getFetcher } from "@/api/fetcher";
+import { resolvePath } from "@/utility";
+import { storyRecording } from "@/features/recording/story-recording";
+import type { IMemory } from "@/utility/interface";
 import { PageHeading } from "@/pages/dashboard/component/page-heading";
 import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import type { EnrichmentCategory } from "@/features/enrichment/enrichment-categories";
@@ -173,7 +178,27 @@ export default function InsightsPage() {
     );
   }
 
-  const viewSource = (memory: InsightSource) => {
+  const viewSource = async (memory: InsightSource) => {
+    if (memory.type === "story") {
+      // A recording or recorded voice conversation opens straight to its player and
+      // transcript, as from Stories, rather than the story view.
+      try {
+        const story = (
+          await getFetcher(resolvePath(endpoint.memory, { id: memory.id }), undefined as never)
+        )?.data as IMemory | undefined;
+        const recording = story && storyRecording(story);
+        if (recording) {
+          push?.("file-preview", {
+            files: [recording],
+            title: story.title,
+            storyId: story._id,
+          });
+          return;
+        }
+      } catch {
+        // Couldn't check: open the story as before.
+      }
+    }
     if (memory.type !== "conversation" && window.innerWidth >= 640) {
       // The viewer opens above this page, so closing it lands right back here.
       push?.("view-memory", { memoryId: memory.id });
