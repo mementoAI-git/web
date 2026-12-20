@@ -2,6 +2,7 @@ import { FolderPlus, UserPlus } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { pillTabClassName, pillTabsListClassName } from "@/components/ui/pill-tabs";
 import { useModal } from "@/hooks/use-modal";
 import { SettingsSubpage } from "@/pages/dashboard/settings/settings-subpage";
 import Beneficiary from "./beneficiary";
@@ -27,11 +28,11 @@ export default function PeopleAndGroups() {
         className="page-stagger min-w-0 flex-col gap-7"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList aria-label="People and groups" className="insights-tabs">
-            <TabsTrigger value="people" className="insights-tab">
+          <TabsList aria-label="People and groups" className={pillTabsListClassName}>
+            <TabsTrigger value="people" className={pillTabClassName}>
               People
             </TabsTrigger>
-            <TabsTrigger value="groups" className="insights-tab">
+            <TabsTrigger value="groups" className={pillTabClassName}>
               Groups
             </TabsTrigger>
           </TabsList>

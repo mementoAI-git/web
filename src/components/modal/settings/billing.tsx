@@ -13,6 +13,7 @@ import statusDot from "@/assets/billing/status-dot.svg";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { pillTabClassName, pillTabsListClassName } from "@/components/ui/pill-tabs";
 import { useSubscription } from "@/contexts/subscription";
 import { useFeatureFlags } from "@/contexts/feature-flags";
 import { reportFetcherError } from "@/api/report-fetcher-error";
@@ -222,7 +223,7 @@ export default function Billing() {
       >
         <TabsList
           aria-label="Billing sections"
-          className="h-auto gap-2 rounded-none bg-transparent p-0"
+          className={pillTabsListClassName}
         >
           {[
             ["overview", "Overview"],
@@ -231,7 +232,7 @@ export default function Billing() {
             <TabsTrigger
               key={value}
               value={value}
-              className="h-9 flex-none rounded-lg bg-fill-neutral-weaker px-5 text-text-neutral-strong data-active:bg-fill-neutral-strong data-active:text-text-inverse-strong dark:data-active:bg-fill-inverse-strong dark:data-active:text-[var(--text-billing-badge)]"
+              className={pillTabClassName}
             >
               {label}
             </TabsTrigger>

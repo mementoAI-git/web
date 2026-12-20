@@ -9,6 +9,7 @@ import { TypographyMuted } from "@/components/ui/typography";
 import { LayoutGrid, List } from "lucide-react";
 import { SearchCommandShortcut } from "@/components/search-command-shortcut";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { pillTabClassName, pillTabsListClassName } from "@/components/ui/pill-tabs";
 
 interface IStoriesHeader {
   mode?: string;
@@ -110,14 +111,14 @@ export function StoriesFilters({
     >
       <TabsList
         aria-label="Filter memories"
-        className="stories-filter-tabs h-auto w-full flex-wrap justify-start gap-3 rounded-none bg-transparent p-0 group-data-horizontal/tabs:h-auto"
+        className={cn("stories-filter-tabs", pillTabsListClassName)}
       >
         {filters.map((item) => (
           <TabsTrigger
             key={item.value}
             value={item.value}
             aria-label={`${item.label} ${item.count}`}
-            className="inline-flex h-8 flex-none items-center rounded-full bg-fill-neutral-weak px-3 font-inter text-xs font-medium text-text-neutral-weak transition-[background-color,color] duration-150 ease-out hover:bg-fill-neutral-weak hover:text-text-neutral-strong data-active:bg-fill-tab-active data-active:text-text-tab-active dark:data-active:bg-fill-tab-active dark:data-active:text-text-tab-active dark:data-active:border-transparent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong focus-visible:ring-offset-2 motion-reduce:transition-none"
+            className={pillTabClassName}
           >
             {item.label}
             <span className="font-inter text-xs font-normal text-current opacity-70">
