@@ -136,7 +136,7 @@ export default function Bubble({
   return (
     <div
       className={cn(
-        "flex min-w-0 max-w-full flex-col space-y-1",
+        "group/bubble flex min-w-0 max-w-full flex-col space-y-1",
         !topic && "px-0 sm:px-1",
         isUser && "items-end",
       )}
@@ -260,6 +260,8 @@ export default function Bubble({
             <div
             className={cn(
               "mt-1 flex w-fit max-w-full flex-wrap items-center gap-1 px-0.5",
+              // With a mouse, the time and actions appear on hover or focus, and stay while a menu is open.
+              "transition-opacity duration-150 motion-reduce:transition-none [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/bubble:opacity-100 [@media(hover:hover)]:group-focus-within/bubble:opacity-100 [@media(hover:hover)]:has-[[data-state=open]]:opacity-100",
               isUser && "justify-end",
               !isUser && "justify-start",
             )}

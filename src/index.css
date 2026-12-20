@@ -152,7 +152,7 @@
   --group-color-5: #4dd0e1;
   --group-color-6: #eab308;
   --group-on-color: var(--brown-1000);
-  --fill-chat-user: rgba(224, 148, 67, 0.14);
+  --fill-chat-user: rgba(77, 141, 255, 0.2);
   --text-overview-voice: var(--brown-1000);
   --text-overview-greeting: #e5c600;
   --gradient-overview-story: linear-gradient(#f3945c, #e97532);
@@ -589,7 +589,7 @@
   --fill-neutral-weak: rgba(255, 255, 255, 0.55);
   --fill-neutral-weaker: rgba(255, 255, 255, 0.32);
   --fill-chat-reply: rgba(255, 255, 255, 0.68);
-  --fill-chat-user: rgba(255, 255, 255, 0.42);
+  --fill-chat-user: rgba(37, 99, 235, 0.14);
   --fill-tab-active: var(--fill-neutral-strong);
   --text-tab-active: #ffffff;
   --text-neutral-strong: #1b1d23;

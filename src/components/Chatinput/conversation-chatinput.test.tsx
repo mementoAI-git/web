@@ -21,6 +21,18 @@ describe("ConversationChatinput", () => {
   afterEach(() => {
     localStorage.removeItem(DRAFT_KEY);
   });
+  it("starts as one row and grows into the full box once the message needs a second line", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ConversationChatinput onSend={() => {}} />, { auth: true });
+    const surface = screen.getByTestId("chat-composer-surface");
+    expect(surface).toHaveClass("flex-row");
+    const input = screen.getByRole("textbox");
+    await user.type(input, "First line{Shift>}{Enter}{/Shift}second line");
+    expect(surface).toHaveClass("flex-col");
+    await user.clear(input);
+    expect(surface).toHaveClass("flex-row");
+  });
+
   it("renders the chat textarea", () => {
     renderWithProviders(<ConversationChatinput onSend={() => {}} />, {
       auth: true,

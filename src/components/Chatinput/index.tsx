@@ -60,6 +60,8 @@ export interface IChatinputProps {
   /** Message being replied to; shown above the field until send or clear. */
   replyQuote?: ChatReplyQuote | null;
   onClearReplyQuote?: () => void;
+  /** Starts as one row (attach, text, actions) and grows into the full box once the text wraps. */
+  singleLine?: boolean;
 }
 
 type ChatinputImplProps = IChatinputProps & {
@@ -86,6 +88,7 @@ function ChatinputImpl({
   draftStorageKey = null,
   replyQuote = null,
   onClearReplyQuote,
+  singleLine = false,
 }: ChatinputImplProps) {
   const location = useLocation();
   const voice = useVoiceSession();
@@ -353,9 +356,23 @@ function ChatinputImpl({
     }
   }, [files, handleDeleteFile]);
 
+  // One row until the text needs a second line; back to one row once it is cleared.
+  const [expanded, setExpanded] = useState(false);
+  const rowMode =
+    singleLine && !expanded && files.length === 0 && !replyQuote?.text?.trim() && !isQuickRecording;
+
   useLayoutEffect(() => {
     adjustHeight();
-  }, [text, adjustHeight]);
+    if (!singleLine) return;
+    if (!text) {
+      setExpanded(false);
+      return;
+    }
+    const textarea = textareaRef.current;
+    if (!rowMode || !textarea) return;
+    const lineHeight = Number.parseFloat(getComputedStyle(textarea).lineHeight) || 24;
+    if (text.includes("\n") || textarea.scrollHeight > lineHeight * 1.5) setExpanded(true);
+  }, [text, adjustHeight, singleLine, rowMode]);
 
   const uploadsPending =
     files.some((file) => !file.uploadedFile?._id);
@@ -403,7 +420,10 @@ function ChatinputImpl({
           }}
           className={
             cn(
-              "sky-card chat-composer-surface flex min-h-[140px] w-full min-w-0 cursor-text flex-col gap-4 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 transition-[border-color,box-shadow] duration-150 focus-within:border-stroke-neutral-strong focus-within:shadow-sm sm:p-5",
+              "sky-card chat-composer-surface flex w-full min-w-0 cursor-text rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weak transition-[border-color,box-shadow] duration-150 focus-within:border-stroke-neutral-strong focus-within:shadow-sm",
+              rowMode
+                ? "min-h-0 flex-row items-center gap-2 p-2 sm:p-2"
+                : "min-h-[140px] flex-col gap-4 p-4 sm:p-5",
               className
             )
           }
@@ -441,7 +461,8 @@ function ChatinputImpl({
             placeholder={placeholder}
             aria-label={connectionPersonId ? placeholder : undefined}
             className={cn(
-              "min-h-12 w-full shrink-0 resize-none overflow-hidden bg-transparent font-geist text-sm leading-5 text-text-neutral-strong outline-none placeholder:text-text-neutral-weaker sm:text-base sm:leading-6",
+              "w-full resize-none overflow-hidden bg-transparent font-geist text-sm leading-5 text-text-neutral-strong outline-none placeholder:text-text-neutral-weaker sm:text-base sm:leading-6",
+              rowMode ? "order-2 min-h-0 min-w-0 flex-1 px-1" : "min-h-12 shrink-0",
               {
                 [inputClassName]: !isEmpty(inputClassName),
               },
@@ -465,8 +486,8 @@ function ChatinputImpl({
               onClose={() => setIsQuickRecording(false)}
             />
           ) : null}
-          <div className="mt-auto flex justify-between gap-3">
-            <div className="flex items-center gap-2">
+          <div className={rowMode ? "contents" : "mt-auto flex justify-between gap-3"}>
+            <div className={cn("flex items-center gap-2", rowMode && "order-1")}>
               {/* File Upload Button */}
               <label
                 htmlFor="chat-file-trigger"
@@ -487,7 +508,7 @@ function ChatinputImpl({
 
             </div>
 
-            <div className={cn("flex shrink-0 items-center", topic ? "gap-1" : "gap-2")}>
+            <div className={cn("flex shrink-0 items-center", topic ? "gap-1" : "gap-2", rowMode && "order-3")}>
               {!typing && (!showSendControl || topic) ? (
                 <button
                   type="button"
@@ -569,6 +590,7 @@ export function ConversationChatinput(props: IChatinputProps) {
     <ChatinputImpl
       shellTestId="chat-input-conversation-shell"
       wrapperClassName="w-full min-w-0"
+      singleLine
       {...props}
     />
   );
