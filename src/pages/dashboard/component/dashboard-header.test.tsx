@@ -174,7 +174,7 @@ describe("DashboardHeader", () => {
     });
 
     expect(screen.getByRole("button", { name: "Change Memento" })).toBeInTheDocument();
-    expect(container.querySelector(".dashboard-header-surface")).toHaveClass("sm:h-[86px]");
+    expect(container.querySelector(".dashboard-header-surface")).toHaveClass("sm:h-[84px]");
     expect(container.querySelector(".dashboard-header-surface")).not.toHaveClass("sm:h-[76px]");
     expect(screen.getByRole("button", { name: "Open search" })).toHaveClass("size-10", "rounded-full");
     expect(
@@ -277,7 +277,7 @@ describe("DashboardHeader", () => {
     );
 
     const shell = container.querySelector(".dashboard-header-surface");
-    expect(shell).toHaveClass("sm:h-[86px]");
+    expect(shell).toHaveClass("sm:h-[84px]");
     expect(shell).not.toHaveClass("bg-background");
     expect(shell?.querySelector(".dashboard-header-blur")).toHaveAttribute("aria-hidden", "true");
     expect(shell).not.toHaveClass("bg-card");

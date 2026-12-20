@@ -274,7 +274,8 @@ function DashboardPageHeader({
         // The logo sits near the left edge, over the rail.
         "md:pl-5",
         showChatWorkspace
-          ? "h-[72px] sm:h-[86px] sm:items-center"
+          ? // The avatar lines up with the buttons; its name hangs just below. A shorter fade leaves room for the chat.
+            "dashboard-header-surface--short h-[76px] items-start pt-3 sm:h-[84px] sm:pt-5"
           : usesOverviewNav
             ? "sm:h-[76px] sm:items-start sm:pb-4 sm:pt-6"
             : "border-b border-border",
@@ -346,7 +347,7 @@ function DashboardPageHeader({
           ) : null}
           {showChatWorkspace ? (
             // Centred over the chat, as in the app; nudged right on computers to sit over the page beside the rail.
-            <div className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 md:ml-8">
+            <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 sm:top-5 md:ml-8">
               <ChatSwitcher />
             </div>
           ) : showConversationNav ? (

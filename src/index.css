@@ -2033,6 +2033,11 @@ input:autofill + button { color: rgba(5, 17, 34, 0.6); }
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 20%, rgba(0, 0, 0, 0.96) 35%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.45) 65%, rgba(0, 0, 0, 0.12) 82%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 0%, black 20%, rgba(0, 0, 0, 0.96) 35%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.45) 65%, rgba(0, 0, 0, 0.12) 82%, transparent 100%);
 }
+/* Chat keeps more of the conversation in view under a shorter fade. */
+.dashboard-header-surface--short::before,
+.dashboard-header-surface--short .dashboard-header-blur {
+  bottom: -16px;
+}
 .dashboard-header-blur > span {
   position: absolute;
   inset: 0;
