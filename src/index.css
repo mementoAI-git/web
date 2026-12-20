@@ -625,6 +625,11 @@
   color: var(--text-neutral-strong);
 }
 
+/* Typing lifts the outline a little, still well short of the strong stroke. */
+.chat-composer-surface:focus-within {
+  border-color: color-mix(in srgb, var(--stroke-neutral-weak) 70%, var(--stroke-neutral-strong));
+}
+
 .light-sky .chat-composer-surface,
 .light-sky .chat-composer-surface:focus-within {
   background-color: var(--sky-surface);

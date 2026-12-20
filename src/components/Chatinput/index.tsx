@@ -420,10 +420,10 @@ function ChatinputImpl({
           }}
           className={
             cn(
-              "sky-card chat-composer-surface flex w-full min-w-0 cursor-text rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weak transition-[border-color,box-shadow] duration-150 focus-within:border-stroke-neutral-strong focus-within:shadow-sm",
+              "sky-card chat-composer-surface flex w-full min-w-0 cursor-text border border-stroke-neutral-weak bg-fill-neutral-weak transition-[border-color,box-shadow,border-radius] duration-150 focus-within:shadow-sm",
               rowMode
-                ? "min-h-0 flex-row items-center gap-2 p-2 sm:p-2"
-                : "min-h-[140px] flex-col gap-4 p-4 sm:p-5",
+                ? "min-h-0 flex-row items-center gap-2 rounded-full p-2 sm:p-2"
+                : "min-h-[140px] flex-col gap-4 rounded-3xl p-4 sm:p-5",
               className
             )
           }
@@ -515,8 +515,7 @@ function ChatinputImpl({
                   disabled={isQuickRecording}
                   onClick={() => setIsQuickRecording(true)}
                   className={cn(
-                    "flex size-9 md:size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak text-icon-neutral-strong transition-[transform,background-color,color] duration-150 hover:bg-fill-neutral-weak hover:text-text-neutral-strong active:scale-[0.97]",
-                    topic && "bg-transparent",
+                    "flex size-9 md:size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-icon-neutral-strong transition-[transform,background-color,color] duration-150 hover:bg-fill-neutral-weak hover:text-text-neutral-strong active:scale-[0.97]",
                   )}
                   aria-label="Dictate a message"
                 >
@@ -534,7 +533,7 @@ function ChatinputImpl({
                     else if (voiceCallTo) navigate(voiceCallTo);
                     else setInlineVoiceOpen(true);
                   }}
-                  className="flex size-9 md:size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stroke-neutral-weak bg-white text-overview-voice dark:border-transparent transition-[transform,opacity] hover:opacity-90 active:scale-[0.97] disabled:cursor-default disabled:opacity-50"
+                  className="flex size-9 md:size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-fill-overview-voice text-white transition-[transform,opacity] hover:opacity-90 active:scale-[0.97] disabled:cursor-default disabled:opacity-50"
                 >
                   <ChatDesignIcon name="phone" />
                 </button>

@@ -69,7 +69,8 @@ describe("ConversationChatinput", () => {
       <ConversationChatinput onSend={() => {}} memoryId="m1" />,
       { auth: true, route: "/chat/m1" },
     );
-    expect(screen.getByRole("button", { name: /voice call/i })).toHaveClass("bg-white");
+    expect(screen.getByRole("button", { name: /voice call/i })).toHaveClass("bg-fill-overview-voice");
+    expect(screen.getByRole("button", { name: "Dictate a message" })).not.toHaveClass("border");
     expect(
       screen.getByRole("button", { name: /dictate a message/i }),
     ).toBeInTheDocument();
@@ -96,12 +97,12 @@ describe("ConversationChatinput", () => {
     expect(shell.className).not.toMatch(/mx-auto/);
   });
 
-  it("uses the compact bordered composer surface from the chat design", () => {
+  it("uses a fully round bordered composer while it is one row", () => {
     renderWithProviders(<ConversationChatinput onSend={() => {}} />, {
       auth: true,
     });
     expect(screen.getByTestId("chat-composer-surface")).toHaveClass(
-      "rounded-3xl",
+      "rounded-full",
       "border-stroke-neutral-weak",
     );
   });
