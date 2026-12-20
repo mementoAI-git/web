@@ -99,15 +99,16 @@ const TranscriptTurnRow = memo(function TranscriptTurnRow({
       aria-current={state === "active" ? "true" : undefined}
       data-speaker={turn.speaker ?? undefined}
       className={cn(
-        "grid w-full cursor-pointer gap-x-4 gap-y-1 rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong",
-        label ? "grid-cols-[76px_minmax(0,1fr)]" : "grid-cols-1",
+        "grid w-full cursor-pointer gap-x-3 gap-y-1 rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong",
+        label ? "grid-cols-[64px_minmax(0,1fr)]" : "grid-cols-1",
       )}
     >
-      <span className="flex flex-col gap-0.5 pt-1 font-mono text-xs uppercase tracking-[0.08em] text-text-neutral-weak" aria-hidden>
-        {label ? <span>{label}</span> : null}
+      {/* The name shares the first text line's height, so the two line up at the top. */}
+      <span className="flex flex-col font-mono text-xs uppercase tracking-[0.08em] text-text-neutral-weak" aria-hidden>
+        {label ? <span className="leading-7">{label}</span> : null}
         <span className="tabular-nums text-text-neutral-weaker">{formatClock(turn.start)}</span>
       </span>
-      <span aria-hidden className={cn("font-geist text-lg leading-8", tone)}>
+      <span aria-hidden className={cn("font-geist text-base leading-7", tone)}>
         {state === "active" ? (
           word ? (
             <>
@@ -231,13 +232,13 @@ function AudioVisual({ artwork, identicon, voice, title }: { artwork?: string | 
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
       {artwork ? (
-        <img src={artwork} alt="" className="size-[220px] rounded-3xl bg-fill-neutral-weak object-cover" />
+        <img src={artwork} alt="" className="size-[160px] rounded-3xl bg-fill-neutral-weak object-cover" />
       ) : identicon ? (
         // The story's identicon, as on its thumbnail in My Stories.
-        <img data-testid="audio-identicon" src={identicon} alt="" className="size-40 rounded-[32px] object-cover" referrerPolicy="no-referrer" />
+        <img data-testid="audio-identicon" src={identicon} alt="" className="size-28 rounded-[24px] object-cover" referrerPolicy="no-referrer" />
       ) : (
-        <span className="transcript-quiet-fill flex size-40 items-center justify-center rounded-[32px] bg-fill-neutral-weak text-icon-brand-strong">
-          <Icon className="size-11" strokeWidth={1.6} aria-hidden />
+        <span className="transcript-quiet-fill flex size-28 items-center justify-center rounded-[24px] bg-fill-neutral-weak text-icon-brand-strong">
+          <Icon className="size-9" strokeWidth={1.6} aria-hidden />
         </span>
       )}
       {title ? <p className="line-clamp-2 text-center font-geist text-lg text-text-neutral-strong">{title}</p> : null}
@@ -345,11 +346,11 @@ function SkipButton({ direction, onClick }: { direction: "back" | "forward"; onC
       type="button"
       onClick={onClick}
       aria-label={direction === "back" ? `Back ${SKIP_SECONDS} seconds` : `Forward ${SKIP_SECONDS} seconds`}
-      className="transcript-quiet-fill relative flex size-12 cursor-pointer items-center justify-center rounded-full bg-fill-neutral-weak sm:size-16 lg:size-14 text-icon-neutral-strong outline-none transition-[transform,opacity] duration-150 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-95 motion-reduce:active:scale-100"
+      className="transcript-quiet-fill relative flex size-11 cursor-pointer items-center justify-center rounded-full bg-fill-neutral-weak sm:size-12 text-icon-neutral-strong outline-none transition-[transform,opacity] duration-150 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-95 motion-reduce:active:scale-100"
     >
-      <Icon className="size-[26px] sm:size-[30px]" strokeWidth={1.8} aria-hidden />
+      <Icon className="size-[22px] sm:size-6" strokeWidth={1.8} aria-hidden />
       {/* The rotate icons open at the top; this sits the number in the ring. */}
-      <span aria-hidden className="absolute mt-0.5 font-geist text-[10px] font-semibold text-text-neutral-strong">{SKIP_SECONDS}</span>
+      <span aria-hidden className="absolute mt-0.5 font-geist text-[9px] font-semibold text-text-neutral-strong">{SKIP_SECONDS}</span>
     </button>
   );
 }
@@ -534,7 +535,7 @@ export default function TranscriptAudioPlayer({
 
       <section
         aria-label="Player"
-        className="transcript-quiet-fill flex flex-col gap-5 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-5 [grid-area:player] sm:p-6 lg:min-h-0 lg:p-5"
+        className="transcript-quiet-fill flex flex-col gap-5 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-5 [grid-area:player] sm:p-6 lg:min-h-0"
       >
         {/* On phones the transcript follows the player, so its visual gives way to it. */}
         <div className={cn("flex min-h-0 flex-1 flex-col", transcriptBody && "max-lg:hidden")}>
@@ -554,7 +555,7 @@ export default function TranscriptAudioPlayer({
           type="button"
           onClick={cycleSpeed}
           aria-label={`Playback speed ${speed}x`}
-          className="flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full font-geist sm:min-w-12 text-sm font-semibold tabular-nums text-text-neutral-strong outline-none transition-colors hover:bg-fill-neutral-weak focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+          className="flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-full font-geist text-sm font-semibold tabular-nums text-text-neutral-strong outline-none transition-colors hover:bg-fill-neutral-weak focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
         >
           {speed}x
         </button>
@@ -563,12 +564,12 @@ export default function TranscriptAudioPlayer({
           type="button"
           onClick={togglePlay}
           aria-label={playing ? "Pause" : "Play"}
-          className="flex size-16 cursor-pointer items-center justify-center rounded-full bg-fill-tab-active sm:size-20 lg:size-[72px] text-text-tab-active outline-none transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong focus-visible:ring-offset-2 focus-visible:ring-offset-bg-neutral-solid active:scale-95 motion-reduce:active:scale-100"
+          className="flex size-14 cursor-pointer items-center justify-center rounded-full bg-fill-tab-active sm:size-16 text-text-tab-active outline-none transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong focus-visible:ring-offset-2 focus-visible:ring-offset-bg-neutral-solid active:scale-95 motion-reduce:active:scale-100"
         >
           {playing ? (
-            <Pause aria-hidden fill="currentColor" stroke="none" className="size-[30px]" />
+            <Pause aria-hidden fill="currentColor" stroke="none" className="size-6" />
           ) : (
-            <Play aria-hidden fill="currentColor" stroke="none" className="size-[30px] translate-x-px" />
+            <Play aria-hidden fill="currentColor" stroke="none" className="size-6 translate-x-px" />
           )}
         </button>
         <SkipButton direction="forward" onClick={() => seekTo(currentTime + SKIP_SECONDS)} />
@@ -579,15 +580,15 @@ export default function TranscriptAudioPlayer({
             aria-checked={showTranscript}
             aria-label="Transcript"
             onClick={() => setShowTranscript((shown) => !shown)}
-            className="flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full outline-none sm:min-w-12 transition-colors hover:bg-fill-neutral-weak focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+            className="flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-full outline-none transition-colors hover:bg-fill-neutral-weak focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
           >
             {showTranscript
-              ? <Captions className="size-6 text-icon-neutral-strong" strokeWidth={1.8} aria-hidden />
-              : <CaptionsOff className="size-6 text-icon-neutral-weak" strokeWidth={1.8} aria-hidden />}
+              ? <Captions className="size-5 text-icon-neutral-strong" strokeWidth={1.8} aria-hidden />
+              : <CaptionsOff className="size-5 text-icon-neutral-weak" strokeWidth={1.8} aria-hidden />}
           </button>
         ) : (
           // Balances the speed button so play stays centred.
-          <span aria-hidden className="h-11 min-w-11 sm:min-w-12" />
+          <span aria-hidden className="h-10 min-w-10" />
         )}
       </div>
       </section>
