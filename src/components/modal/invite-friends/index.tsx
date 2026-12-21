@@ -90,7 +90,7 @@ export function InviteFriends() {
       onClose={() => close("invite-friends")}
       initialFocusRef={copyRef}
     >
-      <div className="flex items-center gap-2 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weaker px-3 py-2">
+      <div className="flex items-center gap-1.5 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-1.5">
         <span
           aria-hidden="true"
           className="flex size-8 shrink-0 items-center justify-center text-2xl leading-none"
@@ -107,7 +107,7 @@ export function InviteFriends() {
                 id="friend-invite-link"
                 aria-label="Your invite link"
                 readOnly
-                className="h-6 min-w-0 px-0 text-xs text-text-neutral-weak"
+                className="h-6 min-w-0 truncate px-0 text-xs text-text-neutral-weak"
                 value={error ? "" : (data?.invite_url ?? "")}
                 placeholder="Invite link unavailable"
                 onFocus={(event) => event.currentTarget.select()}
