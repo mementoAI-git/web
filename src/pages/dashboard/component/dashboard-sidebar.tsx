@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { isActiveLink, navigationSections, settingsLink } from "./navigation";
+import { ProfileDropdown } from "./profile-dropdown";
 import SideBarItem from "./sidebar-item";
 import Logo from "@/components/logo";
 import { useModal } from "@/hooks/use-modal";
@@ -23,14 +24,17 @@ import { CircleArrowUp, Link2, MessageSquareText, PanelLeftClose, SquarePen } fr
 type DashboardSideBarProps = {
   onCollapse?: () => void;
   compact?: boolean;
-  /** The dashboard's top bar already shows the logo on computers, so the sidebar leaves it out there. */
-  logoInHeader?: boolean;
+  /** Beside the page panel on computers and tablets: the panel's own edge sets the sidebar apart, so it has none. */
+  framed?: boolean;
+  /** The top bar holds the collapse button on computers and tablets, so the sidebar leaves it out there. */
+  toggleInHeader?: boolean;
 };
 
 export function DashboardSideBar({
   onCollapse,
   compact = false,
-  logoInHeader = false,
+  framed = false,
+  toggleInHeader = false,
 }: DashboardSideBarProps) {
   const location = useLocation();
   const { open } = useModal();
@@ -47,10 +51,10 @@ export function DashboardSideBar({
     >
       <Sidebar
         collapsible="none"
-        className="h-full border-stroke-neutral-weak bg-transparent md:border-r"
+        className={cn("h-full bg-transparent", !framed && "border-stroke-neutral-weak md:border-r")}
       >
-        <SidebarHeader className={cn("flex-row items-center justify-between pb-3 pl-7 pr-4 pt-6", logoInHeader && "md:pb-0 md:pl-4 md:pt-2")}>
-          {compact ? <Link to="/overview" aria-label="Memento home" className="rounded-lg font-garamond text-3xl text-text-neutral-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link> : <Logo className={cn("text-[24px] font-normal leading-9 text-foreground", logoInHeader && "md:hidden")} />}
+        <SidebarHeader className={cn("flex-row items-center justify-between pb-3 pl-7 pr-4 pt-6", framed && "md:h-[73px] md:shrink-0 md:py-0")}>
+          {compact ? <Link to="/overview" aria-label="Memento home" className="rounded-lg font-garamond text-3xl text-text-neutral-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link> : <Link to="/overview" aria-label="Memento home" className="rounded-lg no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong"><Logo className="text-[24px] font-normal leading-9 text-foreground sm:text-[26px]" /></Link>}
           {!compact && <Button
             type="button"
             variant="ghost"
@@ -58,7 +62,7 @@ export function DashboardSideBar({
             aria-label="Collapse sidebar"
             data-sidebar-toggle=""
             onClick={onCollapse}
-            className="navigation-button size-10 shrink-0 rounded-full bg-fill-neutral-weak p-0 [&_svg]:size-5"
+            className={cn("navigation-button size-10 shrink-0 rounded-full bg-fill-neutral-weak p-0 [&_svg]:size-5", toggleInHeader && "md:hidden")}
           >
             <PanelLeftClose
               data-icon="inline-start"
@@ -94,7 +98,7 @@ export function DashboardSideBar({
           ))}
         {/* At the foot when there is room; on short windows it scrolls with the rest. */}
         <SidebarFooter className="mt-auto shrink-0 gap-0 p-0">
-          <SidebarGroup role="group" aria-label="Account" className="px-4 pb-6 pt-2">
+          <SidebarGroup role="group" aria-label="Account" className="px-4 pb-6 pt-2 md:pb-0">
             <SidebarGroupLabel aria-hidden className="h-8 px-3 font-inter text-xs font-medium text-text-neutral-weaker">Account</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">
@@ -126,6 +130,11 @@ export function DashboardSideBar({
           </SidebarGroup>
         </SidebarFooter>
         </SidebarContent>
+        {/* Always in reach at the bottom, however far the links scroll. Phones keep the account menu in the top bar. */}
+        <div data-slot="sidebar-account" className="hidden shrink-0 px-4 pb-4 pt-2 md:block">
+          {/* Raised so it also opens over full-screen pages such as My plan. */}
+          <ProfileDropdown contentClassName="z-[120]" />
+        </div>
       </Sidebar>
     </SidebarProvider>
   );

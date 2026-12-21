@@ -17,7 +17,7 @@ vi.mock("@/components/modal", () => ({
 }));
 
 vi.mock("./dashboard-header", () => ({
-  DashboardHeader: ({ onMenuClick }: { onMenuClick: () => void }) => <button data-sidebar-toggle="" data-testid="dashboard-header" onClick={onMenuClick}>Open sidebar</button>,
+  DashboardHeader: ({ onMenuClick, onMainSidebarToggle }: { onMenuClick: () => void; onMainSidebarToggle: () => void }) => <><button data-sidebar-toggle="" data-testid="dashboard-header" onClick={onMenuClick}>Open sidebar</button><button onClick={onMainSidebarToggle}>Toggle sidebar</button></>,
 }));
 
 vi.mock("./dashboard-sidebar", () => ({
@@ -67,14 +67,24 @@ describe("DashboardLayout", () => {
       const sidebar = screen.getByTestId("dashboard-sidebar").parentElement!;
       expect(sidebar).not.toHaveAttribute("inert");
       expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
-      fireEvent.click(screen.getByRole("button", { name: "Close sidebar" }));
+      fireEvent.click(screen.getByRole("button", { name: "Toggle sidebar" }));
       expect(sidebar).toHaveAttribute("inert");
-      fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+      expect(screen.getByRole("navigation", { name: "Main" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Toggle sidebar" }));
       expect(sidebar).not.toHaveAttribute("inert");
       expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
     } finally {
       window.matchMedia = matchMedia;
     }
+  });
+
+  it("keeps the page in its own panel, clear of the sidebar and top bar", () => {
+    renderWithProviders(<ChatSidebarProvider><DashboardLayout /></ChatSidebarProvider>, { route: "/overview", auth: true });
+    const panel = screen.getByRole("main");
+    expect(panel).toHaveClass("dashboard-panel");
+    expect(panel).not.toContainElement(screen.getByTestId("dashboard-header"));
+    expect(panel).not.toContainElement(screen.getByTestId("dashboard-sidebar"));
+    expect(panel.querySelector("#dashboard-right-column")).toBeInTheDocument();
   });
 
   it("removes the closed mobile sidebar from keyboard navigation", () => {

@@ -39,7 +39,7 @@ export default function SideBarItem({
         isActive={active}
         onClick={handleClick}
         className={cn(
-          "[&_svg]:size-5 h-11 gap-3 px-3 py-2.5 font-inter text-sm font-normal",
+          "[&_svg]:size-5 h-11 gap-3 px-3 py-2.5 md:h-10 md:py-2 font-inter text-sm font-normal",
           "navigation-button",
           active && "font-semibold",
           tone === "brand" && "text-text-brand-strong",

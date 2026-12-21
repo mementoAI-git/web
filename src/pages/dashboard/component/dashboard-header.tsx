@@ -8,6 +8,8 @@ import {
   ChevronLeft,
   ChevronRight,
   PanelLeft,
+  PanelLeftClose,
+  PanelLeftOpen,
   Menu,
   SlidersHorizontal,
   X,
@@ -19,7 +21,6 @@ import { useStore } from "@/hooks/use-store";
 import StreakTracker from "@/components/streak-tracker";
 import { Link, useLocation, useMatch } from "react-router-dom";
 import { ProfileDropdown } from "./profile-dropdown";
-import Logo from "@/components/logo";
 import { cn } from "@/utility";
 import { SearchIcon as IconSearch } from "@/components/icons";
 import { useConversationChrome } from "@/contexts/conversation-chrome";
@@ -286,14 +287,14 @@ function DashboardPageHeader({
       className={cn(
         "navigation-header dashboard-header-surface relative z-[45] w-full h-[60px] flex items-center",
         dashboardInset(location.pathname),
-        // The logo sits near the left edge, over the sidebar.
-        "md:pl-5",
         showChatWorkspace
           ? // The avatar lines up with the buttons; its name hangs just below. A shorter fade leaves room for the chat.
             "dashboard-header-surface--short h-[76px] items-start pt-3 sm:h-[84px] sm:pt-5"
           : usesOverviewNav
             ? "sm:h-[76px] sm:items-start sm:pb-4 sm:pt-6"
             : "border-b border-border",
+        // Beside the sidebar and above the page panel, one height on every page.
+        "md:h-[73px] md:items-center md:border-b-0 md:px-6 md:py-0",
       )}
     >
       <div className="dashboard-header-blur" aria-hidden="true">
@@ -309,21 +310,19 @@ function DashboardPageHeader({
           "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 lg:gap-x-4",
         )}
       >
-        {/* On computers the page title sits on the logo's baseline, not just its centre. */}
-        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 sm:gap-3 md:items-baseline">
+        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 sm:gap-3">
           <button
             type="button"
             data-sidebar-toggle=""
             onClick={toggleMainSidebar}
             className={cn(
               convIconBtn,
-              !railExpanded && "sidebar-reopen-button",
-              // Computers and tablets toggle it from the sidebar itself.
-              "md:hidden",
+              !railExpanded && !mdUp && "sidebar-reopen-button",
+              "md:-ml-2 md:bg-transparent md:hover:bg-fill-neutral-weak",
             )}
             aria-expanded={railExpanded}
             aria-label={
-              showConversationNav
+              showConversationNav && !mdUp
                 ? "Open sidebar"
                 : railExpanded
                   ? "Collapse sidebar"
@@ -336,21 +335,13 @@ function DashboardPageHeader({
               aria-hidden
             >
               <span className="t-icon" data-icon="a">
-                <Menu className="size-5" strokeWidth={1.75} />
+                {mdUp ? <PanelLeftOpen className="size-5" strokeWidth={1.75} /> : <Menu className="size-5" strokeWidth={1.75} />}
               </span>
               <span className="t-icon" data-icon="b">
-                <PanelLeft className="size-5" strokeWidth={1.75} />
+                {mdUp ? <PanelLeftClose className="size-5" strokeWidth={1.75} /> : <PanelLeft className="size-5" strokeWidth={1.75} />}
               </span>
             </span>
           </button>
-          {/* On computers the full logo heads the page, above the sidebar. */}
-          <Link
-            to="/overview"
-            aria-label="Memento home"
-            className="mr-2 hidden shrink-0 rounded-lg no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong md:inline-flex"
-          >
-            <Logo className="text-[26px] font-normal leading-9 text-text-neutral-weak sm:text-[26px]" />
-          </Link>
           {chatVoiceMatch?.params?.id ? (
             <Link
               to={`/chat/${chatVoiceMatch.params.id}`}
@@ -362,8 +353,8 @@ function DashboardPageHeader({
             </Link>
           ) : null}
           {showChatWorkspace ? (
-            // Centred over the chat, as in the app; nudged right by half the sidebar or rail to sit over the page.
-            <div className={cn("absolute left-1/2 top-3 z-10 -translate-x-1/2 sm:top-5 md:ml-8", !mainSidebarCollapsed && "lg:ml-[126px]")}>
+            // Centred over the chat, as in the app; the 4px is half the gap to the right of the page panel.
+            <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 sm:top-5 md:left-[calc(50%-4px)] md:top-1.5">
               <ChatSwitcher />
             </div>
           ) : showConversationNav ? (
@@ -495,7 +486,10 @@ function DashboardPageHeader({
               </button>
             </StreakTracker>
           )}
-          <ProfileDropdown variant="avatar" />
+          {/* Computers and tablets have the account menu at the foot of the sidebar. */}
+          <div className="contents md:hidden">
+            <ProfileDropdown variant="avatar" />
+          </div>
         </div>
       </header>
     </div>

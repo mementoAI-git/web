@@ -92,11 +92,11 @@ describe("DashboardHeader", () => {
     expect(onOpenSettings).toHaveBeenCalledOnce();
   });
 
-  it("keeps the theme in Quick tools and shows the full logo", async () => {
+  it("keeps the theme in Quick tools and leaves the logo to the sidebar", async () => {
     const user = userEvent.setup();
     renderDashboardHeader(<DashboardHeader />);
     expect(screen.queryByRole("button", { name: "Choose theme" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Memento home" })).toHaveTextContent("memento.");
+    expect(screen.queryByRole("link", { name: "Memento home" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Quick tools" }));
     expect(await screen.findByRole("button", { name: /^Theme: / })).toBeVisible();
   });
@@ -209,11 +209,26 @@ describe("DashboardHeader", () => {
     renderDashboardHeader(<DashboardHeader onMainSidebarToggle={onMainSidebarToggle} />);
 
     const home = screen.getByRole("button", { name: "Expand sidebar" });
-    expect(home).toHaveClass("sidebar-reopen-button", "md:hidden");
+    expect(home).toHaveClass("sidebar-reopen-button");
     expect(home).not.toHaveClass("hidden");
     expect(screen.queryByRole("button", { name: "Open sidebar" })).not.toBeInTheDocument();
     await userEvent.setup().click(home);
     expect(onMainSidebarToggle).toHaveBeenCalledOnce();
+  });
+
+  it("holds the quiet sidebar toggle on computers, in chats too", async () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    try {
+      const onMainSidebarToggle = vi.fn();
+      renderDashboardHeader(<DashboardHeader mainSidebarCollapsed onMainSidebarToggle={onMainSidebarToggle} />, { route: "/chat/m1" });
+      const toggle = screen.getByRole("button", { name: "Expand sidebar" });
+      expect(toggle).not.toHaveClass("sidebar-reopen-button");
+      await userEvent.setup().click(toggle);
+      expect(onMainSidebarToggle).toHaveBeenCalledOnce();
+    } finally {
+      window.matchMedia = matchMedia;
+    }
   });
 
   it("resolves the dashboard title for /capsule like other sections", () => {
@@ -262,8 +277,10 @@ describe("DashboardHeader", () => {
     renderDashboardHeader(<DashboardHeaderWithConversationChrome memory={null} onOpenSettings={onOpenSettings} />, { route: "/chat/new" });
     expect(screen.queryByRole("button", { name: "Read AI replies aloud" })).not.toBeInTheDocument();
     const settings = screen.getByRole("button", { name: "Chat settings" });
-    // Chat settings sits last among the page actions, just before the account menu.
-    expect(settings.nextElementSibling).toHaveAttribute("aria-label", "Account menu");
+    // Chat settings sits last among the page actions, just before the phone's account menu.
+    const account = screen.getByRole("button", { name: "Account menu" });
+    expect(settings.nextElementSibling).toContainElement(account);
+    expect(account.parentElement).toHaveClass("md:hidden");
     await user.click(settings);
     expect(onOpenSettings).toHaveBeenCalledOnce();
   });

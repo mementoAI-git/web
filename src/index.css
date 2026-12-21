@@ -167,6 +167,7 @@
   --fill-topic-badge: rgba(255, 255, 255, 0.9);
   --text-topic-badge: #414651;
   --bg-overview-sidebar: var(--fill-neutral-weaker);
+  --bg-content-panel: rgba(255, 255, 255, 0.8);
 
   /* Billing plan artwork supplied by Figma. Theme-independent decorative fills. */
   --gradient-billing-free: linear-gradient(to top, #79ddff, #0e8feb 78.786%);
@@ -483,6 +484,7 @@
     rgba(255, 176, 41, 0.12)
   );
   --bg-overview-sidebar: #17181e;
+  --bg-content-panel: #191a22;
   --color-secondary: var(--secondary);
   --color-background: #12131a;
 
@@ -573,6 +575,7 @@
   --v3-bg: transparent;
   --bg-neutral: var(--sky-surface);
   --bg-overview-sidebar: rgba(17, 23, 40, 0.72);
+  --bg-content-panel: rgba(255, 255, 255, 0.05);
   --card: var(--sky-surface);
   --popover: var(--bg-raised);
   background-color: var(--sky-canvas);
@@ -590,6 +593,7 @@
   --v3-bg: transparent;
   --bg-neutral: var(--sky-surface);
   --bg-overview-sidebar: rgba(255, 255, 255, 0.3);
+  --bg-content-panel: rgba(255, 255, 255, 0.26);
   --bg-neutral-weak: rgba(255, 255, 255, 0.55);
   --bg-neutral-weaker: rgba(255, 255, 255, 0.32);
   --fill-neutral-strong: #1b1d23;
@@ -2036,6 +2040,30 @@ input:autofill + button { color: rgba(5, 17, 34, 0.6); }
   background: var(--background);
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 20%, rgba(0, 0, 0, 0.96) 35%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.45) 65%, rgba(0, 0, 0, 0.12) 82%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 0%, black 20%, rgba(0, 0, 0, 0.96) 35%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.45) 65%, rgba(0, 0, 0, 0.12) 82%, transparent 100%);
+}
+/*
+ * On computers and tablets the page scrolls inside its own panel, clear of the top bar,
+ * so the bar needs no fade and the panel's fill sets the page apart.
+ */
+@media (min-width: 768px) {
+  .dashboard-header-surface::before,
+  .dashboard-header-blur {
+    display: none;
+  }
+  .dashboard-panel {
+    background: var(--bg-content-panel);
+  }
+  /* White on white would leave only the outline, so the page behind takes a slight tint. */
+  .daylight .dashboard-shell {
+    background: rgba(15, 7, 0, 0.035);
+  }
+  /* Dark pages paint their own canvas in places; match it to the panel. */
+  .dark:not(.deep-sky) .dashboard-panel {
+    --background: var(--bg-content-panel);
+    --color-background: var(--bg-content-panel);
+    --v3-bg: var(--bg-content-panel);
+    --color-v3-bg: var(--bg-content-panel);
+  }
 }
 /* Chat keeps more of the conversation in view under a shorter fade. */
 .dashboard-header-surface--short::before,

@@ -142,8 +142,19 @@ describe("DashboardSideBar", () => {
     );
     expect(screen.queryByText("Unlock more with Pro")).not.toBeInTheDocument();
     expect(screen.queryByText("Host user")).not.toBeInTheDocument();
-    // The account menu moved to the header's top right.
-    expect(screen.queryByRole("button", { name: /account menu/i })).not.toBeInTheDocument();
+  });
+
+  it("keeps the account menu at the bottom, outside the scrolling links", async () => {
+    const { container } = renderWithProviders(<DashboardSideBar />, { route: "/overview", auth: true });
+    const account = container.querySelector<HTMLElement>('[data-slot="sidebar-account"]')!;
+    expect(account.closest('[data-slot="sidebar-content"]')).toBeNull();
+    await userEvent.click(within(account).getByRole("button"));
+    expect(await screen.findByRole("menuitem", { name: "Log out" })).toBeInTheDocument();
+  });
+
+  it("leaves the collapse button to the top bar on computers", () => {
+    renderWithProviders(<DashboardSideBar framed toggleInHeader />, { route: "/overview", auth: true });
+    expect(screen.getByRole("button", { name: "Collapse sidebar" })).toHaveClass("md:hidden");
   });
 
   it("opens Invite friends without navigating to settings", async () => {

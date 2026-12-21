@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-/** The dashboard's empty third column, beside the header and page rather than below the header. */
+/** The empty column on the right of the dashboard's page panel. */
 export const DASHBOARD_RIGHT_COLUMN_ID = "dashboard-right-column";
 
 /** Chat settings as a full-height column beside the conversation, so the chat stays readable and usable. */

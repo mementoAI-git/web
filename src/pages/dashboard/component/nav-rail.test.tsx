@@ -6,16 +6,22 @@ import { NavRail } from "./nav-rail";
 
 describe("NavRail", () => {
   it("keeps only the main pages, marks the current one, and offers Write", () => {
-    renderWithProviders(<NavRail onExpand={() => {}} />, { route: "/stories", auth: true });
+    renderWithProviders(<NavRail />, { route: "/stories", auth: true });
     expect(screen.getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual([
-      "Overview", "Chat", "My Stories", "Topics",
+      "Memento home", "Overview", "Chat", "My Stories", "Topics",
     ]);
     expect(screen.getByRole("link", { name: "My Stories" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
     expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-10", "rounded-full");
   });
 
-  it("opens the full sidebar", async () => {
+  it("keeps the account menu, and leaves reopening the sidebar to the top bar", () => {
+    renderWithProviders(<NavRail />, { route: "/overview", auth: true });
+    expect(screen.getByRole("button", { name: "Account menu" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Expand sidebar" })).not.toBeInTheDocument();
+  });
+
+  it("opens the full sidebar on pages without the top bar", async () => {
     const onExpand = vi.fn();
     renderWithProviders(<NavRail onExpand={onExpand} />, { route: "/overview", auth: true });
     await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));

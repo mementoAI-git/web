@@ -55,12 +55,15 @@ export function ProfileDropdown({
   subtitle,
   contentClassName,
   variant = "full",
+  side = variant === "full" ? "right" : "bottom",
 }: {
   hideName?: boolean;
   subtitle?: string;
   contentClassName?: string;
-  /** "avatar": just the photo, for the header's top right. */
+  /** "full": the sidebar's foot. "avatar": just the photo, for the slim rail and the phone top bar. */
   variant?: "full" | "avatar";
+  /** Where the menu opens. Beside the sidebar it floats over the page. */
+  side?: "right" | "bottom";
 }) {
   const isAvatar = variant === "avatar";
   const { user } = useStore();
@@ -150,8 +153,9 @@ export function ProfileDropdown({
         {triggerContent}
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        align={isAvatar ? "end" : "start"}
-        sideOffset={8}
+        side={side}
+        align="end"
+        sideOffset={side === "right" ? 20 : 8}
         aria-label="Account menu"
         className={cn(
           "navigation-menu min-w-[260px] gap-0 rounded-xl border border-border bg-popover p-1",

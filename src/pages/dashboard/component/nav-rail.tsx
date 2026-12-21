@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { PanelLeftOpen, SquarePen } from "lucide-react";
 import { isActiveLink, railSections } from "./navigation";
+import { ProfileDropdown } from "./profile-dropdown";
 import { useModal } from "@/hooks/use-modal";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/utility";
@@ -10,10 +11,14 @@ const itemClass =
   "flex size-10 items-center justify-center rounded-xl text-icon-neutral-weak transition-colors hover:bg-fill-neutral-weak hover:text-icon-neutral-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong motion-reduce:transition-none";
 
 /**
- * The sidebar when collapsed, on computers and tablets: the main pages as icons and
- * Write. Everything else is one click away in the full sidebar or the account menu.
+ * The sidebar when collapsed, on computers and tablets: the main pages as icons, Write
+ * and the account menu. Everything else is one click away in the full sidebar.
  */
-export function NavRail({ className, onExpand }: { className?: string; onExpand: () => void }) {
+export function NavRail({ className, onExpand }: {
+  className?: string;
+  /** Only for pages without the top bar, which otherwise holds the button that reopens the sidebar. */
+  onExpand?: () => void;
+}) {
   const { pathname } = useLocation();
   const { open } = useModal();
 
@@ -22,19 +27,24 @@ export function NavRail({ className, onExpand }: { className?: string; onExpand:
       <nav
         aria-label="Main"
         className={cn(
-          "navigation-sidebar relative z-[46] h-full w-16 shrink-0 flex-col items-center border-r border-stroke-neutral-weak",
+          "navigation-sidebar relative z-[46] h-full w-[72px] shrink-0 flex-col items-center",
           className,
         )}
       >
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <button type="button" aria-label="Expand sidebar" data-sidebar-toggle="" onClick={onExpand} className={cn(itemClass, "mb-3 mt-2 shrink-0")}>
-              <PanelLeftOpen className="size-5" strokeWidth={1.75} aria-hidden />
-            </button>
-          </TooltipTrigger>
-          <TooltipContent side="right" sideOffset={8}>Expand sidebar</TooltipContent>
-        </Tooltip>
-        <div className="flex flex-col items-center gap-2">
+        <div className="flex h-[73px] shrink-0 items-center">
+          <Link to="/overview" aria-label="Memento home" className="rounded-lg px-1 font-garamond text-3xl leading-9 text-text-neutral-strong no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link>
+        </div>
+        {onExpand ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button type="button" aria-label="Expand sidebar" data-sidebar-toggle="" onClick={onExpand} className={cn(itemClass, "mb-3 shrink-0")}>
+                <PanelLeftOpen className="size-5" strokeWidth={1.75} aria-hidden />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="right" sideOffset={8}>Expand sidebar</TooltipContent>
+          </Tooltip>
+        ) : null}
+        <div className="hide-scrollbar flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto px-2 pt-3">
           <Tooltip>
             <TooltipTrigger asChild>
               <button
@@ -71,6 +81,9 @@ export function NavRail({ className, onExpand }: { className?: string; onExpand:
               })}
             </Fragment>
           ))}
+        </div>
+        <div className="shrink-0 pb-5 pt-2">
+          <ProfileDropdown variant="avatar" side="right" />
         </div>
       </nav>
     </TooltipProvider>

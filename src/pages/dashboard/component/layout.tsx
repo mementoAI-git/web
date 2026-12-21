@@ -47,6 +47,7 @@ export default function DashboardLayout() {
   const isVoiceChatRoute = Boolean(
     useMatch({ path: "/chat/:id/voice", end: true }),
   );
+  const headerShown = !isVoiceChatRoute && !isMobileStoryRoute;
 
   useEffect(() => {
     const { openModal: modalName, openModalProps } = (location.state ?? {}) as {
@@ -93,7 +94,7 @@ export default function DashboardLayout() {
       <WebsiteReflectionSync />
       <OnboardingGuard>
         <VoiceSessionProvider>
-        <div ref={shellRef} data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className="bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+        <div ref={shellRef} data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className="dashboard-shell bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           <Modal />
           <AiConsentDialogHost />
           <DigitalMindAccountSync />
@@ -108,15 +109,8 @@ export default function DashboardLayout() {
             </div>
           ) : null}
           <ConversationChromeProvider>
-          {/* The top bar spans the page under the strips; the sidebar and page sit below it. */}
-          {!isVoiceChatRoute && !isMobileStoryRoute ? (
-            <DashboardHeader
-              onMenuClick={() => setSidebarOpen(true)}
-              mobileSidebarOpen={sidebarOpen}
-              mainSidebarCollapsed={mainSidebarCollapsed}
-              onMainSidebarToggle={handleMainSidebarToggle}
-            />
-          ) : null}
+          {/* On computers and tablets the sidebar runs the full height beside the top bar, and the
+              page sits in an inset panel under that bar. Only the panel scrolls. */}
           <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden md:flex-row">
           <div
             data-open={sidebarOpen}
@@ -124,7 +118,7 @@ export default function DashboardLayout() {
             onClick={() => setSidebarOpen(false)}
           />
           {/* On computers and tablets the sidebar collapses to a slim rail; on phones it is a side menu. */}
-          {mainSidebarCollapsed ? <NavRail className="hidden md:flex" onExpand={handleMainSidebarToggle} /> : null}
+          {mainSidebarCollapsed ? <NavRail className="hidden md:flex" onExpand={headerShown ? undefined : handleMainSidebarToggle} /> : null}
           <div
               inert={isMobile ? !sidebarOpen : mainSidebarCollapsed}
               data-open={sidebarOpen}
@@ -145,11 +139,25 @@ export default function DashboardLayout() {
                   "md:!w-0 md:!min-w-0 md:overflow-hidden md:opacity-0",
               )}
             >
-              <DashboardSideBar compact={false} logoInHeader onCollapse={handleMainSidebarToggle} />
+              <DashboardSideBar compact={false} framed toggleInHeader={headerShown} onCollapse={handleMainSidebarToggle} />
             </div>
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          {headerShown ? (
+            <DashboardHeader
+              onMenuClick={() => setSidebarOpen(true)}
+              mobileSidebarOpen={sidebarOpen}
+              mainSidebarCollapsed={mainSidebarCollapsed}
+              onMainSidebarToggle={handleMainSidebarToggle}
+            />
+          ) : null}
+          <main
+            className={cn(
+              "dashboard-panel flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:mb-2 md:mr-2 md:rounded-2xl md:border md:border-stroke-neutral-weaker",
+              !headerShown && "md:mt-2",
+            )}
+          >
                 <div
-                  className="flex flex-1 flex-col overflow-hidden md:flex-row"
+                  className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row"
                 >
                   <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
                     <div
@@ -169,10 +177,11 @@ export default function DashboardLayout() {
                   >
                     <DashboardChatSidebar onClose={() => setChatOpen(false)} />
                   </aside>
+                  {/* The panel's right-hand column, filled by panels such as Chat settings. */}
+                  <div id={DASHBOARD_RIGHT_COLUMN_ID} className="hidden min-h-0 shrink-0 md:flex" />
                 </div>
           </main>
-          {/* A full-height third column, filled by panels such as Chat settings. */}
-          <div id={DASHBOARD_RIGHT_COLUMN_ID} className="hidden min-h-0 shrink-0 md:flex" />
+          </div>
           </div>
           </ConversationChromeProvider>
         </div>
