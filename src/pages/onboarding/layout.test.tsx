@@ -22,7 +22,7 @@ describe("OnboardLayout", () => {
     );
     expect(screen.queryByRole("banner")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("link", { name: "Memento." }),
+      screen.queryByRole("link", { name: "memento" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Skip" }),

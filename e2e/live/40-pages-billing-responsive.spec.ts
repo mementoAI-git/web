@@ -463,7 +463,7 @@ test.describe("pricing and billing", () => {
 
     // Settings hub card
     await page.goto("/settings");
-    await expect(page.getByRole("region", { name: "Your plan" })).toContainText("memento free");
+    await expect(page.getByRole("region", { name: "Your plan" })).toContainText("memento. free");
     watch.assertClean();
   });
 
@@ -519,7 +519,7 @@ test.describe("pricing and billing", () => {
     await expect(plan).toContainText("You’re on Memento Pro");
     await expect(plan).toContainText(`Renews ${fmt(end)}`);
     await page.goto("/settings");
-    await expect(page.getByRole("region", { name: "Your plan" })).toContainText("memento pro");
+    await expect(page.getByRole("region", { name: "Your plan" })).toContainText("memento. pro");
     // Bug: the sidebar offers "Upgrade plan" to every member (dashboard-sidebar.tsx).
     await expect.soft(page.getByRole("button", { name: /Upgrade plan/ }), "sidebar upsell for a Pro member").toHaveCount(0);
 

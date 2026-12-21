@@ -60,7 +60,7 @@ export function DashboardSideBar({
         className="h-full bg-transparent"
       >
         <SidebarHeader className="flex-row items-center justify-between pb-3 pl-7 pr-4 pt-6 md:h-[73px] md:shrink-0 md:py-0">
-          {compact ? <Link to="/overview" aria-label="Memento home" className="rounded-lg font-garamond text-3xl text-text-neutral-weak focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link> : <Link to="/overview" aria-label="Memento home" className="rounded-lg no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong"><Wordmark className="text-[24px] leading-9 text-text-neutral-weak sm:text-[26px]" /></Link>}
+          {compact ? <Link to="/overview" aria-label="Memento home" className="rounded-lg no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong"><Wordmark short className="text-text-neutral-weak" /></Link> : <Link to="/overview" aria-label="Memento home" className="rounded-lg no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong"><Wordmark className="text-text-neutral-weak" /></Link>}
           {!compact && <Button
             type="button"
             variant="ghost"

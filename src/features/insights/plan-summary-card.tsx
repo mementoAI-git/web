@@ -26,7 +26,7 @@ export function PlanSummaryCard({ canUseBilling = true }: { canUseBilling?: bool
   return (
     <section aria-label="Your plan" className="plan-card">
       <div className="plan-card-top">
-        <h2 className="min-w-0 truncate font-garamond text-[32px] leading-none tracking-tight text-text-neutral-strong">
+        <h2 className="min-w-0 truncate font-garamond text-[28px] leading-9 tracking-tight text-text-neutral-strong">
           <Wordmark />
           {summary ? (
             <>

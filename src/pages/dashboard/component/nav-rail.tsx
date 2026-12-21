@@ -1,3 +1,4 @@
+import { Wordmark } from "@/components/wordmark";
 import { Fragment } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { PanelLeftOpen, SquarePen } from "lucide-react";
@@ -59,7 +60,7 @@ export function NavRail({ className, onExpand, current }: {
         )}
       >
         <div className="flex h-[73px] shrink-0 items-center">
-          <Link to="/overview" aria-label="Memento home" className="rounded-lg px-1 font-garamond text-3xl leading-9 text-text-neutral-weak no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link>
+          <Link to="/overview" aria-label="Memento home" className="rounded-lg px-1 no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong"><Wordmark short className="text-text-neutral-weak" /></Link>
         </div>
         {onExpand ? (
           <Tooltip>

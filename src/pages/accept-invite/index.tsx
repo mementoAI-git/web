@@ -1,3 +1,4 @@
+import { Wordmark } from "@/components/wordmark";
 import { Button } from "@/components/ui/button";
 import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import { isUnavailablePublicLink } from "@/lib/public-link-status";
@@ -33,9 +34,9 @@ export default function AcceptInvitePage() {
       <header className="flex h-20 shrink-0 items-center justify-center border-b border-stroke-neutral-weak px-5 py-5 sm:px-10">
         <Link
           to="/"
-          className="font-garamond text-[32px] font-medium leading-10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stroke-brand-strong"
+          className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stroke-brand-strong"
         >
-          Memento.
+          <Wordmark />
         </Link>
       </header>
       <main className="flex w-full flex-1 items-center justify-center px-4 py-8 sm:px-10 sm:py-12">

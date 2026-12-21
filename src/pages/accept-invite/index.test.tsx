@@ -14,7 +14,7 @@ describe("invitation loading", () => {
     server.use(http.get("*/beneficiaries/invite/invite-1", () => HttpResponse.json({ data: { _id: "invite-1", email: "ada@example.com", benefactor: { first_name: "Wisdom" }, user: { email: "ada@example.com" }, access_scope: "shared_only" } })));
     const { container } = openInvite();
     expect(await screen.findByRole("heading", { name: "Join Wisdom on Memento" })).toBeVisible();
-    expect(screen.getByRole("link", { name: "Memento." })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: "memento" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("main").querySelector("section")).toContainElement(screen.getByRole("button", { name: "Accept invite" }));
     expect(container.querySelector("aside")).not.toBeInTheDocument();
   });

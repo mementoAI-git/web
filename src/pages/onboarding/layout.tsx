@@ -1,3 +1,4 @@
+import { Wordmark } from "@/components/wordmark";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
 import AuthCheck from "@/components/layouts/auth-check";
@@ -38,9 +39,9 @@ export default function OnboardLayout() {
           {/* Phones show the wordmark only where there are no step dots or Skip. */}
           <Link
             to="/"
-            className={cn(!isBeneficiary && "max-md:hidden", "font-garamond text-[32px] font-medium leading-10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stroke-brand-strong")}
+            className={cn(!isBeneficiary && "max-md:hidden", "rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-stroke-brand-strong")}
           >
-            Memento.
+            <Wordmark />
           </Link>
           {/* Phones: the step dots sit in the middle of the header. */}
           <div

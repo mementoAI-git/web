@@ -1835,7 +1835,6 @@ body {
 }
 .auth-entry-main-signup { align-items: start; }
 .auth-entry-header { height: 64px; flex-shrink: 0; padding: 12px 32px; }
-.auth-entry-header .auth-entry-logo { font-size: 28px; line-height: 36px; }
 .auth-entry-heading { margin-bottom: 24px; }
 .auth-entry-form { min-width: 0; width: 100%; }
 .auth-entry-illustration {
