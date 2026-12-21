@@ -67,7 +67,7 @@ describe("Billing", () => {
     pro();
     renderWithProviders(<Billing />, { auth: true });
     expect(
-      await screen.findByText("You’re on Memento Pro"),
+      await screen.findByRole("heading", { name: "memento pro" }),
     ).toBeInTheDocument();
     expect(await screen.findByText("billing@example.com")).toBeInTheDocument();
     expect(screen.getByText("•••• 1312")).toBeInTheDocument();

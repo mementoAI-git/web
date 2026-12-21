@@ -516,7 +516,7 @@ test.describe("pricing and billing", () => {
     await expect(dialog.getByRole("button", { name: "Cancel plan" })).toBeVisible();
     await expect(dialog.getByRole("button", { name: /Start 14-day trial|Subscribe to Pro/ })).toHaveCount(0);
     let plan = await openBilling(page);
-    await expect(plan).toContainText("You’re on Memento Pro");
+    await expect(plan).toContainText("memento. pro");
     await expect(plan).toContainText(`Renews ${fmt(end)}`);
     await page.goto("/settings");
     await expect(page.getByRole("region", { name: "Your plan" })).toContainText("memento. pro");
@@ -579,7 +579,7 @@ test.describe("pricing and billing", () => {
     if (await annual.count()) await expect(annual).toBeDisabled();
 
     const plan = await openBilling(page);
-    await expect(plan).toContainText("You’re on Memento Pro");
+    await expect(plan).toContainText("memento. pro");
     await page.screenshot({ path: `${SHOTS}/apple-billing.png` });
     watch.assertClean();
     // The member must be told to manage it in the App Store.

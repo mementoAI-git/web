@@ -9,6 +9,7 @@ import useSWR from "swr";
 import endpoint from "@/api/endpoint";
 import { fetcher, postFetcher } from "@/api/fetcher";
 import { normalizeEntityResponse } from "@/api/domain-adapters";
+import { Wordmark } from "@/components/wordmark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -34,8 +35,6 @@ const sectionClass =
   "settings-card p-4 sm:p-6";
 const actionClass =
   "h-9 rounded-lg border-stroke-neutral-weak bg-transparent px-3 font-geist text-sm text-text-neutral-strong";
-const planActionClass =
-  "h-auto rounded-full bg-[var(--fill-billing-badge)] px-2.5 py-1.5 font-inter text-xs font-semibold leading-[18px] text-[var(--text-billing-badge)] [background-image:none] hover:bg-[var(--fill-billing-badge)]/90";
 
 export default function Billing() {
   const navigate = useNavigate();
@@ -270,9 +269,9 @@ export default function Billing() {
               {isProOrAbove ? (
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="text-base font-bold leading-6">
-                      You’re on Memento{" "}
-                      {summary.tier === "legacy" ? "Legacy" : "Pro"}
+                    <h3 className="font-garamond text-[28px] leading-9 tracking-tight">
+                      <Wordmark plainDot className="text-inherit" />{" "}
+                      <em>{summary.tier === "legacy" ? "legacy" : "pro"}</em>
                     </h3>
                     <p className="mt-1 max-w-[380px] text-xs leading-4">
                       {paidPlanBody(summary)}
@@ -284,7 +283,7 @@ export default function Billing() {
                   <Button
                     disabled={!canUse("billing.pricing_page", true)}
                     onClick={() => setManageOpen(true)}
-                    className={cn(planActionClass, "shrink-0")}
+                    variant="pebble"
                   >
                     See plans
                   </Button>
@@ -310,10 +309,7 @@ export default function Billing() {
                         },
                       })
                     }
-                    className={cn(
-                      planActionClass,
-                      "shrink-0",
-                    )}
+                    variant="pebble"
                   >
                     <CircleArrowUp className="size-4" aria-hidden />
                     Upgrade
