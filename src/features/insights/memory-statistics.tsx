@@ -47,7 +47,7 @@ export function MemoryStatistics() {
   return (
     <section
       aria-label="Memory statistics"
-      className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
+      className="grid grid-cols-2 gap-3"
     >
       {metrics.map((metric) => (
         <div key={metric.label} className="insights-stat">

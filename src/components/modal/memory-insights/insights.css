@@ -126,8 +126,7 @@
   min-height: 84px;
   overflow: hidden;
   flex-direction: column;
-  /* From the top, so the numbers line up when only some labels wrap. */
-  justify-content: flex-start;
+  justify-content: center;
   gap: 6px;
   border-radius: 12px;
   padding: 16px;
