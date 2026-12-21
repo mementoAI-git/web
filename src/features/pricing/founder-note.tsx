@@ -14,11 +14,11 @@ export function FounderNote({ member }: { /** Already on a paid plan, so there i
       <p>Hi {name || "there"},</p>
       <p>
         {member
-          ? "Thank you for being a member. I hope Pro feels like"
-          : "Thank you for considering Pro. I hope it becomes"}{" "}
+          ? "Thank you for being a member. We hope Pro feels like"
+          : "Thank you for considering Pro. We hope it becomes"}{" "}
         an investment in the small moments you’ll be glad you kept.
       </p>
-      <p>Your support also helps us keep improving Memento, and I don’t take that lightly.</p>
+      <p>Your support also helps us keep improving Memento, and we don’t take that lightly.</p>
       {/* Signed as on the website. */}
       <footer className="mt-2 flex items-center gap-3.5">
         {/* Decorative: the name is right beside it. */}
