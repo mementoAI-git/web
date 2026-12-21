@@ -576,7 +576,7 @@ function FeedbackPage({
                 onClose,
               }}
             />
-            <div className="insights-scroll">
+            <div className="feedback-page insights-scroll">
               <main className="page-motion insights-main">
                 <div className="page-rise page-rise--heading flex flex-col gap-2">
                   <DialogTitle className={pageHeadingClass}>

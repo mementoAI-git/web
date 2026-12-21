@@ -108,6 +108,10 @@
 .insights-main:not(.container) {
   width: min(100% - 64px, 700px);
 }
+/* Settings, Insights and Feedback read narrower than Pricing (80% of its 700px). */
+:is(.settings-page, .insights-page, .feedback-page) .insights-main:not(.container) {
+  max-width: 560px;
+}
 .insights-main {
   display: flex;
   margin: 36px auto 0;
@@ -122,7 +126,8 @@
   min-height: 84px;
   overflow: hidden;
   flex-direction: column;
-  justify-content: center;
+  /* From the top, so the numbers line up when only some labels wrap. */
+  justify-content: flex-start;
   gap: 6px;
   border-radius: 12px;
   padding: 16px;

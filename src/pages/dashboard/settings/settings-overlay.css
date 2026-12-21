@@ -8,10 +8,6 @@
   color: var(--text-neutral-strong);
   font-family: var(--font-rounded);
 }
-/* Settings reads narrower than Insights and Pricing, which share this column (80% of their 700px). */
-.settings-page .insights-main:not(.container) {
-  max-width: 560px;
-}
 /* Search, at the end of the profile row. */
 .settings-round-button {
   display: inline-flex;
