@@ -1841,6 +1841,7 @@ function CreateMemoryBase({
                   {/* As in the app: just close and a round check that saves. */}
                   <Button
                     type="button"
+                    variant="pebble"
                     size="icon-lg"
                     onClick={handleSubmit}
                     disabled={isMutating || isUploading}
@@ -1947,9 +1948,9 @@ function CreateMemoryBase({
                           <DropdownMenuTrigger asChild>
                             <Button
                               type="button"
-                              variant="default"
+                              variant="pebble"
                               size="icon"
-                              className="size-10 rounded-full bg-fill-neutral-strong text-text-inverse-strong hover:bg-fill-neutral-strong/90"
+                              className="size-10 rounded-full"
                               aria-label="Add attachment"
                               title="Add attachment"
                             >

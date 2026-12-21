@@ -96,7 +96,7 @@ export function StoryJournalShell({
       aria-hidden="true"
       className={cn(
         "pointer-events-none absolute inset-0 size-full object-cover object-left-top",
-        presentation !== "original" ? "rounded-3xl" : "rounded-l-none rounded-r-[30px]",
+        presentation === "original" && "rounded-l-none rounded-r-[30px]",
       )}
       style={{ opacity: 0.1 }}
     />
@@ -106,12 +106,13 @@ export function StoryJournalShell({
     // The album's paper without its leather spine, bound by the rings at its left edge.
     const paper = resolvedTheme === "dark" ? darkPageArtwork : pageArtwork;
     const page = <>
+      {/* Square, so the panel's own corners clip it: a second radius here can leave gaps. */}
       <img
         data-testid="desktop-album-artwork"
         src={paper}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 size-full rounded-3xl object-cover object-left-top"
+        className="pointer-events-none absolute inset-0 size-full object-cover object-left-top"
       />
       {paperTexture}
       <Binder paper={paper} ring={resolvedTheme === "dark" ? darkRingArtwork : ringArtwork} />

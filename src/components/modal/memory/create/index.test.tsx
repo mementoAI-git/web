@@ -744,7 +744,7 @@ describe("CreateMemory", () => {
     renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
 
     const attachmentButton = screen.getByRole("button", { name: "Add attachment" });
-    expect(attachmentButton).toHaveClass("text-text-inverse-strong");
+    expect(attachmentButton).toHaveClass("text-text-tab-active");
     await user.click(attachmentButton);
 
     expect(attachmentButton).toHaveAttribute("data-slot", "dropdown-menu-trigger");
