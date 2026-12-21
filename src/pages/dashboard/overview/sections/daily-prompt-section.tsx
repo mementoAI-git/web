@@ -47,7 +47,7 @@ function PromptText({ text }: { text: string }) {
   return (
     <>
       {text.slice(0, accent.start)}
-      <i className="font-medium text-text-brand-strong transition-colors md:text-inherit md:group-hover/reflection:text-text-brand-strong motion-reduce:transition-none">
+      <i className="font-medium text-text-brand-strong">
         {text.slice(accent.start, accent.end)}
       </i>
       {text.slice(accent.end)}
