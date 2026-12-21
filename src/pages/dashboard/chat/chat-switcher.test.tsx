@@ -65,6 +65,17 @@ describe("Memento switcher", () => {
     expect(screen.queryByRole("menuitem", { name: "Customize" })).not.toBeInTheDocument();
     localStorage.removeItem("memento.digital-mind");
   });
+  it("shows the profile photo even when the app has a shape saved", () => {
+    localStorage.setItem(
+      "memento.digital-mind",
+      JSON.stringify({ [mockUser._id]: { name: "Sage", style: "star", colour: "green" } }),
+    );
+    const { container } = renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
+    expect(screen.getByRole("button", { name: "Change Memento" })).toHaveTextContent("Sage");
+    expect(container.querySelector(".user-avatar")).toBeInTheDocument();
+    expect(container.querySelector("svg[viewBox='0 0 128 128']")).not.toBeInTheDocument();
+    localStorage.removeItem("memento.digital-mind");
+  });
   it("switches contexts in Chat and restores the personal conversation route", async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });

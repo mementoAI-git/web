@@ -1,6 +1,7 @@
 /**
  * Your Memento's name and look, matching the app (mobile `features/chat/digital-mind.ts`).
- * Chosen in the app and saved on the account; the web only shows it. This
+ * Chosen in the app and saved on the account. The web shows the name, but always
+ * uses the profile photo rather than the shape, which can't be changed here. This
  * browser keeps a copy per account for instant reads. The chosen name goes with
  * chat and voice requests in the `X-Memento-Mind-Name` header.
  */
@@ -48,10 +49,6 @@ export function normalizeDigitalMind(
     style: DIGITAL_MIND_SHAPES.find((shape) => shape === style) ?? "identicon",
     colour: DIGITAL_MIND_COLOURS.find((preset) => preset.id === colour)?.id ?? "orange",
   };
-}
-
-export function digitalMindFill(colour: DigitalMindColour): string {
-  return (DIGITAL_MIND_COLOURS.find((preset) => preset.id === colour) ?? DIGITAL_MIND_COLOURS[0]).fill;
 }
 
 /** The custom name, or undefined while it is still the default. */

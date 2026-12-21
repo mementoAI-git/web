@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { getProfileAvatarUrl } from "@/utility/profile-avatar";
-import { useDigitalMind } from "@/features/chat/digital-mind";
-import { DigitalMindAvatar } from "@/features/chat/digital-mind-avatar";
+import { UserAvatar } from "@/components/user-avatar";
 import { useStore } from "@/hooks/use-store";
 
 /** The mobile app's three suggestions; choosing one sends it as the first message. */
@@ -27,7 +26,6 @@ export function ChatEmptyState({
   prompts?: readonly string[];
 }) {
   const { user } = useStore();
-  const mind = useDigitalMind(user?._id);
   const name =
     [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
     user?.nickname;
@@ -36,12 +34,13 @@ export function ChatEmptyState({
     <section className="mx-auto flex w-full max-w-[490px] flex-1 flex-col items-center justify-center gap-6 px-4 py-8 text-center">
       <div className="flex w-full flex-col items-center gap-3">
         {avatar ?? (
-          <DigitalMindAvatar
-            profile={mind}
-            size={64}
+          <UserAvatar
+            alt=""
+            size="lg"
             userId={user?._id}
-            userName={name}
-            userImage={getProfileAvatarUrl(user)}
+            name={name}
+            src={getProfileAvatarUrl(user)}
+            className="!size-16"
           />
         )}
         <h2 className="font-garamond text-[22px] leading-7 text-text-neutral-strong">

@@ -60,7 +60,6 @@ import {
   ConnectionSettingsDialog,
 } from "../people/connection-settings";
 import { useDigitalMind } from "@/features/chat/digital-mind";
-import { DigitalMindAvatar } from "@/features/chat/digital-mind-avatar";
 import "../people/people-motion.css";
 
 export function ConnectionSummary({ person }: { person: Person }) {
@@ -220,12 +219,13 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                 />
               </button>
             ) : (
-              <DigitalMindAvatar
-                profile={mind}
-                size={40}
+              <UserAvatar
+                alt=""
+                size="lg"
                 userId={user?._id}
-                userName={ownerName}
-                userImage={getProfileAvatarUrl(user)}
+                name={ownerName}
+                src={getProfileAvatarUrl(user)}
+                className="!size-10"
               />
             )}
             <DialogTrigger asChild>
@@ -262,12 +262,13 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                 onClick={() => select()}
                 aria-current={!selected ? "true" : undefined}
               >
-                <DigitalMindAvatar
-                  profile={mind}
-                  size={48}
+                <UserAvatar
+                  alt=""
+                  size="lg"
                   userId={user?._id}
-                  userName={ownerName}
-                  userImage={getProfileAvatarUrl(user)}
+                  name={ownerName}
+                  src={getProfileAvatarUrl(user)}
+                  className="!size-12"
                 />
                 <span className="min-w-0 flex-1 pr-8">
                   <span className="block truncate text-base font-medium leading-6">
