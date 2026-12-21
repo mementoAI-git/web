@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PlaySolidIcon } from "@/components/icons";
 import { cn } from "@/lib/utils";
 import { formatRecordingClock } from "./recording-clock";
 import { STORY_CARD_BORDER } from "./grid-helpers";
@@ -9,6 +10,51 @@ const BAR_WIDTH = 2.17;
 const BAR_PITCH = 5.79;
 const WAVE_HEIGHT = 32;
 const WAVE_WIDTH = BAR_PITCH * (RECORDING_WAVEFORM.length - 1) + BAR_WIDTH;
+
+function Waveform({ className, scale = 1 }: { className?: string; scale?: number }) {
+  return (
+    <svg
+      aria-hidden
+      className={className}
+      width={WAVE_WIDTH * scale}
+      height={WAVE_HEIGHT * scale}
+      viewBox={`0 0 ${WAVE_WIDTH} ${WAVE_HEIGHT}`}
+    >
+      {RECORDING_WAVEFORM.map((height, index) => (
+        <rect
+          key={index}
+          x={index * BAR_PITCH}
+          y={(WAVE_HEIGHT - height) / 2}
+          width={BAR_WIDTH}
+          height={height}
+          rx={BAR_WIDTH / 2}
+          fill="currentColor"
+        />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * A recording inside a story card, like a voice memo: play, the waveform, the length.
+ * The card around it carries the title, so the recording takes one compact row.
+ */
+export function RecordingStrip({ duration, className }: { duration?: number; className?: string }) {
+  return (
+    <div
+      data-slot="recording-strip"
+      className={cn("flex w-fit items-center gap-3 rounded-full bg-v3-stroke-weak py-1.5 pl-1.5 pr-3.5", className)}
+    >
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-fill-tab-active text-text-tab-active">
+        <PlaySolidIcon aria-hidden className="ml-px size-3" />
+      </span>
+      <Waveform className="text-icon-neutral-weak" scale={0.75} />
+      <span className="font-inter text-xs font-medium tabular-nums text-text-neutral-weak">
+        {formatRecordingClock(duration)}
+      </span>
+    </div>
+  );
+}
 
 /** Recording story card: weaker fill, a soft waveform in each theme's weak icon colour, time in a chip. */
 export function RecordingCard({ duration, className, children }: {
@@ -26,25 +72,7 @@ export function RecordingCard({ duration, className, children }: {
       )}
     >
       {children}
-      <svg
-        aria-hidden
-        className="relative text-icon-neutral-weak"
-        width={WAVE_WIDTH}
-        height={WAVE_HEIGHT}
-        viewBox={`0 0 ${WAVE_WIDTH} ${WAVE_HEIGHT}`}
-      >
-        {RECORDING_WAVEFORM.map((height, index) => (
-          <rect
-            key={index}
-            x={index * BAR_PITCH}
-            y={(WAVE_HEIGHT - height) / 2}
-            width={BAR_WIDTH}
-            height={height}
-            rx={BAR_WIDTH / 2}
-            fill="currentColor"
-          />
-        ))}
-      </svg>
+      <Waveform className="relative text-icon-neutral-weak" />
       <span className="relative flex h-[22px] min-w-[58px] items-center justify-center rounded-full bg-v3-stroke-weak px-2 font-inter text-[11px] font-medium leading-4 tabular-nums text-v3-text-strong">
         {formatRecordingClock(duration)}
       </span>

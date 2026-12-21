@@ -5,7 +5,6 @@ import type { IMemory, IPagination } from "@/utility/interface";
 import StoriesGrid from "./grid";
 
 const isIntersecting = vi.hoisted(() => ({ value: true }));
-const renderedBodyLines = vi.hoisted(() => ({ value: 0 }));
 
 vi.mock("@/hooks/use-intersection-observer", () => ({
   default: () => isIntersecting.value,
@@ -65,16 +64,6 @@ describe("StoriesGrid", () => {
       writable: true,
       value: 1280,
     });
-    renderedBodyLines.value = 0;
-    vi.spyOn(document, "createRange").mockReturnValue({
-      selectNodeContents: vi.fn(),
-      getClientRects: () =>
-        Array.from({ length: renderedBodyLines.value }, (_, index) => ({
-          top: index * 24,
-          width: 120,
-          height: 20,
-        })),
-    } as unknown as Range);
   });
 
   afterEach(() => {
@@ -135,8 +124,9 @@ describe("StoriesGrid", () => {
 
   it.each([
     [390, 2],
-    [1600, 5],
-    [1920, 6],
+    [1024, 3],
+    [1440, 4],
+    [1920, 5],
   ])("at a %ipx viewport uses %i masonry columns", (width, columns) => {
     window.innerWidth = width;
     const { container } = renderWithProviders(
@@ -197,11 +187,13 @@ describe("StoriesGrid", () => {
       '[data-slot="story-card-caption"]',
     );
     const caption = captionRow?.querySelector("p");
+    const meta = captionRow?.querySelectorAll("p")[1];
     const menu = captionRow?.querySelector('[data-slot="story-card-menu"]');
     const menuTrigger = screen.getByRole("button", { name: "Story actions" });
 
-    expect(captionRow).toHaveClass("gap-8");
-    expect(caption).toHaveClass("min-w-0", "flex-1", "truncate", "text-left");
+    expect(captionRow).toHaveClass("gap-3");
+    expect(caption).toHaveClass("truncate", "text-left", "font-semibold");
+    expect(meta).toHaveTextContent("Sep 23, 2026");
     expect(menu).toBeInTheDocument();
     expect(menuTrigger).toHaveAttribute("data-variant", "ghost");
     expect(menuTrigger.querySelector(".lucide-ellipsis")).toBeInTheDocument();
@@ -243,38 +235,45 @@ describe("StoriesGrid", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("uses a 3:4 frame when the rendered body reaches five lines", () => {
-    renderedBodyLines.value = 5;
+  it("sizes a text card by its words, with the date at its foot", () => {
     const { container } = renderWithProviders(
       <StoriesGrid data={pagination(false)} />,
       { route: "/stories", auth: true },
     );
 
-    expect(
-      container.querySelector('[data-slot="story-text-card"]'),
-    ).toHaveClass("aspect-[3/4]");
+    const card = container.querySelector('[data-slot="story-text-card"]');
+    expect(card?.className).not.toMatch(/aspect-|min-h-/);
+    expect(container.querySelector('[data-slot="story-text-body"]')).toHaveClass("line-clamp-6");
+    expect(card).toHaveTextContent("Sep 23, 2026");
   });
 
-  it("keeps a text card compact when only its title pushes the card past five lines", () => {
-    renderedBodyLines.value = 4;
-    const data = {
-      ...pagination(false),
-      docs: [
-        {
-          ...memory,
-          title:
-            "A deliberately long title that wraps repeatedly without affecting body line measurement",
-        },
-      ],
-    };
-    const { container } = renderWithProviders(<StoriesGrid data={data} />, {
-      route: "/stories",
-      auth: true,
-    });
+  it("leaves out the body of a story with only a title", () => {
+    const { container } = renderWithProviders(
+      <StoriesGrid data={{ ...pagination(false), docs: [{ ...memory, body: "<p></p>" }] }} />,
+      { route: "/stories", auth: true },
+    );
 
-    expect(
-      container.querySelector('[data-slot="story-text-card"]'),
-    ).not.toHaveClass("aspect-[3/4]");
+    expect(container.querySelector('[data-slot="story-text-body"]')).toBeNull();
+  });
+
+  it("gives a recording the text card's layout: title inside, then the recording, then the date", () => {
+    const voice = {
+      ...memory,
+      title: "Reminder: call mom Thursday",
+      body: "",
+      attachments: [{ _id: "rec-1", name: "voice-call-abc123.wav", type: "audio/wav", url: "/rec.wav", duration: 12, size: 100 }],
+    };
+    const { container } = renderWithProviders(
+      <StoriesGrid data={{ ...pagination(false), docs: [voice] }} />,
+      { route: "/stories", auth: true },
+    );
+
+    const card = container.querySelector('[data-slot="story-text-card"]');
+    expect(card).toHaveTextContent(voice.title);
+    expect(card?.querySelector('[data-slot="recording-strip"]')).toHaveTextContent("00:00:12");
+    expect(card).toHaveTextContent("Sep 23, 2026");
+    expect(container.querySelector('[data-slot="story-card-caption"]')).toBeNull();
+    expect(container.querySelector('[data-slot="story-card-menu"]')).toHaveClass("absolute");
   });
 
   it("shows a recorded conversation as a recording, not its transcript, and opens it as one", () => {

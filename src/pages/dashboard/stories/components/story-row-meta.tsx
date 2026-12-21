@@ -8,9 +8,14 @@ import type { IMemory } from "@/utility/interface";
  * The line under a story's title in list view. Recordings lead with a mic,
  * then the date and the recording's length: "🎙 NOV 11, 2026 · 8:47".
  */
-export function StoryRowMeta({ memory, className }: { memory: IMemory; className?: string }) {
+export function StoryRowMeta({ memory, className, hideRecording = false }: {
+  memory: IMemory;
+  className?: string;
+  /** Leave out the mic and length when the recording already shows them, as on a recording card. */
+  hideRecording?: boolean;
+}) {
   const date = memory.created_at ? dayjs(memory.created_at).format("MMM DD, YYYY") : "";
-  const isRecording = hasAudioAttachment(memory);
+  const isRecording = !hideRecording && hasAudioAttachment(memory);
   const duration = isRecording ? recordingDurationLabel(memory) : "";
   if (!date && !isRecording) return null;
 

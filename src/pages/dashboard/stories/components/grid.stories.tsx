@@ -9,6 +9,7 @@ import { SubscriptionProvider } from "@/contexts/subscription";
 import { ThemeProvider } from "@/contexts/theme";
 import type { IMemory, IPagination } from "@/utility/interface";
 import StoriesGrid from "./grid";
+import photo from "@/assets/image/bg/1.webp";
 
 type ThemeName = "light-sky" | "daylight" | "dark" | "deep-sky";
 
@@ -70,6 +71,40 @@ const docs: IMemory[] = [
     body: "",
     attachments: [{ _id: "rec", name: "recording.m4a", type: "audio/mp4", url: "/r.m4a", size: 100, duration: 55 }],
   },
+  { ...base, _id: "f", title: "testing this again.", body: "<p>ugigio ig</p>", created_at: "2026-11-28T00:00:00.000Z" },
+  {
+    ...base,
+    _id: "g",
+    title: "Reminder: Call mom Thursday about the trip",
+    body: "",
+    created_at: "2026-11-26T00:00:00.000Z",
+    attachments: [{ _id: "rec-g", name: "voice-call-g1.wav", type: "audio/wav", url: "/g.wav", size: 100, duration: 12 }],
+  },
+  {
+    ...base,
+    _id: "h",
+    title: "This is the add story page for writing stuff.",
+    body: "<p>This is the body text area. Notice the only buttons at the top is to close this or to save it with a simple click. Let’s update this view on web. The rest of it can wait until we know how people use it, and then we can decide what else belongs here.</p>",
+    created_at: "2026-11-20T00:00:00.000Z",
+  },
+  { ...base, _id: "i", title: "header", body: "<p>body</p>", created_at: "2026-11-18T00:00:00.000Z" },
+  {
+    ...base,
+    _id: "j",
+    title: "App Security and Billing Features",
+    body: "",
+    created_at: "2026-11-12T00:00:00.000Z",
+    attachments: [{ _id: "rec-j", name: "recording-j.m4a", type: "audio/mp4", url: "/j.m4a", size: 100, duration: 147 }],
+  },
+  {
+    ...base,
+    _id: "k",
+    title: "Evening at the lake house",
+    body: "<p>The light went gold just before eight.</p>",
+    created_at: "2026-11-02T00:00:00.000Z",
+    attachments: [{ _id: "img-k", name: "lake.webp", type: "image/webp", url: photo, size: 100 }],
+  },
+  { ...base, _id: "l", title: "Trying to type here.", body: "<p>Trying to type here.</p>", created_at: "2026-10-30T00:00:00.000Z" },
 ];
 
 const data: IPagination<IMemory> = {

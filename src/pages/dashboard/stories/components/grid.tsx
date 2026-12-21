@@ -9,7 +9,6 @@ import { Link } from "react-router-dom";
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -23,39 +22,35 @@ import VideoThumbnail from "@/components/video-thumbnail";
 import { classifyConversationFile } from "@/pages/dashboard/chat/conversation/conversation-assets";
 
 import { PlaySolidIcon } from "@/components/icons";
-import { RecordingCard } from "./recording-card";
+import { RecordingStrip } from "./recording-card";
+import { StoryRowMeta } from "./story-row-meta";
 import { formatRecordingClock } from "./recording-clock";
 import { storyRecording } from "@/features/recording/story-recording";
 import {
   getCardSeed,
-  hasAtLeastRenderedBodyLines,
   pickBySeed,
   STORY_CARD_BORDER,
 } from "./grid-helpers";
 
 const DEFAULT_VIEWPORT_WIDTH = 1280;
 const MEDIA_CARD_ASPECTS = ["aspect-[4/5]", "aspect-[5/6]", "aspect-[3/4]", "aspect-square"] as const;
-const TEXT_BODY_CLAMPS = ["line-clamp-[5]", "line-clamp-[7]", "line-clamp-[9]"] as const;
-const TEXT_CARD_MIN_HEIGHTS = ["min-h-[206px]", "min-h-[232px]", "min-h-[264px]"] as const;
-// A phone-width 3:4 card holds seven lines under a two-line title.
-const MOBILE_TEXT_BODY_CLAMPS = ["line-clamp-[5]", "line-clamp-[6]", "line-clamp-[7]"] as const;
 
 function getStoryKey(memory: IMemory, index: number) {
   return memory._id || `${memory.createdAt || "story"}-${index}`;
 }
 
-/** More columns on wider screens; the page stops growing at 1920px, so six is the most. */
+/**
+ * Columns stay around 300px wide so a card's lines read comfortably and titles rarely wrap.
+ * The page stops growing at 1920px, so five is the most.
+ */
 function getMasonryConfig(width: number) {
-  if (width >= 1680) {
-    return { columns: 6, gutter: 24 };
-  }
-  if (width >= 1280) {
+  if (width >= 1800) {
     return { columns: 5, gutter: 24 };
   }
-  if (width >= 1024) {
+  if (width >= 1280) {
     return { columns: 4, gutter: 24 };
   }
-  if (width >= 768) {
+  if (width >= 900) {
     return { columns: 3, gutter: 20 };
   }
   if (width >= 640) {
@@ -81,8 +76,6 @@ function StoriesGridItem({
   onMeasure?: (node: HTMLElement | null) => void;
 }) {
   const { open, push } = useModal();
-  const textBodyRef = useRef<HTMLDivElement | null>(null);
-  const [isTallTextCard, setIsTallTextCard] = useState(false);
 
   const bannerMediaIndex = memory.attachments.findIndex(
     (a) => ["image", "video"].includes(classifyConversationFile(a)),
@@ -111,26 +104,10 @@ function StoriesGridItem({
   const cardSeed = getCardSeed(memory, storyTitle);
   const mediaAspectClass = pickBySeed(MEDIA_CARD_ASPECTS, cardSeed);
   const cardRadiusClass = isMobile ? "rounded-2xl" : "rounded-[20px]";
-  const textBodyClampClass = pickBySeed(isMobile ? MOBILE_TEXT_BODY_CLAMPS : TEXT_BODY_CLAMPS, cardSeed);
-  const textCardMinHeightClass = pickBySeed(TEXT_CARD_MIN_HEIGHTS, cardSeed);
-  // A text card already shows its title, so its actions sit in its corner instead of a caption below.
-  const isTextCard = !bannerMedia && !recordingMedia;
-
-  useLayoutEffect(() => {
-    const body = textBodyRef.current;
-    if (!body || bannerMedia || recordingMedia) return;
-
-    const measure = () => {
-      setIsTallTextCard(hasAtLeastRenderedBodyLines(body));
-    };
-    measure();
-
-    if (typeof ResizeObserver === "undefined") return;
-
-    const observer = new ResizeObserver(measure);
-    observer.observe(body);
-    return () => observer.disconnect();
-  }, [recordingMedia, bannerMedia, memory.body]);
+  // Text and recording cards carry their title inside, so their actions sit in the corner.
+  // Photos and videos are the picture, with the title in a caption below.
+  const isTextCard = !bannerMedia;
+  const hasBody = !recordingMedia && Boolean(memory.body?.replace(/<[^>]*>/g, "").trim());
 
   const renderMediaCounter = (activeIndex: number) =>
     memory.attachments.length > 1 ? (
@@ -174,20 +151,6 @@ function StoriesGridItem({
       );
     }
 
-    if (recordingMedia) {
-      return (
-        // Same seeded height and corners as the other cards, as on mobile.
-        <RecordingCard duration={recordingMedia.duration} className={cn(cardRadiusClass, mediaAspectClass)}>
-          <QuickCaptureProcessingBadge
-            memory={memory}
-            variant="overlay"
-            className={memory.attachments.length > 1 ? "top-12" : undefined}
-          />
-          {renderMediaCounter(memory.attachments.indexOf(recordingMedia))}
-        </RecordingCard>
-      );
-    }
-
     return (
       <div
         data-slot="story-text-card"
@@ -197,8 +160,8 @@ function StoriesGridItem({
           STORY_CARD_BORDER,
           cardRadiusClass,
           "bg-fill-neutral-weak",
+          // Sized by what it holds: title, then the words or the recording, then the date.
           isMobile ? "gap-2 p-3.5" : "gap-3 p-5",
-          isTallTextCard ? "aspect-[3/4]" : textCardMinHeightClass,
         )}
       >
         <div className="flex flex-wrap items-center gap-2">
@@ -208,22 +171,27 @@ function StoriesGridItem({
           <QuickCaptureProcessingBadge memory={memory} variant="inline" />
         </div>
 
-        <div
-          ref={textBodyRef}
+        {recordingMedia ? <RecordingStrip duration={recordingMedia.duration} /> : null}
+
+        {hasBody ? <div
           data-slot="story-text-body"
           className={cn(
             // The title leads and the words sit back. Dark themes' weak text is nearly white, so
             // they step down once more; light themes stay on weak so the text keeps its contrast.
             "font-inter leading-relaxed text-text-neutral-weak dark:text-text-neutral-weaker [&_a]:underline",
             "[&_:is(b,strong)]:font-medium [&_:is(b,strong)]:text-text-neutral-strong dark:[&_:is(b,strong)]:text-text-neutral-weak",
-            isMobile ? "text-xs" : "text-sm",
-            textBodyClampClass,
+            isMobile ? "text-xs line-clamp-5" : "text-sm line-clamp-6",
           )}
           dangerouslySetInnerHTML={{
             __html: ensureLinksOpenInNewTab(DOMPurify.sanitize(memory?.body || "")),
           }}
-        />
+        /> : null}
 
+        <StoryRowMeta
+          memory={memory}
+          hideRecording={Boolean(recordingMedia)}
+          className={cn("font-inter text-text-neutral-weaker", isMobile ? "text-[11px]" : "text-xs", hasBody || recordingMedia ? "mt-1" : undefined)}
+        />
 
       </div>
     );
@@ -263,11 +231,14 @@ function StoriesGridItem({
       ) : (
         <div
           data-slot="story-card-caption"
-          className={cn("mt-2 flex items-center px-0.5", isMobile ? "gap-1" : "gap-8")}
+          className={cn("mt-2.5 flex items-start px-0.5", isMobile ? "gap-1" : "gap-3")}
         >
-          <p className="min-w-0 flex-1 truncate text-left font-inter text-xs font-normal leading-snug text-text-neutral-weak sm:text-[13px]">
-            {storyTitle}
-          </p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-left font-inter text-sm font-semibold leading-snug text-v3-text-strong">
+              {storyTitle}
+            </p>
+            <StoryRowMeta memory={memory} className="mt-0.5 font-inter text-xs text-text-neutral-weaker" />
+          </div>
           <div data-slot="story-card-menu" className="shrink-0 [&_button]:text-text-neutral-weaker">
             <MemoryItemActions memory={memory} trigger="horizontal" />
           </div>
