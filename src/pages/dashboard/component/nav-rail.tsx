@@ -1,11 +1,13 @@
 import { Wordmark } from "@/components/wordmark";
-import { Fragment } from "react";
+import { Fragment, type ReactElement } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { PanelLeftOpen, SquarePen } from "lucide-react";
-import { isActiveLink, railSections, type NavigationLink } from "./navigation";
+import { CircleArrowUp, Link2, MessageSquareText, PanelLeftOpen, SquarePen } from "lucide-react";
+import { CircleArrowUpFilled, MessageSquareTextFilled, type NavIcon } from "./filled-icons";
+import { isActiveLink, navigationSections, settingsLink, type NavigationLink } from "./navigation";
 import { useNavIconMotion } from "./use-nav-icon-motion";
 import type { SidebarAction } from "./dashboard-sidebar";
 import { ProfileDropdown } from "./profile-dropdown";
+import { useSubscription } from "@/contexts/subscription";
 import { useModal } from "@/hooks/use-modal";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/utility";
@@ -13,32 +15,72 @@ import { cn } from "@/utility";
 const itemClass =
   "flex size-10 items-center justify-center rounded-xl text-icon-neutral-weak transition-colors hover:bg-fill-neutral-weak hover:text-icon-neutral-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong motion-reduce:transition-none";
 
-function RailLink({ title, link, Icon, ActiveIcon, active }: NavigationLink & { active: boolean }) {
-  const { iconRef, notePress } = useNavIconMotion(title, active);
-  const ShownIcon = active ? ActiveIcon : Icon;
+const railItemClass = (active: boolean) =>
+  cn(itemClass, "shrink-0 focus-visible:ring-inset", active && "text-[var(--nav-active)] hover:text-[var(--nav-active)]");
+
+function RailTooltip({ title, children }: { title: string; children: ReactElement }) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        <Link
-          to={link}
-          aria-label={title}
-          aria-current={active ? "page" : undefined}
-          onClick={notePress}
-          className={cn(itemClass, active && "text-[var(--nav-active)] hover:text-[var(--nav-active)]")}
-        >
-          <span ref={iconRef} className="flex">
-            <ShownIcon className="size-5" strokeWidth={1.75} aria-hidden />
-          </span>
-        </Link>
-      </TooltipTrigger>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
       <TooltipContent side="right" sideOffset={8} className="z-[120]">{title}</TooltipContent>
     </Tooltip>
   );
 }
 
+function RailLink({ title, link, Icon, ActiveIcon, active }: NavigationLink & { active: boolean }) {
+  const { iconRef, notePress } = useNavIconMotion(title, active);
+  const ShownIcon = active ? ActiveIcon : Icon;
+  return (
+    <RailTooltip title={title}>
+      <Link
+        to={link}
+        aria-label={title}
+        aria-current={active ? "page" : undefined}
+        onClick={notePress}
+        className={railItemClass(active)}
+      >
+        <span ref={iconRef} className="flex">
+          <ShownIcon className="size-5" strokeWidth={1.75} aria-hidden />
+        </span>
+      </Link>
+    </RailTooltip>
+  );
+}
+
+/** An item that opens something over the page. With `ActiveIcon` it opens a page of its own, marked while it shows. */
+function RailAction({ title, Icon, ActiveIcon, active = false, onClick }: {
+  title: string;
+  Icon: NavIcon;
+  ActiveIcon?: NavIcon;
+  active?: boolean;
+  onClick: () => void;
+}) {
+  const { iconRef, notePress, playNow } = useNavIconMotion(title, active);
+  const ShownIcon = active && ActiveIcon ? ActiveIcon : Icon;
+  return (
+    <RailTooltip title={title}>
+      <button
+        type="button"
+        aria-label={title}
+        aria-current={active ? "page" : undefined}
+        onClick={() => {
+          if (ActiveIcon) notePress();
+          else playNow();
+          onClick();
+        }}
+        className={railItemClass(active)}
+      >
+        <span ref={iconRef} className="flex">
+          <ShownIcon className="size-5" strokeWidth={1.75} aria-hidden />
+        </span>
+      </button>
+    </RailTooltip>
+  );
+}
+
 /**
- * The sidebar when collapsed, on computers and tablets: the main pages as icons, Write
- * and the account menu. Everything else is one click away in the full sidebar.
+ * The sidebar when collapsed, on computers and tablets: everything the full one has, in the
+ * same order and groups, as icons with their names on hover.
  */
 export function NavRail({ className, onExpand, current }: {
   className?: string;
@@ -49,6 +91,8 @@ export function NavRail({ className, onExpand, current }: {
 }) {
   const { pathname } = useLocation();
   const { open } = useModal();
+  // Paid members manage their plan from Settings, as in the full sidebar.
+  const { isProOrAbove } = useSubscription();
 
   return (
     <TooltipProvider delayDuration={200}>
@@ -72,7 +116,7 @@ export function NavRail({ className, onExpand, current }: {
             <TooltipContent side="right" sideOffset={8} className="z-[120]">Expand sidebar</TooltipContent>
           </Tooltip>
         ) : null}
-        <div className="hide-scrollbar flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto px-2">
+        <div className="hide-scrollbar flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto px-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <button
@@ -86,14 +130,35 @@ export function NavRail({ className, onExpand, current }: {
             </TooltipTrigger>
             <TooltipContent side="right" sideOffset={8} className="z-[120]">Write a story</TooltipContent>
           </Tooltip>
-          {railSections.map((links) => (
+          {navigationSections.map(({ links }) => (
             <Fragment key={links[0].link}>
-              <span aria-hidden className="h-1" />
+              <span aria-hidden className="h-2 shrink-0" />
               {links.map((item) => (
                 <RailLink key={item.link} {...item} active={!current && isActiveLink(pathname, item.link)} />
               ))}
             </Fragment>
           ))}
+          {/* At the foot when there is room; on short windows it scrolls with the rest. */}
+          <div role="group" aria-label="Account" className="mt-auto flex shrink-0 flex-col items-center gap-1 pt-2">
+            <RailLink {...settingsLink} active={!current && isActiveLink(pathname, settingsLink.link)} />
+            <RailAction title="Invite friends" Icon={Link2} onClick={() => open("invite-friends")} />
+            <RailAction
+              title="Feedback"
+              Icon={MessageSquareText}
+              ActiveIcon={MessageSquareTextFilled}
+              active={current === "feedback"}
+              onClick={() => open("create-feedback")}
+            />
+            {isProOrAbove ? null : (
+              <RailAction
+                title="Upgrade plan"
+                Icon={CircleArrowUp}
+                ActiveIcon={CircleArrowUpFilled}
+                active={current === "plan"}
+                onClick={() => open("pricing")}
+              />
+            )}
+          </div>
         </div>
         <div className="shrink-0 pb-5 pt-2">
           <ProfileDropdown variant="avatar" side="right" contentClassName="z-[120]" />

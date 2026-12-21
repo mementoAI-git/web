@@ -33,16 +33,13 @@ const memoryLinks: NavigationLink[] = [
   { Icon: Compass, ActiveIcon: CompassFilled, title: "Topics", link: "/explore" },
 ];
 
-/** The full sidebar's sections. Settings sits in its Account section, at the foot. */
+/** The sections of the sidebar, open or collapsed. Settings sits in its Account section, at the foot. */
 export const navigationSections: { label?: string; links: NavigationLink[] }[] = [
   { links: everydayLinks },
   { label: "Memories", links: [...memoryLinks, { Icon: Lightbulb, ActiveIcon: LightbulbFilled, title: "Insights", link: "/insights" }] },
 ];
 
 export const settingsLink: NavigationLink = { Icon: Settings, ActiveIcon: SettingsFilled, title: "Settings", link: "/settings" };
-
-/** The slim rail keeps only the main pages, in the same groups. */
-export const railSections: NavigationLink[][] = [everydayLinks, memoryLinks];
 
 export function isActiveLink(pathname: string, link: string) {
   // Topic conversations live under /chat but belong to Topics.

@@ -2,13 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test";
+import { DashboardSideBar } from "./dashboard-sidebar";
 import { NavRail } from "./nav-rail";
 
 describe("NavRail", () => {
-  it("keeps only the main pages, marks the current one, and offers Write", () => {
+  it("keeps every page, marks the current one, and offers Write", () => {
     renderWithProviders(<NavRail />, { route: "/stories", auth: true });
     expect(screen.getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual([
-      "Memento home", "Overview", "Chat", "My Stories", "Topics",
+      "Memento home", "Overview", "Chat", "My Stories", "Topics", "Insights", "Settings",
     ]);
     expect(screen.getByRole("link", { name: "My Stories" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
@@ -16,6 +17,22 @@ describe("NavRail", () => {
     expect(screen.getByRole("link", { name: "My Stories" }).querySelector("svg[data-filled]")).not.toBeNull();
     expect(document.querySelectorAll("svg[data-filled]")).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-10", "rounded-2xl", "hover:bg-fill-tab-active");
+  });
+
+  it("has everything the full sidebar has, in the same order", () => {
+    const items = [
+      "Write a story", "Overview", "Chat", "My Stories", "Topics", "Insights",
+      "Settings", "Invite friends", "Feedback", "Upgrade plan",
+    ];
+    const shown = (container: HTMLElement) =>
+      [...container.querySelectorAll("a, button")]
+        .map((item) => item.getAttribute("aria-label") ?? item.textContent?.trim() ?? "")
+        .filter((name) => items.includes(name));
+    const sidebar = renderWithProviders(<DashboardSideBar />, { route: "/overview", auth: true });
+    expect(shown(sidebar.container)).toEqual(items);
+    sidebar.unmount();
+    const rail = renderWithProviders(<NavRail />, { route: "/overview", auth: true });
+    expect(shown(rail.container)).toEqual(items);
   });
 
   it("animates an icon when it is pressed, not when the page loads", async () => {
@@ -27,9 +44,10 @@ describe("NavRail", () => {
     expect(document.querySelectorAll("[data-nav-motion]")).toHaveLength(1);
   });
 
-  it("marks no page beside a full-screen page", () => {
+  it("marks the full-screen page, not the one beneath it", () => {
     renderWithProviders(<NavRail current="plan" />, { route: "/overview", auth: true });
     expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("button", { name: "Upgrade plan" })).toHaveAttribute("aria-current", "page");
   });
 
   it("keeps the account menu, and leaves reopening the sidebar to the top bar", () => {
