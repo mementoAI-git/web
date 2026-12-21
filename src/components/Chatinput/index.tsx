@@ -360,6 +360,9 @@ function ChatinputImpl({
   const [expanded, setExpanded] = useState(false);
   const rowMode =
     singleLine && !expanded && files.length === 0 && !replyQuote?.text?.trim() && !isQuickRecording;
+  // Recording takes over the composer; anything already written or attached stays above it.
+  const recordingOnly =
+    isQuickRecording && !text.trim() && files.length === 0 && !replyQuote?.text?.trim();
 
   useLayoutEffect(() => {
     adjustHeight();
@@ -423,7 +426,11 @@ function ChatinputImpl({
               "sky-card chat-composer-surface flex w-full min-w-0 cursor-text border border-stroke-neutral-weak bg-fill-neutral-weak transition-[border-color,box-shadow,border-radius] duration-150 focus-within:shadow-sm",
               rowMode
                 ? "min-h-0 flex-row items-center gap-2 rounded-full p-2 sm:p-2"
-                : "min-h-[140px] flex-col gap-4 rounded-3xl p-4 sm:p-5",
+                : recordingOnly
+                  ? "min-h-0 flex-col rounded-[28px] p-2 sm:p-2"
+                  : isQuickRecording
+                    ? "min-h-0 flex-col gap-4 rounded-3xl p-4 sm:p-5"
+                    : "min-h-[140px] flex-col gap-4 rounded-3xl p-4 sm:p-5",
               className
             )
           }
@@ -462,7 +469,12 @@ function ChatinputImpl({
             aria-label={connectionPersonId ? placeholder : undefined}
             className={cn(
               "w-full resize-none overflow-hidden bg-transparent font-geist text-sm leading-5 text-text-neutral-strong outline-none placeholder:text-text-neutral-weaker sm:text-base sm:leading-6",
-              rowMode ? "order-2 min-h-0 min-w-0 flex-1 px-1" : "min-h-12 shrink-0",
+              rowMode
+                ? "order-2 min-h-0 min-w-0 flex-1 px-1"
+                : isQuickRecording
+                  ? "min-h-0 shrink-0"
+                  : "min-h-12 shrink-0",
+              isQuickRecording && !text.trim() && "hidden",
               {
                 [inputClassName]: !isEmpty(inputClassName),
               },
@@ -474,7 +486,6 @@ function ChatinputImpl({
           {isQuickRecording ? (
             // Chat can't read a recording right now, so speech goes in as text to send.
             <DictationRecorder
-              className="mb-0"
               onTranscript={(spoken) => {
                 setText((current) =>
                   current.trim()
@@ -486,7 +497,7 @@ function ChatinputImpl({
               onClose={() => setIsQuickRecording(false)}
             />
           ) : null}
-          <div className={rowMode ? "contents" : "mt-auto flex justify-between gap-3"}>
+          <div className={rowMode ? "contents" : isQuickRecording ? "hidden" : "mt-auto flex justify-between gap-3"}>
             <div className={cn("flex items-center gap-2", rowMode && "order-1")}>
               {/* File Upload Button */}
               <label

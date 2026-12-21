@@ -1,8 +1,19 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test";
 import { ConversationChatinput } from "./index";
+
+const capture = vi.hoisted(() => ({ onTranscript: (_: string) => {} }));
+vi.mock("@/hooks/use-voice-capture", () => ({
+  useVoiceCapture: (options: { onTranscript: (text: string) => void }) => {
+    capture.onTranscript = options.onTranscript;
+    return {
+      phase: "recording", seconds: 67, levels: [5, 32], error: "", canRetry: false, silent: false,
+      start: vi.fn(), stop: vi.fn(), cancel: vi.fn(), retry: vi.fn(),
+    };
+  },
+}));
 import type { ChatReplyQuote } from "@/utility/chat-reply-prompt";
 
 const DRAFT_KEY = "memento-chat-draft:test-m";
@@ -31,6 +42,28 @@ describe("ConversationChatinput", () => {
     expect(surface).toHaveClass("flex-col");
     await user.clear(input);
     expect(surface).toHaveClass("flex-row");
+  });
+
+  it("gives the whole composer to the recording, then puts the words in the box", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ConversationChatinput onSend={() => {}} />, { auth: true });
+    await user.click(screen.getByRole("button", { name: "Dictate a message" }));
+    expect(screen.getByText("1:07")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { hidden: true })).toHaveClass("hidden");
+    expect(screen.getByRole("button", { name: "Stop recording and transcribe" })).toHaveFocus();
+    act(() => capture.onTranscript("Hello there."));
+    expect(screen.queryByText("1:07")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("Hello there.");
+  });
+
+  it("keeps an unsent draft in view above the recording", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ConversationChatinput topic onSend={() => {}} />, { auth: true });
+    await user.type(screen.getByRole("textbox"), "Half a thought");
+    await user.click(screen.getByRole("button", { name: "Dictate a message" }));
+    expect(screen.getByRole("textbox")).not.toHaveClass("hidden");
+    await user.click(screen.getByRole("button", { name: "Cancel recording" }));
+    expect(screen.getByRole("textbox")).toHaveValue("Half a thought");
   });
 
   it("renders the chat textarea", () => {

@@ -14,7 +14,10 @@ export type VoiceCapturePhase =
   | "transcribing"
   | "saving";
 
-export type VoiceCaptureOptions =
+export type VoiceCaptureOptions = {
+  /** How many waveform bars to keep, one per 100ms. Fixed for the recorder's lifetime. */
+  levelCount?: number;
+} & (
   /** Speech becomes text; the audio itself is discarded. */
   | { mode: "text"; onTranscript: (text: string) => void; recoveryKey?: undefined }
   /** The audio is kept and handed back as a file. */
@@ -27,7 +30,8 @@ export type VoiceCaptureOptions =
        * Include the account, e.g. `overview:<userId>`.
        */
       recoveryKey?: string;
-    };
+    }
+);
 
 
 /**
@@ -59,7 +63,7 @@ function audioExtension(mimeType: string) {
 export function useVoiceCapture(options: VoiceCaptureOptions) {
   const [phase, setPhase] = useState<VoiceCapturePhase>("idle");
   const [seconds, setSeconds] = useState(0);
-  const [levels, setLevels] = useState<number[]>(Array(87).fill(5));
+  const [levels, setLevels] = useState<number[]>(Array(options.levelCount ?? 87).fill(5));
   const [error, setError] = useState("");
   const [canRetry, setCanRetry] = useState(false);
   const [silent, setSilent] = useState(false);
@@ -328,7 +332,7 @@ export function useVoiceCapture(options: VoiceCaptureOptions) {
       );
       elapsed.current = 0;
       setSeconds(0);
-      setLevels(Array(87).fill(5));
+      setLevels(Array(options.levelCount ?? 87).fill(5));
       setPhase("recording");
       timer.current = setInterval(() => {
         if (recorder.current?.state === "recording") {
