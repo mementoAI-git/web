@@ -23,7 +23,6 @@ import type { DailyPromptCapturePayload } from "@/lib/quick-capture-drafts";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TypographyH2, TypographyMuted } from "@/components/ui/typography";
-import { cn } from "@/utility";
 import { pageTitleProps } from "@/pages/dashboard/component/page-title";
 
 const topics = resolveExploreCatalog(null).categories;
@@ -137,7 +136,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
         <TypographyH2
           id="reflection-heading"
           {...(pageTitle ? pageTitleProps() : {})}
-          className={cn("font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px]", !pageTitle && "md:text-[26px]")}
+          className="font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[30px]"
         >
           Continue <i className="text-text-neutral-weaker">reflecting</i>
         </TypographyH2>

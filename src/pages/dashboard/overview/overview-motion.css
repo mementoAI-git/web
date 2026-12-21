@@ -130,12 +130,7 @@
 .overview-capture-card {
   --panel-open-dur: 250ms;
   --panel-translate-y: 4px;
-  background-color: color-mix(in srgb, var(--bg-neutral) 70%, transparent);
   transition: background-color 250ms var(--panel-ease);
-}
-/* Use a visible neutral surface in both Dark and Deep sky. */
-.dark .overview-capture-card {
-  background-color: var(--fill-neutral-weak);
 }
 /* New state controls settle into their slot without delaying interaction. */
 @starting-style {

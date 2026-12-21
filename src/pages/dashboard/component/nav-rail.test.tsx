@@ -15,7 +15,7 @@ describe("NavRail", () => {
     // Only the current page's icon is solid.
     expect(screen.getByRole("link", { name: "My Stories" }).querySelector("svg[data-filled]")).not.toBeNull();
     expect(document.querySelectorAll("svg[data-filled]")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-10", "rounded-full");
+    expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-11", "rounded-2xl");
   });
 
   it("marks no page beside a full-screen page", () => {

@@ -17,7 +17,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["default", "outline", "secondary", "ghost", "destructive", "pebble", "link"],
+      options: ["default", "outline", "secondary", "ghost", "destructive", "pebble", "pebble-secondary", "link"],
     },
     size: {
       control: "select",
@@ -49,6 +49,14 @@ export const Pebble: Story = {
   args: {
     variant: "pebble",
     children: "Manage plan",
+  },
+}
+
+/** The quieter Pebble, such as Write a story in the sidebar. */
+export const PebbleSecondary: Story = {
+  args: {
+    variant: "pebble-secondary",
+    children: "Write a story",
   },
 }
 

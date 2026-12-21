@@ -147,7 +147,7 @@ export function DashboardHeader(props: DashboardHeaderProps) {
   return (
     <header
       data-slot="dashboard-overlay-header"
-      className="navigation-header grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 py-2.5 sm:flex sm:justify-between sm:px-8 sm:py-6 md:h-[73px] md:px-6 md:py-0"
+      className="navigation-header grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 py-2.5 sm:flex sm:justify-between sm:px-8 sm:py-6 md:h-[73px] md:pl-6 md:pr-8 md:py-0"
     >
       <div className="contents sm:flex sm:min-w-0 sm:items-center sm:gap-4 md:gap-3">
         <OverlaySidebarToggle />
@@ -277,7 +277,7 @@ function DashboardPageHeader({
             ? "sm:h-[76px] sm:items-start sm:pb-4 sm:pt-6"
             : "border-b border-border",
         // Beside the sidebar and above the page panel, one height on every page.
-        "md:h-[73px] md:items-center md:border-b-0 md:px-6 md:py-0",
+        "md:h-[73px] md:items-center md:border-b-0 md:pl-6 md:pr-8 md:py-0",
       )}
     >
       <div className="dashboard-header-blur" aria-hidden="true">

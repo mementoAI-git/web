@@ -23,6 +23,9 @@ const buttonVariants = cva(
         // corners, neither a pill nor a box. One per card. See the Pebble story.
         pebble:
           "rounded-2xl border-0 bg-fill-tab-active text-text-tab-active hover:bg-fill-tab-active/90",
+        // The same soft shape for actions that sit beside the main one.
+        "pebble-secondary":
+          "rounded-2xl border-0 bg-fill-neutral-weak text-text-neutral-strong hover:bg-fill-neutral-weak/70",
         link: "text-text-brand-strong underline-offset-4 hover:underline",
       },
       size: {
@@ -39,7 +42,7 @@ const buttonVariants = cva(
       },
     },
     compoundVariants: [
-      { variant: "pebble", size: "default", className: "h-11 px-5 text-[15px]" },
+      { variant: ["pebble", "pebble-secondary"], size: "default", className: "h-11 px-5 text-[15px]" },
     ],
     defaultVariants: {
       variant: "default",

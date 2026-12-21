@@ -96,7 +96,7 @@ export default function WelcomeSection() {
           alt=""
           className="size-9 shrink-0 md:size-7"
         />
-        <TypographyH1 {...pageTitleProps()} className="t-stagger-line min-w-0 font-garamond text-[32px] font-normal leading-[40px] tracking-normal text-text-neutral-strong">
+        <TypographyH1 {...pageTitleProps()} className="t-stagger-line min-w-0 font-garamond text-[30px] lg:text-[30px] font-normal leading-[38px] tracking-normal text-text-neutral-strong">
           {greeting}
           {(user?.nickname || user?.first_name || user?.last_name) && (
             <i className="text-text-neutral-weak">

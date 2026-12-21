@@ -35,7 +35,7 @@ export function NavRail({ className, onExpand, current }: {
         )}
       >
         <div className="flex h-[73px] shrink-0 items-center">
-          <Link to="/overview" aria-label="Memento home" className="rounded-lg px-1 font-garamond text-3xl leading-9 text-text-neutral-strong no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link>
+          <Link to="/overview" aria-label="Memento home" className="rounded-lg px-1 font-garamond text-3xl leading-9 text-text-neutral-weak no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link>
         </div>
         {onExpand ? (
           <Tooltip>
@@ -54,7 +54,7 @@ export function NavRail({ className, onExpand, current }: {
                 type="button"
                 aria-label="Write a story"
                 onClick={() => open("create-memory")}
-                className="flex size-10 items-center justify-center rounded-full bg-fill-neutral-weak text-icon-neutral-strong transition-[transform,background-color] hover:bg-fill-neutral-weaker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-[0.97] motion-reduce:transition-none"
+                className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-fill-neutral-weak text-icon-neutral-strong transition-[transform,background-color] hover:bg-fill-neutral-weak/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-[0.97] motion-reduce:transition-none"
               >
                 <SquarePen className="size-5" strokeWidth={1.75} aria-hidden />
               </button>

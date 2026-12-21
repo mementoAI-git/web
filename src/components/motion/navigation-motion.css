@@ -35,6 +35,10 @@
     opacity: 1;
     transition-duration: var(--panel-open-dur);
   }
+  /* Light sky's fills are white glass for the sky, so they vanish on the solid white menu. */
+  .light-sky .navigation-sidebar {
+    --color-fill-neutral-weak: rgba(27, 29, 35, 0.06);
+  }
   .navigation-sidebar .dynamic-height {
     height: 100%;
     min-height: 0;

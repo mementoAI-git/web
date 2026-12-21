@@ -429,7 +429,7 @@ export function OverviewCaptureCard({
           textareaRef.current?.focus();
         }}
         data-state={cardState}
-        className={`overview-capture-card overview-motion sky-card relative isolate flex min-h-[178px] flex-col justify-between overflow-hidden rounded-3xl border border-stroke-neutral-weaker bg-bg-neutral ${hasDraft ? "p-[23px]" : "p-6 max-[374px]:p-4"} gap-0`}
+        className={`overview-capture-card overview-motion sky-card relative isolate flex min-h-[178px] flex-col justify-between overflow-hidden rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker md:border-transparent ${hasDraft ? "p-[23px]" : "p-6 max-[374px]:p-4"} gap-0`}
         data-testid="overview-capture-card"
       >
         <div

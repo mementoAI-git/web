@@ -164,8 +164,8 @@ export default function DashboardLayout() {
           ) : null}
           <main
             className={cn(
-              "dashboard-panel flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:mb-2 md:mr-2 md:rounded-2xl md:border md:border-stroke-neutral-weaker",
-              !headerShown && "md:mt-2",
+              "dashboard-panel flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:mb-4 md:mr-4 md:rounded-2xl md:border md:border-stroke-neutral-weaker",
+              !headerShown && "md:mt-4",
             )}
           >
                 <div

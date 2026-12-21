@@ -41,7 +41,7 @@ export default function RecentStoriesSection() {
       <header className="flex items-center justify-between gap-3">
         <TypographyH2
           id="recent-stories-heading"
-          className="font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px] md:text-[26px]"
+          className="font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[30px]"
         >
           Recent <i className="text-text-neutral-weaker">stories</i>
         </TypographyH2>

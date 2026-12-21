@@ -98,7 +98,7 @@ export function DashboardOverlayFrame({
           className="flex min-w-0 flex-1 flex-col overflow-hidden outline-none"
         >
           {header}
-          <div className="dashboard-panel flex min-h-0 flex-1 flex-col overflow-hidden md:mb-2 md:mr-2 md:rounded-2xl md:border md:border-stroke-neutral-weaker">
+          <div className="dashboard-panel flex min-h-0 flex-1 flex-col overflow-hidden md:mb-4 md:mr-4 md:rounded-2xl md:border md:border-stroke-neutral-weaker">
             {children}
           </div>
         </div>

@@ -17,6 +17,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuItem,
   SidebarProvider,
 } from "@/components/ui/sidebar";
 import { CircleArrowUp, Link2, MessageSquareText, PanelLeftClose, SquarePen } from "lucide-react";
@@ -59,7 +60,7 @@ export function DashboardSideBar({
         className="h-full bg-transparent"
       >
         <SidebarHeader className="flex-row items-center justify-between pb-3 pl-7 pr-4 pt-6 md:h-[73px] md:shrink-0 md:py-0">
-          {compact ? <Link to="/overview" aria-label="Memento home" className="rounded-lg font-garamond text-3xl text-text-neutral-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link> : <Link to="/overview" aria-label="Memento home" className="rounded-lg no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong"><Logo className="text-[24px] font-normal leading-9 text-foreground sm:text-[26px]" /></Link>}
+          {compact ? <Link to="/overview" aria-label="Memento home" className="rounded-lg font-garamond text-3xl text-text-neutral-weak focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link> : <Link to="/overview" aria-label="Memento home" className="rounded-lg no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong"><Logo className="text-[24px] font-normal leading-9 text-text-neutral-weak sm:text-[26px]" /></Link>}
           {!compact && <Button
             type="button"
             variant="ghost"
@@ -81,7 +82,19 @@ export function DashboardSideBar({
           <SidebarGroup className="px-4 pb-1 pt-3">
             <SidebarGroupContent>
               <SidebarMenu>
-                <SideBarItem Icon={SquarePen} title="Write a story" tone="action" onClick={() => open("create-memory")} />
+                <SidebarMenuItem>
+                  <Button
+                    type="button"
+                    variant="pebble-secondary"
+                    // The phone menu closes when one of its items is pressed.
+                    data-slot="sidebar-menu-button"
+                    className="navigation-button w-full gap-2.5"
+                    onClick={() => open("create-memory")}
+                  >
+                    <SquarePen className="size-[18px]" strokeWidth={1.75} aria-hidden />
+                    Write a story
+                  </Button>
+                </SidebarMenuItem>
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
