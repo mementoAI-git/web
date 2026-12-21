@@ -1,6 +1,7 @@
 import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import { useTextReveal } from "@/components/motion/use-text-reveal";
 import "@/components/motion/text-reveal.css";
+import "@/components/modal/memory-insights/insights.css";
 import "../overview-motion.css";
 import {
   avatarsForCard,
@@ -29,7 +30,7 @@ const topics = resolveExploreCatalog(null).categories;
 
 function DailyPromptSkeleton() {
   return (
-    <div className="sky-card flex h-[230px] md:h-[250px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-[23px]">
+    <div className="sky-card flex h-[230px] md:h-[250px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 rounded-[20px] border border-transparent bg-[var(--insights-card)] p-[23px]">
       <div className="flex flex-col gap-3">
         <Skeleton className="h-6 w-full" />
         <Skeleton className="h-6 w-full" />
@@ -187,7 +188,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                   key={`${row.slot_kind}-${row.reflection_day_key}-${index}`}
                   aria-label={promptLabel(row, index)}
                   style={{ transitionDelay: `calc(var(--stagger-stagger) * ${position})` }}
-                  className="t-stagger-line group/reflection relative sky-card flex h-[230px] md:h-[250px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 md:gap-4 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-[23px] md:p-[19px] transition-colors hover:bg-fill-neutral-weak md:border-transparent"
+                  className="t-stagger-line group/reflection relative sky-card flex h-[230px] md:h-[250px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 md:gap-4 rounded-[20px] border border-transparent bg-[var(--insights-card)] p-[23px] md:p-[19px] transition-colors hover:bg-[color-mix(in_srgb,var(--text-neutral-strong)_6%,var(--insights-card))]"
                 >
                   {/* Fixed card height: long prompts clamp; the full text is on the reflection page. */}
                   <p className="min-h-0 font-garamond text-[20px] font-normal leading-[27px] text-text-neutral-strong">
@@ -195,7 +196,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                       type="button"
                       aria-label={`Reflect on ${promptLabel(row, index)}`}
                       onClick={() => void openCapture(row)}
-                      className="cursor-pointer text-left outline-none before:absolute before:inset-0 before:rounded-3xl focus-visible:before:ring-2 focus-visible:before:ring-stroke-brand-strong"
+                      className="cursor-pointer text-left outline-none before:absolute before:inset-0 before:rounded-[20px] focus-visible:before:ring-2 focus-visible:before:ring-stroke-brand-strong"
                     >
                       {/* On the text itself: a clamp around the button has no effect. */}
                       <span className="line-clamp-4 md:line-clamp-5">
@@ -211,7 +212,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                   ) : (
                     // On computers the count moves above the topic when both don't fit, rather than cutting its name short.
                     <div className="flex items-center justify-between gap-1 font-inter text-sm md:flex-wrap-reverse md:gap-x-1.5 md:gap-y-2 md:text-xs">
-                      <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-fill-neutral-weak px-[7px] py-0.5 text-text-neutral-strong md:max-w-full">
+                      <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--text-neutral-strong)_8%,transparent)] px-[7px] py-0.5 text-text-neutral-strong md:max-w-full">
                         <span
                           aria-hidden
                           className={`size-[9px] shrink-0 rounded-full ${category?.slug === "people-i-love" ? "bg-fill-overview-voice" : "bg-fill-warning-strong"}`}

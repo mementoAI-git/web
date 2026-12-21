@@ -125,7 +125,7 @@
 .overview-capture-resize {
   width: 100%;
   overflow: hidden;
-  border-radius: 24px;
+  border-radius: 20px;
 }
 .overview-capture-card {
   --panel-open-dur: 250ms;

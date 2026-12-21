@@ -70,7 +70,7 @@ export default function RecentStoriesSection() {
           className="flex flex-col gap-3"
         >
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="sky-card flex items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 md:border-transparent md:bg-fill-neutral-weaker">
+            <div key={i} className="sky-card flex items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 md:border-transparent md:bg-[var(--insights-card)]">
               <Skeleton className="size-10 shrink-0 rounded-lg motion-reduce:animate-none" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-3/4 motion-reduce:animate-none" />
@@ -98,7 +98,7 @@ export default function RecentStoriesSection() {
               {/* The same filled card strip as the My Stories list. */}
               <Link
                 to={storyDestination(story)}
-                className="sky-card flex min-h-11 items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 md:border-transparent md:bg-fill-neutral-weaker outline-none transition-colors hover:bg-fill-neutral-weaker md:hover:bg-fill-neutral-weak focus-visible:ring-2 focus-visible:ring-stroke-brand-strong motion-reduce:transition-none"
+                className="sky-card flex min-h-11 items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 md:border-transparent md:bg-[var(--insights-card)] outline-none transition-colors hover:bg-fill-neutral-weaker md:hover:bg-[color-mix(in_srgb,var(--text-neutral-strong)_6%,var(--insights-card))] focus-visible:ring-2 focus-visible:ring-stroke-brand-strong motion-reduce:transition-none"
               >
                 <StoryListThumbnail memory={story} />
                 <div className="min-w-0 flex-1">
