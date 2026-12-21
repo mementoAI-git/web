@@ -23,7 +23,7 @@ function filled(name: string, shape: ReactNode, cutout?: ReactNode): NavIcon {
       >
         <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
           <g fill="white" stroke="white">{shape}</g>
-          <g stroke="black">{cutout}</g>
+          <g stroke="black" data-nav-detail="">{cutout}</g>
         </mask>
         <rect width="24" height="24" fill="currentColor" mask={`url(#${maskId})`} />
       </svg>

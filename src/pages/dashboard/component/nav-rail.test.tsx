@@ -18,6 +18,15 @@ describe("NavRail", () => {
     expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-11", "rounded-2xl");
   });
 
+  it("animates an icon when it is pressed, not when the page loads", async () => {
+    renderWithProviders(<NavRail />, { route: "/stories", auth: true });
+    expect(document.querySelector("[data-nav-motion]")).toBeNull();
+    await userEvent.click(screen.getByRole("link", { name: "Topics" }));
+    expect(screen.getByRole("link", { name: "Topics" }).querySelector('[data-nav-motion="topics"]')).not.toBeNull();
+    await userEvent.click(screen.getByRole("link", { name: "Chat" }));
+    expect(document.querySelectorAll("[data-nav-motion]")).toHaveLength(1);
+  });
+
   it("marks no page beside a full-screen page", () => {
     renderWithProviders(<NavRail current="plan" />, { route: "/overview", auth: true });
     expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");

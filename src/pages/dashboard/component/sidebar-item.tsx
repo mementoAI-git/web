@@ -1,5 +1,6 @@
 import type { NavIcon } from "./filled-icons";
 import { useNavigate } from "react-router-dom";
+import { useNavIconMotion } from "./use-nav-icon-motion";
 import { cn } from "@/utility";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
@@ -24,7 +25,11 @@ export default function SideBarItem({
   const navigate = useNavigate();
   const ShownIcon = active && ActiveIcon ? ActiveIcon : Icon;
 
+  const { iconRef, notePress, playNow } = useNavIconMotion(title, active);
+
   const handleClick = () => {
+    if (ActiveIcon) notePress();
+    else playNow();
     if (link) {
       navigate(link);
     }
@@ -48,7 +53,7 @@ export default function SideBarItem({
             "font-medium text-[var(--nav-active)] hover:text-[var(--nav-active)] data-[active=true]:bg-transparent data-[active=true]:font-medium data-[active=true]:text-[var(--nav-active)] data-[active=true]:hover:bg-sidebar-accent",
         )}
       >
-        <span className="flex size-6 shrink-0 items-center justify-center">
+        <span ref={iconRef} className="flex size-6 shrink-0 items-center justify-center">
           {ShownIcon ? (
             <ShownIcon
               className={active ? "text-[var(--nav-active)]" : "text-icon-neutral-weak"}

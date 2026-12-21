@@ -1,7 +1,8 @@
 import { Fragment } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { PanelLeftOpen, SquarePen } from "lucide-react";
-import { isActiveLink, railSections } from "./navigation";
+import { isActiveLink, railSections, type NavigationLink } from "./navigation";
+import { useNavIconMotion } from "./use-nav-icon-motion";
 import type { SidebarAction } from "./dashboard-sidebar";
 import { ProfileDropdown } from "./profile-dropdown";
 import { useModal } from "@/hooks/use-modal";
@@ -10,6 +11,29 @@ import { cn } from "@/utility";
 
 const itemClass =
   "flex size-10 items-center justify-center rounded-xl text-icon-neutral-weak transition-colors hover:bg-fill-neutral-weak hover:text-icon-neutral-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong motion-reduce:transition-none";
+
+function RailLink({ title, link, Icon, ActiveIcon, active }: NavigationLink & { active: boolean }) {
+  const { iconRef, notePress } = useNavIconMotion(title, active);
+  const ShownIcon = active ? ActiveIcon : Icon;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Link
+          to={link}
+          aria-label={title}
+          aria-current={active ? "page" : undefined}
+          onClick={notePress}
+          className={cn(itemClass, active && "text-[var(--nav-active)] hover:text-[var(--nav-active)]")}
+        >
+          <span ref={iconRef} className="flex">
+            <ShownIcon className="size-5" strokeWidth={1.75} aria-hidden />
+          </span>
+        </Link>
+      </TooltipTrigger>
+      <TooltipContent side="right" sideOffset={8} className="z-[120]">{title}</TooltipContent>
+    </Tooltip>
+  );
+}
 
 /**
  * The sidebar when collapsed, on computers and tablets: the main pages as icons, Write
@@ -64,25 +88,9 @@ export function NavRail({ className, onExpand, current }: {
           {railSections.map((links) => (
             <Fragment key={links[0].link}>
               <span aria-hidden className="h-1" />
-              {links.map(({ title, link, Icon, ActiveIcon }) => {
-            const active = !current && isActiveLink(pathname, link);
-            const ShownIcon = active ? ActiveIcon : Icon;
-            return (
-              <Tooltip key={link}>
-                <TooltipTrigger asChild>
-                  <Link
-                    to={link}
-                    aria-label={title}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(itemClass, active && "text-[var(--nav-active)] hover:text-[var(--nav-active)]")}
-                  >
-                    <ShownIcon className="size-5" strokeWidth={1.75} aria-hidden />
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={8} className="z-[120]">{title}</TooltipContent>
-              </Tooltip>
-            );
-              })}
+              {links.map((item) => (
+                <RailLink key={item.link} {...item} active={!current && isActiveLink(pathname, item.link)} />
+              ))}
             </Fragment>
           ))}
         </div>
