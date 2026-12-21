@@ -223,7 +223,7 @@ type VoiceCapture = ReturnType<typeof useVoiceCapture>;
 /** Enough 2px bars to fill the widest composer; narrower ones show the latest of them. */
 const BAR_COUNT = 260;
 
-/** Everything on one line, as in iMessage: discard, a fine red waveform, the time, stop. */
+/** Everything on one line, as in iMessage: discard, a fine waveform, the time, a red stop. */
 function RecorderBar({
   recording,
   onCancel,
@@ -264,7 +264,7 @@ function RecorderBar({
           No sound detected. Check your microphone.
         </p>
       ) : capturing ? (
-        <div aria-hidden className="flex h-6 min-w-0 flex-1 items-center justify-end gap-0.5 overflow-hidden text-text-error-strong dark:text-danger">
+        <div aria-hidden className="flex h-6 min-w-0 flex-1 items-center justify-end gap-0.5 overflow-hidden text-icon-neutral-weak">
           {levels.map((height, index) => (
             <span
               key={index}
@@ -278,7 +278,7 @@ function RecorderBar({
         <span className="flex-1" />
       )}
       {capturing && (
-        <span className="shrink-0 pl-1 font-geist text-sm tabular-nums text-text-error-strong dark:text-danger">
+        <span className="shrink-0 pl-1 font-geist text-sm tabular-nums text-text-neutral-weak">
           {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
         </span>
       )}
