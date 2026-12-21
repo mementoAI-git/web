@@ -260,20 +260,20 @@ export default function Billing() {
             <section
               aria-label="Current plan"
               className={cn(
-                "min-h-24 rounded-2xl p-4 text-text-inverse-strong sm:p-6",
+                "min-h-24 rounded-2xl p-4 text-text-inverse-strong sm:px-6",
                 isProOrAbove
                   ? "[background-image:var(--gradient-billing-pro)]"
                   : "[background-image:var(--gradient-billing-free)]",
               )}
             >
               {isProOrAbove ? (
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex min-h-16 items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <h3 className="font-garamond text-[28px] leading-9 tracking-tight">
-                      <Wordmark plainDot className="text-inherit" />{" "}
+                    <h3 className="font-garamond text-[28px] leading-7 tracking-tight">
+                      <Wordmark plainDot className="leading-7 text-inherit" />{" "}
                       <em>{summary.tier === "legacy" ? "legacy" : "pro"}</em>
                     </h3>
-                    <p className="mt-1 max-w-[380px] text-xs leading-4">
+                    <p className="mt-1 max-w-[380px] text-balance text-xs leading-4">
                       {paidPlanBody(summary)}
                     </p>
                     {planNote ? (
@@ -289,12 +289,12 @@ export default function Billing() {
                   </Button>
                 </div>
               ) : (
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex min-h-16 items-center justify-between gap-4">
                   <div className="min-w-0">
                     <h3 className="text-base font-bold leading-6">
                       Unlock more with Pro
                     </h3>
-                    <p className="mt-1 max-w-[380px] text-xs leading-4">
+                    <p className="mt-1 max-w-[380px] text-balance text-xs leading-4">
                       Advanced features, more storage and better memory
                       contextualization with Pro.
                     </p>
