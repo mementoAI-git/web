@@ -59,6 +59,24 @@ describe("DashboardLayout", () => {
     expect(sidebar).toHaveAttribute("data-open", "false");
   });
 
+  it("collapses the sidebar to the slim rail on computers, and back", () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    try {
+      renderWithProviders(<ChatSidebarProvider><DashboardLayout /></ChatSidebarProvider>, { route: "/overview", auth: true });
+      const sidebar = screen.getByTestId("dashboard-sidebar").parentElement!;
+      expect(sidebar).not.toHaveAttribute("inert");
+      expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Close sidebar" }));
+      expect(sidebar).toHaveAttribute("inert");
+      fireEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+      expect(sidebar).not.toHaveAttribute("inert");
+      expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
+    } finally {
+      window.matchMedia = matchMedia;
+    }
+  });
+
   it("removes the closed mobile sidebar from keyboard navigation", () => {
     const originalWidth = window.innerWidth;
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });

@@ -1,16 +1,10 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test";
 import { useLocation } from "react-router-dom";
 import { useModal } from "@/hooks/use-modal";
 import { DashboardSideBar } from "./dashboard-sidebar";
-import globeIcon from "@/assets/icon/sidebar/globe.svg";
-import cardFileBoxIcon from "@/assets/icon/sidebar/card-file-box.svg";
-import gearIcon from "@/assets/icon/sidebar/gear.svg";
-import linkIcon from "@/assets/icon/sidebar/link.svg";
-import lightBulbIcon from "@/assets/icon/sidebar/light-bulb.svg";
-import upArrowIcon from "@/assets/icon/sidebar/up-arrow.svg";
 
 function ModalState() {
   const { state, close } = useModal();
@@ -26,6 +20,7 @@ function CurrentLocation() {
 
 describe("DashboardSideBar", () => {
   it.each([
+    ["Write a story", "create-memory"],
     ["Invite friends", "invite-friends"],
     ["Feedback", "create-feedback"],
     ["Upgrade plan", "pricing"],
@@ -84,6 +79,14 @@ describe("DashboardSideBar", () => {
     expect(screen.getByRole("button", { name: "Overview" })).not.toHaveAttribute("data-active", "true");
   });
 
+  it("groups the pages into sections", () => {
+    renderWithProviders(<DashboardSideBar />, { route: "/overview", auth: true });
+    const names = (label: string) =>
+      within(screen.getByRole("group", { name: label })).getAllByRole("button").map((button) => button.getAttribute("aria-label"));
+    expect(names("Memories")).toEqual(["My Stories", "Topics", "Insights"]);
+    expect(names("Account")).toEqual(["Settings", "Invite friends", "Feedback", "Upgrade plan"]);
+  });
+
   it("omits the duplicate time capsule navigation entry", () => {
     renderWithProviders(<DashboardSideBar />, {
       route: "/overview",
@@ -120,22 +123,19 @@ describe("DashboardSideBar", () => {
     const chatItem = screen.getByRole("button", { name: "Chat" });
     expect(chatItem).toHaveAttribute("data-active", "true");
 
-    for (const [title, asset] of [
-      ["Overview", globeIcon],
-      ["My Stories", cardFileBoxIcon],
-      ["Settings", gearIcon],
-      ["Invite friends", linkIcon],
-      ["Insights", lightBulbIcon],
-      ["Upgrade plan", upArrowIcon],
+    for (const [title, icon] of [
+      ["Overview", "lucide-house"],
+      ["Chat", "lucide-message-circle"],
+      ["My Stories", "lucide-scroll-text"],
+      ["Topics", "lucide-compass"],
+      ["Insights", "lucide-lightbulb"],
+      ["Settings", "lucide-settings"],
+      ["Write a story", "lucide-square-pen"],
+      ["Invite friends", "lucide-link-2"],
+      ["Feedback", "lucide-message-square-text"],
+      ["Upgrade plan", "lucide-circle-arrow-up"],
     ]) {
-      expect(
-        screen.getByRole("button", { name: title }).querySelector("img"),
-      ).toHaveAttribute("src", asset);
-    }
-    expect(screen.getByText("💬")).toBeInTheDocument();
-    expect(screen.getByText("🧭")).toBeInTheDocument();
-    for (const [title, emoji] of [["Feedback", "📝"]]) {
-      expect(screen.getByRole("button", { name: title })).toHaveTextContent(emoji);
+      expect(screen.getByRole("button", { name: title }).querySelector("svg")).toHaveClass(icon);
     }
     expect(screen.getByRole("button", { name: "Upgrade plan" })).toHaveClass(
       "text-text-brand-strong",

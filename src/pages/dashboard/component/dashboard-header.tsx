@@ -286,7 +286,7 @@ function DashboardPageHeader({
       className={cn(
         "navigation-header dashboard-header-surface relative z-[45] w-full h-[60px] flex items-center",
         dashboardInset(location.pathname),
-        // The logo sits near the left edge, over the rail.
+        // The logo sits near the left edge, over the sidebar.
         "md:pl-5",
         showChatWorkspace
           ? // The avatar lines up with the buttons; its name hangs just below. A shorter fade leaves room for the chat.
@@ -318,7 +318,7 @@ function DashboardPageHeader({
             className={cn(
               convIconBtn,
               !railExpanded && "sidebar-reopen-button",
-              // Computers and tablets have the rail; the menu is for phones.
+              // Computers and tablets toggle it from the sidebar itself.
               "md:hidden",
             )}
             aria-expanded={railExpanded}
@@ -343,7 +343,7 @@ function DashboardPageHeader({
               </span>
             </span>
           </button>
-          {/* On computers the full logo heads the page, above the slim rail. */}
+          {/* On computers the full logo heads the page, above the sidebar. */}
           <Link
             to="/overview"
             aria-label="Memento home"
@@ -362,8 +362,8 @@ function DashboardPageHeader({
             </Link>
           ) : null}
           {showChatWorkspace ? (
-            // Centred over the chat, as in the app; nudged right on computers to sit over the page beside the rail.
-            <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 sm:top-5 md:ml-8">
+            // Centred over the chat, as in the app; nudged right by half the sidebar or rail to sit over the page.
+            <div className={cn("absolute left-1/2 top-3 z-10 -translate-x-1/2 sm:top-5 md:ml-8", !mainSidebarCollapsed && "lg:ml-[126px]")}>
               <ChatSwitcher />
             </div>
           ) : showConversationNav ? (

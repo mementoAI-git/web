@@ -1,7 +1,7 @@
 // Updated: 2026-02-26
-import globeIcon from "@/assets/icon/sidebar/globe.svg";
-import cardFileBoxIcon from "@/assets/icon/sidebar/card-file-box.svg";
-import gearIcon from "@/assets/icon/sidebar/gear.svg";
+import { Compass, House, Lightbulb, MessageCircle, ScrollText, Settings, type LucideIcon } from "lucide-react";
+
+export type NavigationLink = { Icon: LucideIcon; title: string; link: string };
 
 /** Sub-routes under /settings/:tab (full-page settings). */
 export const settingNavigations = [
@@ -11,13 +11,32 @@ export const settingNavigations = [
   { title: "privacy", link: "/settings/privacy" },
 ];
 
-export const topNavigations = [
-  { icon: globeIcon, title: "Overview", link: "/overview" },
-  { emoji: "💬", title: "Chat", link: "/chat" },
-  { icon: cardFileBoxIcon, title: "My Stories", link: "/stories" },
-  { emoji: "🧭", title: "Topics", link: "/explore" },
+/** Everyday places. */
+const everydayLinks: NavigationLink[] = [
+  { Icon: House, title: "Overview", link: "/overview" },
+  { Icon: MessageCircle, title: "Chat", link: "/chat" },
 ];
 
-export const bottomNavigations = [
-  { icon: gearIcon, title: "Settings", link: "/settings", deepenOnSky: true },
+/** What you have saved and what to write about. The book icon is reserved for Albums, which belongs here. */
+const memoryLinks: NavigationLink[] = [
+  { Icon: ScrollText, title: "My Stories", link: "/stories" },
+  { Icon: Compass, title: "Topics", link: "/explore" },
 ];
+
+/** The full sidebar's sections. Settings sits in its Account section, at the foot. */
+export const navigationSections: { label?: string; links: NavigationLink[] }[] = [
+  { links: everydayLinks },
+  { label: "Memories", links: [...memoryLinks, { Icon: Lightbulb, title: "Insights", link: "/insights" }] },
+];
+
+export const settingsLink: NavigationLink = { Icon: Settings, title: "Settings", link: "/settings" };
+
+/** The slim rail keeps only the main pages, in the same groups. */
+export const railSections: NavigationLink[][] = [everydayLinks, memoryLinks];
+
+export function isActiveLink(pathname: string, link: string) {
+  // Topic conversations live under /chat but belong to Topics.
+  if (pathname.startsWith("/chat/reply/")) return link === "/explore";
+  if (link === "/overview" && pathname === "/") return true;
+  return pathname === link || pathname.startsWith(`${link}/`);
+}

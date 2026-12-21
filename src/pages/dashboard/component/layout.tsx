@@ -68,11 +68,15 @@ export default function DashboardLayout() {
     if (!restoreSidebarFocus.current) return;
     restoreSidebarFocus.current = false;
     const toggles = shellRef.current?.querySelectorAll<HTMLButtonElement>("[data-sidebar-toggle]");
-    const visibleToggle = Array.from(toggles ?? []).find((button) => getComputedStyle(button).display !== "none");
+    const visibleToggle = Array.from(toggles ?? []).find(
+      (button) => getComputedStyle(button).display !== "none" && !button.closest("[inert]"),
+    );
     visibleToggle?.focus();
   }, [sidebarOpen, mainSidebarCollapsed]);
 
   const handleMainSidebarToggle = () => {
+    // The control just used goes away, so focus moves to the one that replaces it.
+    restoreSidebarFocus.current = true;
     if (
       typeof window !== "undefined" &&
       typeof window.matchMedia === "function" &&
@@ -104,7 +108,7 @@ export default function DashboardLayout() {
             </div>
           ) : null}
           <ConversationChromeProvider>
-          {/* The top bar spans the page under the strips; the rail and page sit below it. */}
+          {/* The top bar spans the page under the strips; the sidebar and page sit below it. */}
           {!isVoiceChatRoute && !isMobileStoryRoute ? (
             <DashboardHeader
               onMenuClick={() => setSidebarOpen(true)}
@@ -119,10 +123,10 @@ export default function DashboardLayout() {
             className="navigation-sidebar-scrim fixed inset-0 bg-overlay-backdrop z-40 md:hidden"
             onClick={() => setSidebarOpen(false)}
           />
-          {/* Computers and tablets get the slim rail; phones keep the side menu. */}
-          <NavRail className="hidden md:flex" />
+          {/* On computers and tablets the sidebar collapses to a slim rail; on phones it is a side menu. */}
+          {mainSidebarCollapsed ? <NavRail className="hidden md:flex" onExpand={handleMainSidebarToggle} /> : null}
           <div
-              inert={isMobile ? !sidebarOpen : true}
+              inert={isMobile ? !sidebarOpen : mainSidebarCollapsed}
               data-open={sidebarOpen}
               onClick={(event) => {
                 // Items that open a modal stay on this route, so they close it here.
@@ -133,7 +137,7 @@ export default function DashboardLayout() {
                 sidebarOpen
                   ? "translate-x-0"
                   : "-translate-x-full md:translate-x-0",
-                "fixed inset-y-0 left-0 z-50 md:hidden",
+                "fixed inset-y-0 left-0 z-50 md:relative md:inset-auto md:z-[46]",
                 "navigation-sidebar",
                 "w-[80%] shrink-0 overflow-hidden rounded-r-[12px] md:rounded-none",
                 "md:w-[252px]",
@@ -141,10 +145,7 @@ export default function DashboardLayout() {
                   "md:!w-0 md:!min-w-0 md:overflow-hidden md:opacity-0",
               )}
             >
-              <DashboardSideBar compact={false} onCollapse={() => {
-                restoreSidebarFocus.current = true;
-                handleMainSidebarToggle();
-              }} />
+              <DashboardSideBar compact={false} logoInHeader onCollapse={handleMainSidebarToggle} />
             </div>
           <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                 <div

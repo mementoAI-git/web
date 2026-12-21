@@ -725,11 +725,6 @@
   animation-duration: 35s;
 }
 
-/* Pale cyan sidebar icons (gear, link) wash into the light sky; deepen them there. */
-.light-sky .sky-deepen-icon {
-  filter: brightness(0.62) saturate(1.35);
-}
-
 .light-sky .deep-sky-backdrop::after {
   opacity: 0.32;
   animation-duration: 47.5s;

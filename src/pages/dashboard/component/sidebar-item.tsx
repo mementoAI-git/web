@@ -5,13 +5,9 @@ import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
 interface SideBarItemProps {
   Icon?: ComponentType<SVGProps<SVGSVGElement>>;
-  icon?: string;
-  /** Shown in the icon column instead of Icon / image URL */
-  emoji?: string;
   title: string;
-  tone?: "neutral" | "brand";
-  /** Darkens a pale image icon on the light sky, where it washes out. */
-  deepenOnSky?: boolean;
+  /** `solid` is the one filled action, such as Write a story. */
+  tone?: "neutral" | "brand" | "solid";
   link?: string;
   active?: boolean;
   onClick?: () => void;
@@ -22,11 +18,8 @@ export default function SideBarItem({
   active = false,
   onClick,
   Icon,
-  icon,
-  emoji,
   title,
   tone = "neutral",
-  deepenOnSky = false,
 }: SideBarItemProps) {
   const navigate = useNavigate();
 
@@ -46,43 +39,29 @@ export default function SideBarItem({
         isActive={active}
         onClick={handleClick}
         className={cn(
-          "[&_svg]:size-6 h-11 gap-3 px-3 py-2.5 font-inter text-sm font-normal",
+          "[&_svg]:size-5 h-11 gap-3 px-3 py-2.5 font-inter text-sm font-normal",
           "navigation-button",
           active && "font-semibold",
           tone === "brand" && "text-text-brand-strong",
+          tone === "solid" &&
+            "bg-fill-brand-strong font-semibold text-text-inverse-strong hover:bg-fill-brand-strong hover:text-text-inverse-strong active:bg-fill-brand-strong active:text-text-inverse-strong",
         )}
       >
         <span className="flex size-6 shrink-0 items-center justify-center">
-          {emoji ? (
-            <span
-              className="text-[23.896px] leading-none select-none"
-              aria-hidden
-            >
-              {emoji}
-            </span>
-          ) : icon ? (
-            <img
-              src={icon}
-              alt=""
-              aria-hidden
-              className={cn("shrink-0 object-contain", deepenOnSky && "sky-deepen-icon")}
-            />
-          ) : Icon ? (
+          {Icon ? (
             <Icon
               className={cn(
-                "size-6",
-                tone === "brand"
-                  ? "text-icon-brand-strong"
-                  : "text-icon-neutral-strong",
+                tone === "neutral" && (active ? "text-icon-neutral-strong" : "text-icon-neutral-weak"),
+                tone === "brand" && "text-icon-brand-strong",
               )}
-              strokeWidth={1.75}
+              strokeWidth={active ? 2 : 1.75}
               aria-hidden
             />
           ) : null}
         </span>
         <span
           data-sidebar-label=""
-          className={cn("truncate", active ? "font-semibold" : "font-normal")}
+          className={cn("truncate", active || tone === "solid" ? "font-semibold" : "font-normal")}
         >
           {title}
         </span>

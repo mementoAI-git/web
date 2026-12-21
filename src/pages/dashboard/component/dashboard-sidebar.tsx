@@ -1,34 +1,36 @@
 import type { CSSProperties } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { topNavigations, bottomNavigations } from "./navigation";
+import { isActiveLink, navigationSections, settingsLink } from "./navigation";
 import SideBarItem from "./sidebar-item";
 import Logo from "@/components/logo";
 import { useModal } from "@/hooks/use-modal";
 import { useSubscription } from "@/contexts/subscription";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/utility";
 import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
   SidebarProvider,
-  SidebarSeparator,
 } from "@/components/ui/sidebar";
-import { PanelLeftClose } from "lucide-react";
-import linkIcon from "@/assets/icon/sidebar/link.svg";
-import lightBulbIcon from "@/assets/icon/sidebar/light-bulb.svg";
-import upArrowIcon from "@/assets/icon/sidebar/up-arrow.svg";
+import { CircleArrowUp, Link2, MessageSquareText, PanelLeftClose, SquarePen } from "lucide-react";
+
 type DashboardSideBarProps = {
   onCollapse?: () => void;
   compact?: boolean;
+  /** The dashboard's top bar already shows the logo on computers, so the sidebar leaves it out there. */
+  logoInHeader?: boolean;
 };
 
 export function DashboardSideBar({
   onCollapse,
   compact = false,
+  logoInHeader = false,
 }: DashboardSideBarProps) {
   const location = useLocation();
   const { open } = useModal();
@@ -45,15 +47,16 @@ export function DashboardSideBar({
     >
       <Sidebar
         collapsible="none"
-        className="dynamic-height border-r border-stroke-neutral-weak bg-transparent"
+        className="h-full bg-transparent"
       >
-        <SidebarHeader className="flex-row items-center justify-between pb-3 pl-7 pr-4 pt-6">
-          {compact ? <Link to="/overview" aria-label="Memento home" className="rounded-lg font-garamond text-3xl text-text-neutral-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link> : <Logo className="text-[24px] font-normal leading-9 text-foreground" />}
+        <SidebarHeader className={cn("flex-row items-center justify-between pb-3 pl-7 pr-4 pt-6", logoInHeader && "md:pb-0 md:pl-4 md:pt-2")}>
+          {compact ? <Link to="/overview" aria-label="Memento home" className="rounded-lg font-garamond text-3xl text-text-neutral-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link> : <Logo className={cn("text-[24px] font-normal leading-9 text-foreground", logoInHeader && "md:hidden")} />}
           {!compact && <Button
             type="button"
             variant="ghost"
             size="icon-sm"
             aria-label="Collapse sidebar"
+            data-sidebar-toggle=""
             onClick={onCollapse}
             className="navigation-button size-10 shrink-0 rounded-full bg-fill-neutral-weak p-0 [&_svg]:size-5"
           >
@@ -65,55 +68,44 @@ export function DashboardSideBar({
           </Button>}
         </SidebarHeader>
 
-        <SidebarContent>
-          <SidebarGroup className="px-4 py-3">
+        <SidebarContent className="gap-2">
+          <SidebarGroup className="px-4 pb-1 pt-3">
             <SidebarGroupContent>
-              <SidebarMenu className="gap-0.5">
-                {topNavigations.map((navigation) => (
-                  <SideBarItem
-                    {...navigation}
-                    active={
-                      pathname.startsWith("/chat/reply/") ? navigation.link === "/explore" : navigation.link === pathname ||
-                      pathname.startsWith(`${navigation.link}/`) ||
-                      (navigation.link === "/overview" && pathname === "/")
-                    }
-                    key={navigation.link}
-                  />
-                ))}
-                <SideBarItem
-                  icon={lightBulbIcon}
-                  title="Insights"
-                  link="/insights"
-                  active={pathname === "/insights"}
-                />
-                {bottomNavigations.map((navigation) => (
-                  <SideBarItem
-                    {...navigation}
-                    active={
-                      pathname === navigation.link ||
-                      pathname.startsWith(`${navigation.link}/`)
-                    }
-                    key={navigation.link}
-                  />
-                ))}
+              <SidebarMenu>
+                <SideBarItem Icon={SquarePen} title="Write a story" tone="solid" onClick={() => open("create-memory")} />
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-        </SidebarContent>
-
-        <SidebarFooter className="gap-0 p-0">
-          <SidebarSeparator className="mx-0" />
-          <SidebarGroup className="px-4 pb-2 pt-8">
+          {navigationSections.map(({ label, links }) => (
+            <SidebarGroup key={label ?? "everyday"} role="group" aria-label={label} className="px-4 py-1">
+              {label ? <SidebarGroupLabel aria-hidden className="h-8 px-3 font-inter text-xs font-medium text-text-neutral-weaker">{label}</SidebarGroupLabel> : null}
+              <SidebarGroupContent>
+                <SidebarMenu className="gap-0.5">
+                  {links.map((navigation) => (
+                    <SideBarItem
+                      {...navigation}
+                      active={isActiveLink(pathname, navigation.link)}
+                      key={navigation.link}
+                    />
+                  ))}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          ))}
+        {/* At the foot when there is room; on short windows it scrolls with the rest. */}
+        <SidebarFooter className="mt-auto shrink-0 gap-0 p-0">
+          <SidebarGroup role="group" aria-label="Account" className="px-4 pb-6 pt-2">
+            <SidebarGroupLabel aria-hidden className="h-8 px-3 font-inter text-xs font-medium text-text-neutral-weaker">Account</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="gap-0.5">
+                <SideBarItem {...settingsLink} active={isActiveLink(pathname, settingsLink.link)} />
                 <SideBarItem
-                  icon={linkIcon}
-                  deepenOnSky
+                  Icon={Link2}
                   title="Invite friends"
                   onClick={() => open("invite-friends")}
                 />
                 <SideBarItem
-                  emoji="📝"
+                  Icon={MessageSquareText}
                   title="Feedback"
                   onClick={() => {
                     open("create-feedback");
@@ -121,7 +113,7 @@ export function DashboardSideBar({
                 />
                 {isProOrAbove ? null : (
                   <SideBarItem
-                    icon={upArrowIcon}
+                    Icon={CircleArrowUp}
                     title="Upgrade plan"
                     tone="brand"
                     onClick={() => {
@@ -132,9 +124,8 @@ export function DashboardSideBar({
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-          {/* The account menu is in the header, at the top right. */}
-          <div className="pb-6" />
         </SidebarFooter>
+        </SidebarContent>
       </Sidebar>
     </SidebarProvider>
   );
