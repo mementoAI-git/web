@@ -161,6 +161,8 @@ it("shows the app's actions: Talk, record and expand when empty; tools and Save 
       .getAllByRole("button")
       .map((button) => button.getAttribute("aria-label") || button.textContent);
   expect(labels()).toEqual(["Talk to Memento", "Record your thoughts", "Write a full story"]);
+  // The Pebble shape, still in the call green.
+  expect(screen.getByRole("button", { name: "Talk to Memento" })).toHaveClass("rounded-[14px]", "bg-fill-overview-voice");
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "A draft" },
   });

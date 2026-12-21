@@ -529,7 +529,7 @@ export function OverviewCaptureCard({
                   aria-label="Save as a quick note"
                   disabled={busy || saving || uploadsPending}
                   onClick={() => void saveNow()}
-                  className="ml-auto rounded-[64px]"
+                  className="ml-auto rounded-[14px]"
                 >
                   {saving ? "Saving…" : "Save"}
                 </Button>
@@ -541,7 +541,7 @@ export function OverviewCaptureCard({
                   disabled={busy}
                   onClick={onVoiceConversation}
                   aria-label="Talk to Memento"
-                  className={`h-10 gap-2 rounded-[64px] border-0 bg-fill-overview-voice px-4 font-geist text-sm font-semibold text-white [background-image:none] hover:bg-fill-overview-voice/90 ${compactPill}`}
+                  className={`h-10 gap-2 rounded-[14px] border-0 bg-fill-overview-voice px-4 font-geist text-sm font-semibold text-white [background-image:none] hover:bg-fill-overview-voice/90 ${compactPill}`}
                 >
                   <PhoneCall className="size-[17px] shrink-0" strokeWidth={2} aria-hidden /> Talk
                 </Button>
