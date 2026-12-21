@@ -18,7 +18,7 @@ export interface UsageMeter {
   warning: string | null;
 }
 
-/** Voice mode minutes, worded like the mobile app ("45 of 60 free min left"). */
+/** Voice mode minutes, with one short line under them ("45 min left"). */
 export function voiceMeter(usage: SubscriptionUsage | undefined, isProOrAbove: boolean): UsageMeter {
   const limit = usage?.voice_seconds_limit;
   if (isProOrAbove || typeof limit !== "number" || limit <= 0) {
@@ -27,8 +27,8 @@ export function voiceMeter(usage: SubscriptionUsage | undefined, isProOrAbove: b
       value: isProOrAbove ? "Unlimited" : `${FREE_VOICE_MINUTES} min a month`,
       percent: null,
       detail: isProOrAbove
-        ? "Your plan has no monthly limit on voice mode."
-        : `Free includes ${FREE_VOICE_MINUTES} minutes of voice mode each month.`,
+        ? "No monthly limit"
+        : "Included with Free",
       warning: null,
     };
   }
@@ -42,13 +42,13 @@ export function voiceMeter(usage: SubscriptionUsage | undefined, isProOrAbove: b
   const resets = usage?.voice_allowance_resets_at && dayjs(usage.voice_allowance_resets_at).isValid()
     ? dayjs(usage.voice_allowance_resets_at).format("MMM D")
     : null;
-  const left = usedUp ? `All ${limitMin} free min used` : `${leftMin} of ${limitMin} free min left`;
+  const left = usedUp ? "No minutes left" : `${leftMin} min left`;
   return {
     title: "Voice mode",
     value: `${usedMin} / ${limitMin} min Used`,
     percent: Math.min(100, Math.round((usedSeconds / limit) * 100)),
     detail: resets ? `${left} · Starts over ${resets}` : left,
-    warning: usedUp ? "You’ve used this month’s free voice minutes. Upgrade for unlimited voice mode." : null,
+    warning: usedUp ? "Upgrade for unlimited voice mode." : null,
   };
 }
 
@@ -60,7 +60,7 @@ export function connectionsMeter(usage: SubscriptionUsage | undefined, isProOrAb
       title: "People",
       value: plural(count, "connection", "connections"),
       percent: null,
-      detail: "Your plan has no limit on connections.",
+      detail: "No limit",
       warning: null,
     };
   }
@@ -70,6 +70,6 @@ export function connectionsMeter(usage: SubscriptionUsage | undefined, isProOrAb
     value: `${count} / ${FREE_CONNECTION_LIMIT} connections Used`,
     percent: Math.min(100, Math.round((count / FREE_CONNECTION_LIMIT) * 100)),
     detail: left ? `${plural(left, "connection", "connections")} left` : "No connections left",
-    warning: left ? null : "You’ve added all your free connections. Upgrade for unlimited connections.",
+    warning: left ? null : "Upgrade for unlimited connections.",
   };
 }

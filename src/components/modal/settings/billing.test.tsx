@@ -99,7 +99,7 @@ describe("Billing", () => {
     );
     renderWithProviders(<Billing />, { auth: true });
     expect(await screen.findByText("15 / 60 min Used")).toBeInTheDocument();
-    expect(screen.getByText("45 of 60 free min left")).toBeInTheDocument();
+    expect(screen.getByText("45 min left")).toBeInTheDocument();
     expect(screen.getByText("1 / 2 connections Used")).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "People used" })).toHaveAttribute("aria-valuenow", "50");
   });
@@ -107,7 +107,7 @@ describe("Billing", () => {
     pro();
     renderWithProviders(<Billing />, { auth: true });
     expect(await screen.findByText("Unlimited")).toBeInTheDocument();
-    expect(screen.getByText("Your plan has no limit on connections.")).toBeInTheDocument();
+    expect(screen.getByText("No limit")).toBeInTheDocument();
   });
   it("uses actual past due status instead of displaying Active", async () => {
     pro("past_due");

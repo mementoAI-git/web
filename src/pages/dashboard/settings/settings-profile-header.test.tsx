@@ -41,7 +41,7 @@ describe("SettingsProfileHeader", () => {
     expect(screen.getByText("Wisdom Augustine")).toBeInTheDocument();
     expect(screen.getByText("test@example.com")).toHaveClass("text-text-neutral-weak");
     expect(screen.queryByText(/^Joined/)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Wisdom Augustine. Open Profile" })).toHaveAttribute("href", "/settings/general");
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("opens search from the profile row", () => {

@@ -11,24 +11,24 @@ const freeVoice = (used: number) => ({
 });
 
 describe("voice minutes", () => {
-  it("shows a new free member's full 60 minutes, worded like the mobile app", () => {
+  it("shows a new free member's full 60 minutes", () => {
     const meter = voiceMeter(freeVoice(0), false);
     expect(meter.value).toBe("0 / 60 min Used");
     expect(meter.percent).toBe(0);
-    expect(meter.detail).toMatch(/^60 of 60 free min left · Starts over (Jan 1|Dec 31)$/);
+    expect(meter.detail).toMatch(/^60 min left · Starts over (Jan 1|Dec 31)$/);
     expect(meter.warning).toBeNull();
   });
 
   it("never promises time that isn't left", () => {
     const meter = voiceMeter(freeVoice(90), false);
     expect(meter.value).toBe("2 / 60 min Used");
-    expect(meter.detail).toMatch(/^58 of 60 free min left/);
+    expect(meter.detail).toMatch(/^58 min left/);
     expect(meter.percent).toBe(3);
   });
 
   it("warns once the free minutes are used up", () => {
     const meter = voiceMeter(freeVoice(3600), false);
-    expect(meter.detail).toMatch(/^All 60 free min used/);
+    expect(meter.detail).toMatch(/^No minutes left/);
     expect(meter.percent).toBe(100);
     expect(meter.warning).toMatch(/Upgrade/);
   });

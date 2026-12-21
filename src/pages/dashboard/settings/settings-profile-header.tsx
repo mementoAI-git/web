@@ -1,6 +1,5 @@
 import { Camera, Share2 } from "lucide-react";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
 import Spinner from "@/components/spinner";
 import { isEmpty } from "@/utility";
 import endpoint from "@/api/endpoint";
@@ -67,7 +66,7 @@ export function SettingsProfileHeader() {
 
   return (
     // Photo, name and email in one row, with search at the end. Click the photo
-    // to change it; the name opens Profile.
+    // to change it; Profile has its own row below.
     <header className="flex w-full items-center gap-4">
       <label
         htmlFor={AVATAR_INPUT_ID}
@@ -106,18 +105,14 @@ export function SettingsProfileHeader() {
           </span>
         ) : null}
       </label>
-      <Link
-        to="/settings/general"
-        className="group flex min-w-0 flex-1 flex-col rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
-        aria-label={`${displayName}. Open Profile`}
-      >
-        <span className="truncate font-inter text-2xl font-normal leading-8 text-text-neutral-strong group-hover:underline group-hover:underline-offset-4">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-inter text-2xl font-normal leading-8 text-text-neutral-strong">
           {displayName}
         </span>
         {user?.email ? (
           <span className="truncate font-inter text-sm text-text-neutral-weak">{user.email}</span>
         ) : null}
-      </Link>
+      </div>
       <button
         type="button"
         aria-label="Search"

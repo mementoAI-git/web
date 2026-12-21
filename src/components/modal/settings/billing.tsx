@@ -185,7 +185,7 @@ export default function Billing() {
         address.country,
       ]
         .filter(Boolean)
-        .join("\n")
+        .join(", ")
     : "Not added yet";
   const status = summary?.status;
   const statusLabel =
@@ -366,20 +366,15 @@ export default function Billing() {
                 Retry billing details
               </Button>
             ) : (
-              <dl className="grid gap-4 text-sm sm:grid-cols-[1fr_1fr_1.2fr] sm:divide-x sm:divide-stroke-neutral-weak">
+              <dl className="flex flex-col gap-2.5 text-sm">
                 {[
-                  ["Billing email", account.data?.email || "Not added yet"],
+                  ["Email", account.data?.email || "Not added yet"],
                   ["Name", account.data?.name || "Not added yet"],
                   ["Address", addressText],
-                ].map(([label, value], index) => (
-                  <div
-                    key={label}
-                    className={cn("min-w-0", index > 0 && "sm:pl-4")}
-                  >
-                    <dt className="mb-1 text-xs text-text-neutral-weak">
-                      {label}
-                    </dt>
-                    <dd className="whitespace-pre-line break-words">{value}</dd>
+                ].map(([label, value]) => (
+                  <div key={label} className="flex min-w-0 justify-between gap-6">
+                    <dt className="shrink-0 text-text-neutral-weak">{label}</dt>
+                    <dd className="min-w-0 truncate" title={value}>{value}</dd>
                   </div>
                 ))}
               </dl>
