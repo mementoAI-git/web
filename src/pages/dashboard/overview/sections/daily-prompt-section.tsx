@@ -167,7 +167,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
       <p id="reflection-shuffle-status" role="status" className="-mt-4 text-xs text-text-neutral-weak">
         {usage ? (usage.remaining === 0 ? "Daily shuffle limit reached. Resets at midnight UTC." : `${usage.remaining} ${usage.remaining === 1 ? "shuffle" : "shuffles"} left today`) : shuffleError ? <Button variant="ghost" size="sm" onClick={retryShuffle}>Retry shuffle availability</Button> : "Checking shuffle allowance…"}
       </p>
-      <div ref={cardsRef} className="overview-reflections-reveal t-stagger scrollbar-hide flex min-w-0 gap-4 max-lg:-mx-4 max-lg:-my-1 max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-4 max-lg:overflow-x-auto max-lg:overscroll-x-contain max-lg:px-4 max-lg:py-1 sm:max-lg:-mx-5 sm:max-lg:scroll-px-5 sm:max-lg:px-5 md:max-lg:-mx-6 md:max-lg:scroll-px-6 md:max-lg:px-6 lg:grid lg:grid-cols-3 lg:gap-6">
+      <div ref={cardsRef} className="overview-reflections-reveal t-stagger scrollbar-hide flex min-w-0 gap-4 max-lg:-mx-4 max-lg:-my-1 max-lg:snap-x max-lg:snap-mandatory max-lg:scroll-px-4 max-lg:overflow-x-auto max-lg:overscroll-x-contain max-lg:px-4 max-lg:py-1 sm:max-lg:-mx-5 sm:max-lg:scroll-px-5 sm:max-lg:px-5 md:max-lg:-mx-6 md:max-lg:scroll-px-6 md:max-lg:px-6 lg:grid lg:grid-cols-3">
         {isLoading
           ? Array.from({ length: 3 }, (_, index) => (
               <DailyPromptSkeleton key={index} />
@@ -211,7 +211,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                     </TypographyMuted>
                   ) : (
                     // On computers the count moves above the topic when both don't fit, rather than cutting its name short.
-                    <div className="flex items-center justify-between gap-1 font-inter text-sm md:flex-wrap-reverse md:gap-x-1.5 md:gap-y-2 md:text-xs">
+                    <div className="flex items-center justify-between gap-1 font-inter text-sm md:flex-wrap-reverse md:gap-x-1 md:gap-y-2 md:text-xs">
                       <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--text-neutral-strong)_8%,transparent)] px-[7px] py-0.5 text-text-neutral-strong md:max-w-full">
                         <span
                           aria-hidden

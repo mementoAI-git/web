@@ -10,7 +10,7 @@ describe("OverviewPage", () => {
       auth: true,
     });
 
-    const wrapper = container.querySelector('[class*="964px"]');
+    const wrapper = container.querySelector('[class*="864px"]');
     expect(wrapper).toHaveClass("flex", "flex-col", "gap-10");
 
     expect(
