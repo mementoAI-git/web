@@ -117,8 +117,10 @@ export function InviteFriends() {
         </Field>
         <Button
           ref={copyRef}
+          variant="pebble"
           size="sm"
-          className="min-w-[72px] shrink-0 px-2.5 text-xs active:scale-[0.97] motion-reduce:transform-none"
+          // Pebble's 16px corners would make a button this short a pill.
+          className="h-9 min-w-[76px] shrink-0 rounded-xl px-3 text-xs active:scale-[0.97] motion-reduce:transform-none"
           disabled={!data || !!error || copying}
           onClick={() => void copyLink()}
         >
