@@ -222,14 +222,14 @@ it("grows with typed lines up to nine before scrolling", () => {
   contentHeight = 136;
   fireEvent.change(input, { target: { value: "One\nTwo\nThree\nFour" } });
   expect(input).toHaveStyle({ height: "136px", overflowY: "hidden" });
-  contentHeight = 306;
+  contentHeight = 252;
   fireEvent.change(input, { target: { value: "One\nTwo\nThree\nFour\nFive\nSix\nSeven\nEight" } });
-  expect(input).toHaveStyle({ height: "306px", overflowY: "hidden" });
-  contentHeight = 340;
+  expect(input).toHaveStyle({ height: "252px", overflowY: "hidden" });
+  contentHeight = 280;
   fireEvent.change(input, {
     target: { value: Array(10).fill("Line").join("\n") },
   });
-  expect(input).toHaveStyle({ height: "306px", overflowY: "auto" });
+  expect(input).toHaveStyle({ height: "252px", overflowY: "auto" });
   contentHeight = 34;
   fireEvent.change(input, { target: { value: "" } });
   expect(input).toHaveStyle({ height: "34px", overflowY: "hidden" });

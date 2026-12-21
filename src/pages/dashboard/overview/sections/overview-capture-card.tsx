@@ -335,7 +335,7 @@ export function OverviewCaptureCard({
       input.style.height = "0px";
       const contentHeight = input.scrollHeight;
       // One line minimum, nine lines before it scrolls; the line height is smaller on phones.
-      const line = parseFloat(getComputedStyle(input).lineHeight) || 34;
+      const line = parseFloat(getComputedStyle(input).lineHeight) || 28;
       input.style.height = `${Math.min(9 * line, Math.max(line, contentHeight))}px`;
       input.style.overflowY = contentHeight > 9 * line ? "auto" : "hidden";
     };
@@ -430,7 +430,7 @@ export function OverviewCaptureCard({
           textareaRef.current?.focus();
         }}
         data-state={cardState}
-        className={`overview-capture-card overview-motion sky-card relative isolate flex min-h-[178px] flex-col justify-between overflow-hidden rounded-[20px] border border-transparent bg-[var(--insights-card)] ${hasDraft ? "p-[23px]" : "p-6 max-[374px]:p-4"} gap-0`}
+        className={`overview-capture-card overview-motion sky-card relative isolate flex min-h-[178px] flex-col justify-between overflow-hidden rounded-3xl border border-transparent bg-[var(--insights-card)] ${hasDraft ? "p-[23px]" : "p-6 max-[374px]:p-4"} gap-0`}
         data-testid="overview-capture-card"
       >
         <div
@@ -447,7 +447,7 @@ export function OverviewCaptureCard({
                 onChange={(event) => updateText(event.target.value)}
                 rows={1}
                 readOnly={showRecording || busy || saving}
-                className="overview-capture-input relative min-h-[28px] w-full resize-none bg-transparent font-garamond text-[20px] leading-[28px] sm:min-h-[34px] sm:text-[24px] sm:leading-[34px] text-text-neutral-strong outline-none placeholder:text-text-neutral-strong"
+                className="overview-capture-input relative min-h-[26px] w-full resize-none bg-transparent font-garamond text-[18px] leading-[26px] sm:min-h-[28px] sm:text-[20px] sm:leading-[28px] text-text-neutral-strong outline-none placeholder:text-text-neutral-weak"
               />
         </div>
         {files.length > 0 && (
