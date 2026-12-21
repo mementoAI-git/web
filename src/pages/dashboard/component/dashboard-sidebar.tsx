@@ -47,7 +47,7 @@ export function DashboardSideBar({
     >
       <Sidebar
         collapsible="none"
-        className="h-full bg-transparent"
+        className="h-full border-stroke-neutral-weak bg-transparent md:border-r"
       >
         <SidebarHeader className={cn("flex-row items-center justify-between pb-3 pl-7 pr-4 pt-6", logoInHeader && "md:pb-0 md:pl-4 md:pt-2")}>
           {compact ? <Link to="/overview" aria-label="Memento home" className="rounded-lg font-garamond text-3xl text-text-neutral-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link> : <Logo className={cn("text-[24px] font-normal leading-9 text-foreground", logoInHeader && "md:hidden")} />}
@@ -72,7 +72,7 @@ export function DashboardSideBar({
           <SidebarGroup className="px-4 pb-1 pt-3">
             <SidebarGroupContent>
               <SidebarMenu>
-                <SideBarItem Icon={SquarePen} title="Write a story" tone="solid" onClick={() => open("create-memory")} />
+                <SideBarItem Icon={SquarePen} title="Write a story" tone="action" onClick={() => open("create-memory")} />
               </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>

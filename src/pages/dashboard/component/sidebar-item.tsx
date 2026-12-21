@@ -6,8 +6,8 @@ import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 interface SideBarItemProps {
   Icon?: ComponentType<SVGProps<SVGSVGElement>>;
   title: string;
-  /** `solid` is the one filled action, such as Write a story. */
-  tone?: "neutral" | "brand" | "solid";
+  /** `action` is a neutral pill button, such as Write a story, rather than a place to go. */
+  tone?: "neutral" | "brand" | "action";
   link?: string;
   active?: boolean;
   onClick?: () => void;
@@ -43,14 +43,15 @@ export default function SideBarItem({
           "navigation-button",
           active && "font-semibold",
           tone === "brand" && "text-text-brand-strong",
-          tone === "solid" &&
-            "bg-fill-brand-strong font-semibold text-text-inverse-strong hover:bg-fill-brand-strong hover:text-text-inverse-strong active:bg-fill-brand-strong active:text-text-inverse-strong",
+          tone === "action" &&
+            "justify-center rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak font-semibold text-text-neutral-strong hover:bg-fill-neutral-weaker",
         )}
       >
         <span className="flex size-6 shrink-0 items-center justify-center">
           {Icon ? (
             <Icon
               className={cn(
+                tone === "action" && "text-icon-neutral-strong",
                 tone === "neutral" && (active ? "text-icon-neutral-strong" : "text-icon-neutral-weak"),
                 tone === "brand" && "text-icon-brand-strong",
               )}
@@ -61,7 +62,7 @@ export default function SideBarItem({
         </span>
         <span
           data-sidebar-label=""
-          className={cn("truncate", active || tone === "solid" ? "font-semibold" : "font-normal")}
+          className={cn("truncate", active || tone === "action" ? "font-semibold" : "font-normal")}
         >
           {title}
         </span>

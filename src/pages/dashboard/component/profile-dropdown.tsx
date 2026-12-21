@@ -19,7 +19,6 @@ import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { isEmpty } from "@/utility";
 import { cn } from "@/utility";
 import { useNavigate } from "react-router-dom";
-import { useModal } from "@/hooks/use-modal";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,11 +31,8 @@ import {
   Check,
   ChevronsUpDown,
   ChevronRight,
-  CircleArrowUp,
   CircleHelp,
-  Link2,
   LogOut,
-  MessageSquareText,
   Settings,
   Twitter,
   UsersRound,
@@ -66,11 +62,10 @@ export function ProfileDropdown({
   /** "avatar": just the photo, for the header's top right. */
   variant?: "full" | "avatar";
 }) {
-  const { open } = useModal();
   const isAvatar = variant === "avatar";
   const { user } = useStore();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
-  const { tier, isLoading: subscriptionLoading, isProOrAbove } = useSubscription();
+  const { tier, isLoading: subscriptionLoading } = useSubscription();
   const navigate = useNavigate();
   const rawName = [user?.first_name, user?.last_name]
     .filter(Boolean)
@@ -172,24 +167,6 @@ export function ProfileDropdown({
             <Settings className={lucideItemIcon} strokeWidth={2} />
             <span className={itemLabelClass}>Settings</span>
           </DropdownMenuItem>
-          {isAvatar ? (
-            <>
-              <DropdownMenuItem onClick={() => open("invite-friends")} className={itemRowClass}>
-                <Link2 className={lucideItemIcon} strokeWidth={2} />
-                <span className={itemLabelClass}>Invite friends</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => open("create-feedback")} className={itemRowClass}>
-                <MessageSquareText className={lucideItemIcon} strokeWidth={2} />
-                <span className={itemLabelClass}>Feedback</span>
-              </DropdownMenuItem>
-              {isProOrAbove ? null : (
-                <DropdownMenuItem onClick={() => open("pricing")} className={cn(itemRowClass, "text-text-brand-strong")}>
-                  <CircleArrowUp className="shrink-0 text-icon-brand-strong" strokeWidth={2} />
-                  <span className={itemLabelClass}>Upgrade plan</span>
-                </DropdownMenuItem>
-              )}
-            </>
-          ) : null}
           <DropdownMenuItem onClick={handleLogout} className={itemRowClass}>
             <LogOut className={lucideItemIcon} strokeWidth={2} />
             <span className={itemLabelClass}>Log out</span>

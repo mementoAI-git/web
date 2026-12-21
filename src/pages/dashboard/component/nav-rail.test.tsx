@@ -12,7 +12,7 @@ describe("NavRail", () => {
     ]);
     expect(screen.getByRole("link", { name: "My Stories" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-10", "rounded-xl");
+    expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-10", "rounded-full");
   });
 
   it("opens the full sidebar", async () => {

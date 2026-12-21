@@ -22,7 +22,7 @@ export function NavRail({ className, onExpand }: { className?: string; onExpand:
       <nav
         aria-label="Main"
         className={cn(
-          "navigation-sidebar relative z-[46] h-full w-16 shrink-0 flex-col items-center",
+          "navigation-sidebar relative z-[46] h-full w-16 shrink-0 flex-col items-center border-r border-stroke-neutral-weak",
           className,
         )}
       >
@@ -41,7 +41,7 @@ export function NavRail({ className, onExpand }: { className?: string; onExpand:
                 type="button"
                 aria-label="Write a story"
                 onClick={() => open("create-memory")}
-                className="flex size-10 items-center justify-center rounded-xl bg-fill-brand-strong text-text-inverse-strong transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-brand-strong focus-visible:ring-offset-2 active:scale-[0.97] motion-reduce:transition-none"
+                className="flex size-10 items-center justify-center rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak text-icon-neutral-strong transition-[transform,background-color] hover:bg-fill-neutral-weaker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-[0.97] motion-reduce:transition-none"
               >
                 <SquarePen className="size-5" strokeWidth={1.75} aria-hidden />
               </button>
