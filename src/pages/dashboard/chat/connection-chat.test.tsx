@@ -103,6 +103,21 @@ describe("Connection context in Chat", () => {
       screen.getByPlaceholderText("Ask Sarah Mitchell’s Memento anything…"),
     ).toBeInTheDocument();
   });
+  it("opens editing and removal from their own rows in the details", async () => {
+    setup();
+    renderWithProviders(<App />, {
+      auth: true,
+      route: "/chat/my-thread?person=sarah&details=1",
+    });
+    const user = userEvent.setup();
+    expect(await screen.findByRole("dialog", { name: "Sarah Mitchell" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "Remove connection" }));
+    expect(await screen.findByRole("button", { name: "Confirm removal" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "About Sarah Mitchell" }));
+    await user.click(await screen.findByRole("button", { name: "Edit connection" }));
+    expect(await screen.findByRole("dialog", { name: "Connection settings" })).toBeInTheDocument();
+  });
   it("separates the pill body from its chevron", async () => {
     setup();
     renderWithProviders(<App />, {

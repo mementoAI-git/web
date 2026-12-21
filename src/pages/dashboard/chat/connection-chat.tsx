@@ -10,7 +10,7 @@ import { ChatStarterCards } from "./conversation/chat-starter-cards";
 import { cn } from "@/utility";
 import { useEffect, useRef, useState } from "react";
 import useSWR from "swr";
-import { Phone, Image, BookOpen, AudioLines } from "lucide-react";
+import { Image, BookOpen, AudioLines } from "lucide-react";
 import {
   getPeople,
   getTalk,
@@ -27,7 +27,6 @@ import {
   type IOnSendPayload,
 } from "@/components/Chatinput";
 import { Button } from "@/components/ui/button";
-import { UserAvatar } from "@/components/user-avatar";
 import {
   Dialog,
   DialogContent,
@@ -37,7 +36,8 @@ import {
 } from "@/components/ui/dialog";
 import { OurSpace } from "../people/our-space";
 import { ConnectionSettingsDialog } from "../people/connection-settings";
-import { ChatSwitcher, ConnectionSummary } from "./chat-switcher";
+import { ChatSwitcher } from "./chat-switcher";
+import { ConnectionDetailsDialog } from "./connection-details-dialog";
 
 export function ConnectionChat({ personId }: { personId: string }) {
   const { user } = useStore();
@@ -128,7 +128,7 @@ function ConnectionConversation({ person }: { person: Person }) {
       )
       ?.focus();
   };
-  const [overlay, setOverlay] = useState<"edit" | null>(null);
+  const [overlay, setOverlay] = useState<"edit" | "remove" | null>(null);
   const [source, setSource] = useState<{ id: string; title: string } | null>(
     null,
   );
@@ -267,25 +267,6 @@ function ConnectionConversation({ person }: { person: Person }) {
     });
   };
   const firstName = person.name.trim().split(/\s+/)[0];
-  const identity = (
-    <>
-      <UserAvatar
-        alt=""
-        userId={person.user_id}
-        name={person.name}
-        src={person.avatar_url}
-        size="lg"
-      />
-      <span className="min-w-0 text-left">
-        <span className="block max-w-48 truncate text-sm leading-5 font-medium">
-          {person.name}
-        </span>
-        <span className="block text-xs leading-4 text-text-neutral-weaker">
-          <ConnectionSummary person={person} />
-        </span>
-      </span>
-    </>
-  );
   const firstConversation = Boolean(
     active &&
     data &&
@@ -486,60 +467,25 @@ function ConnectionConversation({ person }: { person: Person }) {
         </Dialog>
       )}
       {detailsOpen && (
-        <Dialog open onOpenChange={(open) => !open && closeDetails()}>
-          <DialogContent
-            onCloseAutoFocus={restoreIdentityFocus}
-            className="people-dialog max-h-[85dvh] overflow-y-auto"
-          >
-            <DialogHeader>
-              <div className="mb-3 flex items-center gap-3">{identity}</div>
-              <DialogTitle>{person.name}</DialogTitle>
-              <DialogDescription>
-                {person.memento_state === "active"
-                  ? "Memento active"
-                  : person.memento_state === "ready"
-                    ? "Shared-memory chat · profile ready to activate"
-                    : "Shared-memory chat · profile context private"}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-2">
-              {active && (
-                <Button variant="outline" onClick={startVoice}>
-                  <Phone className="size-4" aria-hidden />
-                  Start voice conversation
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  closeDetails();
-                  setOverlay("edit");
-                }}
-              >
-                Edit how I’ve saved this person
-              </Button>
-              <Button
-                variant="ghost"
-                onClick={() => {
-                  closeDetails();
-                  setOverlay("edit");
-                }}
-              >
-                Remove or block connection
-              </Button>
-            </div>
-            <p className="text-xs leading-6 text-text-neutral-weak">
-              Messages and attachments you add here are shared with{" "}
-              {person.name}. AI replies and older private conversations stay
-              private to you. Their Memento uses only approved context and
-              shared memories.
-            </p>
-          </DialogContent>
-        </Dialog>
+        <ConnectionDetailsDialog
+          person={person}
+          onClose={closeDetails}
+          onCloseAutoFocus={restoreIdentityFocus}
+          onStartVoice={active ? startVoice : undefined}
+          onEdit={() => {
+            closeDetails();
+            setOverlay("edit");
+          }}
+          onRemove={() => {
+            closeDetails();
+            setOverlay("remove");
+          }}
+        />
       )}
-      {overlay === "edit" && (
+      {overlay && (
         <ConnectionSettingsDialog
           person={person}
+          initialAction={overlay === "remove" ? "remove" : undefined}
           onClose={() => setOverlay(null)}
         />
       )}

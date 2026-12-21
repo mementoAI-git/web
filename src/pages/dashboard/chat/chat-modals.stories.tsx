@@ -11,6 +11,7 @@ import { ModalProvider } from "@/hooks/use-modal";
 import { initialStates, StoreValueProvider } from "@/hooks/use-store";
 import { mockUser } from "@/test/fixtures";
 import { ChatSwitcher } from "./chat-switcher";
+import { ConnectionDetailsDialog } from "./connection-details-dialog";
 
 const people: PeopleResponse = {
   connections: [
@@ -47,3 +48,12 @@ export default meta;
 
 export const ChatSpaces: StoryObj = { render: () => <Frame><ChatSwitcher /></Frame> };
 export const CustomizeMemento: StoryObj = { render: () => <Frame><DigitalMindDialog onClose={() => {}} /></Frame> };
+
+const noop = () => {};
+export const ConnectionDetails: StoryObj = {
+  render: () => (
+    <Frame>
+      <ConnectionDetailsDialog person={people.connections[0]} onClose={noop} onStartVoice={noop} onEdit={noop} onRemove={noop} />
+    </Frame>
+  ),
+};
