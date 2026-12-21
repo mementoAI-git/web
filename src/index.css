@@ -50,7 +50,7 @@
   --digital-mind-yellow: #f5c800;
   --digital-mind-pink: #d91daa;
   --color-primary: var(--v3-brand-strong);
-  --color-secondary: rgba(0, 6, 38, 0.9);
+  --color-secondary: var(--secondary);
   --color-surface: #f5f6fa;
   --color-surfaces-100: #067a57;
   --color-success: #067a57;
