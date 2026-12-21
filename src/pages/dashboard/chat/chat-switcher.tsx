@@ -61,7 +61,6 @@ import {
 } from "../people/connection-settings";
 import { useDigitalMind } from "@/features/chat/digital-mind";
 import { DigitalMindAvatar } from "@/features/chat/digital-mind-avatar";
-import { DigitalMindDialog } from "@/features/chat/digital-mind-dialog";
 import "../people/people-motion.css";
 
 export function ConnectionSummary({ person }: { person: Person }) {
@@ -119,7 +118,6 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [renameValue, setRenameValue] = useState("");
   const [saving, setSaving] = useState(false);
-  const [customizeOpen, setCustomizeOpen] = useState(false);
   const conversationId = user?.primary_conversation_id;
   const mind = useDigitalMind(user?._id);
   const ownerName = [user?.first_name, user?.last_name].filter(Boolean).join(" ") || undefined;
@@ -197,25 +195,21 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
         ) : (
           // Like the app: the avatar centred, the name in a small capsule tucked underneath.
           <div className="flex min-w-0 max-w-full flex-col items-center">
-            <button
-              type="button"
-              data-connection-details={selected || undefined}
-              aria-label={selected ? `About ${selectedName}` : "Customize your Memento"}
-              onClick={() => {
-                if (!selected) {
-                  setCustomizeOpen(true);
-                  return;
-                }
-                const next = new URLSearchParams(location.search);
-                next.set("details", "1");
-                navigate(
-                  { pathname: location.pathname, search: `?${next}` },
-                  { replace: true },
-                );
-              }}
-              className="people-control rounded-full transition-transform active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              {selected ? (
+            {selected ? (
+              <button
+                type="button"
+                data-connection-details={selected}
+                aria-label={`About ${selectedName}`}
+                onClick={() => {
+                  const next = new URLSearchParams(location.search);
+                  next.set("details", "1");
+                  navigate(
+                    { pathname: location.pathname, search: `?${next}` },
+                    { replace: true },
+                  );
+                }}
+                className="people-control rounded-full transition-transform active:scale-[0.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+              >
                 <UserAvatar
                   alt=""
                   size="lg"
@@ -224,16 +218,16 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                   src={selectedPerson?.avatar_url}
                   className="!size-10"
                 />
-              ) : (
-                <DigitalMindAvatar
-                  profile={mind}
-                  size={40}
-                  userId={user?._id}
-                  userName={ownerName}
-                  userImage={getProfileAvatarUrl(user)}
-                />
-              )}
-            </button>
+              </button>
+            ) : (
+              <DigitalMindAvatar
+                profile={mind}
+                size={40}
+                userId={user?._id}
+                userName={ownerName}
+                userImage={getProfileAvatarUrl(user)}
+              />
+            )}
             <DialogTrigger asChild>
               <button
                 type="button"
@@ -296,14 +290,6 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="people-menu z-[130]">
-                  <DropdownMenuItem
-                    onSelect={() => {
-                      setOpen(false);
-                      setCustomizeOpen(true);
-                    }}
-                  >
-                    Customize
-                  </DropdownMenuItem>
                   <DropdownMenuItem
                     onSelect={() => {
                       setOpen(false);
@@ -564,7 +550,6 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
           }}
         />
       )}
-      {customizeOpen && <DigitalMindDialog onClose={() => setCustomizeOpen(false)} />}
       {renameOpen && (
         <FormDialog
           title="Rename conversation"

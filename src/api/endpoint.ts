@@ -105,7 +105,6 @@ export default {
   startConversation: "/ai/conversation/new",
   renameConversation: "/ai/conversation/:id/rename",
   deleteConversation: "/ai/conversation/:id",
-  userDigitalMind: "/users/digital-mind",
   userAiConsent: "/users/ai-consent",
   messageReaction: "/ai/prompt/messages/:id/reaction",
   archiveExport: "/exports/archive",

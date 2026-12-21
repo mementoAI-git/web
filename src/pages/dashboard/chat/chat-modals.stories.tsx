@@ -6,7 +6,6 @@ import { PEOPLE_ENDPOINT, type PeopleResponse } from "@/api/people";
 import { SETTINGS_BENEFICIARIES_SWR_KEY } from "@/components/modal/settings/beneficiary&group/beneficiaries-list-swr-key";
 import { SubscriptionProvider } from "@/contexts/subscription";
 import { ThemeProvider } from "@/contexts/theme";
-import { DigitalMindDialog } from "@/features/chat/digital-mind-dialog";
 import { ModalProvider } from "@/hooks/use-modal";
 import { initialStates, StoreValueProvider } from "@/hooks/use-store";
 import { mockUser } from "@/test/fixtures";
@@ -47,7 +46,6 @@ const meta: Meta = { title: "Chat/Modals", parameters: { layout: "fullscreen" } 
 export default meta;
 
 export const ChatSpaces: StoryObj = { render: () => <Frame><ChatSwitcher /></Frame> };
-export const CustomizeMemento: StoryObj = { render: () => <Frame><DigitalMindDialog onClose={() => {}} /></Frame> };
 
 const noop = () => {};
 export const ConnectionDetails: StoryObj = {

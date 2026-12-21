@@ -1,6 +1,6 @@
 import { VoiceSessionProvider } from "@/contexts/voice-session";
 import { AiConsentDialogHost } from "@/features/chat/ai-consent-dialog";
-import { DigitalMindAccountSync } from "@/features/chat/digital-mind-dialog";
+import { DigitalMindAccountSync } from "@/features/chat/digital-mind-account-sync";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/utility";
 import { Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";

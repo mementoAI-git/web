@@ -53,37 +53,21 @@ describe("Memento switcher", () => {
       ),
     );
   });
-  it("customizes your Memento's name from the chat header, as in the app", async () => {
-    const user = userEvent.setup();
-    localStorage.removeItem("memento.digital-mind");
-    let sent: unknown = null;
-    server.use(
-      http.put("http://localhost:3000/api/users/digital-mind", async ({ request }) => {
-        sent = await request.json();
-        return HttpResponse.json({ success: true, data: { digital_mind: sent } });
-      }),
+  it("shows the name chosen in the app, without a way to change it here", async () => {
+    localStorage.setItem(
+      "memento.digital-mind",
+      JSON.stringify({ [mockUser._id]: { name: "Sage", style: "diamond", colour: "orange" } }),
     );
     renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
-    await user.click(screen.getByRole("button", { name: "Customize your Memento" }));
-    const dialog = screen.getByRole("dialog", { name: "Customize your Memento" });
-    // Opens on the look, not in the name field.
-    expect(dialog).toHaveFocus();
-    // A profile photo has its own colours; the shapes take one.
-    expect(within(dialog).getByRole("radio", { name: "Blue avatar colour" })).toBeDisabled();
-    await user.type(within(dialog).getByLabelText("Name"), "Sage");
-    await user.click(within(dialog).getByRole("radio", { name: "Diamond" }));
-    expect(within(dialog).getByRole("radio", { name: "Blue avatar colour" })).toBeEnabled();
-    await user.click(within(dialog).getByRole("button", { name: "Save" }));
-    expect(screen.getByRole("button", { name: "Change Memento" })).toHaveTextContent("Sage");
-    expect(sent).toEqual({ name: "Sage", style: "diamond", colour: "orange" });
-    const saved = JSON.parse(localStorage.getItem("memento.digital-mind") ?? "{}");
-    expect(Object.values(saved)).toEqual([{ name: "Sage", style: "diamond", colour: "orange" }]);
+    await userEvent.click(screen.getByRole("button", { name: "Change Memento" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sage options" }));
+    expect(await screen.findByRole("menuitem", { name: "Memento access" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Customize" })).not.toBeInTheDocument();
     localStorage.removeItem("memento.digital-mind");
   });
   it("switches contexts in Chat and restores the personal conversation route", async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
-    expect(screen.getByRole("button", { name: "Customize your Memento" })).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Change Memento" }),
     ).toHaveTextContent("My Memento");

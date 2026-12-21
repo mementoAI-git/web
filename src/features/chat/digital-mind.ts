@@ -1,6 +1,6 @@
 /**
  * Your Memento's name and look, matching the app (mobile `features/chat/digital-mind.ts`).
- * Saved on the account (PUT /users/digital-mind) so every device agrees; this
+ * Chosen in the app and saved on the account; the web only shows it. This
  * browser keeps a copy per account for instant reads. The chosen name goes with
  * chat and voice requests in the `X-Memento-Mind-Name` header.
  */

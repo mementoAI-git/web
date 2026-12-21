@@ -97,8 +97,6 @@ export function FormDialog({
   description,
   onClose,
   busy = false,
-  focusFirstField = true,
-  className,
   children,
 }: {
   title: string;
@@ -106,8 +104,6 @@ export function FormDialog({
   description: string;
   onClose: () => void;
   busy?: boolean;
-  focusFirstField?: boolean;
-  className?: string;
   children: ReactNode;
 }) {
   const returnFocusRef = useRef(document.activeElement as HTMLElement | null);
@@ -123,8 +119,6 @@ export function FormDialog({
         description={description}
         onClose={onClose}
         busy={busy}
-        focusFirstField={focusFirstField}
-        className={className}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus();
