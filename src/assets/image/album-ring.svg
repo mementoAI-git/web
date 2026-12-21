@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 60" width="164" height="60" fill="none">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a2826"/><stop offset=".45" stop-color="#6f6c67"/><stop offset=".75" stop-color="#f1efea"/><stop offset="1" stop-color="#4a4844"/>
+    </linearGradient>
+    <linearGradient id="lip" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9e7e1"/><stop offset=".4" stop-color="#8a8781"/><stop offset="1" stop-color="#1d1b19"/>
+    </linearGradient>
+    <!-- Bright over the top of the arch, falling into shadow where each end drops through its hole. -->
+    <linearGradient id="body" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="46">
+      <stop offset="0" stop-color="#f6f5f1"/><stop offset=".45" stop-color="#cfccc5"/><stop offset=".8" stop-color="#85827c"/><stop offset="1" stop-color="#2b2927"/>
+    </linearGradient>
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="46">
+      <stop offset="0" stop-color="#8d8a84"/><stop offset="1" stop-color="#171513"/>
+    </linearGradient>
+    <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="120" y2="0">
+      <stop offset="0" stop-color="#262421" stop-opacity="0"/><stop offset=".25" stop-color="#262421"/><stop offset=".75" stop-color="#262421"/><stop offset="1" stop-color="#262421" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="44" y1="0" x2="120" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff"/><stop offset=".65" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="40" cy="40" r="14" fill="url(#rim)"/>
+  <circle cx="40" cy="40" r="11.4" fill="url(#lip)"/>
+  <circle cx="40" cy="40" r="9.6" fill="#0b0a09"/>
+  <circle cx="124" cy="40" r="14" fill="url(#rim)"/>
+  <circle cx="124" cy="40" r="11.4" fill="url(#lip)"/>
+  <circle cx="124" cy="40" r="9.6" fill="#0b0a09"/>
+  <g stroke-linecap="round">
+    <path d="M40 41 C46 12 118 12 124 41" stroke="url(#edge)" stroke-width="12.5"/>
+    <path d="M40 41 C46 12 118 12 124 41" stroke="url(#body)" stroke-width="10.5"/>
+    <path d="M47 34 C55 16.5 109 16.5 117 34" stroke="url(#fade)" stroke-width="3"/>
+    <path d="M47 27 C57 12.5 107 12.5 117 27" stroke="url(#shine)" stroke-width="1.8"/>
+  </g>
+</svg>

@@ -4,7 +4,7 @@ import { renderWithProviders } from "@/test";
 import albumArtwork from "@/assets/image/HD Album story bg memento.webp";
 import pageArtwork from "@/assets/image/album-page-paper.webp";
 import paperGrain from "@/assets/image/story-paper-grain.svg";
-import ringArtwork from "@/assets/image/album-ring.webp";
+import ringArtwork from "@/assets/image/album-ring.svg";
 import pageGrain from "@/assets/image/story-paper-grain-page.svg";
 import { StoryJournalShell, STORY_PAPER_INSET } from "./story-journal-shell";
 

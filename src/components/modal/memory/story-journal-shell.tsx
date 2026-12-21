@@ -6,8 +6,7 @@ import paperGrain from "@/assets/image/story-paper-grain.svg";
 import pageArtwork from "@/assets/image/album-page-paper.webp";
 import darkPageArtwork from "@/assets/image/album-page-paper-dark.webp";
 import pageGrain from "@/assets/image/story-paper-grain-page.svg";
-import ringArtwork from "@/assets/image/album-ring.webp";
-import darkRingArtwork from "@/assets/image/album-ring-dark.webp";
+import ringArtwork from "@/assets/image/album-ring.svg";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/utility";
 import { useModal } from "@/hooks/use-modal";
@@ -26,9 +25,9 @@ const RING_POSITIONS = ["top-[14%]", "top-1/2", "top-[86%]"];
 
 /**
  * In place of the leather spine: a strip of the page behind, a gap, then the front page,
- * with three chrome rings crossing from one to the other.
+ * with three chrome rings arching from one to the other.
  */
-function Binder({ paper, ring }: { paper: string; ring: string }) {
+function Binder({ paper }: { paper: string }) {
   return (
     <div data-testid="desktop-binder" aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[63px]">
       <div data-slot="binder-back-page" className="absolute inset-y-0 left-0 w-14 overflow-hidden">
@@ -45,9 +44,9 @@ function Binder({ paper, ring }: { paper: string; ring: string }) {
         <img
           key={position}
           data-slot="binder-ring"
-          src={ring}
+          src={ringArtwork}
           alt=""
-          className={cn("absolute -left-px w-[120px] max-w-none -translate-y-1/2 drop-shadow-[0_2px_2px_rgba(0,0,0,0.3)]", position)}
+          className={cn("absolute -left-px w-[120px] max-w-none -translate-y-1/2 drop-shadow-[0_3px_2px_rgba(0,0,0,0.35)] dark:brightness-90", position)}
         />
       ))}
     </div>
@@ -115,7 +114,7 @@ export function StoryJournalShell({
         className="pointer-events-none absolute inset-0 size-full object-cover object-left-top"
       />
       {paperTexture}
-      <Binder paper={paper} ring={resolvedTheme === "dark" ? darkRingArtwork : ringArtwork} />
+      <Binder paper={paper} />
       {children}
     </>;
     // Public story links have no app behind them, so the album is the page.
