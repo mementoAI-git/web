@@ -19,6 +19,10 @@ const buttonVariants = cva(
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-[color:var(--fill-error-solid)] text-white hover:bg-[color:var(--fill-error-solid)]/90 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+        // On trial from the Settings plan card: a high-contrast fill on soft
+        // corners, neither a pill nor a box. One per card. See the Pebble story.
+        pebble:
+          "rounded-2xl border-0 bg-fill-tab-active text-text-tab-active hover:bg-fill-tab-active/90",
         link: "text-text-brand-strong underline-offset-4 hover:underline",
       },
       size: {
@@ -34,6 +38,9 @@ const buttonVariants = cva(
         "icon-lg": "size-10",
       },
     },
+    compoundVariants: [
+      { variant: "pebble", size: "default", className: "h-11 px-5 text-[15px]" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

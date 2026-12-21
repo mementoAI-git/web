@@ -112,7 +112,7 @@ describe("Billing", () => {
   it("uses actual past due status instead of displaying Active", async () => {
     pro("past_due");
     renderWithProviders(<Billing />, { auth: true });
-    expect(await screen.findByText("Past due")).toBeInTheDocument();
+    expect(await screen.findByText(/^Past due/)).toBeInTheDocument();
     expect(screen.queryByText("Active")).not.toBeInTheDocument();
   });
   it("opens plan selection from the banner and retains portal controls", async () => {
@@ -124,9 +124,9 @@ describe("Billing", () => {
     const user = userEvent.setup();
     renderWithProviders(<Billing />, { auth: true });
     await screen.findByText("billing@example.com");
-    await user.click(screen.getByRole("button", { name: "Manage plan" }));
+    await user.click(screen.getByRole("button", { name: "See plans" }));
     expect(
-      screen.getByRole("dialog", { name: "Manage plan" }),
+      screen.getByRole("dialog", { name: "Plans" }),
     ).toBeInTheDocument();
     expect(openCustomerPortal).not.toHaveBeenCalled();
     await user.keyboard("{Escape}");

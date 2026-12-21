@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Button } from "@/components/ui/button";
 import { useSubscriptionSummary } from "@/features/pricing/use-subscription-summary";
 import type { SubscriptionSummary } from "@/features/pricing/types";
 
@@ -18,28 +19,31 @@ const planNames = { free: "free", legacy: "legacy" } as Record<string, string>;
 /** The plan as a wordmark with its action, then a row into Billing. */
 export function PlanSummaryCard({ canUseBilling = true }: { canUseBilling?: boolean }) {
   const { summary } = useSubscriptionSummary();
-  if (!summary) return null;
-  const isFree = summary.tier === "free";
+  // The row is the only way into Billing here, so it stays while the plan loads or fails to.
+  if (!summary && !canUseBilling) return null;
+  const isFree = summary?.tier === "free";
   return (
     <section aria-label="Your plan" className="plan-card">
       <div className="plan-card-top">
         <h2 className="min-w-0 truncate font-garamond text-[32px] font-semibold leading-none tracking-tight text-text-neutral-strong">
-          memento{" "}
-          <em className="font-normal text-text-neutral-weak">{planNames[summary.tier] ?? "pro"}</em>
+          memento
+          {summary ? (
+            <>
+              {" "}
+              <em className="font-normal text-text-neutral-weak">{planNames[summary.tier] ?? "pro"}</em>
+            </>
+          ) : null}
         </h2>
-        {isFree || canUseBilling ? (
-          <Link
-            to={isFree ? "/pricing" : "/settings/billing"}
-            className="inline-flex h-11 shrink-0 items-center rounded-2xl bg-fill-tab-active px-5 font-inter text-[15px] font-medium text-text-tab-active transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-neutral-strong"
-          >
-            {isFree ? "Upgrade" : "Manage plan"}
-          </Link>
+        {summary && (isFree || canUseBilling) ? (
+          <Button asChild variant="pebble">
+            <Link to={isFree ? "/pricing" : "/settings/billing"}>{isFree ? "Upgrade" : "Manage plan"}</Link>
+          </Button>
         ) : null}
       </div>
       {canUseBilling ? (
         <Link to="/settings/billing" className="plan-card-row font-inter text-[15px] font-medium text-text-neutral-strong">
           <span className="min-w-0 flex-1 truncate">Usage and plan</span>{" "}
-          {isFree ? null : (
+          {!summary || isFree ? null : (
             <span className="shrink-0 text-sm font-normal text-text-neutral-weak">{planStatusLabel(summary)}</span>
           )}
           <ChevronRight className="size-5 shrink-0 text-icon-neutral-weak" strokeWidth={1.75} aria-hidden />

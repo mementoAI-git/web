@@ -9,7 +9,6 @@ import useSWR from "swr";
 import endpoint from "@/api/endpoint";
 import { fetcher, postFetcher } from "@/api/fetcher";
 import { normalizeEntityResponse } from "@/api/domain-adapters";
-import statusDot from "@/assets/billing/status-dot.svg";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -204,13 +203,27 @@ export default function Billing() {
       ? summary?.trial_ends_at
       : summary?.current_period_end;
 
+  const periodText =
+    periodEnd && dayjs(periodEnd).isValid()
+      ? `${
+          status === "trialing"
+            ? "Trial ends"
+            : status === "cancelled" || summary?.cancel_at_period_end
+              ? "Access until"
+              : "Renews"
+        } ${dayjs(periodEnd).format("MMM D, YYYY")}`
+      : null;
+  // Active goes without saying, and "Trial ends" names a trial; anything else is named beside the date.
+  const impliedStatus = status === "active" || (status === "trialing" && periodText);
+  const planNote = [impliedStatus ? null : statusLabel, periodText].filter(Boolean).join(" · ");
+
   return (
     <div className="page-stagger flex w-full flex-col gap-4 font-geist text-text-neutral-strong">
       {welcomePro ? <ProWelcomeDialog onClose={() => setWelcomePro(false)} /> : null}
       <PricingOverlay
         open={manageOpen}
         onOpenChange={setManageOpen}
-        title="Manage plan"
+        title="Plans"
         description="Choose the plan that fits your memories."
       />
       <Tabs
@@ -248,49 +261,33 @@ export default function Billing() {
             <section
               aria-label="Current plan"
               className={cn(
-                "rounded-2xl p-4 text-text-inverse-strong sm:p-6",
+                "min-h-24 rounded-2xl p-4 text-text-inverse-strong sm:p-6",
                 isProOrAbove
-                  ? "min-h-[146px] [background-image:var(--gradient-billing-pro)]"
-                  : "min-h-24 [background-image:var(--gradient-billing-free)]",
+                  ? "[background-image:var(--gradient-billing-pro)]"
+                  : "[background-image:var(--gradient-billing-free)]",
               )}
             >
               {isProOrAbove ? (
-                <div className="flex flex-col gap-3">
-                  <div className="flex flex-col gap-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-base font-bold leading-6">
-                        You’re on Memento{" "}
-                        {summary.tier === "legacy" ? "Legacy" : "Pro"}
-                      </h3>
-                      <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--fill-billing-badge)] px-2.5 py-1 text-xs font-medium leading-4 text-[var(--text-billing-badge)]">
-                        <img src={statusDot} alt="" width={8} height={8} />
-                        {statusLabel}
-                      </span>
-                    </div>
-                    <p className="text-sm leading-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="text-base font-bold leading-6">
+                      You’re on Memento{" "}
+                      {summary.tier === "legacy" ? "Legacy" : "Pro"}
+                    </h3>
+                    <p className="mt-1 max-w-[380px] text-xs leading-4">
                       {paidPlanBody(summary)}
                     </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Button
-                      disabled={!canUse("billing.pricing_page", true)}
-                      onClick={() => setManageOpen(true)}
-                      className={planActionClass}
-                    >
-                      Manage plan
-                    </Button>
-                    {periodEnd && dayjs(periodEnd).isValid() ? (
-                      <span className="text-xs">
-                        {status === "trialing"
-                          ? "Trial ends"
-                          : status === "cancelled" ||
-                              summary.cancel_at_period_end
-                            ? "Access until"
-                            : "Renews"}{" "}
-                        {dayjs(periodEnd).format("MMM D, YYYY")}
-                      </span>
+                    {planNote ? (
+                      <p className="mt-1 text-xs font-medium leading-4">{planNote}</p>
                     ) : null}
                   </div>
+                  <Button
+                    disabled={!canUse("billing.pricing_page", true)}
+                    onClick={() => setManageOpen(true)}
+                    className={cn(planActionClass, "shrink-0")}
+                  >
+                    See plans
+                  </Button>
                 </div>
               ) : (
                 <div className="flex items-start justify-between gap-3">

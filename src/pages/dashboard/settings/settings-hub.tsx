@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { pageTitleProps } from "@/pages/dashboard/component/page-title";
-import { ChevronRight, CreditCard, LockKeyhole, LogOut, MessageSquareText, ShieldCheck, UserRound, UsersRound } from "lucide-react";
+import { ChevronRight, LockKeyhole, LogOut, MessageSquareText, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useFeatureFlags } from "@/contexts/feature-flags";
@@ -11,12 +11,12 @@ import { useModal } from "@/hooks/use-modal";
 import { SettingsProfileHeader } from "./settings-profile-header";
 import { webVersionDetails } from "./settings-version";
 
+// Billing is reached from the plan card above these.
 const sections = [
   { to: "/settings/general", label: "Profile", Icon: UserRound },
   { to: "/settings/security", label: "Security", Icon: LockKeyhole },
   { to: "/settings/beneficiary", label: "People & Groups", Icon: UsersRound },
   { to: "/settings/privacy", label: "Privacy & Account", Icon: ShieldCheck },
-  { to: "/settings/billing", label: "Billing", Icon: CreditCard },
 ];
 
 const rowClass = "settings-tray-row font-inter text-[15px] font-medium text-text-neutral-strong";
@@ -57,15 +57,13 @@ export function SettingsHub() {
           className="page-rise page-stagger settings-tray"
           style={{ "--page-rise-index": 3, "--page-stagger-start": 4 } as CSSProperties}
         >
-          {sections
-            .filter((section) => canUseBilling || section.label !== "Billing")
-            .map(({ to, label, Icon }) => (
-              <Link key={to} to={to} className={rowClass}>
-                <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-                <span className="min-w-0 flex-1 truncate">{label}</span>
-                {chevron}
-              </Link>
-            ))}
+          {sections.map(({ to, label, Icon }) => (
+            <Link key={to} to={to} className={rowClass}>
+              <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+              <span className="min-w-0 flex-1 truncate">{label}</span>
+              {chevron}
+            </Link>
+          ))}
         </nav>
         <div className="page-rise settings-tray" style={{ "--page-rise-index": 9 } as CSSProperties}>
           <button

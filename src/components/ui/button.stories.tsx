@@ -17,7 +17,7 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["default", "outline", "secondary", "ghost", "destructive", "link"],
+      options: ["default", "outline", "secondary", "ghost", "destructive", "pebble", "link"],
     },
     size: {
       control: "select",
@@ -41,6 +41,14 @@ export const Destructive: Story = {
   args: {
     variant: "destructive",
     children: "Delete",
+  },
+}
+
+/** On trial: the one main action on a card, such as Settings' plan card. */
+export const Pebble: Story = {
+  args: {
+    variant: "pebble",
+    children: "Manage plan",
   },
 }
 

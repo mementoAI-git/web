@@ -34,7 +34,7 @@ const ROUTES: { path: string; main: RegExp; url?: RegExp }[] = [
   { path: "/explore/categories/growing-up", main: /Growing Up[\s\S]*(No prompts available|topics)/ },
   { path: "/insights", main: /My insights[\s\S]*(observations are taking shape|Memories saved)/ },
   { path: "/pricing", main: /Plans that grow with your memories/ },
-  { path: "/settings", main: /Settings & profile/ },
+  { path: "/settings", main: /People & Groups/ },
   { path: "/ai-health", main: /AI Health/ },
 ];
 
@@ -96,8 +96,9 @@ async function sweep(page: Page, phone: boolean) {
   };
   for (const route of ROUTES) await visit(route.path, route.main, route.url);
   const tabs = await settingsTabLinks(page);
-  expect(tabs.sort()).toEqual(Object.keys(SETTINGS_TAB_MAIN).sort());
-  for (const tab of tabs) await visit(tab, SETTINGS_TAB_MAIN[tab]);
+  // Billing opens from the plan card, not this list.
+  expect([...tabs, "/settings/billing"].sort()).toEqual(Object.keys(SETTINGS_TAB_MAIN).sort());
+  for (const tab of Object.keys(SETTINGS_TAB_MAIN)) await visit(tab, SETTINGS_TAB_MAIN[tab]);
   watch.assertClean();
 }
 
@@ -516,7 +517,6 @@ test.describe("pricing and billing", () => {
     await expect(dialog.getByRole("button", { name: /Start 14-day trial|Subscribe to Pro/ })).toHaveCount(0);
     let plan = await openBilling(page);
     await expect(plan).toContainText("You’re on Memento Pro");
-    await expect(plan).toContainText("Active");
     await expect(plan).toContainText(`Renews ${fmt(end)}`);
     await page.goto("/settings");
     await expect(page.getByRole("region", { name: "Your plan" })).toContainText("memento pro");
@@ -667,7 +667,7 @@ test.describe("themes", () => {
 
       for (const [path, text] of [
         ["/overview", GREETING],
-        ["/settings", "Settings & profile"],
+        ["/settings", "People & Groups"],
         ["/stories", "No stories yet"],
         ["/settings/billing", "Recent invoices"],
       ] as const) {

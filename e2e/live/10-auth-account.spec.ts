@@ -578,7 +578,7 @@ test.describe("password and sessions", () => {
     const token = await page.evaluate(() => JSON.parse(localStorage.getItem("memento:auth")!).access_token as string);
     await page.goto("/settings");
     const hubLogout = page.getByRole("button", { name: "Logout", exact: true });
-    await expect(page.getByText("Settings & profile").first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Settings", exact: true })).toBeVisible();
     if (test.info().project.name === "mobile-web") {
       // Phone layout: the settings hub has its own Logout row.
       await hubLogout.click();

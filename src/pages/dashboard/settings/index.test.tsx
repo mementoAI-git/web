@@ -42,7 +42,7 @@ describe("SettingsPage", () => {
       ["Security", "/settings/security"],
       ["People & Groups", "/settings/beneficiary"],
       ["Privacy & Account", "/settings/privacy"],
-      ["Billing", "/settings/billing"],
+      ["Usage and plan", "/settings/billing"],
     ])
       expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
     expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
@@ -51,7 +51,7 @@ describe("SettingsPage", () => {
   it("hides billing when the feature is unavailable", () => {
     flags.billing = false;
     renderSettings("/settings");
-    expect(screen.queryByRole("link", { name: "Billing" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Usage and plan/ })).not.toBeInTheDocument();
     flags.billing = true;
   });
 

@@ -13,8 +13,15 @@ function setup(summary: object | null, canUseBilling = true) {
   return render(<PlanSummaryCard canUseBilling={canUseBilling} />, { wrapper: MemoryRouter });
 }
 
-it("renders nothing until the plan is known", () => {
-  const { container } = setup(null);
+it("keeps the way into Billing when the plan isn't known", () => {
+  setup(null);
+  expect(screen.getByRole("heading", { name: "memento" })).toBeVisible();
+  expect(screen.getAllByRole("link")).toHaveLength(1);
+  expect(screen.getByRole("link", { name: "Usage and plan" })).toHaveAttribute("href", "/settings/billing");
+});
+
+it("renders nothing when neither the plan nor billing is available", () => {
+  const { container } = setup(null, false);
   expect(container).toBeEmptyDOMElement();
 });
 
