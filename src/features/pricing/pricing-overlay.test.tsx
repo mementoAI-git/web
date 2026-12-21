@@ -71,6 +71,24 @@ describe("PricingOverlay subscription states", () => {
     vi.clearAllMocks();
     navigate.mockClear();
   });
+  it("thanks people under the plans, worded for whether they already pay", () => {
+    show();
+    const note = screen.getByRole("region", { name: "A note from our co-founder" });
+    expect(note).toHaveTextContent("Thank you for considering Pro.");
+    expect(note).toHaveTextContent("Wisdom Augustine");
+  });
+  it("thanks members for their support instead", () => {
+    state.paid = true;
+    show();
+    const note = screen.getByRole("region", { name: "A note from our co-founder" });
+    expect(note).toHaveTextContent("Thank you for being a member.");
+    expect(note).not.toHaveTextContent("considering");
+  });
+  it.each([{ loading: true }, { error: new Error("offline") }])("holds the note back until the plan is known: %o", (unknown) => {
+    Object.assign(state, unknown);
+    show();
+    expect(screen.queryByRole("region", { name: "A note from our co-founder" })).not.toBeInTheDocument();
+  });
   it("shows two cards and switches the Pro interval without duplicating cards", async () => {
     state.paid = true;
     show();

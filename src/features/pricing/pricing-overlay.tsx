@@ -31,6 +31,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CancelPlanContent } from "./cancel-plan-content";
+import { FounderNote } from "./founder-note";
 import { openCustomerPortal } from "./open-customer-portal";
 import { resumeSubscription } from "./subscription-actions";
 import { Spinner } from "@/components/ui/spinner";
@@ -122,6 +123,7 @@ export function PricingOverlay({
   const { canUse } = useFeatureFlags();
   const {
     summary,
+    isProOrAbove,
     refresh,
     isLoading: subscriptionLoading,
     error: subscriptionError,
@@ -459,6 +461,10 @@ export function PricingOverlay({
                           >
                             {dismissLabel}
                           </Button>
+                        )}
+                        {/* Waits for the plan, so members are never thanked for only considering it. */}
+                        {!subscriptionLoading && !subscriptionError && (
+                          <FounderNote member={isProOrAbove} />
                         )}
                       </div>
                     </>
