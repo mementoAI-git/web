@@ -366,7 +366,7 @@ export function OverviewCaptureCard({
   const cardState = hasDraft ? "draft" : "default";
   const dark = resolvedTheme === "dark";
   const roundButton =
-    "size-10 shrink-0 rounded-full border-stroke-neutral-strong bg-transparent p-[9px] text-icon-neutral-weak max-[374px]:size-9 max-[374px]:p-2";
+    "size-10 shrink-0 rounded-full border-stroke-neutral-strong bg-transparent p-[9px] md:border-stroke-neutral-weak text-icon-neutral-weak max-[374px]:size-9 max-[374px]:p-2";
   // Under 375px wide the buttons and the microphone stop fitting on one row,
   // so everything gets a little tighter instead of the microphone dropping a line.
   const compactPill = "max-[374px]:gap-1.5 max-[374px]:px-3";

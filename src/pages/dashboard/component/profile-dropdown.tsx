@@ -91,7 +91,7 @@ export function ProfileDropdown({
   const triggerClassName = isAvatar
     ? "flex size-10 shrink-0 items-center justify-center rounded-full outline-none transition-transform duration-150 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-v3-brand-strong focus-visible:ring-offset-2"
     : cn(
-    "flex w-full items-center gap-2 rounded-xl bg-fill-neutral-weak px-2 py-2 outline-none",
+    "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 outline-none",
     "transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-fill-neutral-weak active:scale-[0.98]",
     "focus-visible:ring-2 focus-visible:ring-v3-brand-strong focus-visible:ring-offset-2",
   );
@@ -106,13 +106,13 @@ export function ProfileDropdown({
           email={user?.email}
           userId={user?._id}
           size="lg"
-          className={cn("!rounded-full", isAvatar && "!size-9")}
+          className={cn("!rounded-full", isAvatar ? "!size-9" : "!size-8")}
         />
       </span>
       {!hideName && !isAvatar && (
         <div className="flex w-full min-w-0 flex-1 items-center gap-2">
           <div className="flex min-w-0 flex-1 flex-col items-start gap-0 text-left">
-            <span className="w-full truncate font-inter text-sm font-semibold text-foreground">
+            <span className="w-full truncate font-inter text-sm font-medium text-foreground">
               {user?.first_name ?? "User"}
             </span>
             {(subtitle ?? planLabel) != null ? (
@@ -122,8 +122,8 @@ export function ProfileDropdown({
             ) : null}
           </div>
           <ChevronsUpDown
-            className="shrink-0 text-muted-foreground"
-            strokeWidth={2}
+            className="size-4 shrink-0 text-muted-foreground"
+            strokeWidth={1.75}
             aria-hidden
           />
         </div>

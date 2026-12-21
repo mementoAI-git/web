@@ -67,11 +67,11 @@ export function StoryCalendar() {
     <section aria-labelledby="story-calendar-title" className="flex w-full min-w-0 flex-col gap-6">
       <TypographyH2
         id="story-calendar-title"
-        className="font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px]"
+        className="font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px] md:text-[26px]"
       >
         Your <i className="text-text-neutral-weaker">calendar</i>
       </TypographyH2>
-      <div className="rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 sm:p-6">
+      <div className="rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 sm:p-6 md:border-transparent md:bg-fill-neutral-weaker">
         <div className="mb-4 flex items-center justify-between gap-3">
           <Popover open={choosing} onOpenChange={setChoosing}>
             <PopoverTrigger asChild>

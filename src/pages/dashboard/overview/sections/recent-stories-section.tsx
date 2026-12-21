@@ -41,7 +41,7 @@ export default function RecentStoriesSection() {
       <header className="flex items-center justify-between gap-3">
         <TypographyH2
           id="recent-stories-heading"
-          className="font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px] lg:text-[32px]"
+          className="font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px] md:text-[26px]"
         >
           Recent <i className="text-text-neutral-weaker">stories</i>
         </TypographyH2>
@@ -57,7 +57,7 @@ export default function RecentStoriesSection() {
           <Button
             variant="link"
             asChild
-            className="min-h-11 px-0 font-inter text-sm font-medium text-text-brand-strong motion-reduce:transform-none motion-reduce:transition-none"
+            className="min-h-11 px-0 font-inter text-sm font-medium text-text-brand-strong md:text-text-neutral-weak md:hover:text-text-neutral-strong motion-reduce:transform-none motion-reduce:transition-none"
           >
             <Link to="/stories">See all</Link>
           </Button>
@@ -70,7 +70,7 @@ export default function RecentStoriesSection() {
           className="flex flex-col gap-3"
         >
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="sky-card flex items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4">
+            <div key={i} className="sky-card flex items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 md:border-transparent md:bg-fill-neutral-weaker">
               <Skeleton className="size-10 shrink-0 rounded-lg motion-reduce:animate-none" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-3/4 motion-reduce:animate-none" />
@@ -98,7 +98,7 @@ export default function RecentStoriesSection() {
               {/* The same filled card strip as the My Stories list. */}
               <Link
                 to={storyDestination(story)}
-                className="sky-card flex min-h-11 items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 outline-none transition-colors hover:bg-fill-neutral-weaker focus-visible:ring-2 focus-visible:ring-stroke-brand-strong motion-reduce:transition-none"
+                className="sky-card flex min-h-11 items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 md:border-transparent md:bg-fill-neutral-weaker outline-none transition-colors hover:bg-fill-neutral-weaker md:hover:bg-fill-neutral-weak focus-visible:ring-2 focus-visible:ring-stroke-brand-strong motion-reduce:transition-none"
               >
                 <StoryListThumbnail memory={story} />
                 <div className="min-w-0 flex-1">

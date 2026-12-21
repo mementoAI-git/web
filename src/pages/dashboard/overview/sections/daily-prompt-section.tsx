@@ -22,6 +22,7 @@ import type { DailyPromptCapturePayload } from "@/lib/quick-capture-drafts";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TypographyH2, TypographyMuted } from "@/components/ui/typography";
+import { cn } from "@/utility";
 import { pageTitleProps } from "@/pages/dashboard/component/page-title";
 
 function DailyPromptSkeleton() {
@@ -43,7 +44,7 @@ function PromptText({ text }: { text: string }) {
   return (
     <>
       {text.slice(0, accent.start)}
-      <i className="font-medium text-text-brand-strong">
+      <i className="font-medium text-text-brand-strong transition-colors md:text-inherit md:group-hover/reflection:text-text-brand-strong motion-reduce:transition-none">
         {text.slice(accent.start, accent.end)}
       </i>
       {text.slice(accent.end)}
@@ -133,7 +134,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
         <TypographyH2
           id="reflection-heading"
           {...(pageTitle ? pageTitleProps() : {})}
-          className="font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px] lg:text-[32px]"
+          className={cn("font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px]", !pageTitle && "md:text-[26px]")}
         >
           Continue <i className="text-text-neutral-weaker">reflecting</i>
         </TypographyH2>
@@ -155,9 +156,9 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
               void refreshShuffle().catch(() => undefined);
             }
           }}
-          className="rounded-lg text-icon-neutral-strong"
+          className="rounded-full text-icon-neutral-strong md:-mr-2 md:text-icon-neutral-weak md:hover:text-icon-neutral-strong"
         >
-          <Shuffle className="size-6" aria-hidden />
+          <Shuffle className="size-6 md:size-5" strokeWidth={1.75} aria-hidden />
         </Button>
       </div>
       <p id="reflection-shuffle-status" role="status" className="-mt-4 text-xs text-text-neutral-weak">
@@ -185,7 +186,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                   key={`${row.slot_kind}-${row.reflection_day_key}-${index}`}
                   aria-label={promptLabel(row, index)}
                   style={{ transitionDelay: `calc(var(--stagger-stagger) * ${position})` }}
-                  className="t-stagger-line relative sky-card flex h-[230px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-[23px] transition-colors hover:bg-fill-neutral-weak"
+                  className="t-stagger-line group/reflection relative sky-card flex h-[230px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-[23px] transition-colors hover:bg-fill-neutral-weak md:border-transparent"
                 >
                   {/* Fixed card height: long prompts clamp to 4 lines; the full text is on the reflection page. */}
                   <p className="line-clamp-4 min-h-0 font-garamond text-[20px] font-normal leading-[27px] text-text-neutral-strong">
@@ -204,19 +205,19 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                       today.
                     </TypographyMuted>
                   ) : (
-                    <div className="flex items-center justify-between gap-1 font-inter text-sm">
-                      <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-fill-neutral-weak px-[7px] py-0.5 text-text-neutral-strong">
+                    <div className="flex items-center justify-between gap-1 font-inter text-sm md:gap-3 md:text-[13px]">
+                      <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-fill-neutral-weak px-[7px] py-0.5 text-text-neutral-strong md:bg-transparent md:px-0 md:text-text-neutral-weak">
                         <span
                           aria-hidden
-                          className={`size-[9px] shrink-0 rounded-full ${category?.slug === "people-i-love" ? "bg-fill-overview-voice" : "bg-fill-warning-strong"}`}
+                          className={`size-[9px] shrink-0 rounded-full md:hidden ${category?.slug === "people-i-love" ? "bg-fill-overview-voice" : "bg-fill-warning-strong"}`}
                         />
                         <span className="truncate">{label}</span>
                       </span>
                       {row.slot_kind === "ai" ? (
-                        <span className="shrink-0 text-text-neutral-weak">For you</span>
+                        <span className="shrink-0 text-text-neutral-weak md:hidden">For you</span>
                       ) : (
                       <span className="flex shrink-0 items-center gap-2">
-                        <span aria-hidden className="flex -space-x-2.5">
+                        <span aria-hidden className="flex -space-x-2.5 md:hidden">
                           {avatarsForCard(avatarOrder, index).map((src) => (
                             <img
                               key={src}

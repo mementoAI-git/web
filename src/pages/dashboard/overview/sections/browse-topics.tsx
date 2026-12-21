@@ -58,7 +58,7 @@ export default function BrowseTopics() {
   return (
     <div className="flex w-full min-w-0 flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
-        <TypographyH2 className="min-w-0 font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px] lg:text-[32px]">
+        <TypographyH2 className="min-w-0 font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px] md:text-[26px]">
           Explore more <i className="text-text-neutral-weaker">topics</i>
         </TypographyH2>
         <div className="flex shrink-0 items-center gap-3">

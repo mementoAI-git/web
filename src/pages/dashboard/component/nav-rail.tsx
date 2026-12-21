@@ -51,7 +51,7 @@ export function NavRail({ className, onExpand }: {
                 type="button"
                 aria-label="Write a story"
                 onClick={() => open("create-memory")}
-                className="flex size-10 items-center justify-center rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak text-icon-neutral-strong transition-[transform,background-color] hover:bg-fill-neutral-weaker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-[0.97] motion-reduce:transition-none"
+                className="flex size-10 items-center justify-center rounded-full bg-fill-neutral-weak text-icon-neutral-strong transition-[transform,background-color] hover:bg-fill-neutral-weaker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-[0.97] motion-reduce:transition-none"
               >
                 <SquarePen className="size-5" strokeWidth={1.75} aria-hidden />
               </button>
@@ -70,9 +70,9 @@ export function NavRail({ className, onExpand }: {
                     to={link}
                     aria-label={title}
                     aria-current={active ? "page" : undefined}
-                    className={cn(itemClass, active && "bg-fill-neutral-weak text-icon-neutral-strong")}
+                    className={cn(itemClass, active && "text-[var(--nav-active)] hover:text-[var(--nav-active)]")}
                   >
-                    <Icon className="size-5" strokeWidth={active ? 2 : 1.75} aria-hidden />
+                    <Icon className="size-5" strokeWidth={1.75} aria-hidden />
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent side="right" sideOffset={8}>{title}</TooltipContent>

@@ -168,6 +168,8 @@
   --text-topic-badge: #414651;
   --bg-overview-sidebar: var(--fill-neutral-weaker);
   --bg-content-panel: rgba(255, 255, 255, 0.8);
+  /* The current page in the sidebar: the brand orange, deepened on light themes so it stays readable. */
+  --nav-active: #b8500f;
 
   /* Billing plan artwork supplied by Figma. Theme-independent decorative fills. */
   --gradient-billing-free: linear-gradient(to top, #79ddff, #0e8feb 78.786%);
@@ -485,6 +487,7 @@
   );
   --bg-overview-sidebar: #17181e;
   --bg-content-panel: #191a22;
+  --nav-active: var(--text-brand-strong);
   --color-secondary: var(--secondary);
   --color-background: #12131a;
 
@@ -576,6 +579,7 @@
   --bg-neutral: var(--sky-surface);
   --bg-overview-sidebar: rgba(17, 23, 40, 0.72);
   --bg-content-panel: rgba(255, 255, 255, 0.05);
+  --nav-active: var(--text-brand-strong);
   --card: var(--sky-surface);
   --popover: var(--bg-raised);
   background-color: var(--sky-canvas);
@@ -594,6 +598,7 @@
   --bg-neutral: var(--sky-surface);
   --bg-overview-sidebar: rgba(255, 255, 255, 0.3);
   --bg-content-panel: rgba(255, 255, 255, 0.26);
+  --nav-active: #702b04;
   --bg-neutral-weak: rgba(255, 255, 255, 0.55);
   --bg-neutral-weaker: rgba(255, 255, 255, 0.32);
   --fill-neutral-strong: #1b1d23;

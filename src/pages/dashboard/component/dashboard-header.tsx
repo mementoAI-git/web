@@ -91,7 +91,7 @@ const convIconBtn =
   "flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
 
 const overviewActionClass =
-  "size-10 shrink-0 rounded-full bg-fill-neutral-weak p-0 [&_svg]:size-5";
+  "size-10 shrink-0 rounded-full bg-fill-neutral-weak p-0 md:bg-transparent md:hover:bg-fill-neutral-weak [&_svg]:size-5";
 
 function OverviewStreakButton() {
   const { user } = useStore();
@@ -108,7 +108,7 @@ function OverviewStreakButton() {
         <OverviewDesignIcon name="streak" alt="Streak" />
         <span
           aria-hidden
-          className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bg-neutral px-1 font-geist text-[10px] font-semibold leading-none text-text-neutral-strong ring-1 ring-stroke-neutral-weak"
+          className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bg-neutral px-1 font-geist text-[10px] font-semibold leading-none text-text-neutral-strong ring-1 ring-stroke-neutral-weak md:right-0 md:top-0 md:bg-transparent md:px-0 md:ring-0"
         >
           {user?.streak || 0}
         </span>
@@ -414,7 +414,7 @@ function DashboardPageHeader({
         <div
           className={cn(
             "col-start-2 flex items-center justify-end",
-            usesOverviewNav ? "gap-2 sm:gap-3" : "gap-2",
+            usesOverviewNav ? "gap-2 sm:gap-3 md:gap-1" : "gap-2 md:gap-1",
           )}
         >
           {pathForTitle !== "stories" ? (
@@ -479,7 +479,7 @@ function DashboardPageHeader({
                 )}
                 <span
                   aria-hidden
-                  className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bg-neutral px-1 font-geist text-[10px] font-semibold leading-none text-text-neutral-strong ring-1 ring-stroke-neutral-weak"
+                  className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-bg-neutral px-1 font-geist text-[10px] font-semibold leading-none text-text-neutral-strong ring-1 ring-stroke-neutral-weak md:right-0 md:top-0 md:bg-transparent md:px-0 md:ring-0"
                 >
                   {user?.streak || 0}
                 </span>

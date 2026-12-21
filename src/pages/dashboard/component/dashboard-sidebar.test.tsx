@@ -137,9 +137,10 @@ describe("DashboardSideBar", () => {
     ]) {
       expect(screen.getByRole("button", { name: title }).querySelector("svg")).toHaveClass(icon);
     }
-    expect(screen.getByRole("button", { name: "Upgrade plan" })).toHaveClass(
-      "text-text-brand-strong",
-    );
+    // Only the page you are on takes the brand colour, and without a fill.
+    expect(chatItem).toHaveClass("text-[var(--nav-active)]", "data-[active=true]:bg-transparent");
+    for (const title of ["Overview", "Settings", "Upgrade plan"])
+      expect(screen.getByRole("button", { name: title })).not.toHaveClass("text-[var(--nav-active)]");
     expect(screen.queryByText("Unlock more with Pro")).not.toBeInTheDocument();
     expect(screen.queryByText("Host user")).not.toBeInTheDocument();
   });

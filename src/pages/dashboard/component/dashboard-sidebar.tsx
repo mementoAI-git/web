@@ -72,7 +72,7 @@ export function DashboardSideBar({
           </Button>}
         </SidebarHeader>
 
-        <SidebarContent className="gap-2">
+        <SidebarContent className="gap-2 md:gap-4">
           <SidebarGroup className="px-4 pb-1 pt-3">
             <SidebarGroupContent>
               <SidebarMenu>
@@ -99,7 +99,8 @@ export function DashboardSideBar({
         {/* At the foot when there is room; on short windows it scrolls with the rest. */}
         <SidebarFooter className="mt-auto shrink-0 gap-0 p-0">
           <SidebarGroup role="group" aria-label="Account" className="px-4 pb-6 pt-2 md:pb-0">
-            <SidebarGroupLabel aria-hidden className="h-8 px-3 font-inter text-xs font-medium text-text-neutral-weaker">Account</SidebarGroupLabel>
+            {/* On computers its place at the foot says enough. */}
+            <SidebarGroupLabel aria-hidden className="h-8 px-3 font-inter text-xs font-medium text-text-neutral-weaker md:hidden">Account</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">
                 <SideBarItem {...settingsLink} active={isActiveLink(pathname, settingsLink.link)} />
@@ -119,7 +120,6 @@ export function DashboardSideBar({
                   <SideBarItem
                     Icon={CircleArrowUp}
                     title="Upgrade plan"
-                    tone="brand"
                     onClick={() => {
                       open("pricing");
                     }}

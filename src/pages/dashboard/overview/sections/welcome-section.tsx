@@ -94,7 +94,7 @@ export default function WelcomeSection() {
         <img
           src={useBrightWelcomeIcon ? brightButtonIcon : moonfaceIcon}
           alt=""
-          className="size-9 shrink-0"
+          className="size-9 shrink-0 md:size-7"
         />
         <TypographyH1 {...pageTitleProps()} className="t-stagger-line min-w-0 font-garamond text-[32px] font-normal leading-[40px] tracking-normal text-text-neutral-strong">
           {greeting}
