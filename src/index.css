@@ -176,8 +176,6 @@
   --gradient-billing-pro: linear-gradient(to top, #ecc68c, #f58c2e 80.173%);
   --fill-billing-upgrade: rgba(255, 255, 255, 0.2);
   --fill-billing-action: rgba(255, 255, 255, 0.24);
-  --fill-billing-badge: #ffffff;
-  --text-billing-badge: rgba(15, 7, 0, 0.9);
 
   /* Brand Button Surface */
   --gradient-brand-button-surface: radial-gradient(
