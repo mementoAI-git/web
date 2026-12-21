@@ -72,14 +72,14 @@ export function NavRail({ className, onExpand, current }: {
             <TooltipContent side="right" sideOffset={8} className="z-[120]">Expand sidebar</TooltipContent>
           </Tooltip>
         ) : null}
-        <div className="hide-scrollbar flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto px-2 pt-3">
+        <div className="hide-scrollbar flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto px-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <button
                 type="button"
                 aria-label="Write a story"
                 onClick={() => open("create-memory")}
-                className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-fill-neutral-weak text-icon-neutral-strong transition-[transform,background-color] hover:bg-fill-neutral-weak/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-[0.97] motion-reduce:transition-none"
+                className="flex size-10 shrink-0 items-center justify-center rounded-2xl text-icon-neutral-strong transition-[transform,background-color] hover:bg-fill-neutral-weak focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stroke-neutral-strong active:scale-[0.97] motion-reduce:transition-none"
               >
                 <SquarePen className="size-5" strokeWidth={1.75} aria-hidden />
               </button>

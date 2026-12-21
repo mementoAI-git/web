@@ -79,7 +79,8 @@ export function DashboardSideBar({
         </SidebarHeader>
 
         <SidebarContent className="gap-2 md:gap-4">
-          <SidebarGroup className="px-4 pb-1 pt-3">
+          {/* On computers it starts level with the top of the page panel. */}
+          <SidebarGroup className="px-4 pb-1 pt-3 md:pt-0">
             <SidebarGroupContent>
               <SidebarMenu>
                 <SidebarMenuItem>
@@ -88,10 +89,13 @@ export function DashboardSideBar({
                     variant="pebble-secondary"
                     // The phone menu closes when one of its items is pressed.
                     data-slot="sidebar-menu-button"
-                    className="navigation-button w-full gap-2.5"
+                    // On computers it lines up with the links and fills on hover; touch has no hover, so phones keep the fill.
+                    className="navigation-button w-full gap-2.5 focus-visible:ring-inset md:h-10 md:justify-start md:bg-transparent md:px-3 md:text-sm md:hover:bg-fill-neutral-weak"
                     onClick={() => open("create-memory")}
                   >
-                    <SquarePen className="size-[18px]" strokeWidth={1.75} aria-hidden />
+                    <span className="flex shrink-0 items-center justify-center md:size-6">
+                      <SquarePen className="size-[18px]" strokeWidth={1.75} aria-hidden />
+                    </span>
                     Write a story
                   </Button>
                 </SidebarMenuItem>
