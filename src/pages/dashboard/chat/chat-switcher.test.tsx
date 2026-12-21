@@ -66,8 +66,13 @@ describe("Memento switcher", () => {
     renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
     await user.click(screen.getByRole("button", { name: "Customize your Memento" }));
     const dialog = screen.getByRole("dialog", { name: "Customize your Memento" });
+    // Opens on the look, not in the name field.
+    expect(dialog).toHaveFocus();
+    // A profile photo has its own colours; the shapes take one.
+    expect(within(dialog).getByRole("radio", { name: "Blue avatar colour" })).toBeDisabled();
     await user.type(within(dialog).getByLabelText("Name"), "Sage");
     await user.click(within(dialog).getByRole("radio", { name: "Diamond" }));
+    expect(within(dialog).getByRole("radio", { name: "Blue avatar colour" })).toBeEnabled();
     await user.click(within(dialog).getByRole("button", { name: "Save" }));
     expect(screen.getByRole("button", { name: "Change Memento" })).toHaveTextContent("Sage");
     expect(sent).toEqual({ name: "Sage", style: "diamond", colour: "orange" });
@@ -119,6 +124,22 @@ describe("Memento switcher", () => {
       "aria-selected",
       "true",
     );
+  });
+  it("says a relationship once when it matches the person's name", async () => {
+    server.use(
+      http.get("*/people", () => HttpResponse.json({ success: true, data: {
+        connections: [{ user_id: "sarah", name: "Dad", relationship: "Dad", memento_state: "active", avatar_url: null }],
+        pending: [],
+      } })),
+    );
+    renderWithProviders(<Harness />, { route: "/chat/thread?people=1", auth: true });
+    expect(await screen.findByText("14 memories")).toBeInTheDocument();
+    expect(screen.getAllByText("Dad")).toHaveLength(1);
+  });
+  it("closes from a visible close button", async () => {
+    renderWithProviders(<Harness />, { route: "/chat/thread?people=1", auth: true });
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
   it("opens saved connection settings from the row menu without switching context", async () => {
     renderWithProviders(<Harness />, { route: "/chat/thread", auth: true });

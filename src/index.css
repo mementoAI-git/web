@@ -2148,6 +2148,12 @@ input:autofill + button { color: rgba(5, 17, 34, 0.6); }
   background-color: var(--bg-raised);
 }
 
+/* Light sky's fills are white glass for the sky, so they vanish on a solid white dialog. */
+.light-sky .solid-fills {
+  --color-fill-neutral-weak: rgba(27, 29, 35, 0.06);
+  --color-fill-neutral-weaker: rgba(27, 29, 35, 0.03);
+}
+
 /*
  * Deep sky modals match dark mode. Color utilities resolve their tokens at the root,
  * so sections nested in a modal need dark's canvas rebound here. Insights keeps its sky.

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import endpoint from "@/api/endpoint";
 import { putFetcher } from "@/api/fetcher";
-import { Check } from "lucide-react";
 import { toast } from "sonner";
 import {
   FormDialog,
@@ -71,6 +70,8 @@ export function DigitalMindDialog({ onClose }: { onClose: () => void }) {
       description="Choose a name, avatar style and colour for your Memento"
       onClose={onClose}
       busy={saving}
+      focusFirstField={false}
+      className="solid-fills"
     >
       <form
         className="flex flex-col gap-6"
@@ -79,8 +80,9 @@ export function DigitalMindDialog({ onClose }: { onClose: () => void }) {
           void save();
         }}
       >
-        <div className="flex justify-center py-1">
-          <DigitalMindAvatar profile={preview} size={112} userId={userId} userName={userName} userImage={userImage} />
+        <div className="-my-2 flex h-28 items-center justify-center">
+          {/* The photo fills its circle; the shapes carry a margin. Sized to look equal. */}
+          <DigitalMindAvatar profile={preview} size={preview.style === "identicon" ? 88 : 112} userId={userId} userName={userName} userImage={userImage} />
         </div>
 
         <FormDialogField label="Name" htmlFor="digital-mind-name">
@@ -94,8 +96,8 @@ export function DigitalMindDialog({ onClose }: { onClose: () => void }) {
           />
         </FormDialogField>
 
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-sm font-medium text-text-neutral-strong">Avatar style</legend>
+        <fieldset>
+          <legend className="mb-2 text-sm font-normal text-text-neutral-strong">Avatar style</legend>
           <div className="grid grid-cols-5 gap-2">
             {STYLES.map((style) => {
               const checked = draft.style === style;
@@ -106,7 +108,7 @@ export function DigitalMindDialog({ onClose }: { onClose: () => void }) {
                   className={cn(
                     "flex aspect-square cursor-pointer items-center justify-center rounded-2xl border motion-safe:transition-colors motion-safe:duration-150",
                     checked
-                      ? "border-stroke-brand-strong bg-fill-brand-weak"
+                      ? "border-text-neutral-strong bg-fill-neutral-weak ring-1 ring-inset ring-text-neutral-strong"
                       : "border-stroke-neutral-weak bg-fill-neutral-weaker hover:bg-fill-neutral-weak",
                     optionRing,
                   )}
@@ -122,7 +124,8 @@ export function DigitalMindDialog({ onClose }: { onClose: () => void }) {
                   />
                   <DigitalMindAvatar
                     profile={{ ...preview, style }}
-                    size={40}
+                    // The shapes carry their own margin, so they're drawn larger to match the photo.
+                    size={style === "identicon" ? 36 : 48}
                     userId={userId}
                     userName={userName}
                     userImage={userImage}
@@ -133,9 +136,14 @@ export function DigitalMindDialog({ onClose }: { onClose: () => void }) {
           </div>
         </fieldset>
 
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-3 text-sm font-medium text-text-neutral-strong">Colour</legend>
-          <div className="flex justify-between">
+        {/* A profile photo has its own colours, so there is nothing to pick for it. */}
+        <fieldset
+          disabled={draft.style === "identicon"}
+          className="disabled:opacity-40 motion-safe:transition-opacity motion-safe:duration-150"
+        >
+          <legend className="mb-2 text-sm font-normal text-text-neutral-strong">Colour</legend>
+          {/* Same five columns as the styles, so each colour sits under a tile. */}
+          <div className="grid grid-cols-5 justify-items-center gap-2">
             {DIGITAL_MIND_COLOURS.map((colour) => {
               const checked = draft.colour === colour.id;
               return (
@@ -143,8 +151,9 @@ export function DigitalMindDialog({ onClose }: { onClose: () => void }) {
                   key={colour.id}
                   title={colour.label}
                   className={cn(
-                    "flex size-11 cursor-pointer items-center justify-center rounded-full border-2 p-1",
-                    checked ? "border-stroke-neutral-strong" : "border-transparent",
+                    "flex size-11 items-center justify-center rounded-full border-2",
+                    draft.style === "identicon" ? "cursor-default" : "cursor-pointer",
+                    checked && draft.style !== "identicon" ? "border-text-neutral-strong" : "border-transparent",
                     optionRing,
                   )}
                 >
@@ -157,19 +166,14 @@ export function DigitalMindDialog({ onClose }: { onClose: () => void }) {
                     aria-label={`${colour.label} avatar colour`}
                     className="sr-only"
                   />
-                  <span
-                    className="flex size-8 items-center justify-center rounded-full"
-                    style={{ backgroundColor: colour.fill }}
-                  >
-                    {checked ? <Check className="size-[18px] text-white" strokeWidth={2.5} aria-hidden /> : null}
-                  </span>
+                  <span aria-hidden className="size-8 rounded-full" style={{ backgroundColor: colour.fill }} />
                 </label>
               );
             })}
           </div>
         </fieldset>
 
-        <FormDialogFooter submitLabel="Save" busyLabel="Saving" busy={saving} disabled={!userId} onDismiss={onClose} />
+        <FormDialogFooter submitLabel="Save" busyLabel="Saving" busy={saving} disabled={!userId} onDismiss={onClose} submitClassName="px-7" />
       </form>
     </FormDialog>
   );

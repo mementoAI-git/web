@@ -26,6 +26,7 @@ export function FormDialogContent({
   className,
   overlayClassName,
   headerClassName,
+  focusFirstField = true,
   children,
   ...props
 }: Omit<ComponentProps<typeof DialogContent>, "title"> & {
@@ -35,6 +36,8 @@ export function FormDialogContent({
   description?: string;
   onClose?: () => void;
   busy?: boolean;
+  /** Turn off when typing isn't the main task: focus then lands on the dialog itself. */
+  focusFirstField?: boolean;
 }) {
   return (
     <DialogContent
@@ -48,6 +51,11 @@ export function FormDialogContent({
         overlayClassName,
       )}
       onOpenAutoFocus={(event) => {
+        if (!focusFirstField) {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement | null)?.focus();
+          return;
+        }
         const field = event.currentTarget instanceof HTMLElement
           ? event.currentTarget.querySelector<HTMLElement>("input:not([type='hidden'], [hidden]), textarea")
           : null;
@@ -89,6 +97,8 @@ export function FormDialog({
   description,
   onClose,
   busy = false,
+  focusFirstField = true,
+  className,
   children,
 }: {
   title: string;
@@ -96,6 +106,8 @@ export function FormDialog({
   description: string;
   onClose: () => void;
   busy?: boolean;
+  focusFirstField?: boolean;
+  className?: string;
   children: ReactNode;
 }) {
   const returnFocusRef = useRef(document.activeElement as HTMLElement | null);
@@ -111,6 +123,8 @@ export function FormDialog({
         description={description}
         onClose={onClose}
         busy={busy}
+        focusFirstField={focusFirstField}
+        className={className}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus();
@@ -213,6 +227,7 @@ export function FormDialogFooter({
   leading,
   dismissLabel = "Dismiss",
   destructive = false,
+  submitClassName,
 }: {
   submitLabel: string;
   busyLabel: string;
@@ -225,6 +240,7 @@ export function FormDialogFooter({
   /** Pass null when the close button is the only way to dismiss. */
   dismissLabel?: string | null;
   destructive?: boolean;
+  submitClassName?: string;
 }) {
   return (
     <div className="form-dialog-footer mt-2 flex flex-wrap items-center justify-end gap-3">
@@ -247,6 +263,7 @@ export function FormDialogFooter({
           "h-12 rounded-full px-5 text-base font-semibold",
           destructive &&
             "bg-[color:var(--fill-error-solid)] hover:bg-[color:var(--fill-error-solid)]/90",
+          submitClassName,
         )}
         disabled={busy || disabled}
         onClick={onSubmit}

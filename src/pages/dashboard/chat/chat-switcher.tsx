@@ -26,11 +26,7 @@ import {
 } from "@/components/modal/form-dialog";
 import {
   Dialog,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
   DialogTrigger,
-  DialogClose,
 } from "@/components/ui/dialog";
 import {
   AlertDialog,
@@ -50,6 +46,8 @@ import {
 import { getFetcher } from "@/api/fetcher";
 import endpoint from "@/api/endpoint";
 import { Spinner } from "@/components/ui/spinner";
+import { pillTabClassName, pillTabsListClassName } from "@/components/ui/pill-tabs";
+import { cn } from "@/utility";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import GroupManagement from "@/components/modal/settings/beneficiary&group/group";
 import { useFeatureFlags } from "@/contexts/feature-flags";
@@ -73,14 +71,14 @@ export function ConnectionSummary({ person }: { person: Person }) {
     () => getConnectionSettings(person.user_id),
     { refreshInterval: 15000 },
   );
-  return (
-    <>
-      {person.relationship || "Connection"}
-      {data
-        ? ` • ${data.shared_item_count} ${data.shared_item_count === 1 ? "memory" : "memories"}`
-        : ""}
-    </>
-  );
+  const relationship = person.relationship || "Connection";
+  const count = data
+    ? `${data.shared_item_count} ${data.shared_item_count === 1 ? "memory" : "memories"}`
+    : "";
+  // "Dad" saved under the name Dad needs saying once.
+  const repeatsName =
+    relationship.trim().toLowerCase() === person.name.trim().toLowerCase();
+  return <>{(repeatsName && count ? [count] : [relationship, count]).filter(Boolean).join(" • ")}</>;
 }
 
 export function ChatSwitcher({ children }: { children?: ReactNode }) {
@@ -187,10 +185,10 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
     ? selectedPerson?.name || "Loading Memento…"
     : personalName;
   const rowLayout =
-    "flex min-h-[72px] w-full items-start gap-4 rounded-2xl p-3 text-left font-sans";
+    "flex min-h-[72px] w-full items-center gap-3 rounded-2xl p-3 text-left font-sans";
   const row = `${rowLayout} people-control hover:bg-fill-neutral-weak aria-[current=true]:bg-fill-neutral-weak focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring`;
   const menuTrigger =
-    "people-control absolute right-2 top-2 size-8 rounded-full text-icon-neutral-strong";
+    "people-control absolute right-3 top-1/2 size-8 -translate-y-1/2 rounded-full text-icon-neutral-strong";
   return (
     <>
       <Dialog open={open && !externalModals?.length} onOpenChange={setOpen}>
@@ -249,38 +247,22 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
             </DialogTrigger>
           </div>
         )}
-        <FormDialogContent className="people-dialog grid max-h-[85dvh] gap-6 bg-bg-raised">
-          <DialogHeader className="flex-row items-center justify-between gap-4">
-            <DialogTitle className="font-sans text-2xl font-bold leading-8">
-              Chat spaces
-            </DialogTitle>
-            <Button
-              className="h-8 rounded-full px-5 font-sans text-sm font-medium"
-              disabled={
-                section === "groups"
-                  ? !canUse("group.create")
-                  : !canUse("beneficiary.create") ||
-                    (!isProOrAbove && !recipientCount)
-              }
-              onClick={() => {
-                if (section === "groups") openModal("add-group");
-                else if (atLimit) setLimitOpen(true);
-                else openModal("add-beneficiary", { mode: "connection" });
-              }}
-            >
-              {section === "groups" ? "Create group" : "Invite people"}
-            </Button>
-            <DialogDescription className="sr-only">
-              Choose the Memento you want to talk with.
-            </DialogDescription>
-          </DialogHeader>
+        <FormDialogContent
+          title="Chat spaces"
+          description="Choose the Memento you want to talk with."
+          onClose={() => setOpen(false)}
+          focusFirstField={false}
+          headerClassName="mb-0"
+          className="people-dialog solid-fills grid max-h-[85dvh] gap-5 bg-bg-raised"
+        >
           {countError && section === "people" && (
             <Button variant="outline" onClick={() => void retryCount()}>
               Retry invitation availability
             </Button>
           )}
-          <div className="space-y-1">
-            <div className="relative">
+          <div>
+            {/* Rows reach past the text edge, so avatars line up with the title. */}
+            <div className="relative -mx-3">
               <button
                 className={row}
                 onClick={() => select()}
@@ -373,32 +355,45 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
             <Tabs
               value={section}
               onValueChange={(value) => setSection(String(value))}
-              className="flex-col pt-3"
+              className="flex-col gap-3 pt-5"
             >
-              <TabsList
-                className="h-10 w-full shrink-0 bg-fill-neutral-weak"
-                aria-label="Connections"
-              >
-                <TabsTrigger
-                  value="people"
-                  className="people-control h-8 data-[active]:!bg-bg-raised data-[active]:!text-text-neutral-strong motion-reduce:transition-none"
+              <div className="flex items-center justify-between gap-3">
+                <TabsList
+                  className={cn(pillTabsListClassName, "w-auto flex-nowrap gap-2")}
+                  aria-label="Connections"
                 >
-                  People
-                </TabsTrigger>
-                <TabsTrigger
-                  value="groups"
-                  className="people-control h-8 data-[active]:!bg-bg-raised data-[active]:!text-text-neutral-strong motion-reduce:transition-none"
+                  <TabsTrigger value="people" className={pillTabClassName}>
+                    People
+                  </TabsTrigger>
+                  <TabsTrigger value="groups" className={pillTabClassName}>
+                    Groups
+                  </TabsTrigger>
+                </TabsList>
+                {/* Follows the tab: it adds to the list below. */}
+                <Button
+                  className="h-8 shrink-0 rounded-full px-4 text-xs font-medium"
+                  disabled={
+                    section === "groups"
+                      ? !canUse("group.create")
+                      : !canUse("beneficiary.create") ||
+                        (!isProOrAbove && !recipientCount)
+                  }
+                  onClick={() => {
+                    if (section === "groups") openModal("add-group");
+                    else if (atLimit) setLimitOpen(true);
+                    else openModal("add-beneficiary", { mode: "connection" });
+                  }}
                 >
-                  Groups
-                </TabsTrigger>
-              </TabsList>
-              <TabsContent value="people" className="space-y-1">
+                  {section === "groups" ? "Create group" : "Invite people"}
+                </Button>
+              </div>
+              <TabsContent value="people" className="-mx-3 space-y-1">
                 {isLoading ? (
                   <p role="status" className="p-3">
                     Loading your people…
                   </p>
                 ) : error ? (
-                  <Button variant="outline" onClick={() => void mutate()}>
+                  <Button variant="outline" className="mx-3" onClick={() => void mutate()}>
                     Retry loading people
                   </Button>
                 ) : (
@@ -480,12 +475,12 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                         <span className="block truncate text-base font-medium leading-6">
                           {invite.name}
                         </span>
-                        <span className="flex min-w-0 items-center gap-2 text-sm leading-5 text-text-neutral-weaker">
+                        <span className="flex min-w-0 items-center gap-1 text-sm leading-5 text-text-neutral-weaker">
                           <span className="truncate">
                             {invite.relationship || "Connection"}
                           </span>
                           <span aria-hidden="true">•</span>
-                          <span className="shrink-0 text-xs text-text-neutral-weak">
+                          <span className="shrink-0">
                             Pending
                           </span>
                         </span>
@@ -533,11 +528,6 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
               </TabsContent>
             </Tabs>
           </div>
-          <DialogClose asChild>
-            <button className="sr-only focus:not-sr-only focus:rounded-lg focus:p-2">
-              Close Chat spaces
-            </button>
-          </DialogClose>
         </FormDialogContent>
       </Dialog>
       <UpgradePrompt

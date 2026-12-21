@@ -97,7 +97,7 @@ export default function GroupManagement({
     <div className="flex flex-col gap-4">
       {retryControl}
       {compact ? (
-        <div className="space-y-1">
+        <div className="-mx-3 space-y-1">
           {docs.map((group) => (
             <div
               key={group._id}
