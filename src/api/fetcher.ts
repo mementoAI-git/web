@@ -144,8 +144,8 @@ export const deleteFetcher: MutationFetcher = async (url, body = { arg: {} }) =>
   return handleRequest("delete", url, body);
 };
 
-export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<string, unknown> & { file?: File; onProgress?: (p: number) => void; signal?: AbortSignal } }) => {
-  const { file, onProgress, signal, ...payload } = arg;
+export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<string, unknown> & { file?: File; onProgress?: (p: number) => void; signal?: AbortSignal; /** The caller reports failures itself. */ quiet?: boolean; timeout?: number } }) => {
+  const { file, onProgress, signal, quiet, timeout, ...payload } = arg;
   const formData = new FormData();
   if (file) {
     formData.append("file", file, file.name);
@@ -179,6 +179,7 @@ export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<stri
       ],
     };
 
+    if (timeout !== undefined) config.timeout = timeout;
     if (signal) {
       config.signal = signal;
     }
@@ -230,7 +231,7 @@ export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<stri
 
       message = memberFacingError(axiosError);
 
-      toast.error(message);
+      if (!quiet) toast.error(message);
 
       return {
         success: false,
@@ -238,7 +239,7 @@ export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<stri
         message,
       };
     }
-    toast.error(message);
+    if (!quiet) toast.error(message);
 
     return { success: false, data: null, message };
   }

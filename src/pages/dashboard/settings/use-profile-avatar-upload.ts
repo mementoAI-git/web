@@ -1,66 +1,30 @@
-import { getProfileAvatarUrl } from "@/utility/profile-avatar";
-import {
-  type ChangeEvent,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import useSWRMutation from "swr/mutation";
-import { mutate } from "swr";
-import endpoint from "@/api/endpoint";
-import { fileUploadFetcher } from "@/api/fetcher";
+import { type ChangeEvent, useCallback, useSyncExternalStore } from "react";
 import { useStore } from "@/hooks/use-store";
-import { toast } from "sonner";
-import { toBase64 } from "@/utility";
+import { getProfileAvatarUrl } from "@/utility/profile-avatar";
+import { readAvatarUpload, subscribeAvatarUpload, uploadAvatar } from "./profile-avatar-upload";
 
+/** The profile photo as it should look now, including an upload started before leaving this page. */
 export function useProfileAvatarUpload() {
   const { user } = useStore();
   const avatarUrl = getProfileAvatarUrl(user);
-  const [previewImage, setPreviewImage] = useState<string | undefined>(
-    avatarUrl,
-  );
-  const busyRef = useRef(false);
-  const [isMutating, setBusy] = useState(false);
-  const { trigger } = useSWRMutation(endpoint.uploadPicture, fileUploadFetcher);
+  const userId = user?._id;
+  const latest = useSyncExternalStore(subscribeAvatarUpload, readAvatarUpload);
+  const upload = latest?.userId === userId ? latest : null;
+  // Once the profile brings a different photo, that one wins.
+  const showPreview = upload?.preview && (upload.busy || upload.replacing === avatarUrl);
 
   const handleUpload = useCallback(
     async (event: ChangeEvent<HTMLInputElement>) => {
       const file = event.target.files?.[0];
       event.target.value = "";
-      if (!file || busyRef.current) return;
-      if (!file.type.startsWith("image/") || file.size > 15 * 1024 * 1024) {
-        toast.error("Choose an image smaller than 15 MB.");
-        return;
-      }
-      busyRef.current = true;
-      setBusy(true);
-      const previous = previewImage;
-      try {
-        const preview = await toBase64(file);
-        setPreviewImage(preview);
-        const result = await trigger({ file });
-        if (!result?.success) {
-          // The shared transport already reports failures through a toast.
-          setPreviewImage(previous);
-          return;
-        }
-        toast.success("Profile photo updated");
-        void mutate(endpoint.profile).catch(() => undefined);
-      } catch {
-        setPreviewImage(previous);
-        toast.error("Couldn’t update your profile photo. Please try again.");
-      } finally {
-        busyRef.current = false;
-        setBusy(false);
-      }
+      if (file) await uploadAvatar(file, { userId, replacing: avatarUrl });
     },
-    [trigger, previewImage],
+    [userId, avatarUrl],
   );
 
-  useEffect(() => {
-    if (!busyRef.current) setPreviewImage(avatarUrl);
-  }, [avatarUrl]);
-
-  return { previewImage, isMutating, handleUpload };
+  return {
+    previewImage: showPreview ? upload.preview : avatarUrl,
+    isMutating: upload?.busy ?? false,
+    handleUpload,
+  };
 }
