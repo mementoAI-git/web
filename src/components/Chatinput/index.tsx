@@ -436,7 +436,7 @@ function ChatinputImpl({
               <div className="min-w-0 flex-1">
                 <p className="font-inter text-[11px] font-semibold uppercase tracking-wide text-text-neutral-weak">
                   Replying to{" "}
-                  {replyQuote.role === "user" ? "your message" : "Memento"}
+                  {replyQuote.from ?? (replyQuote.role === "user" ? "your message" : "Memento")}
                 </p>
                 <p className="mt-0.5 line-clamp-3 font-inter text-sm text-text-neutral-strong">
                   {snippetReplyText(replyQuote.text)}

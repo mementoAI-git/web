@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { getProfileAvatarUrl } from "@/utility/profile-avatar";
 import { useDigitalMind } from "@/features/chat/digital-mind";
@@ -13,8 +14,17 @@ const CHAT_STARTER_PROMPTS = [
 
 export function ChatEmptyState({
   onPrompt,
+  avatar,
+  title = "What shall we talk about?",
+  description,
+  prompts = CHAT_STARTER_PROMPTS,
 }: {
   onPrompt: (prompt: string) => void;
+  /** Whose Memento this is; yours by default. */
+  avatar?: ReactNode;
+  title?: string;
+  description?: string;
+  prompts?: readonly string[];
 }) {
   const { user } = useStore();
   const mind = useDigitalMind(user?._id);
@@ -25,22 +35,27 @@ export function ChatEmptyState({
   return (
     <section className="mx-auto flex w-full max-w-[490px] flex-1 flex-col items-center justify-center gap-6 px-4 py-8 text-center">
       <div className="flex w-full flex-col items-center gap-3">
-        <DigitalMindAvatar
-          profile={mind}
-          size={64}
-          userId={user?._id}
-          userName={name}
-          userImage={getProfileAvatarUrl(user)}
-        />
+        {avatar ?? (
+          <DigitalMindAvatar
+            profile={mind}
+            size={64}
+            userId={user?._id}
+            userName={name}
+            userImage={getProfileAvatarUrl(user)}
+          />
+        )}
         <h2 className="font-garamond text-[22px] leading-7 text-text-neutral-strong">
-          What shall we talk about?
+          {title}
         </h2>
+        {description ? (
+          <p className="max-w-[350px] font-geist text-sm leading-5 text-pretty text-text-neutral-weak">{description}</p>
+        ) : null}
       </div>
       <ul
         aria-label="Suggestions"
         className="w-full overflow-hidden rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak text-left"
       >
-        {CHAT_STARTER_PROMPTS.map((prompt, index) => (
+        {prompts.map((prompt, index) => (
           <li key={prompt} className={index > 0 ? "border-t border-stroke-neutral-weak" : undefined}>
             <button
               type="button"

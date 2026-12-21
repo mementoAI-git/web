@@ -6,7 +6,7 @@ import dayjs from "dayjs";
 import { ChatDesignIcon } from "@/components/chat-design-icon";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { snippetReplyText } from "@/utility/chat-reply-prompt";
+import { snippetReplyText, type ChatReplyQuote } from "@/utility/chat-reply-prompt";
 import type { IFile, ILinkMetadata } from "@/utility/interface";
 import { ChatMediaGroup } from "./chat-media-group";
 import { ChatLinkCard } from "./chat-link-preview";
@@ -22,6 +22,14 @@ type ChatAttachment = Pick<IFile, "url" | "name"> &
   Partial<Omit<IFile, "url" | "name">>;
 
 interface IBubbleProps {
+  /** Something shared as its own card, above the text like links and media. */
+  card?: ReactNode;
+  /** Source cards for a reply whose sources aren't links in its text. */
+  sources?: ReactNode;
+  /** Off for words written by someone else, so they can't show buttons that act on this account. */
+  allowActions?: boolean;
+  /** Said beside Retry after a failed send. */
+  failedLabel?: string;
   /** Extra controls for the row under the bubble, after Copy and Reply. */
   metaActions?: ReactNode;
   role?: "user" | "ai" | string
@@ -40,7 +48,7 @@ interface IBubbleProps {
   /** When false, hide time + copy (defaults to hidden when `compact`) */
   showMessageMeta?: boolean
   /** Shown above the body on user bubbles when this message was a reply */
-  replyQuote?: { role: string; text: string } | null
+  replyQuote?: ChatReplyQuote | null
   onReply?: () => void
   /** Host Chat: deep-dive accent on assistant bubbles */
   hostChatDeepDive?: boolean
@@ -83,19 +91,23 @@ export default function Bubble({
   metaActions,
   reactions,
   onReact,
+  card,
+  sources,
+  allowActions = true,
+  failedLabel = "Couldn’t send.",
 }: IBubbleProps) {
 
   const isUser = role === "user"
   // Memento's confirmation cards are shown as buttons, not as text.
   const { text, cards, dones } = useMemo(
-    () => (isUser ? { text: rawText, cards: [], dones: [] } : splitConfirmations(rawText)),
-    [isUser, rawText],
+    () => (isUser || !allowActions ? { text: rawText, cards: [], dones: [] } : splitConfirmations(rawText)),
+    [allowActions, isUser, rawText],
   );
   const metaVisible = showMessageMeta ?? !compact;
-  const showSourceCards = !isUser && !compact;
+  const showSourceCards = !isUser && !compact && allowActions;
   const timeLabel = metaVisible ? formatMessageTime(createdAt) : null;
   const canCopy = metaVisible && Boolean(text?.trim());
-  const hasReplyableContent = Boolean(text?.trim() || !isEmpty(attatchments));
+  const hasReplyableContent = Boolean(text?.trim() || card || !isEmpty(attatchments));
   const bubbleTimeTitle =
     metaVisible && createdAt && dayjs(createdAt).isValid()
       ? `Sent ${dayjs(createdAt).format("MMMM D, YYYY [at] h:mm A")}`
@@ -126,12 +138,12 @@ export default function Bubble({
     () => splitStackedMedia(attatchments ?? []),
     [attatchments],
   );
-  const hasTopMedia = Boolean(stackedMedia.length || sharedUrls.length);
+  const hasTopMedia = Boolean(card || stackedMedia.length || sharedUrls.length);
   const showSurface =
     !hasTopMedia ||
     Boolean(body.trim() || replyQuote?.text?.trim() || inlineAttachments.length || cards.length || dones.length);
 
-  if (!isUser && !text.trim() && !cards.length && !dones.length && isEmpty(attatchments) && !is_voice) return null;
+  if (!isUser && !card && !text.trim() && !cards.length && !dones.length && isEmpty(attatchments) && !is_voice) return null;
 
   return (
     <div
@@ -149,6 +161,7 @@ export default function Bubble({
           !isUser && (topic ? "w-fit max-w-full items-start" : "w-fit max-w-[75%] items-start"),
         )}
       >
+        {card ? <div className={cn("flex w-full min-w-0 flex-col", isUser && "items-end", showSurface && "mb-1.5")}>{card}</div> : null}
         {stackedMedia.length ? (
           <div className={cn((showSurface || sharedUrls.length) && "mb-1.5")}>
             <ChatMediaGroup attachments={stackedMedia} sharedAt={createdAt} />
@@ -175,7 +188,7 @@ export default function Bubble({
             <div className="mb-1 rounded-r-[3px] border-l-[3px] border-stroke-brand-strong bg-fill-neutral-weak pl-1">
               <p className="sr-only">
                 Replying to{" "}
-                {replyQuote.role === "user" ? "your message" : "Memento"}
+                {replyQuote.from ?? (replyQuote.role === "user" ? "your message" : "Memento")}
               </p>
               <p className="line-clamp-2 font-geist text-base leading-6 text-text-neutral-strong">
                 {snippetReplyText(replyQuote.text, 160)}
@@ -254,7 +267,7 @@ export default function Bubble({
           ) : null}
         </div> : null}
         {showSurface ? <ReactionBadges reactions={reactions} isUser={isUser} onReact={onReact} /> : null}
-        {showSourceCards ? <ChatReplySources text={text} /> : null}
+        {sources ?? (showSourceCards ? <ChatReplySources text={text} /> : null)}
         {metaVisible &&
           (timeLabel || canCopy || metaActions || onReact || (onReply && hasReplyableContent)) && (
             <div
@@ -309,7 +322,7 @@ export default function Bubble({
               "ml-auto justify-end",
             )}
           >
-            <span className="font-inter text-xs text-text-error-strong">Couldn&apos;t send.</span>
+            <span className="font-inter text-xs text-text-error-strong">{failedLabel}</span>
             <button
               type="button"
               onClick={onRetry}

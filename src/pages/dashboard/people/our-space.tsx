@@ -1,8 +1,6 @@
-import Bubble from "../chat/conversation/bubble";
 import { ContributionDialog } from "./contribution-dialog";
 import { SharedItemDialog } from "./shared-item-dialog";
 import { SharedMedia } from "./shared-media";
-import { SharedMemoryLink } from "./shared-memory-link";
 import { useState, useEffect } from "react";
 import {
   DropdownMenu,
@@ -17,9 +15,7 @@ import {
   getSpace,
   spaceFilters,
   type Person,
-  type SharedItem,
   type SpaceFilter,
-  type TalkTurn,
 } from "@/api/people";
 import { Button } from "@/components/ui/button";
 import {
@@ -34,9 +30,6 @@ import { useStore } from "@/hooks/use-store";
 import { useModal } from "@/hooks/use-modal";
 import { cn } from "@/utility";
 
-const CHAT_ATTACHMENT_BODY = "Shared an attachment";
-const CHAT_ATTACHMENT_TITLE = "Shared attachment";
-
 function plainBody(body: string) {
   return DOMPurify.sanitize(
     body.replace(/<\/(p|div|li|h[1-6])>|<br\s*\/?>/gi, "\n"),
@@ -44,26 +37,12 @@ function plainBody(body: string) {
   );
 }
 
-/** What someone typed when sending an item from chat, without the placeholders that fill empty messages. */
-function chatMessageText(item: SharedItem) {
-  const body = plainBody(item.body).trim();
-  const text = body === CHAT_ATTACHMENT_BODY ? "" : body;
-  const titled =
-    item.title !== CHAT_ATTACHMENT_TITLE &&
-    item.title !== body.slice(0, 80);
-  return titled ? `**${item.title}**\n\n${text}`.trim() : text;
-}
-
 export function OurSpace({
   person,
   onTalk,
-  embedded = false,
-  chatTurns = [],
 }: {
   person: Person;
   onTalk?: (id: string, title: string) => void;
-  embedded?: boolean;
-  chatTurns?: TalkTurn[];
 }) {
   const { user } = useStore();
   const { open } = useModal();
@@ -90,29 +69,10 @@ export function OurSpace({
   const [removing, setRemoving] = useState(false);
   const [detail, setDetail] = useState<string | null>(null);
   const add = () => setAdding(true);
-  const entries = [
-    ...(data?.items || []).map((item) => ({
-      kind: "memory" as const,
-      item,
-      date: item.shared_date || item.original_date,
-    })),
-    ...(embedded && filter === "All" && page === 1
-      ? chatTurns.filter(
-          (turn) => turn.role !== "user" || !turn.shared_input_id,
-        )
-      : []
-    ).map((turn) => ({ kind: "turn" as const, turn, date: turn.created_at })),
-  ];
-  if (embedded)
-    entries.sort(
-      (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime(),
-    );
+  const entries = data?.items || [];
   return (
     <div
-      className={cn(
-        "mx-auto flex w-full max-w-4xl flex-1 flex-col",
-        embedded ? "py-4" : "px-5 py-7 sm:px-9",
-      )}
+      className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 py-7 sm:px-9"
     >
       {adding && (
         <ContributionDialog
@@ -127,7 +87,6 @@ export function OurSpace({
         <SharedItemDialog
           person={person}
           sourceId={detail}
-          sharedChat={embedded}
           confirmRemoval={removing}
           onClose={() => {
             setDetail(null);
@@ -139,7 +98,6 @@ export function OurSpace({
           onTalk={onTalk}
         />
       )}
-      {!embedded && (
         <>
           <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stroke-neutral-weak pb-5">
             <div>
@@ -186,7 +144,6 @@ export function OurSpace({
             ))}
           </div>
         </>
-      )}
       {error ? (
         <div className="rounded-2xl border border-stroke-neutral-weak bg-bg-neutral px-6 py-10 text-center">
           <Button
@@ -212,7 +169,6 @@ export function OurSpace({
           ))}
         </div>
       ) : !entries.length ? (
-        embedded ? null : (
           <Empty className="min-h-64 rounded-2xl border border-dashed border-stroke-neutral-weak bg-bg-neutral px-6 py-10">
             <BookOpen className="size-6 text-icon-neutral-weaker" aria-hidden />
             <EmptyHeader>
@@ -236,142 +192,12 @@ export function OurSpace({
               </Button>
             )}
           </Empty>
-        )
       ) : (
         <ol
-          aria-label={
-            embedded
-              ? "Connection conversation and shared memories"
-              : "Shared memories"
-          }
-          className={
-            embedded
-              ? "space-y-5"
-              : "overflow-hidden rounded-2xl border border-stroke-neutral-weak bg-bg-neutral"
-          }
+          aria-label="Shared memories"
+          className="overflow-hidden rounded-2xl border border-stroke-neutral-weak bg-bg-neutral"
         >
-          {entries.map((entry) => {
-            if (entry.kind === "turn") {
-              const turn = entry.turn;
-              return (
-                <li key={`turn:${turn.id}`}>
-                  <Bubble
-                    role={turn.role}
-                    text={turn.text}
-                    createdAt={turn.created_at}
-                    is_voice={turn.is_voice}
-                    attatchments={turn.attachments?.map((file) => ({
-                      ...file,
-                      name: file.name || "Attachment",
-                    }))}
-                  />
-                  {!!turn.citations.length && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {turn.citations.map((citation) => (
-                        <Button
-                          key={citation.source_id}
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setDetail(citation.source_id)}
-                        >
-                          From Our Space · {citation.title}
-                        </Button>
-                      ))}
-                    </div>
-                  )}
-                </li>
-              );
-            }
-            const item = entry.item;
-            if (embedded) {
-              const mine = item.contributor.user_id === user?._id;
-              const remove = item.can_remove
-                ? () => {
-                    setRemoving(true);
-                    setDetail(item.source_id);
-                  }
-                : undefined;
-              if (item.source_type === "story")
-                return (
-                  <li key={item.source_id}>
-                    <SharedMemoryLink
-                      item={item}
-                      mine={mine}
-                      onTalk={onTalk}
-                      onRemove={remove}
-                    />
-                  </li>
-                );
-              const pendingMedia = item.attachments.filter(
-                (file) =>
-                  file.status === "processing" || file.status === "failed",
-              );
-              return (
-                <li key={item.source_id}>
-                  {!mine && (
-                    <p className="mb-1 px-1 text-xs text-text-neutral-weak">
-                      {item.contributor.name}
-                    </p>
-                  )}
-                  <Bubble
-                    role={mine ? "user" : "ai"}
-                    text={chatMessageText(item)}
-                    createdAt={entry.date}
-                    attatchments={item.attachments
-                      .filter((file) => !pendingMedia.includes(file))
-                      .map(({ _id, type, url, thumbnail }) => ({
-                        _id,
-                        type,
-                        url,
-                        thumbnail: thumbnail ?? undefined,
-                        name: item.title || "Attachment",
-                      }))}
-                    metaActions={
-                      remove ? (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              className="people-control size-7"
-                              aria-label="Message actions"
-                            >
-                              <MoreHorizontal aria-hidden />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent
-                            align="end"
-                            className="people-menu bg-bg-neutral text-text-neutral-strong"
-                          >
-                            <DropdownMenuItem
-                              className="text-text-error-strong"
-                              onSelect={remove}
-                            >
-                              Remove message
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      ) : undefined
-                    }
-                  />
-                  {pendingMedia.length > 0 && (
-                    <p
-                      className={cn(
-                        "mt-1 px-1 text-xs",
-                        mine && "text-right",
-                        pendingMedia.some((file) => file.status === "failed")
-                          ? "text-text-error-strong"
-                          : "text-text-neutral-weak",
-                      )}
-                    >
-                      {pendingMedia.some((file) => file.status === "failed")
-                        ? "This media couldn’t be processed."
-                        : "Media is still processing."}
-                    </p>
-                  )}
-                </li>
-              );
-            }
+          {entries.map((item) => {
             return (
               <li
                 key={item.source_id}
