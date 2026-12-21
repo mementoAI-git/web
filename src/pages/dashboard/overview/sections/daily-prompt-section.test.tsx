@@ -222,6 +222,38 @@ describe("DailyPromptSection", () => {
     });
   });
 
+  it("names each topic as the Topics page does", async () => {
+    const categories = ["work-purpose", "career", "beliefs-faith", "stories-adventures", "whats-ahead"];
+    server.use(
+      http.get("http://localhost:3000/api/prompts", () =>
+        HttpResponse.json({
+          data: categories.map((category, index) => ({
+            slot_kind: "static",
+            display_label: `Static ${index}`,
+            answered: false,
+            reflection_day_key: "2026-10-06",
+            reply_user_count: 40,
+            prompt: {
+              _id: `topic-prompt-${index}`,
+              title: `Reflect on memory ${index}`,
+              type: "general",
+              category,
+              tags: [],
+              created_at: "",
+              updated_at: "",
+            },
+          })),
+        }),
+      ),
+    );
+    renderWithProviders(<DailyPromptSection />, { route: "/overview", auth: true });
+    const names = ["Work & Purpose", "Work & Purpose", "Beliefs & Faith", "Stories & Adventures", "What's Ahead"];
+    for (const [index, name] of names.entries()) {
+      const card = await screen.findByRole("article", { name: `Static ${index}` });
+      expect(within(card).getByText(name)).toBeInTheDocument();
+    }
+  });
+
   it("shows exact reply-user totals above 30 and stable varied floors for small totals", async () => {
     server.use(
       http.get("http://localhost:3000/api/prompts", () =>

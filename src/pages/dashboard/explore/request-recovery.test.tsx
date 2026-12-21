@@ -33,7 +33,7 @@ function SignedInSearch() {
 
 describe("Explore request recovery", () => {
   it.each([
-    { name: "categories", path: "/prompts/categories", ui: <ExplorePage />, response: [category], recovered: "Who I Am" },
+    { name: "categories", path: "/prompts/categories", ui: <ExplorePage />, response: [{ ...category, title: "Recovered topic" }], recovered: "Recovered topic" },
     { name: "topics", path: "/prompts/suggestions/overview", ui: <BrowseTopics />, response: [], recovered: "No topics available right now." },
     { name: "reflections", path: "/prompts", ui: <DailyPromptSection />, response: [], recovered: "No reflections available today. Explore more topics below." },
     { name: "category topics", path: "/prompts/categories/who-i-am", ui: <CategoryDetails category={category} />, response: { docs: [], hasNextPage: false, totalDocs: 0 }, recovered: "No prompts available for this category." },

@@ -17,6 +17,7 @@ import { Shuffle } from "lucide-react";
 import useFetcher from "@/hooks/use-fetcher";
 import { useEffect, useRef, useState } from "react";
 import { getCategory } from "@/utility";
+import { resolveExploreCatalog } from "@/features/explore/explore-catalog";
 import { useNavigate } from "react-router-dom";
 import type { DailyPromptCapturePayload } from "@/lib/quick-capture-drafts";
 import { Button } from "@/components/ui/button";
@@ -25,9 +26,11 @@ import { TypographyH2, TypographyMuted } from "@/components/ui/typography";
 import { cn } from "@/utility";
 import { pageTitleProps } from "@/pages/dashboard/component/page-title";
 
+const topics = resolveExploreCatalog(null).categories;
+
 function DailyPromptSkeleton() {
   return (
-    <div className="sky-card flex h-[230px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-[23px]">
+    <div className="sky-card flex h-[230px] md:h-[250px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-[23px]">
       <div className="flex flex-col gap-3">
         <Skeleton className="h-6 w-full" />
         <Skeleton className="h-6 w-full" />
@@ -175,28 +178,30 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                 row.slot_kind === "static"
                   ? getCategory(row.prompt.category ?? "")
                   : null;
+              // The Topics page's own names: a slug drops "&" and apostrophes.
               const label =
-                (category?.slug
-                  ? category.slug
-                      .replace(/-/g, " ")
-                      .replace(/^./, (letter) => letter.toUpperCase())
-                  : row.display_label) || "Who I am";
+                topics.find((topic) => topic.slug === category?.slug)?.title ||
+                row.display_label ||
+                "Who I Am";
               return (
                 <article
                   key={`${row.slot_kind}-${row.reflection_day_key}-${index}`}
                   aria-label={promptLabel(row, index)}
                   style={{ transitionDelay: `calc(var(--stagger-stagger) * ${position})` }}
-                  className="t-stagger-line group/reflection relative sky-card flex h-[230px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-[23px] transition-colors hover:bg-fill-neutral-weak md:border-transparent"
+                  className="t-stagger-line group/reflection relative sky-card flex h-[230px] md:h-[250px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 md:gap-4 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-[23px] transition-colors hover:bg-fill-neutral-weak md:border-transparent"
                 >
-                  {/* Fixed card height: long prompts clamp to 4 lines; the full text is on the reflection page. */}
-                  <p className="line-clamp-4 min-h-0 font-garamond text-[20px] font-normal leading-[27px] text-text-neutral-strong">
+                  {/* Fixed card height: long prompts clamp; the full text is on the reflection page. */}
+                  <p className="min-h-0 font-garamond text-[20px] font-normal leading-[27px] text-text-neutral-strong">
                     <button
                       type="button"
                       aria-label={`Reflect on ${promptLabel(row, index)}`}
                       onClick={() => void openCapture(row)}
                       className="cursor-pointer text-left outline-none before:absolute before:inset-0 before:rounded-3xl focus-visible:before:ring-2 focus-visible:before:ring-stroke-brand-strong"
                     >
-                      <PromptText text={promptBodyText(row)} />
+                      {/* On the text itself: a clamp around the button has no effect. */}
+                      <span className="line-clamp-4 md:line-clamp-5">
+                        <PromptText text={promptBodyText(row)} />
+                      </span>
                     </button>
                   </p>
                   {row.answered ? (
@@ -205,11 +210,12 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                       today.
                     </TypographyMuted>
                   ) : (
-                    <div className="flex items-center justify-between gap-1 font-inter text-sm md:gap-3 md:text-[13px]">
-                      <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-fill-neutral-weak px-[7px] py-0.5 text-text-neutral-strong md:bg-transparent md:px-0 md:text-text-neutral-weak">
+                    // Cards on computers are too narrow for both on one line, so the count sits above the topic.
+                    <div className="flex items-center justify-between gap-1 font-inter text-sm md:flex-col-reverse md:items-start md:gap-2 md:text-[13px]">
+                      <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-fill-neutral-weak px-[7px] py-0.5 text-text-neutral-strong md:max-w-full">
                         <span
                           aria-hidden
-                          className={`size-[9px] shrink-0 rounded-full md:hidden ${category?.slug === "people-i-love" ? "bg-fill-overview-voice" : "bg-fill-warning-strong"}`}
+                          className={`size-[9px] shrink-0 rounded-full ${category?.slug === "people-i-love" ? "bg-fill-overview-voice" : "bg-fill-warning-strong"}`}
                         />
                         <span className="truncate">{label}</span>
                       </span>
