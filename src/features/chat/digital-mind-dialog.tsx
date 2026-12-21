@@ -173,7 +173,7 @@ export function DigitalMindDialog({ onClose }: { onClose: () => void }) {
           </div>
         </fieldset>
 
-        <FormDialogFooter submitLabel="Save" busyLabel="Saving" busy={saving} disabled={!userId} onDismiss={onClose} submitClassName="px-7" />
+        <FormDialogFooter submitLabel="Save" busyLabel="Saving" busy={saving} disabled={!userId} onDismiss={onClose} neutral />
       </form>
     </FormDialog>
   );

@@ -217,6 +217,8 @@ export function FormDialogTextarea({
   );
 }
 
+const neutralFooterButton = "h-11 min-w-24 px-5 text-sm sm:h-10";
+
 export function FormDialogFooter({
   submitLabel,
   busyLabel,
@@ -227,7 +229,7 @@ export function FormDialogFooter({
   leading,
   dismissLabel = "Dismiss",
   destructive = false,
-  submitClassName,
+  neutral = false,
 }: {
   submitLabel: string;
   busyLabel: string;
@@ -240,7 +242,8 @@ export function FormDialogFooter({
   /** Pass null when the close button is the only way to dismiss. */
   dismissLabel?: string | null;
   destructive?: boolean;
-  submitClassName?: string;
+  /** Quieter footer for small preference dialogs: shorter, equal-width buttons without the brand colour. */
+  neutral?: boolean;
 }) {
   return (
     <div className="form-dialog-footer mt-2 flex flex-wrap items-center justify-end gap-3">
@@ -249,7 +252,10 @@ export function FormDialogFooter({
         <Button
           type="button"
           variant="outline"
-          className="h-12 rounded-full border-stroke-neutral-weak bg-transparent px-7 text-base font-semibold text-text-neutral-strong"
+          className={cn(
+            "h-12 rounded-full border-stroke-neutral-weak bg-transparent px-7 text-base font-semibold text-text-neutral-strong",
+            neutral && neutralFooterButton,
+          )}
           disabled={busy}
           onClick={onDismiss}
         >
@@ -263,7 +269,10 @@ export function FormDialogFooter({
           "h-12 rounded-full px-5 text-base font-semibold",
           destructive &&
             "bg-[color:var(--fill-error-solid)] hover:bg-[color:var(--fill-error-solid)]/90",
-          submitClassName,
+          neutral && [
+            neutralFooterButton,
+            "bg-fill-tab-active bg-none text-text-tab-active hover:bg-fill-tab-active hover:opacity-90",
+          ],
         )}
         disabled={busy || disabled}
         onClick={onSubmit}

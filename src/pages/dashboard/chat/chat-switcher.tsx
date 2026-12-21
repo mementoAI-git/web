@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import useSWR from "swr";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import { toast } from "sonner";
 import {
   getPeople,
@@ -371,7 +371,8 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                 </TabsList>
                 {/* Follows the tab: it adds to the list below. */}
                 <Button
-                  className="h-8 shrink-0 rounded-full px-4 text-xs font-medium"
+                  variant="outline"
+                  className="h-8 shrink-0 gap-1 rounded-full border-stroke-neutral-weak bg-transparent pr-3 pl-2.5 text-xs font-medium text-text-neutral-strong hover:bg-fill-neutral-weak"
                   disabled={
                     section === "groups"
                       ? !canUse("group.create")
@@ -384,6 +385,7 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                     else openModal("add-beneficiary", { mode: "connection" });
                   }}
                 >
+                  <Plus aria-hidden className="size-3.5" />
                   {section === "groups" ? "Create group" : "Invite people"}
                 </Button>
               </div>
@@ -587,6 +589,7 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
               busy={saving}
               disabled={!renameValue.trim()}
               onDismiss={() => setRenameOpen(false)}
+              neutral
             />
           </form>
         </FormDialog>
