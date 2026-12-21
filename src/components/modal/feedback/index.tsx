@@ -554,28 +554,34 @@ function FeedbackPage({
         overlayClassName="insights-overlay-backdrop z-[100]"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
+          // My plan, opened from the sidebar here, already holds focus.
+          if (document.activeElement?.closest('[role="dialog"]')) return;
           if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus();
         }}
       >
         <TooltipProvider>
-          <DashboardOverlayFrame>
-            <DashboardHeader
-              overlay={{
-                // The Overview header's title style.
-                title: (
-                  <p className="min-w-0 truncate font-inter text-base font-semibold text-foreground">
-                    Feedback
-                  </p>
-                ),
-                searchLabel: "Search memories",
-                closeLabel: "Close",
-                onSearch: () => {
-                  // Search opens beneath this page, so leave it first.
-                  if (onClose()) openModal?.("search-memory");
-                },
-                onClose,
-              }}
-            />
+          <DashboardOverlayFrame
+            current="feedback"
+            header={
+              <DashboardHeader
+                overlay={{
+                  // The Overview header's title style.
+                  title: (
+                    <p className="min-w-0 truncate font-inter text-base font-semibold text-foreground">
+                      Feedback
+                    </p>
+                  ),
+                  searchLabel: "Search memories",
+                  closeLabel: "Close",
+                  onSearch: () => {
+                    // Search opens beneath this page, so leave it first.
+                    if (onClose()) openModal?.("search-memory");
+                  },
+                  onClose,
+                }}
+              />
+            }
+          >
             <div className="feedback-page insights-scroll">
               <main className="page-motion insights-main">
                 <div className="page-rise page-rise--heading flex flex-col gap-2">

@@ -177,8 +177,15 @@ function RecordingPage({
   identicon: string;
 }) {
   const { close, open: openModal } = useModal();
-  const { pathname } = useLocation();
+  const { pathname, key: locationKey } = useLocation();
   const closePage = () => close?.("file-preview");
+  // The frame's sidebar can navigate, and the new page would stay hidden behind this.
+  const openedAtLocation = useRef(locationKey);
+  useEffect(() => {
+    if (locationKey === openedAtLocation.current) return;
+    openedAtLocation.current = locationKey;
+    close?.("file-preview");
+  }, [locationKey, close]);
   const conversation = isVoiceConversationName(active.name);
   const voice = Boolean(voiceNoteLabel(active.name));
   const storyTitle = rawTitle?.trim() && rawTitle.trim() !== "Untitled Memory" ? rawTitle.trim() : null;
@@ -197,24 +204,27 @@ function RecordingPage({
         overlayClassName="insights-overlay-backdrop z-[100]"
       >
         <TooltipProvider>
-          <DashboardOverlayFrame>
-            <DashboardHeader
-              overlay={{
-                title: (
-                  <p className={overlayTitleClass}>
-                    {voice ? <>Voice <em>{conversation ? "conversation" : "note"}</em></> : <>Audio</>}
-                  </p>
-                ),
-                searchLabel: "Search memories",
-                closeLabel: "Close",
-                onSearch: () => {
-                  // Search opens beneath this page, so leave it first.
-                  closePage();
-                  openModal?.("search-memory");
-                },
-                onClose: closePage,
-              }}
-            />
+          <DashboardOverlayFrame
+            header={
+              <DashboardHeader
+                overlay={{
+                  title: (
+                    <p className={overlayTitleClass}>
+                      {voice ? <>Voice <em>{conversation ? "conversation" : "note"}</em></> : <>Audio</>}
+                    </p>
+                  ),
+                  searchLabel: "Search memories",
+                  closeLabel: "Close",
+                  onSearch: () => {
+                    // Search opens beneath this page, so leave it first.
+                    closePage();
+                    openModal?.("search-memory");
+                  },
+                  onClose: closePage,
+                }}
+              />
+            }
+          >
             <div className="insights-scroll">
               {/* The same content width as the Insights page. */}
               <main className="page-motion mx-auto flex w-[min(100%-32px,700px)] flex-col pb-16 pt-5 sm:w-[min(100%-64px,700px)] sm:pt-9">

@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test";
 import { DashboardOverlayFrame } from "./dashboard-overlay-frame";
+import { SidebarCollapseContext } from "./sidebar-collapse";
 import {
   ConversationChromeProvider,
   useConversationChrome,
@@ -320,30 +321,79 @@ it("uses a menu icon for the collapsed sidebar and preserves its toggle action",
 });
 
 
-it("brings back the sidebar from Home on full-screen pages instead of leaving them", async () => {
-  const user = userEvent.setup();
-  const onClose = vi.fn();
-  renderDashboardHeader(
-    <DashboardOverlayFrame>
-      <DashboardHeader
-        overlay={{
-          title: <h1>Settings</h1>,
-          searchLabel: "Search",
-          closeLabel: "Close",
-          onSearch: vi.fn(),
-          onClose,
-        }}
-      />
-    </DashboardOverlayFrame>,
+describe("full-screen pages", () => {
+  const page = (onClose = vi.fn(), current?: "feedback" | "plan") => (
+    <DashboardOverlayFrame
+      current={current}
+      header={
+        <DashboardHeader
+          overlay={{
+            title: <h1>My plan</h1>,
+            searchLabel: "Search",
+            closeLabel: "Close",
+            onSearch: vi.fn(),
+            onClose,
+          }}
+        />
+      }
+    >
+      <p>Page</p>
+    </DashboardOverlayFrame>
   );
-  const home = screen.getByRole("button", { name: "Expand sidebar" });
-  await user.click(home);
-  expect(home).toHaveAttribute("aria-expanded", "true");
-  expect(onClose).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
-  expect(home).toHaveAttribute("aria-expanded", "false");
-  expect(home).toHaveFocus();
-  expect(onClose).not.toHaveBeenCalled();
+
+  it("sit in the page panel beside the open sidebar, which the top bar collapses", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderDashboardHeader(page(onClose));
+    expect(screen.getByText("Page").closest(".dashboard-panel")).not.toBeNull();
+    expect(screen.getByRole("heading", { name: "My plan" }).closest(".dashboard-panel")).toBeNull();
+    const toggle = document.querySelector("header [data-sidebar-toggle]")!;
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("open with the sidebar as the dashboard left it", async () => {
+    const setCollapsed = vi.fn();
+    renderDashboardHeader(
+      <SidebarCollapseContext.Provider value={{ collapsed: true, setCollapsed }}>
+        {page()}
+      </SidebarCollapseContext.Provider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+    expect(setCollapsed).toHaveBeenCalledWith(false);
+  });
+
+  it("mark their own sidebar item instead of the page beneath", () => {
+    renderWithProviders(<ChatSidebarProvider>{page(vi.fn(), "feedback")}</ChatSidebarProvider>, {
+      route: "/overview",
+      auth: true,
+    });
+    const active = document.querySelectorAll('[data-slot="sidebar-menu-button"][data-active="true"]');
+    expect([...active].map((item) => item.textContent)).toEqual(["Feedback"]);
+  });
+
+  it("keep the side menu closed on phones until it is asked for", async () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    try {
+      const user = userEvent.setup();
+      renderDashboardHeader(page());
+      const toggle = screen.getByRole("button", { name: "Expand sidebar" });
+      await user.click(toggle);
+      const collapse = document.querySelector<HTMLElement>('.overlay-sidebar [aria-label="Collapse sidebar"]')!;
+      expect(collapse).toHaveFocus();
+      await user.click(collapse);
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      expect(toggle).toHaveFocus();
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
+    }
+  });
 });
 
 it("reuses dashboard controls in a full-screen overlay without page navigation", async () => {

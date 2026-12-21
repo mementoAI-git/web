@@ -262,23 +262,27 @@ export function PricingOverlay({
           />
         ) : (
           <TooltipProvider>
-            <DashboardOverlayFrame>
-              <DashboardHeader
-                overlay={{
-                  title: (
-                    <p className={overlayTitleClass}>
-                      My <em>plan</em>
-                    </p>
-                  ),
-                  searchLabel: "Search memories",
-                  closeLabel: "Close",
-                  onSearch: () => {
-                    // Search opens beneath this page, so leave it first.
-                    if (requestClose()) openModal?.("search-memory");
-                  },
-                  onClose: requestClose,
-                }}
-              />
+            <DashboardOverlayFrame
+              current="plan"
+              header={
+                <DashboardHeader
+                  overlay={{
+                    title: (
+                      <p className={overlayTitleClass}>
+                        My <em>plan</em>
+                      </p>
+                    ),
+                    searchLabel: "Search memories",
+                    closeLabel: "Close",
+                    onSearch: () => {
+                      // Search opens beneath this page, so leave it first.
+                      if (requestClose()) openModal?.("search-memory");
+                    },
+                    onClose: requestClose,
+                  }}
+                />
+              }
+            >
               <div className="insights-scroll">
                 <main className="page-motion insights-main">
                   <DialogHeader className="page-rise page-rise--heading items-center gap-3 text-center">

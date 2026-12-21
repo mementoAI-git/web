@@ -1,7 +1,7 @@
 import { VoiceSessionProvider } from "@/contexts/voice-session";
 import { AiConsentDialogHost } from "@/features/chat/ai-consent-dialog";
 import { DigitalMindAccountSync } from "@/features/chat/digital-mind-account-sync";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/utility";
 import { Outlet, useLocation, useMatch, useNavigate } from "react-router-dom";
 import AuthCheck from "@/components/layouts/auth-check";
@@ -19,6 +19,7 @@ import { isSkyCardPage } from "./sky-card-page";
 import { DashboardHeader } from "./dashboard-header";
 import { DashboardSideBar } from "./dashboard-sidebar";
 import { NavRail } from "./nav-rail";
+import { SidebarCollapseContext } from "./sidebar-collapse";
 import { DashboardChatSidebar } from "./dashboard-chat-sidebar";
 import Modal from "@/components/modal";
 import { ConversationChromeProvider } from "@/contexts/conversation-chrome";
@@ -30,6 +31,10 @@ export default function DashboardLayout() {
   const restoreSidebarFocus = useRef(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mainSidebarCollapsed, setMainSidebarCollapsed] = useState(false);
+  const sidebarCollapse = useMemo(
+    () => ({ collapsed: mainSidebarCollapsed, setCollapsed: setMainSidebarCollapsed }),
+    [mainSidebarCollapsed],
+  );
   const { chatOpen, setChatOpen } = useChatSidebar();
   const location = useLocation();
   const navigate = useNavigate();
@@ -93,6 +98,7 @@ export default function DashboardLayout() {
     <AuthCheck>
       <WebsiteReflectionSync />
       <OnboardingGuard>
+        <SidebarCollapseContext.Provider value={sidebarCollapse}>
         <VoiceSessionProvider>
         <div ref={shellRef} data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className="dashboard-shell bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
           <Modal />
@@ -139,7 +145,7 @@ export default function DashboardLayout() {
                   "md:!w-0 md:!min-w-0 md:overflow-hidden md:opacity-0",
               )}
             >
-              <DashboardSideBar compact={false} framed toggleInHeader={headerShown} onCollapse={handleMainSidebarToggle} />
+              <DashboardSideBar compact={false} toggleInHeader={headerShown} onCollapse={handleMainSidebarToggle} />
             </div>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {headerShown ? (
@@ -186,6 +192,7 @@ export default function DashboardLayout() {
           </ConversationChromeProvider>
         </div>
       </VoiceSessionProvider>
+      </SidebarCollapseContext.Provider>
       </OnboardingGuard>
     </AuthCheck>
   );

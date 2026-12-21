@@ -262,22 +262,22 @@ describe("DailyPromptSection", () => {
     await screen.findByRole("article", { name: "Personal" });
     const countText = (label: string) =>
       within(screen.getByRole("article", { name: label })).getByText(
-        /^[\d,]+ people$/,
+        /^[\d,]+ people/,
       ).textContent!;
     const personal = screen.getByRole("article", { name: "Personal" });
     expect(within(personal).getByText("For you")).toBeInTheDocument();
-    expect(within(personal).queryByText(/people$/)).not.toBeInTheDocument();
+    expect(within(personal).queryByText(/people/)).not.toBeInTheDocument();
     expect(personal.querySelector("img")).toBeNull();
     const staticCount = countText("Static 0");
     expect(Number(staticCount.split(" ")[0])).toBeGreaterThanOrEqual(30);
-    expect(countText("Static 1")).toBe("12,345 people");
+    expect(countText("Static 1")).toBe("12,345 people replied");
     expect(screen.queryByText(/32k/)).not.toBeInTheDocument();
     await user.click(
       screen.getByRole("button", { name: "Shuffle reflections" }),
     );
     expect(within(personal).getByText("For you")).toBeInTheDocument();
     expect(countText("Static 0")).toBe(staticCount);
-    expect(countText("Static 1")).toBe("12,345 people");
+    expect(countText("Static 1")).toBe("12,345 people replied");
   });
 
   it("keeps answered prompts available to reopen their conversation", async () => {

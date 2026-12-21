@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test";
@@ -36,6 +36,14 @@ describe("FilePreview recordings", () => {
     await userEvent.click(screen.getByRole("button", { name: "Keep it" }));
 
     await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(close).toHaveBeenCalledWith("file-preview");
+  });
+
+  it("closes when the sidebar beside it leads to another page", async () => {
+    renderWithProviders(<FilePreview data={{ files: [call] }} />, { route: "/stories", auth: true });
+    const page = await screen.findByRole("dialog");
+    expect(close).not.toHaveBeenCalled();
+    await userEvent.click(within(page).getByRole("button", { name: "Topics" }));
     expect(close).toHaveBeenCalledWith("file-preview");
   });
 

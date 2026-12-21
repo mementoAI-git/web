@@ -15,6 +15,11 @@ describe("NavRail", () => {
     expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-10", "rounded-full");
   });
 
+  it("marks no page beside a full-screen page", () => {
+    renderWithProviders(<NavRail current="plan" />, { route: "/overview", auth: true });
+    expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
+  });
+
   it("keeps the account menu, and leaves reopening the sidebar to the top bar", () => {
     renderWithProviders(<NavRail />, { route: "/overview", auth: true });
     expect(screen.getByRole("button", { name: "Account menu" })).toBeInTheDocument();

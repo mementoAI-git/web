@@ -21,20 +21,23 @@ import {
 } from "@/components/ui/sidebar";
 import { CircleArrowUp, Link2, MessageSquareText, PanelLeftClose, SquarePen } from "lucide-react";
 
+/** Sidebar items that open a full-screen page over the current one. */
+export type SidebarAction = "feedback" | "plan";
+
 type DashboardSideBarProps = {
   onCollapse?: () => void;
   compact?: boolean;
-  /** Beside the page panel on computers and tablets: the panel's own edge sets the sidebar apart, so it has none. */
-  framed?: boolean;
   /** The top bar holds the collapse button on computers and tablets, so the sidebar leaves it out there. */
   toggleInHeader?: boolean;
+  /** The full-screen page this sidebar sits beside, marked instead of the page beneath it. */
+  current?: SidebarAction;
 };
 
 export function DashboardSideBar({
   onCollapse,
   compact = false,
-  framed = false,
   toggleInHeader = false,
+  current,
 }: DashboardSideBarProps) {
   const location = useLocation();
   const { open } = useModal();
@@ -51,9 +54,9 @@ export function DashboardSideBar({
     >
       <Sidebar
         collapsible="none"
-        className={cn("h-full bg-transparent", !framed && "border-stroke-neutral-weak md:border-r")}
+        className="h-full bg-transparent"
       >
-        <SidebarHeader className={cn("flex-row items-center justify-between pb-3 pl-7 pr-4 pt-6", framed && "md:h-[73px] md:shrink-0 md:py-0")}>
+        <SidebarHeader className="flex-row items-center justify-between pb-3 pl-7 pr-4 pt-6 md:h-[73px] md:shrink-0 md:py-0">
           {compact ? <Link to="/overview" aria-label="Memento home" className="rounded-lg font-garamond text-3xl text-text-neutral-strong focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">M.</Link> : <Link to="/overview" aria-label="Memento home" className="rounded-lg no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong"><Logo className="text-[24px] font-normal leading-9 text-foreground sm:text-[26px]" /></Link>}
           {!compact && <Button
             type="button"
@@ -88,7 +91,7 @@ export function DashboardSideBar({
                   {links.map((navigation) => (
                     <SideBarItem
                       {...navigation}
-                      active={isActiveLink(pathname, navigation.link)}
+                      active={!current && isActiveLink(pathname, navigation.link)}
                       key={navigation.link}
                     />
                   ))}
@@ -103,7 +106,7 @@ export function DashboardSideBar({
             <SidebarGroupLabel aria-hidden className="h-8 px-3 font-inter text-xs font-medium text-text-neutral-weaker md:hidden">Account</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu className="gap-0.5">
-                <SideBarItem {...settingsLink} active={isActiveLink(pathname, settingsLink.link)} />
+                <SideBarItem {...settingsLink} active={!current && isActiveLink(pathname, settingsLink.link)} />
                 <SideBarItem
                   Icon={Link2}
                   title="Invite friends"
@@ -112,6 +115,7 @@ export function DashboardSideBar({
                 <SideBarItem
                   Icon={MessageSquareText}
                   title="Feedback"
+                  active={current === "feedback"}
                   onClick={() => {
                     open("create-feedback");
                   }}
@@ -120,6 +124,7 @@ export function DashboardSideBar({
                   <SideBarItem
                     Icon={CircleArrowUp}
                     title="Upgrade plan"
+                    active={current === "plan"}
                     onClick={() => {
                       open("pricing");
                     }}

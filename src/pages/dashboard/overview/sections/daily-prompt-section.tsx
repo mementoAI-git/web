@@ -233,6 +233,8 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                         </span>
                         <span className="text-text-neutral-weaker">
                           {replyCounts[index].toLocaleString("en-US")} people
+                          {/* Phones show faces here instead, which leave no room for it. */}
+                          <span className="max-md:hidden"> replied</span>
                         </span>
                       </span>
                       )}

@@ -5,81 +5,102 @@ import {
   useRef,
   useState,
   type PropsWithChildren,
+  type ReactNode,
 } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/utility";
-import { DashboardSideBar } from "./dashboard-sidebar";
+import { DashboardSideBar, type SidebarAction } from "./dashboard-sidebar";
+import { NavRail } from "./nav-rail";
+import { SidebarCollapseContext } from "./sidebar-collapse";
 
 const OverlaySidebarContext = createContext<{
   expanded: boolean;
-  expand: () => void;
+  toggle: () => void;
 } | null>(null);
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const useOverlaySidebar = () => useContext(OverlaySidebarContext);
 
 /**
- * Gives full-screen pages the main sidebar, behaving as it does in the
- * dashboard layout: it pushes the page over on desktop and covers it on mobile.
+ * Gives full-screen pages the dashboard's layout: on computers and tablets the
+ * sidebar and top bar around an inset page panel, on phones a side menu that
+ * covers the page.
  */
-export function DashboardOverlayFrame({ children }: PropsWithChildren) {
+export function DashboardOverlayFrame({
+  header,
+  current,
+  children,
+}: PropsWithChildren<{
+  header: ReactNode;
+  /** The sidebar item that opened this page, so it is marked instead of the page beneath. */
+  current?: SidebarAction;
+}>) {
   const isMobile = useIsMobile();
-  const [expanded, setExpanded] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const own = useState(false);
+  const shared = useContext(SidebarCollapseContext);
+  const collapsed = shared?.collapsed ?? own[0];
+  const setCollapsed = shared?.setCollapsed ?? own[1];
+  const expanded = isMobile ? menuOpen : !collapsed;
   const sidebarRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const previousExpanded = useRef(expanded);
+  const toggled = useRef(false);
 
   // Start on the page, or the dialog's focus trap lands on the first sidebar control.
   useEffect(() => {
     contentRef.current?.focus({ preventScroll: true });
   }, []);
 
-  // Each state hides the control that was just used, so focus has to move.
+  // On phones each state hides the control that was just used, so focus has to move.
   useEffect(() => {
-    if (previousExpanded.current === expanded) return;
-    previousExpanded.current = expanded;
-    const next = expanded
-      ? sidebarRef.current?.querySelector<HTMLElement>(
-          '[aria-label="Collapse sidebar"]',
-        )
-      : contentRef.current?.querySelector<HTMLElement>("[data-sidebar-toggle]");
+    if (!toggled.current) return;
+    toggled.current = false;
+    const next =
+      isMobile && expanded
+        ? sidebarRef.current?.querySelector<HTMLElement>(
+            '[aria-label="Collapse sidebar"]',
+          )
+        : contentRef.current?.querySelector<HTMLElement>("[data-sidebar-toggle]");
     next?.focus();
-  }, [expanded]);
+  }, [expanded, isMobile]);
+
+  const toggle = () => {
+    toggled.current = true;
+    if (isMobile) setMenuOpen(!menuOpen);
+    else setCollapsed(!collapsed);
+  };
 
   return (
-    <OverlaySidebarContext.Provider
-      value={{ expanded, expand: () => setExpanded(true) }}
-    >
-      <div className="flex min-h-0 w-full flex-1">
+    <OverlaySidebarContext.Provider value={{ expanded, toggle }}>
+      <div className="dashboard-shell flex min-h-0 w-full flex-1">
+        {collapsed ? <NavRail className="hidden md:flex" current={current} /> : null}
         <div
           ref={sidebarRef}
           inert={!expanded}
           data-open={expanded}
           className={cn(
-            expanded ? "translate-x-0" : "-translate-x-full md:translate-x-0",
+            menuOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0",
             "fixed inset-y-0 left-0 z-50 md:relative md:z-auto",
             "navigation-sidebar overlay-sidebar w-full shrink-0 md:w-[252px]",
-            !expanded && "md:!w-0 md:!min-w-0 md:overflow-hidden md:opacity-0",
+            collapsed && "md:!w-0 md:!min-w-0 md:overflow-hidden md:opacity-0",
           )}
           onClick={(event) => {
             const target = event.target as HTMLElement;
-            if (
-              isMobile &&
-              target.closest('[data-slot="sidebar-menu-button"]')
-            )
-              setExpanded(false);
+            if (target.closest('[data-slot="sidebar-menu-button"]'))
+              setMenuOpen(false);
           }}
         >
-          <DashboardSideBar
-            onCollapse={() => setExpanded(false)}
-          />
+          <DashboardSideBar toggleInHeader current={current} onCollapse={toggle} />
         </div>
         <div
           ref={contentRef}
           tabIndex={-1}
           className="flex min-w-0 flex-1 flex-col overflow-hidden outline-none"
         >
-          {children}
+          {header}
+          <div className="dashboard-panel flex min-h-0 flex-1 flex-col overflow-hidden md:mb-2 md:mr-2 md:rounded-2xl md:border md:border-stroke-neutral-weaker">
+            {children}
+          </div>
         </div>
       </div>
     </OverlaySidebarContext.Provider>

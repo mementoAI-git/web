@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { PanelLeftOpen, SquarePen } from "lucide-react";
 import { isActiveLink, railSections } from "./navigation";
+import type { SidebarAction } from "./dashboard-sidebar";
 import { ProfileDropdown } from "./profile-dropdown";
 import { useModal } from "@/hooks/use-modal";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -14,10 +15,12 @@ const itemClass =
  * The sidebar when collapsed, on computers and tablets: the main pages as icons, Write
  * and the account menu. Everything else is one click away in the full sidebar.
  */
-export function NavRail({ className, onExpand }: {
+export function NavRail({ className, onExpand, current }: {
   className?: string;
   /** Only for pages without the top bar, which otherwise holds the button that reopens the sidebar. */
   onExpand?: () => void;
+  /** Set beside a full-screen page, which none of these links lead to. */
+  current?: SidebarAction;
 }) {
   const { pathname } = useLocation();
   const { open } = useModal();
@@ -41,7 +44,7 @@ export function NavRail({ className, onExpand }: {
                 <PanelLeftOpen className="size-5" strokeWidth={1.75} aria-hidden />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={8}>Expand sidebar</TooltipContent>
+            <TooltipContent side="right" sideOffset={8} className="z-[120]">Expand sidebar</TooltipContent>
           </Tooltip>
         ) : null}
         <div className="hide-scrollbar flex min-h-0 flex-1 flex-col items-center gap-2 overflow-y-auto px-2 pt-3">
@@ -56,13 +59,13 @@ export function NavRail({ className, onExpand }: {
                 <SquarePen className="size-5" strokeWidth={1.75} aria-hidden />
               </button>
             </TooltipTrigger>
-            <TooltipContent side="right" sideOffset={8}>Write a story</TooltipContent>
+            <TooltipContent side="right" sideOffset={8} className="z-[120]">Write a story</TooltipContent>
           </Tooltip>
           {railSections.map((links) => (
             <Fragment key={links[0].link}>
               <span aria-hidden className="h-1" />
               {links.map(({ title, link, Icon }) => {
-            const active = isActiveLink(pathname, link);
+            const active = !current && isActiveLink(pathname, link);
             return (
               <Tooltip key={link}>
                 <TooltipTrigger asChild>
@@ -75,7 +78,7 @@ export function NavRail({ className, onExpand }: {
                     <Icon className="size-5" strokeWidth={1.75} aria-hidden />
                   </Link>
                 </TooltipTrigger>
-                <TooltipContent side="right" sideOffset={8}>{title}</TooltipContent>
+                <TooltipContent side="right" sideOffset={8} className="z-[120]">{title}</TooltipContent>
               </Tooltip>
             );
               })}
@@ -83,7 +86,7 @@ export function NavRail({ className, onExpand }: {
           ))}
         </div>
         <div className="shrink-0 pb-5 pt-2">
-          <ProfileDropdown variant="avatar" side="right" />
+          <ProfileDropdown variant="avatar" side="right" contentClassName="z-[120]" />
         </div>
       </nav>
     </TooltipProvider>

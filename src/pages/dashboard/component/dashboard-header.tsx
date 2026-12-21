@@ -117,23 +117,26 @@ function OverviewStreakButton() {
   );
 }
 
-/** Matches the dashboard's reopen control; hidden while the sidebar is open. */
+/** Matches the dashboard's own sidebar control. */
 function OverlaySidebarToggle() {
   const sidebar = useOverlaySidebar();
+  const mdUp = useMdViewport();
+  const expanded = sidebar?.expanded ?? false;
+  const Icon = !mdUp ? Menu : expanded ? PanelLeftClose : PanelLeftOpen;
   return (
     <button
       type="button"
       data-sidebar-toggle=""
-      onClick={sidebar?.expand}
-      aria-expanded={sidebar?.expanded ?? false}
-      aria-label="Expand sidebar"
+      onClick={sidebar?.toggle}
+      aria-expanded={expanded}
+      aria-label={expanded ? "Collapse sidebar" : "Expand sidebar"}
       className={cn(
         convIconBtn,
-        "sidebar-reopen-button",
-        sidebar?.expanded && "md:hidden",
+        !mdUp && "sidebar-reopen-button",
+        "md:-ml-2 md:bg-transparent md:hover:bg-fill-neutral-weak",
       )}
     >
-      <Menu className="size-5" strokeWidth={1.75} aria-hidden />
+      <Icon className="size-5" strokeWidth={1.75} aria-hidden />
     </button>
   );
 }
@@ -160,13 +163,13 @@ export function DashboardHeader(props: DashboardHeaderProps) {
   return (
     <header
       data-slot="dashboard-overlay-header"
-      className="navigation-header grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 py-2.5 sm:flex sm:justify-between sm:px-8 sm:py-6"
+      className="navigation-header grid shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 py-2.5 sm:flex sm:justify-between sm:px-8 sm:py-6 md:h-[73px] md:px-6 md:py-0"
     >
-      <div className="contents sm:flex sm:min-w-0 sm:items-center sm:gap-4">
+      <div className="contents sm:flex sm:min-w-0 sm:items-center sm:gap-4 md:gap-3">
         <OverlaySidebarToggle />
         <div className="min-w-0">{overlay.title}</div>
       </div>
-      <div className="flex items-center justify-end gap-2 sm:gap-3">
+      <div className="flex items-center justify-end gap-2 sm:gap-3 md:gap-1">
         <Button
           variant="ghost"
           size="icon-lg"
