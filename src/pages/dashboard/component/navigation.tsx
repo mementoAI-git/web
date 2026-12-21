@@ -1,10 +1,11 @@
 // Updated: 2026-02-26
-import { Compass, House, Lightbulb, MessageCircle, ScrollText, Settings, type LucideIcon } from "lucide-react";
+import { Compass, House, Lightbulb, ScrollText, Settings, type LucideIcon } from "lucide-react";
 import {
   CompassFilled,
   HouseFilled,
   LightbulbFilled,
-  MessageCircleFilled,
+  MessageCircleText,
+  MessageCircleTextFilled,
   ScrollTextFilled,
   SettingsFilled,
   type NavIcon,
@@ -23,7 +24,7 @@ export const settingNavigations = [
 /** Everyday places. */
 const everydayLinks: NavigationLink[] = [
   { Icon: House, ActiveIcon: HouseFilled, title: "Overview", link: "/overview" },
-  { Icon: MessageCircle, ActiveIcon: MessageCircleFilled, title: "Chat", link: "/chat" },
+  { Icon: MessageCircleText, ActiveIcon: MessageCircleTextFilled, title: "Chat", link: "/chat" },
 ];
 
 /** What you have saved and what to write about. The book icon is reserved for Albums, which belongs here. */

@@ -14,7 +14,7 @@
   transform-origin: 50% 90%;
   animation: nav-icon-hop 480ms ease-out;
 }
-/* Speech bubbles: a nod from the tail. */
+/* Speech bubbles: a nod from the tail, then their lines are written in. */
 [data-nav-motion="chat"],
 [data-nav-motion="feedback"] {
   transform-origin: 15% 90%;
@@ -26,6 +26,7 @@
   animation: nav-icon-unroll 420ms var(--nav-motion-ease);
 }
 [data-nav-motion="my-stories"] [data-nav-detail],
+[data-nav-motion="chat"] [data-nav-detail],
 [data-nav-motion="feedback"] [data-nav-detail] {
   stroke-dasharray: 10;
   animation: nav-icon-write 420ms 120ms ease-out backwards;

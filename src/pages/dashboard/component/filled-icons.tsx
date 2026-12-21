@@ -1,3 +1,4 @@
+import { createLucideIcon } from "lucide-react";
 import { useId, type ComponentType, type ReactNode, type SVGProps } from "react";
 
 export type NavIcon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -39,9 +40,17 @@ export const HouseFilled = filled(
   <path d="M9 22v-8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v8z" fill="black" stroke="none" />,
 );
 
-export const MessageCircleFilled = filled(
-  "MessageCircleFilled",
+/** Chat: a round speech bubble with two lines of text, so it reads as a conversation. Feedback has the square one. */
+export const MessageCircleText = createLucideIcon("message-circle-text", [
+  ["path", { d: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719", key: "bubble" }],
+  ["path", { d: "M8 10h8", key: "line-1" }],
+  ["path", { d: "M8 14h5", key: "line-2" }],
+]);
+
+export const MessageCircleTextFilled = filled(
+  "MessageCircleTextFilled",
   <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" />,
+  <path d="M8 10h8M8 14h5" />,
 );
 
 export const ScrollTextFilled = filled(
