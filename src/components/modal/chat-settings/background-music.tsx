@@ -116,7 +116,7 @@ export default function BackgroundMusic({ compact = false }: { compact?: boolean
       void handleTrackSelect((selectedIndex + direction + audioFiles.length) % audioFiles.length);
     };
     return (
-      <section aria-label="Music player" className="sky-card music-player-panel flex h-fit shrink-0 flex-col gap-2 rounded-xl border border-stroke-neutral-weak bg-fill-neutral-weak p-3">
+      <section aria-label="Music player" className="sky-card music-player-panel flex h-fit shrink-0 flex-col gap-2 rounded-xl border border-transparent bg-fill-neutral-weak p-3">
         <div className="flex items-center gap-3">
           <div className="flex size-12 shrink-0 items-center justify-center rounded-full bg-fill-neutral-strong text-text-inverse-strong">
             <Disc3

@@ -83,6 +83,7 @@ describe("QuickTools", () => {
     const player = screen.getByRole("region", { name: "Music player" });
     expect(player).toHaveClass("bg-fill-neutral-weak");
     const actions = screen.getByRole("region", { name: "Quick actions" });
+    for (const action of within(actions).getAllByRole("button")) expect(action).toHaveClass("border-transparent");
     for (const label of ["Quick note", "Add people"]) {
       const button = within(actions).getByRole("button", { name: label });
       expect(within(button).getByText(label)).toBeVisible();
@@ -142,7 +143,7 @@ describe("QuickTools", () => {
 it("uses a frosted music panel with contrasting volume controls", async () => {
   const user = await openTools();
   const musicPanel = screen.getByRole("region", { name: "Music player" });
-  expect(musicPanel).toHaveClass("music-player-panel", "border-stroke-neutral-weak");
+  expect(musicPanel).toHaveClass("music-player-panel", "border-transparent");
   expect(musicPanel.closest(".quick-tools-panel")).toBeInTheDocument();
   const slider = within(musicPanel).getByRole("slider", { name: "Volume" });
   expect(slider).toHaveClass("bg-[var(--icon-neutral-strong)]");

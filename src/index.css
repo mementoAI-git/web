@@ -536,8 +536,9 @@
   --fill-neutral-disabled: var(--brown-dark-25);
 
   --bg-neutral-solid: #12131a;
-  --bg-raised: #1d1e26;
-  --bg-sheet: #12131a;
+  /* Menus and modals are neutral here; deep sky keeps its own blue-grey. */
+  --bg-raised: #1e1e20;
+  --bg-sheet: #151516;
   /* Denser than the light themes' grey, so raised sheets read as the brightest surface. */
   --overlay-backdrop: rgba(0, 0, 0, 0.72);
   --bg-neutral: var(--bg-neutral-solid);
@@ -571,6 +572,7 @@
   --sky-midpoint: #191d31;
   --sky-horizon: #2c2d3c;
   --sky-surface: #191e2c;
+  --bg-raised: #1d1e26;
   --bg-sheet: var(--sky-surface);
   --bg-neutral-solid: var(--sky-surface);
   --background: transparent;
@@ -2189,8 +2191,26 @@ input:autofill + button { color: rgba(5, 17, 34, 0.6); }
   --color-fill-neutral-weaker: rgba(27, 29, 35, 0.03);
 }
 
+/* Sections nested in a dark menu or modal use the neutral sheet fill, not the page's blue-black. */
+.dark:not(.deep-sky) :is(
+  [role="dialog"],
+  [role="alertdialog"],
+  [data-slot="sheet-content"],
+  [data-slot="popover-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="select-content"],
+  .modal-container,
+  .react-modal-sheet-container
+):not(.insights-overlay) {
+  --color-bg-neutral: var(--bg-sheet);
+  --color-bg-neutral-solid: var(--bg-sheet);
+  --color-card: var(--bg-sheet);
+  --color-background: var(--bg-sheet);
+  --color-v3-bg: var(--bg-sheet);
+}
+
 /*
- * Deep sky modals match dark mode. Color utilities resolve their tokens at the root,
+ * Deep sky modals keep the dark canvas for nested sections. Color utilities resolve their tokens at the root,
  * so sections nested in a modal need dark's canvas rebound here. Insights keeps its sky.
  */
 .deep-sky :is(

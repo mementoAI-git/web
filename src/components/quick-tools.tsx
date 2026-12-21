@@ -28,7 +28,7 @@ import quickNoteIcon from "@/assets/icon/emojione_memo.svg";
 import addPeopleIcon from "@/assets/icon/fluent-emoji-flat_person-medium.svg";
 
 const actionRowClass =
-  "sky-card relative h-auto w-full min-w-0 flex-row items-center justify-start gap-2.5 overflow-hidden rounded-xl border border-stroke-neutral-weak bg-fill-neutral-weak px-3 py-2 text-text-neutral-strong hover:bg-fill-neutral-weak";
+  "sky-card relative h-auto w-full min-w-0 flex-row items-center justify-start gap-2.5 overflow-hidden rounded-xl border border-transparent bg-fill-neutral-weak px-3 py-2 text-text-neutral-strong hover:bg-fill-neutral-weak";
 
 function ToolsContent({ run }: { run: (action: () => void) => void }) {
   const { open } = useModal();

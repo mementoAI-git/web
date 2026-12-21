@@ -96,12 +96,13 @@ describe("dark color token compatibility", () => {
   );
 
   it("gives bottom sheets the Publish post surface in dark themes", () => {
-    expect(declaration(".dark", "--bg-sheet")).toBe("#12131a");
+    expect(declaration(".dark", "--bg-sheet")).toBe("#151516");
     expect(declaration(".deep-sky", "--bg-sheet")).toBe("var(--sky-surface)");
   });
 
-  it("lets deep sky modals inherit the dark surfaces", () => {
-    expect(declaration(".deep-sky", "--bg-raised")).toBeUndefined();
+  it("keeps dark menus and modals neutral, and deep sky's blue-grey", () => {
+    expect(declaration(".dark", "--bg-raised")).toBe("#1e1e20");
+    expect(declaration(".deep-sky", "--bg-raised")).toBe("#1d1e26");
   });
 
   it("dims the page behind dark sheets instead of lifting it", () => {
