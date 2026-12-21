@@ -13,6 +13,10 @@ export const QUICK_MESSAGE_REACTIONS = ["💛", "👍", "⚡"] as const;
 /** `person` is the other person's, in a chat with a connection. */
 export type MessageReactions = { member?: string; memento?: string; person?: string };
 
+export function hasReactions(reactions?: MessageReactions): reactions is MessageReactions {
+  return Boolean(reactions?.member || reactions?.memento || reactions?.person);
+}
+
 /** Choosing the current reaction again removes it; another one replaces it. */
 export function toggleReaction(current: string | undefined, next: string): string | null {
   return current === next ? null : next;

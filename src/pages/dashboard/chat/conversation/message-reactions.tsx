@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from "react";
 import { Plus, SmilePlus } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useTheme } from "@/contexts/theme";
-import { QUICK_MESSAGE_REACTIONS, type MessageReactions } from "@/features/chat/message-reactions";
+import { hasReactions, QUICK_MESSAGE_REACTIONS, type MessageReactions } from "@/features/chat/message-reactions";
 import { cn } from "@/utility";
 
 // The full picker is large; load it only when someone asks for more.
@@ -108,8 +108,9 @@ const badge =
   "inline-flex h-7 min-w-7 items-center justify-center rounded-full border border-stroke-neutral-weak bg-bg-raised px-1.5 text-[15px] leading-none shadow-sm";
 
 /**
- * Reactions sit on the bubble's lower corner, as in the app: the member's own
- * (tap to change it) and the one your Memento left on something they shared.
+ * Reactions sit on the bubble's top inner corner, clear of the time, Copy and
+ * Reply row below it: the member's own (tap to change it) and the one your
+ * Memento left on something they shared. The parent must be `relative`.
  */
 export function ReactionBadges({
   reactions,
@@ -124,12 +125,12 @@ export function ReactionBadges({
   personName?: string;
   mementoName?: string;
 }) {
-  if (!reactions?.member && !reactions?.memento && !reactions?.person) return null;
+  if (!hasReactions(reactions)) return null;
   return (
     <div
       className={cn(
-        "relative z-[1] -mt-2.5 flex gap-1 px-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-75 motion-safe:duration-200",
-        isUser ? "self-start" : "self-end",
+        "absolute -top-4 z-[1] flex gap-1 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-75 motion-safe:duration-200",
+        isUser ? "-left-2.5" : "-right-2.5",
       )}
     >
       {reactions.memento ? (

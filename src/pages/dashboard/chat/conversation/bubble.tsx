@@ -14,7 +14,7 @@ import { pullSharedLinks } from "./chat-link-utils";
 import { buildConversationAssetIndex, splitStackedMedia } from "./conversation-assets";
 import { ChatConfirmCard, ChatReplySources, ChatShareCard, MementoLinkChip } from "./chat-memory-links";
 import { ReactionBadges, ReactionPicker } from "./message-reactions";
-import type { MessageReactions } from "@/features/chat/message-reactions";
+import { hasReactions, type MessageReactions } from "@/features/chat/message-reactions";
 import { parseMementoLink, splitConfirmations } from "./memento-links";
 import { ChatDoneCard } from "./chat-action-cards";
 
@@ -164,6 +164,14 @@ export default function Bubble({
           !isUser && (topic ? "w-fit max-w-full items-start" : "w-fit max-w-[75%] items-start"),
         )}
       >
+        {/* Only as wide as the message, so reactions hold its corner however short it is. */}
+        <div
+          className={cn(
+            "relative flex w-fit min-w-0 max-w-full flex-col",
+            isUser ? "items-end" : "items-start",
+            hasReactions(reactions) && "mt-3",
+          )}
+        >
         {card ? <div className={cn("flex w-full min-w-0 flex-col", isUser && "items-end", showSurface && "mb-1.5")}>{card}</div> : null}
         {stackedMedia.length ? (
           <div className={cn((showSurface || sharedUrls.length) && "mb-1.5")}>
@@ -270,6 +278,7 @@ export default function Bubble({
           ) : null}
         </div> : null}
         <ReactionBadges reactions={reactions} isUser={isUser} onReact={onReact} personName={reactionNames?.person} mementoName={reactionNames?.memento} />
+        </div>
         {sources ?? (showSourceCards ? <ChatReplySources text={text} /> : null)}
         {metaVisible &&
           (timeLabel || canCopy || metaActions || onReact || (onReply && hasReplyableContent)) && (
