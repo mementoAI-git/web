@@ -115,7 +115,7 @@ describe("DashboardSideBar", () => {
       container.querySelector('[data-slot="sidebar-footer"]'),
     ).toBeInTheDocument();
 
-    expect(screen.getByText("memento.")).toHaveClass("text-text-neutral-weak");
+    expect(screen.getByText("memento")).toHaveClass("font-semibold", "text-text-neutral-weak");
     expect(
       screen.getByRole("button", { name: "Collapse sidebar" }),
     ).toBeInTheDocument();

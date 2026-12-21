@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Wordmark } from "@/components/wordmark";
 import { Button } from "@/components/ui/button";
 import { useSubscriptionSummary } from "@/features/pricing/use-subscription-summary";
 import type { SubscriptionSummary } from "@/features/pricing/types";
@@ -25,8 +26,8 @@ export function PlanSummaryCard({ canUseBilling = true }: { canUseBilling?: bool
   return (
     <section aria-label="Your plan" className="plan-card">
       <div className="plan-card-top">
-        <h2 className="min-w-0 truncate font-garamond text-[32px] font-semibold leading-none tracking-tight text-text-neutral-strong">
-          memento
+        <h2 className="min-w-0 truncate font-garamond text-[32px] leading-none tracking-tight text-text-neutral-strong">
+          <Wordmark />
           {summary ? (
             <>
               {" "}
