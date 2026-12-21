@@ -188,7 +188,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                   key={`${row.slot_kind}-${row.reflection_day_key}-${index}`}
                   aria-label={promptLabel(row, index)}
                   style={{ transitionDelay: `calc(var(--stagger-stagger) * ${position})` }}
-                  className="t-stagger-line group/reflection relative sky-card flex h-[230px] md:h-[250px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 md:gap-4 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-[23px] transition-colors hover:bg-fill-neutral-weak md:border-transparent"
+                  className="t-stagger-line group/reflection relative sky-card flex h-[230px] md:h-[250px] overflow-hidden w-[min(78vw,320px)] shrink-0 flex-col max-lg:snap-start lg:w-auto lg:min-w-0 lg:shrink justify-between gap-6 md:gap-4 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-[23px] md:p-[19px] transition-colors hover:bg-fill-neutral-weak md:border-transparent"
                 >
                   {/* Fixed card height: long prompts clamp; the full text is on the reflection page. */}
                   <p className="min-h-0 font-garamond text-[20px] font-normal leading-[27px] text-text-neutral-strong">
@@ -210,8 +210,8 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                       today.
                     </TypographyMuted>
                   ) : (
-                    // Cards on computers are too narrow for both on one line, so the count sits above the topic.
-                    <div className="flex items-center justify-between gap-1 font-inter text-sm md:flex-col-reverse md:items-start md:gap-2 md:text-[13px]">
+                    // On computers the count moves above the topic when both don't fit, rather than cutting its name short.
+                    <div className="flex items-center justify-between gap-1 font-inter text-sm md:flex-wrap-reverse md:gap-x-1.5 md:gap-y-2 md:text-xs">
                       <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-fill-neutral-weak px-[7px] py-0.5 text-text-neutral-strong md:max-w-full">
                         <span
                           aria-hidden
@@ -237,7 +237,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                             />
                           ))}
                         </span>
-                        <span className="text-text-neutral-weaker">
+                        <span className="text-text-neutral-weaker md:text-[11px]">
                           {replyCounts[index].toLocaleString("en-US")} people
                           {/* Phones show faces here instead, which leave no room for it. */}
                           <span className="max-md:hidden"> replied</span>
