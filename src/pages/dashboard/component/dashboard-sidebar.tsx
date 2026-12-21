@@ -90,7 +90,7 @@ export function DashboardSideBar({
                     // The phone menu closes when one of its items is pressed.
                     data-slot="sidebar-menu-button"
                     // On computers it lines up with the links and fills on hover; touch has no hover, so phones keep the fill.
-                    className="navigation-button w-full gap-2.5 focus-visible:ring-inset md:h-10 md:justify-start md:bg-transparent md:px-3 md:text-sm md:hover:bg-fill-neutral-weak"
+                    className="navigation-button w-full gap-2.5 focus-visible:ring-inset md:h-10 md:justify-start md:bg-transparent md:px-3 md:text-sm md:hover:bg-fill-tab-active md:hover:text-text-tab-active"
                     onClick={() => open("create-memory")}
                   >
                     <span className="flex shrink-0 items-center justify-center md:size-6">

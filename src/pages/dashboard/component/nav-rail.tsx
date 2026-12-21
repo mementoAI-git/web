@@ -79,7 +79,7 @@ export function NavRail({ className, onExpand, current }: {
                 type="button"
                 aria-label="Write a story"
                 onClick={() => open("create-memory")}
-                className="flex size-10 shrink-0 items-center justify-center rounded-2xl text-icon-neutral-strong transition-[transform,background-color] hover:bg-fill-neutral-weak focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stroke-neutral-strong active:scale-[0.97] motion-reduce:transition-none"
+                className="flex size-10 shrink-0 items-center justify-center rounded-2xl text-icon-neutral-strong transition-[transform,background-color] hover:bg-fill-tab-active hover:text-text-tab-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stroke-neutral-strong active:scale-[0.97] motion-reduce:transition-none"
               >
                 <SquarePen className="size-5" strokeWidth={1.75} aria-hidden />
               </button>

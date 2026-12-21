@@ -139,7 +139,7 @@ describe("DashboardSideBar", () => {
       expect(screen.getByRole("button", { name: title }).querySelector("svg")).toHaveClass(icon);
     }
     // Filled only on hover on computers; phones, with no hover, keep the fill.
-    expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("bg-fill-neutral-weak", "md:bg-transparent", "md:hover:bg-fill-neutral-weak");
+    expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("bg-fill-neutral-weak", "md:bg-transparent", "md:hover:bg-fill-tab-active", "md:hover:text-text-tab-active");
     // Only the page you are on takes the brand colour, and without a fill.
     expect(chatItem).toHaveClass("text-[var(--nav-active)]", "data-[active=true]:bg-transparent");
     for (const title of ["Overview", "Settings", "Upgrade plan"])

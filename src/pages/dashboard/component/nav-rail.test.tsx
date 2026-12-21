@@ -15,7 +15,7 @@ describe("NavRail", () => {
     // Only the current page's icon is solid.
     expect(screen.getByRole("link", { name: "My Stories" }).querySelector("svg[data-filled]")).not.toBeNull();
     expect(document.querySelectorAll("svg[data-filled]")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-10", "rounded-2xl", "hover:bg-fill-neutral-weak");
+    expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-10", "rounded-2xl", "hover:bg-fill-tab-active");
   });
 
   it("animates an icon when it is pressed, not when the page loads", async () => {
