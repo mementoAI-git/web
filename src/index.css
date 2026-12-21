@@ -663,6 +663,13 @@
   isolation: isolate;
 }
 
+/* The avatar and name sit over the top of the chat panel; messages fade out before they reach them. */
+[data-chat-head] .chat-conversation-scroll {
+  padding-top: 52px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 72px, black 112px);
+  mask-image: linear-gradient(to bottom, transparent 72px, black 112px);
+}
+
 /* Fade only the backdrop layer so the composer and its controls stay crisp. */
 .chat-composer-footer::before {
   content: "";

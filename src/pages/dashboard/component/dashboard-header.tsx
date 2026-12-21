@@ -15,13 +15,15 @@ import {
   X,
 } from "lucide-react";
 import dayjs from "dayjs";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useModal } from "@/hooks/use-modal";
 import { useStore } from "@/hooks/use-store";
 import StreakTracker from "@/components/streak-tracker";
 import { Link, useLocation, useMatch } from "react-router-dom";
 import { ProfileDropdown } from "./profile-dropdown";
 import { cn } from "@/utility";
+import { useMdViewport } from "@/hooks/use-md-viewport";
+import { isChatWorkspace } from "./chat-workspace";
 import { SearchIcon as IconSearch } from "@/components/icons";
 import { useConversationChrome } from "@/contexts/conversation-chrome";
 import { Button } from "@/components/ui/button";
@@ -47,24 +49,6 @@ const truncateText = (text: string, maxLength = 32): string => {
   if (text.length <= maxLength) return text;
   return `${text.substring(0, maxLength)}...`;
 };
-
-function useMdViewport() {
-  const [mdUp, setMdUp] = useState(false);
-  useEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      typeof window.matchMedia !== "function"
-    ) {
-      return;
-    }
-    const mq = window.matchMedia("(min-width: 768px)");
-    const sync = () => setMdUp(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-  return mdUp;
-}
 
 interface DashboardHeaderProps {
   /** Full-screen overlays reuse the dashboard navigation controls. */
@@ -271,11 +255,7 @@ function DashboardPageHeader({
     dayjs(chrome.memory.created_at).format("MMM DD, YYYY");
   const metaLine = host?.subtitle ?? createdLine;
 
-  const showChatWorkspace =
-    location.pathname.startsWith("/chat") &&
-    !chatVoiceMatch &&
-    !location.pathname.startsWith("/chat/reply/") &&
-    !location.pathname.startsWith("/chat/reflection/");
+  const showChatWorkspace = isChatWorkspace(location.pathname);
   const usesOverviewNav =
     showChatWorkspace ||
     showConversationNav ||
@@ -356,10 +336,12 @@ function DashboardPageHeader({
             </Link>
           ) : null}
           {showChatWorkspace ? (
-            // Centred over the chat, as in the app; the 4px is half the gap to the right of the page panel.
-            <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 sm:top-5 md:left-[calc(50%-4px)] md:top-1.5">
-              <ChatSwitcher />
-            </div>
+            // Centred over the chat, as in the app. Computers and tablets show it inside the page panel; see DashboardLayout.
+            mdUp ? null : (
+              <div className="absolute left-1/2 top-3 z-10 -translate-x-1/2 sm:top-5">
+                <ChatSwitcher />
+              </div>
+            )
           ) : showConversationNav ? (
             <div className="flex min-w-0 items-center gap-1">
               <h1

@@ -32,6 +32,10 @@ vi.mock("@/features/onboarding-groot", () => ({
   OnboardingNudgeBanner: () => <div role="banner">Nudge</div>,
 }));
 
+vi.mock("@/pages/dashboard/chat/chat-switcher", () => ({
+  ChatSwitcher: () => <button>Change Memento</button>,
+}));
+
 import DashboardLayout from "./layout";
 
 describe("DashboardLayout", () => {
@@ -85,6 +89,25 @@ describe("DashboardLayout", () => {
     expect(panel).not.toContainElement(screen.getByTestId("dashboard-header"));
     expect(panel).not.toContainElement(screen.getByTestId("dashboard-sidebar"));
     expect(panel.querySelector("#dashboard-right-column")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["/chat/new", true, true],
+    ["/chat/new", false, false],
+    ["/chat/abc/voice", true, false],
+    ["/chat/reply/abc", true, false],
+    ["/overview", true, false],
+  ])("shows the chat avatar and name in the panel on %s (computer: %s): %s", (route, computer, shown) => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: computer, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    try {
+      renderWithProviders(<ChatSidebarProvider><DashboardLayout /></ChatSidebarProvider>, { route, auth: true });
+      const heads = screen.queryAllByRole("button", { name: "Change Memento" });
+      expect(heads).toHaveLength(shown ? 1 : 0);
+      if (shown) expect(screen.getByRole("main")).toContainElement(heads[0]);
+    } finally {
+      window.matchMedia = matchMedia;
+    }
   });
 
   it("removes the closed mobile sidebar from keyboard navigation", () => {

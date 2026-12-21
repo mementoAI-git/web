@@ -15,6 +15,9 @@ import "@/components/motion/navigation-motion.css";
 import { useModal } from "@/hooks/use-modal";
 import { useChatSidebar } from "@/contexts/chat-sidebar";
 import { useStoryMobileViewport } from "@/components/modal/memory/story-reader-utils";
+import { useMdViewport } from "@/hooks/use-md-viewport";
+import { ChatSwitcher } from "@/pages/dashboard/chat/chat-switcher";
+import { isChatWorkspace } from "./chat-workspace";
 import { isSkyCardPage } from "./sky-card-page";
 import { DashboardHeader } from "./dashboard-header";
 import { DashboardSideBar } from "./dashboard-sidebar";
@@ -40,6 +43,9 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   /** Chat handles its own scroll column; outer overflow-y-auto breaks sticky composer on small viewports. */
   const isChatRoute = location.pathname.startsWith("/chat");
+  const mdUp = useMdViewport();
+  /** Phones have no panel, so there the top bar carries the avatar and name. */
+  const chatHeadInPanel = mdUp && isChatWorkspace(location.pathname);
   const isPeopleRoute = location.pathname === "/people" || location.pathname.startsWith("/people/");
   const isSettingsRoute = location.pathname === "/settings" || location.pathname.startsWith("/settings/");
   /** These pages scroll their own content column. */
@@ -165,7 +171,16 @@ export default function DashboardLayout() {
                 <div
                   className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row"
                 >
-                  <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+                  <div
+                    data-chat-head={chatHeadInPanel ? "" : undefined}
+                    className="relative flex min-w-0 flex-1 flex-col overflow-hidden"
+                  >
+                    {chatHeadInPanel ? (
+                      // Whose Memento this is, centred over the messages, which fade out beneath it.
+                      <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex justify-center px-4 [&>*]:pointer-events-auto">
+                        <ChatSwitcher />
+                      </div>
+                    ) : null}
                     <div
                       className={cn(
                         "hide-scrollbar h-full min-h-0 w-full flex-1",
