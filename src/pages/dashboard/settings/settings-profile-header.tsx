@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-import dayjs from "dayjs";
 import { Camera, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
@@ -8,6 +6,8 @@ import { isEmpty } from "@/utility";
 import endpoint from "@/api/endpoint";
 import useFetcher from "@/hooks/use-fetcher";
 import { useStore } from "@/hooks/use-store";
+import { SearchIcon } from "@/components/icons";
+import { useModal } from "@/hooks/use-modal";
 import { UserAvatar } from "@/components/user-avatar";
 import { useProfileAvatarUpload } from "./use-profile-avatar-upload";
 
@@ -17,6 +17,7 @@ const actionClass =
 
 export function SettingsProfileHeader() {
   const { user } = useStore();
+  const { open } = useModal();
   const { trigger: publishProfile, isMutating: sharing } = useFetcher(
     endpoint.shareProfile,
   );
@@ -26,10 +27,6 @@ export function SettingsProfileHeader() {
     .join(" ")
     .trim();
   const displayName = rawDisplayName || user?.nickname?.trim() || "Your name";
-  const memberSince = useMemo(
-    () => (user?.created_at ? dayjs(user.created_at).format("MMM YYYY") : null),
-    [user?.created_at],
-  );
 
   const shareProfile = async () => {
     try {
@@ -69,12 +66,12 @@ export function SettingsProfileHeader() {
   };
 
   return (
-    // A centred photo, name and join date, as in the app. Click the photo to
-    // change it; the name opens Profile.
-    <header className="flex w-full flex-col items-center gap-3">
+    // Photo, name and email in one row, with search at the end. Click the photo
+    // to change it; the name opens Profile.
+    <header className="flex w-full items-center gap-4">
       <label
         htmlFor={AVATAR_INPUT_ID}
-        className="relative block size-24 cursor-pointer rounded-full focus-within:ring-2 focus-within:ring-stroke-neutral-strong focus-within:ring-offset-2"
+        className="group/photo relative block size-14 shrink-0 cursor-pointer rounded-full focus-within:ring-2 focus-within:ring-stroke-neutral-strong focus-within:ring-offset-2"
         title="Change profile photo"
       >
         <span className="block size-full overflow-hidden rounded-full">
@@ -88,8 +85,9 @@ export function SettingsProfileHeader() {
             className="!size-full !rounded-full"
           />
         </span>
-        <span className="absolute right-0 bottom-0 flex size-8 items-center justify-center rounded-full border-2 border-bg-neutral-solid bg-fill-neutral-strong text-text-inverse-strong">
-          <Camera className="size-4" strokeWidth={1.75} aria-hidden />
+        {/* Touch screens have no hover, so the camera always shows there. */}
+        <span className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full border-2 border-bg-neutral-solid bg-fill-neutral-strong text-text-inverse-strong transition-opacity group-focus-within/photo:opacity-100 group-hover/photo:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0">
+          <Camera className="size-3" strokeWidth={2} aria-hidden />
         </span>
         <span className="sr-only">Change profile photo</span>
         <input
@@ -110,16 +108,25 @@ export function SettingsProfileHeader() {
       </label>
       <Link
         to="/settings/general"
-        className="group flex flex-col items-center gap-1 rounded-xl px-3 py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+        className="group flex min-w-0 flex-1 flex-col rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
         aria-label={`${displayName}. Open Profile`}
       >
-        <span className="break-words font-inter text-2xl font-bold text-text-neutral-strong group-hover:underline group-hover:underline-offset-4">
+        <span className="truncate font-inter text-2xl font-normal leading-8 text-text-neutral-strong group-hover:underline group-hover:underline-offset-4">
           {displayName}
         </span>
-        {memberSince ? (
-          <span className="font-inter text-sm text-text-neutral-weak">Joined {memberSince}</span>
+        {user?.email ? (
+          <span className="truncate font-inter text-sm text-text-neutral-weak">{user.email}</span>
         ) : null}
       </Link>
+      <button
+        type="button"
+        aria-label="Search"
+        title="Search"
+        onClick={() => open?.("search-memory")}
+        className="settings-round-button"
+      >
+        <SearchIcon className="size-5" aria-hidden />
+      </button>
       <div className="hidden">
         <button
           type="button"

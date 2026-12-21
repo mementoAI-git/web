@@ -12,12 +12,13 @@ vi.mock("@/hooks/use-store", async (importOriginal) => {
   return { ...actual, useStore: () => ({ ...actual.useStore(), ...(profile.user ? { user: profile.user } : {}) }) };
 });
 
+const openModal = vi.hoisted(() => vi.fn());
 vi.mock("@/hooks/use-modal", () => ({
   initialStates: { state: [] },
   ModalProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
   useModal: () => ({
     state: [],
-    open: vi.fn(),
+    open: openModal,
     close: vi.fn(),
     push: vi.fn(),
   }),
@@ -34,14 +35,19 @@ beforeEach(() => {
 });
 
 describe("SettingsProfileHeader", () => {
-  it("shows the full name and uses weak neutral text for membership details", () => {
+  it("shows the full name with the email under it", () => {
     profile.user = { _id: "u1", nickname: "  Wisdom  ", first_name: "Wisdom", last_name: "Augustine", email: "test@example.com", created_at: "2025-06-01T00:00:00Z" } as import("@/utility/interface").IUser;
     renderWithProviders(<SettingsProfileHeader />, { route: "/settings/general", auth: true });
     expect(screen.getByText("Wisdom Augustine")).toBeInTheDocument();
-    // As in the app, the email isn't shown here; it's on Profile.
-    expect(screen.queryByText("test@example.com")).not.toBeInTheDocument();
-    expect(screen.getByText("Joined Jun 2025")).toHaveClass("text-text-neutral-weak");
+    expect(screen.getByText("test@example.com")).toHaveClass("text-text-neutral-weak");
+    expect(screen.queryByText(/^Joined/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Wisdom Augustine. Open Profile" })).toHaveAttribute("href", "/settings/general");
+  });
+
+  it("opens search from the profile row", () => {
+    renderWithProviders(<SettingsProfileHeader />, { auth: true });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(openModal).toHaveBeenCalledWith("search-memory");
   });
 
   it("falls back to the nickname when no name is set", () => {

@@ -8,6 +8,30 @@
   color: var(--text-neutral-strong);
   font-family: var(--font-rounded);
 }
+/* Settings reads narrower than Insights and Pricing, which share this column (80% of their 700px). */
+.settings-page .insights-main:not(.container) {
+  max-width: 560px;
+}
+/* Search, at the end of the profile row. */
+.settings-round-button {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--insights-card);
+  color: var(--text-neutral-strong);
+  transition: background-color 150ms ease-out;
+}
+.settings-round-button:hover {
+  background: color-mix(in srgb, var(--text-neutral-strong) 14%, transparent);
+}
+.settings-round-button:focus-visible {
+  outline: 2px solid var(--stroke-neutral-strong);
+  outline-offset: 2px;
+}
 .settings-card {
   border-radius: 16px;
   background: var(--insights-card);

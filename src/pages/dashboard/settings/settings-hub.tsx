@@ -2,14 +2,13 @@ import { useState, type CSSProperties } from "react";
 import { pageTitleProps } from "@/pages/dashboard/component/page-title";
 import { ChevronRight, CreditCard, LockKeyhole, LogOut, MessageSquareText, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import { toast } from "sonner";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useFeatureFlags } from "@/contexts/feature-flags";
 import { PlanSummaryCard } from "@/features/insights/plan-summary-card";
 import { OnboardingReminderCard } from "@/features/onboarding-groot/components/OnboardingReminderCard";
 import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { useModal } from "@/hooks/use-modal";
 import { SettingsProfileHeader } from "./settings-profile-header";
-import { SettingsQuickActions } from "./settings-quick-actions";
 import { webVersionDetails } from "./settings-version";
 
 const sections = [
@@ -24,7 +23,6 @@ const rowClass = "settings-tray-row font-inter text-[15px] font-medium text-text
 const chevron = <ChevronRight className="size-5 shrink-0 text-icon-neutral-weak" strokeWidth={1.75} aria-hidden />;
 
 export function SettingsHub() {
-  const navigate = useNavigate();
   const { canUse } = useFeatureFlags();
   const { open } = useModal();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
@@ -48,10 +46,9 @@ export function SettingsHub() {
       >
         Settings
       </h1>
-      <div className="page-stagger flex flex-col gap-4" style={{ "--page-stagger-start": 1 } as CSSProperties}>
+      <div className="page-stagger flex flex-col gap-6" style={{ "--page-stagger-start": 1 } as CSSProperties}>
         <SettingsProfileHeader />
-        <SettingsQuickActions />
-        <PlanSummaryCard onNavigate={(href) => navigate(href)} />
+        <PlanSummaryCard canUseBilling={canUseBilling} />
         <OnboardingReminderCard />
       </div>
       <div className="flex flex-col gap-6">

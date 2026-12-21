@@ -372,40 +372,6 @@
   gap: 16px;
   padding: 16px;
 }
-/* Free plans get a bright billing card, with white text over it. Orange is live;
-   swap the class in PlanSummaryCard to `insights-plan-free-blue` for the blue one. */
-.insights-plan.insights-plan-free {
-  /* A step deeper than --gradient-billing-pro (#ecc68c → #f58c2e), which Billing keeps. */
-  background: linear-gradient(to top, #e6ad6a, #ee7a1c 80.173%);
-}
-.insights-plan.insights-plan-free-blue {
-  background: var(--gradient-billing-free);
-}
-:is(.insights-plan-free, .insights-plan-free-blue) :is(.insights-plan-title, .insights-plan-body) {
-  color: var(--text-inverse-strong);
-}
-:is(.insights-plan-free, .insights-plan-free-blue) .insights-plan-body {
-  opacity: 0.85;
-}
-:is(.insights-plan-free, .insights-plan-free-blue) .insights-plan-action {
-  background: rgba(255, 255, 255, 0.2) !important;
-  color: var(--text-inverse-strong) !important;
-}
-/* The whole free card upgrades; see PlanSummaryCard. */
-.insights-plan:is(.insights-plan-free, .insights-plan-free-blue) {
-  cursor: pointer;
-}
-.insights-plan:is(.insights-plan-free, .insights-plan-free-blue):hover .insights-plan-action,
-:is(.insights-plan-free, .insights-plan-free-blue) .insights-plan-action:hover {
-  background: rgba(255, 255, 255, 0.3) !important;
-}
-.insights-plan-action {
-  background: rgba(255, 255, 255, 0.24) !important;
-  color: var(--text-inverse-strong) !important;
-}
-.insights-plan-free .insights-plan-action:hover {
-  background: rgba(255, 255, 255, 0.34) !important;
-}
 .insights-plan-action {
   flex: none;
   border-radius: 999px !important;
@@ -414,6 +380,46 @@
 }
 .insights-plan-action:hover {
   background: color-mix(in srgb, var(--text-neutral-strong) 24%, transparent) !important;
+}
+/* Settings plan card: the plan as a wordmark, then a row into Billing. */
+.plan-card {
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--insights-card);
+}
+.plan-card-top {
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 20px 24px;
+}
+.plan-card-row {
+  position: relative;
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px 0 24px;
+  transition: background-color 150ms ease-out;
+}
+.plan-card-row::before {
+  position: absolute;
+  top: 0;
+  right: 20px;
+  left: 24px;
+  height: 1px;
+  content: "";
+  background: var(--stroke-neutral-weak);
+}
+.plan-card-row:hover {
+  background: color-mix(in srgb, var(--text-neutral-strong) 6%, transparent);
+}
+.plan-card-row:focus-visible {
+  outline: 2px solid var(--stroke-neutral-strong);
+  outline-offset: -2px;
+  border-radius: 0 0 24px 24px;
 }
 /* Onboarding reminder: one compact row, short copy, small button. */
 .insights-onboarding {
