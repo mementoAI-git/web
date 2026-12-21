@@ -43,6 +43,7 @@ import {
   createStoryEditDraft,
   type StoryEditDraft,
 } from "./story-edit-state";
+import { useModalClosing } from "../modal-presence";
 import { StoryJournalShell } from "./story-journal-shell";
 import { StoryMediaControls } from "./story-media-controls";
 import { AudioAttachmentRecorder } from "@/components/recorder/voice-recorder";
@@ -125,11 +126,15 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
       : undefined;
   const memoryTitle = memory?.title;
   const storyId = memory?._id;
+  // The story stays mounted for its exit animation, and must not open the player again.
+  const closing = useModalClosing();
+  const playerOpened = useRef(false);
   useEffect(() => {
-    if (!recording || showsMobilePage) return;
+    if (!recording || showsMobilePage || closing || playerOpened.current) return;
+    playerOpened.current = true;
     close?.("view-memory", { force: true });
     push?.("file-preview", { files: [recording], title: memoryTitle, storyId });
-  }, [close, push, recording, memoryTitle, storyId, showsMobilePage]);
+  }, [close, push, recording, memoryTitle, storyId, showsMobilePage, closing]);
 
   useEffect(() => {
     if (remoteMemory && mode === "view" && !hasLocalSaveRef.current) {

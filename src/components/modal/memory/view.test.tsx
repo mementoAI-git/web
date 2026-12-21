@@ -165,6 +165,34 @@ describe("ViewMemory", () => {
     expect(screen.queryByRole("button", { name: "Edit story" })).not.toBeInTheDocument();
   });
 
+  it("doesn't open the player again while the story closes behind it", async () => {
+    const call = {
+      ...story,
+      capture_source: "voice_call" as const,
+      attachments: [{ _id: "call-audio", name: "voice-call-abc123.wav", type: "audio/wav", url: "/call.wav", size: 10 }],
+    };
+    server.use(
+      http.get("http://localhost:3000/api/memories/memory-1", () =>
+        HttpResponse.json({ success: true, data: call }),
+      ),
+    );
+    function Host() {
+      const { state, open } = useModal();
+      return (
+        <>
+          <button type="button" onClick={() => open?.("view-memory", { memory: call })}>Open call</button>
+          <output data-testid="modal-stack">{state.map((entry) => entry.name).join(",")}</output>
+          <Modal />
+        </>
+      );
+    }
+    renderWithProviders(<Host />, { auth: true });
+    fireEvent.click(screen.getByRole("button", { name: "Open call" }));
+    await waitFor(() => expect(screen.getByTestId("modal-stack")).toHaveTextContent("file-preview"));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 300)); });
+    expect(screen.getByTestId("modal-stack")).toHaveTextContent(/^file-preview$/);
+  });
+
   it("preserves saved story links in reading and editing modes", async () => {
     const user = userEvent.setup();
     const linkedStory = {
