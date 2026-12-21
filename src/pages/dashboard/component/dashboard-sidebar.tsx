@@ -21,6 +21,8 @@ import {
 } from "@/components/ui/sidebar";
 import { CircleArrowUp, Link2, MessageSquareText, PanelLeftClose, SquarePen } from "lucide-react";
 
+import { CircleArrowUpFilled, MessageSquareTextFilled } from "./filled-icons";
+
 /** Sidebar items that open a full-screen page over the current one. */
 export type SidebarAction = "feedback" | "plan";
 
@@ -114,6 +116,7 @@ export function DashboardSideBar({
                 />
                 <SideBarItem
                   Icon={MessageSquareText}
+                  ActiveIcon={MessageSquareTextFilled}
                   title="Feedback"
                   active={current === "feedback"}
                   onClick={() => {
@@ -123,6 +126,7 @@ export function DashboardSideBar({
                 {isProOrAbove ? null : (
                   <SideBarItem
                     Icon={CircleArrowUp}
+                    ActiveIcon={CircleArrowUpFilled}
                     title="Upgrade plan"
                     active={current === "plan"}
                     onClick={() => {

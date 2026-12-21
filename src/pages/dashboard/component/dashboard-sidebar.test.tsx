@@ -122,10 +122,11 @@ describe("DashboardSideBar", () => {
 
     const chatItem = screen.getByRole("button", { name: "Chat" });
     expect(chatItem).toHaveAttribute("data-active", "true");
+    // The page you are on takes the solid icon; the rest keep their outlines.
+    expect(chatItem.querySelector("svg")).toHaveAttribute("data-filled");
 
     for (const [title, icon] of [
       ["Overview", "lucide-house"],
-      ["Chat", "lucide-message-circle"],
       ["My Stories", "lucide-scroll-text"],
       ["Topics", "lucide-compass"],
       ["Insights", "lucide-lightbulb"],

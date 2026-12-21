@@ -64,8 +64,9 @@ export function NavRail({ className, onExpand, current }: {
           {railSections.map((links) => (
             <Fragment key={links[0].link}>
               <span aria-hidden className="h-1" />
-              {links.map(({ title, link, Icon }) => {
+              {links.map(({ title, link, Icon, ActiveIcon }) => {
             const active = !current && isActiveLink(pathname, link);
+            const ShownIcon = active ? ActiveIcon : Icon;
             return (
               <Tooltip key={link}>
                 <TooltipTrigger asChild>
@@ -75,7 +76,7 @@ export function NavRail({ className, onExpand, current }: {
                     aria-current={active ? "page" : undefined}
                     className={cn(itemClass, active && "text-[var(--nav-active)] hover:text-[var(--nav-active)]")}
                   >
-                    <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                    <ShownIcon className="size-5" strokeWidth={1.75} aria-hidden />
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent side="right" sideOffset={8} className="z-[120]">{title}</TooltipContent>

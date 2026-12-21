@@ -375,6 +375,7 @@ describe("full-screen pages", () => {
     });
     const active = document.querySelectorAll('[data-slot="sidebar-menu-button"][data-active="true"]');
     expect([...active].map((item) => item.textContent)).toEqual(["Feedback"]);
+    expect(active[0].querySelector("svg[data-filled]")).not.toBeNull();
   });
 
   it("keep the side menu closed on phones until it is asked for", async () => {

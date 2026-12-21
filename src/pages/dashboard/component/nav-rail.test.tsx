@@ -12,6 +12,9 @@ describe("NavRail", () => {
     ]);
     expect(screen.getByRole("link", { name: "My Stories" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute("aria-current");
+    // Only the current page's icon is solid.
+    expect(screen.getByRole("link", { name: "My Stories" }).querySelector("svg[data-filled]")).not.toBeNull();
+    expect(document.querySelectorAll("svg[data-filled]")).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-10", "rounded-full");
   });
 

@@ -1,10 +1,12 @@
-import type { ComponentType, SVGProps } from "react";
+import type { NavIcon } from "./filled-icons";
 import { useNavigate } from "react-router-dom";
 import { cn } from "@/utility";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
 interface SideBarItemProps {
-  Icon?: ComponentType<SVGProps<SVGSVGElement>>;
+  Icon?: NavIcon;
+  /** Solid version of the icon, for the page you are on. */
+  ActiveIcon?: NavIcon;
   title: string;
   /** `action` is a neutral pill button, such as Write a story, rather than a place to go. */
   tone?: "neutral" | "action";
@@ -18,10 +20,12 @@ export default function SideBarItem({
   active = false,
   onClick,
   Icon,
+  ActiveIcon,
   title,
   tone = "neutral",
 }: SideBarItemProps) {
   const navigate = useNavigate();
+  const ShownIcon = active && ActiveIcon ? ActiveIcon : Icon;
 
   const handleClick = () => {
     if (link) {
@@ -50,8 +54,8 @@ export default function SideBarItem({
         )}
       >
         <span className="flex size-6 shrink-0 items-center justify-center">
-          {Icon ? (
-            <Icon
+          {ShownIcon ? (
+            <ShownIcon
               className={cn(
                 tone === "action" && "text-icon-neutral-strong",
                 tone === "neutral" && (active ? "text-[var(--nav-active)]" : "text-icon-neutral-weak"),
