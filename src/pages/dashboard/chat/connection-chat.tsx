@@ -19,6 +19,7 @@ import {
   getTalk,
   getSpace,
   addContribution,
+  saveConnectionReaction,
   sendTalk,
   PEOPLE_ENDPOINT,
   type Person,
@@ -31,6 +32,8 @@ import {
   ConversationChatinput,
   type IOnSendPayload,
 } from "@/components/Chatinput";
+import { toast } from "sonner";
+import { toggleReaction } from "@/features/chat/message-reactions";
 import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/user-avatar";
 import { buildPromptWithReplyQuote, type ChatReplyQuote } from "@/utility/chat-reply-prompt";
@@ -45,7 +48,7 @@ import { ConnectionSettingsDialog } from "../people/connection-settings";
 import { ChatSwitcher } from "./chat-switcher";
 import { ConnectionDetailsDialog } from "./connection-details-dialog";
 import { ConnectionTimeline } from "./connection-timeline";
-import { buildConnectionMessages, type SentMessage } from "./connection-messages";
+import { buildConnectionMessages, type ConnectionMessage, type SentMessage } from "./connection-messages";
 
 /** The longest message the talk service accepts, quote included. */
 const TALK_TEXT_LIMIT = 4000;
@@ -293,6 +296,52 @@ function ConnectionConversation({ person }: { person: Person }) {
     setReply(null);
     void deliver(message);
   };
+  const react = async ({ item, turn, reactions }: ConnectionMessage, emoji: string) => {
+    const before = reactions?.member;
+    const next = toggleReaction(before, emoji);
+    const apply = (member: string | undefined) => {
+      if (item)
+        return mutateSpace(
+          (pages) =>
+            pages?.map((page) => ({
+              ...page,
+              items: page.items.map((row) =>
+                row.source_id === item.source_id ? { ...row, reactions: { ...row.reactions, member } } : row,
+              ),
+            })),
+          { revalidate: false },
+        );
+      return mutate(
+        (current) =>
+          current && {
+            ...current,
+            turns: current.turns.map((row) =>
+              row.id === turn?.id ? { ...row, reactions: { ...row.reactions, member } } : row,
+            ),
+          },
+        { revalidate: false },
+      );
+    };
+    const target = item ? { kind: "item" as const, id: item.source_id } : turn && { kind: "turn" as const, id: turn.id };
+    if (!target) return;
+    void apply(next ?? undefined);
+    try {
+      await saveConnectionReaction(person.user_id, target, next);
+    } catch {
+      void apply(before);
+      toast.error("Couldn’t save your reaction. Try again.");
+    }
+  };
+  // Their Memento may react a moment after replying, as in the personal chat.
+  const lastReply = data?.turns.at(-1)?.id;
+  const firstReply = useRef<string | null>(null);
+  useEffect(() => {
+    if (!lastReply) return;
+    firstReply.current ??= lastReply;
+    if (firstReply.current === lastReply) return;
+    const timer = setTimeout(() => void mutate().catch(() => undefined), 4000);
+    return () => clearTimeout(timer);
+  }, [lastReply, mutate]);
   const startVoice = () => {
     closeDetails();
     voice?.start({
@@ -394,6 +443,7 @@ function ConnectionConversation({ person }: { person: Person }) {
               olderFailed={Boolean(spaceError && spacePages)}
               onLoadOlder={loadOlder}
               onReply={(quote, aboutId) => setReply({ quote, aboutId })}
+              onReact={(message, emoji) => void react(message, emoji)}
               onRetry={(message) => void deliver(message)}
               onRemoved={(sourceId) => {
                 setSent((current) => current.filter((message) => message.sharedId !== sourceId));

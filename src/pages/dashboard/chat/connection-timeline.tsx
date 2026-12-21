@@ -42,6 +42,7 @@ export function ConnectionTimeline({
   olderFailed,
   onLoadOlder,
   onReply,
+  onReact,
   onRetry,
   onRemoved,
   children,
@@ -56,6 +57,7 @@ export function ConnectionTimeline({
   olderFailed: boolean;
   onLoadOlder: () => void;
   onReply: (quote: ChatReplyQuote, aboutId?: string) => void;
+  onReact: (message: ConnectionMessage, emoji: string) => void;
   onRetry: (message: SentMessage) => void;
   onRemoved: (sourceId: string) => void;
   children?: ReactNode;
@@ -95,6 +97,7 @@ export function ConnectionTimeline({
         <Bubble
           {...props}
           allowActions={false}
+          reactionNames={{ person: person.name, memento: `${person.name}’s Memento` }}
           failedLabel={sent?.sharedId ? "Shared, but their Memento couldn’t reply." : undefined}
           onReply={story ? () => onReply({ role: "ai", text: story.title, from: "a shared memory" }, story.source_id) : reply}
           sources={
@@ -162,6 +165,7 @@ export function ConnectionTimeline({
       <ConversationMessages
         messages={messages}
         liveTimeline={liveTimeline}
+        onReact={onReact}
         onRetry={(message) => message.sent && onRetry(message.sent)}
         onReply={(message, quote) => {
           const from = message.item && message.role !== "user" ? `${message.item.contributor.name}’s message` : undefined;

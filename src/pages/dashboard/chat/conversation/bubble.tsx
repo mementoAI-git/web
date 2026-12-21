@@ -56,6 +56,8 @@ interface IBubbleProps {
   linkMetadata?: ILinkMetadata[]
   /** Saved reactions: the member's own and your Memento's. */
   reactions?: MessageReactions
+  /** Who left the other reactions, in a chat with a connection. */
+  reactionNames?: { person: string; memento: string }
   /** Set or clear the member's reaction; hidden until the message is saved. */
   onReact?: (emoji: string) => void
 }
@@ -90,6 +92,7 @@ export default function Bubble({
   linkMetadata = [],
   metaActions,
   reactions,
+  reactionNames,
   onReact,
   card,
   sources,
@@ -266,7 +269,7 @@ export default function Bubble({
             </div>
           ) : null}
         </div> : null}
-        {showSurface ? <ReactionBadges reactions={reactions} isUser={isUser} onReact={onReact} /> : null}
+        <ReactionBadges reactions={reactions} isUser={isUser} onReact={onReact} personName={reactionNames?.person} mementoName={reactionNames?.memento} />
         {sources ?? (showSourceCards ? <ChatReplySources text={text} /> : null)}
         {metaVisible &&
           (timeLabel || canCopy || metaActions || onReact || (onReply && hasReplyableContent)) && (

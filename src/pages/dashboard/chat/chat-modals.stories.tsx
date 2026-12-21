@@ -31,9 +31,9 @@ const space = {
   has_next_page: false,
   items: [
     { ...shared, source_id: "i1", source_type: "note", contributor: me, original_date: "2026-12-19T10:02:00Z", title: "What was school like for you?", body: "What was school like for you?" },
-    { ...shared, source_id: "i2", source_type: "story", contributor: sarah, original_date: "2026-12-20T09:00:00Z", title: "The summer we drove to Abeokuta", body: "" },
+    { ...shared, source_id: "i2", reactions: { member: "💛" }, source_type: "story", contributor: sarah, original_date: "2026-12-20T09:00:00Z", title: "The summer we drove to Abeokuta", body: "" },
     { ...shared, source_id: "i3", source_type: "note", contributor: sarah, original_date: "2026-12-20T09:01:00Z", title: "Found this while tidying up. Do you remember the car?", body: "Found this while tidying up. Do you remember the car?" },
-    { ...shared, source_id: "i4", source_type: "note", contributor: me, original_date: "2026-12-20T09:20:00Z", title: "Of course! Who was driving?", body: "Of course! Who was driving?" },
+    { ...shared, source_id: "i4", reactions: { person: "👍" }, source_type: "note", contributor: me, original_date: "2026-12-20T09:20:00Z", title: "Of course! Who was driving?", body: "Of course! Who was driving?" },
     { ...shared, source_id: "i5", source_type: "story", contributor: me, original_date: "2026-12-20T09:30:00Z", title: "Grandma’s kitchen", body: "" },
   ],
 };

@@ -333,6 +333,6 @@ export interface IMessage {
   is_voice?: boolean;
   /** The voice call this message came from. */
   voice_session_id?: string;
-  /** Emoji reactions: the member's own, and your Memento's on the member's messages. */
-  reactions?: { member?: string; memento?: string };
+  /** Emoji reactions: the member's own, your Memento's on the member's messages, and a connection's. */
+  reactions?: { member?: string; memento?: string; person?: string };
 }

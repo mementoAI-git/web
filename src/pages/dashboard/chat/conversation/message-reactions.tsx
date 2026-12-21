@@ -115,12 +115,16 @@ export function ReactionBadges({
   reactions,
   isUser,
   onReact,
+  personName = "They",
+  mementoName = "Your Memento",
 }: {
   reactions?: MessageReactions;
   isUser: boolean;
   onReact?: (emoji: string) => void;
+  personName?: string;
+  mementoName?: string;
 }) {
-  if (!reactions?.member && !reactions?.memento) return null;
+  if (!reactions?.member && !reactions?.memento && !reactions?.person) return null;
   return (
     <div
       className={cn(
@@ -129,8 +133,13 @@ export function ReactionBadges({
       )}
     >
       {reactions.memento ? (
-        <span className={badge} role="img" aria-label={`Your Memento reacted ${reactions.memento}`} title="Your Memento reacted">
+        <span className={badge} role="img" aria-label={`${mementoName} reacted ${reactions.memento}`} title={`${mementoName} reacted`}>
           {reactions.memento}
+        </span>
+      ) : null}
+      {reactions.person ? (
+        <span className={badge} role="img" aria-label={`${personName} reacted ${reactions.person}`} title={`${personName} reacted`}>
+          {reactions.person}
         </span>
       ) : null}
       {reactions.member ? (

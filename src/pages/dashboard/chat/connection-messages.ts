@@ -96,6 +96,8 @@ export function buildConnectionMessages({
       replyTo: outgoing?.replyTo ?? readReplyQuote(question?.text),
       sendFailed: outgoing?.failed,
       sent: outgoing,
+      // Their Memento reacts to the private question behind a shared message.
+      reactions: { ...item.reactions, memento: question?.reactions?.memento },
       item,
     });
   }
@@ -111,6 +113,7 @@ export function buildConnectionMessages({
       text: turn.text,
       created_at: turn.created_at,
       is_voice: turn.is_voice,
+      reactions: turn.reactions,
       attachments: turn.attachments?.map((file) => ({ ...file, name: file.name || "Attachment" })) as unknown as IFile[],
       turn,
     });
