@@ -227,7 +227,7 @@ describe("ViewMemory", () => {
     );
     await user.click(screen.getByRole("button", { name: "Open story" }));
     const edit = screen.getByRole("button", { name: "Edit story" });
-    expect(edit).toHaveAttribute("data-variant", "secondary");
+    expect(edit).toHaveAttribute("data-variant", "pebble");
     expect(edit).toHaveTextContent(/^Edit$/);
     expect(edit.querySelector(".lucide-pencil")).toBeInTheDocument();
     await chooseStoryAction(user, "Discuss in chat");

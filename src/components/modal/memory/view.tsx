@@ -426,10 +426,11 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
     <Button
       ref={editButtonRef}
       type="button"
-      variant="secondary"
+      // The same high-contrast fill as Save on the writing page, so it reads on the paper in every theme.
+      variant="pebble"
       size="lg"
       aria-label="Edit story"
-      className="gap-2 bg-fill-neutral-weak text-text-neutral-strong hover:bg-fill-neutral-weak/80"
+      className="gap-2 rounded-full"
       onClick={beginEditing}
       disabled={!memory}
     >
