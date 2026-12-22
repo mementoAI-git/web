@@ -14,15 +14,51 @@ export function EnrichmentSummary({
   score,
   onOpenFiles,
   fileCount,
+  swift = false,
 }: {
   /** Left out until it's known, rather than showing a number that may be wrong. */
   score?: number;
   onOpenFiles?: (request: ConversationFilesRequest) => void;
   /** Left out until it's known, rather than showing a number that may be low. */
   fileCount?: number;
+  /** Swift's look: a warm paper card and a frosted row, as in its design. */
+  swift?: boolean;
 }) {
   const navigate = useNavigate();
   const strength = score === undefined ? "–" : enrichmentStrength(score);
+  const openInsight = () => navigate("/insights", { state: { section: "enrichment" } });
+
+  if (swift) {
+    return (
+      <div className="flex flex-col gap-3">
+        <section className="swift-insight flex flex-col gap-2 rounded-[20px] p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 aria-label={`Enrichment score: ${strength}`} className="min-w-0 flex-1 font-garamond text-[28px] font-medium leading-8 text-[#0a0a0a]">{strength}</h2>
+            <button
+              type="button"
+              onClick={openInsight}
+              className="h-9 shrink-0 cursor-pointer rounded-full bg-[#0a0a0a] px-3.5 font-rounded text-[15px] font-semibold text-white transition-transform active:scale-[0.97]"
+            >
+              View insight
+            </button>
+          </div>
+          <p className="font-rounded text-[13px] leading-[18px] text-[#383838]">
+            Your enrichment score reflects your memory health across 10 key life areas.
+          </p>
+        </section>
+        <button
+          type="button"
+          onClick={() => onOpenFiles?.({ tab: "media" })}
+          className="swift-card flex w-full cursor-pointer items-center gap-3 !py-[25px] text-left font-rounded text-[var(--swift-text)] transition-transform active:scale-[0.99]"
+        >
+          <Image className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+          <span className="min-w-0 flex-1 text-[15px] font-semibold">Shared media and links</span>
+          {fileCount === undefined ? null : <span className="text-[15px] text-[var(--swift-text-body)] tabular-nums">{fileCount}</span>}
+          <ChevronRight className="size-4 shrink-0 text-[var(--swift-text-muted)]" aria-hidden />
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -31,7 +67,7 @@ export function EnrichmentSummary({
           <h2 aria-label={`Enrichment score: ${strength}`} className="min-w-0 flex-1 text-base font-semibold text-text-neutral-strong">{strength}</h2>
           <button
             type="button"
-            onClick={() => navigate("/insights", { state: { section: "enrichment" } })}
+            onClick={openInsight}
             className="h-8 shrink-0 cursor-pointer rounded-full bg-fill-neutral-strong px-3 text-sm font-medium text-text-inverse-strong transition-opacity hover:opacity-90 dark:bg-white dark:text-[rgba(23,11,0,0.9)]"
           >
             View Insight

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { mutate } from "swr";
 import useSWR from "swr";
-import { CheckCircle2, ChevronDown, Loader2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { cn } from "@/utility";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -73,7 +74,7 @@ function VoiceDetails({ voice, previewing }: {
   );
 }
 
-export default function Voices() {
+export default function Voices({ swift = false }: { swift?: boolean } = {}) {
   const { user, setUser } = useStore();
   const { trigger } = useFetcher(endpoint.profile, "put");
   const { trigger: fetchEphemeralToken } = useFetcher(endpoint.ephemeralToken, "get");
@@ -208,8 +209,8 @@ export default function Voices() {
   const current = dynamicVoices.find((voice) => voice.voiceName === selectedVoice) ?? dynamicVoices[0];
 
   return (
-    <div className="flex flex-col gap-3">
-      <h3 className="font-geist text-sm font-medium leading-5 text-text-neutral-strong">Select voice</h3>
+    <div className={swift ? "flex flex-col" : "flex flex-col gap-3"}>
+      <h3 className={swift ? "sr-only" : "font-geist text-sm font-medium leading-5 text-text-neutral-strong"}>Select voice</h3>
       {catalogLoading ? (
         <p role="status" className="text-sm text-text-neutral-weak">Loading voices…</p>
       ) : null}
@@ -227,12 +228,34 @@ export default function Voices() {
           <DropdownMenuTrigger
             aria-busy={Boolean(previewingVoice)}
             aria-label={`Select voice: ${current.title}, ${current.subtitle}`}
-            className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-stroke-neutral-weak bg-background py-1.5 pl-3 pr-3 text-left text-text-neutral-strong outline-none transition-colors hover:bg-fill-neutral-weaker focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-fill-neutral-weaker motion-reduce:transition-none"
+            className={cn(
+              "flex w-full cursor-pointer items-center gap-3 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none",
+              swift
+                ? "-mx-2 w-[calc(100%+16px)] rounded-[14px] px-2 py-1 text-[var(--swift-text)] hover:bg-[var(--swift-soft)] data-[state=open]:bg-[var(--swift-soft)]"
+                : "rounded-xl border border-stroke-neutral-weak bg-background py-1.5 pl-3 pr-3 text-text-neutral-strong hover:bg-fill-neutral-weaker data-[state=open]:bg-fill-neutral-weaker",
+            )}
           >
-            <VoiceDetails voice={current} previewing={previewingVoice === current.voiceName} />
-            <ChevronDown className="size-4 shrink-0 text-icon-neutral-weak" aria-hidden />
+            {swift ? (
+              <>
+                <VoiceAvatar artwork={current.artwork} title={current.title} className="size-10" />
+                <span className="grid min-w-0 flex-1">
+                  <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate font-rounded text-[15px] font-semibold leading-5">{current.title}</span>
+                    {previewingVoice === current.voiceName ? <Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
+                  </span>
+                  <span className="truncate font-rounded text-[13px] leading-[18px] text-[var(--swift-text-body)]">Voice · {current.subtitle}</span>
+                </span>
+                <span className="font-rounded text-[15px] text-[var(--swift-text-body)]">Change</span>
+                <ChevronRight className="size-4 shrink-0 text-[var(--swift-text-muted)]" aria-hidden />
+              </>
+            ) : (
+              <>
+                <VoiceDetails voice={current} previewing={previewingVoice === current.voiceName} />
+                <ChevronDown className="size-4 shrink-0 text-icon-neutral-weak" aria-hidden />
+              </>
+            )}
           </DropdownMenuTrigger>
-          <DropdownMenuContent aria-label="Voices" className="z-[230] font-rounded [--font-geist:var(--font-rounded)] [--font-inter:var(--font-rounded)]">
+          <DropdownMenuContent aria-label="Voices" align={swift ? "end" : undefined} className="z-[230] font-rounded [--font-geist:var(--font-rounded)] [--font-inter:var(--font-rounded)]">
             {dynamicVoices.map((voice) => (
               <DropdownMenuItem
                 key={voice.voiceName}

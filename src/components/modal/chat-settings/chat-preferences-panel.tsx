@@ -9,6 +9,7 @@ import Voices from "./voices";
 import { RecordConversationsSetting } from "@/components/Chatinput/record-conversations-setting";
 import { EnrichmentSummary } from "./enrichment-summary";
 import { chatSettingsCard } from "./chat-settings-card";
+import { swiftRowHelp, swiftRowTitle, swiftSwitch } from "./swift-styles";
 import type { ConversationFilesRequest } from "@/pages/dashboard/chat/conversation/conversation-assets";
 
 type ChatPreferencesPanelProps = {
@@ -20,16 +21,16 @@ type ChatPreferencesPanelProps = {
   conversationFileCount?: number;
 };
 
-function SpokenRepliesSetting() {
+export function SpokenRepliesSetting({ swift = false }: { swift?: boolean } = {}) {
   const spokenReplies = useOptionalConversationChrome()?.spokenReplies;
   if (!spokenReplies) return null;
   return (
     <div className="flex items-center justify-between gap-4">
       <div className="min-w-0">
-        <h3 id="spoken-replies-label" className="font-geist text-sm font-medium leading-5 text-text-neutral-strong">
+        <h3 id="spoken-replies-label" className={swift ? swiftRowTitle : "font-geist text-sm font-medium leading-5 text-text-neutral-strong"}>
           Voice narration
         </h3>
-        <p id="spoken-replies-help" className="font-geist text-sm leading-5 text-text-neutral-weaker">
+        <p id="spoken-replies-help" className={cn(swift ? swiftRowHelp : "font-geist text-sm leading-5 text-text-neutral-weaker", swift && "mt-0.5")}>
           {spokenReplies.supported ? "Read new replies aloud." : "Not available in this browser."}
         </p>
       </div>
@@ -40,6 +41,7 @@ function SpokenRepliesSetting() {
         checked={spokenReplies.enabled}
         disabled={!spokenReplies.supported}
         onCheckedChange={spokenReplies.onToggle}
+        className={swift ? swiftSwitch : undefined}
       />
     </div>
   );

@@ -33,6 +33,7 @@ export function ChatDoneCard({ done }: { done: ChatDone }) {
     <div
       role="group"
       aria-label="What Memento did"
+      data-chat-done=""
       className="flex w-full max-w-[380px] items-center gap-2 rounded-[12px] border border-stroke-neutral-weak bg-fill-neutral-weaker px-3 py-2 font-geist"
     >
       {undone ? <Undo2 className="size-4 shrink-0 text-icon-neutral-weak" aria-hidden /> : <Check className="size-4 shrink-0 text-icon-neutral-weak" aria-hidden />}

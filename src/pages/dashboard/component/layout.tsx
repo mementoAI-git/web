@@ -49,6 +49,8 @@ export default function DashboardLayout() {
   const mdUp = useMdViewport();
   /** Phones have no panel, so there the top bar carries the avatar and name. */
   const chatHeadInPanel = mdUp && isChatWorkspace(location.pathname);
+  // Swift's own chat has its own head (title, settings, streak and profile); a connection's keeps the switcher.
+  const swiftOwnChat = isChatWorkspace(location.pathname) && !new URLSearchParams(location.search).get("person");
   const isPeopleRoute = location.pathname === "/people" || location.pathname.startsWith("/people/");
   const isSettingsRoute = location.pathname === "/settings" || location.pathname.startsWith("/settings/");
   /** These pages scroll their own content column. */
@@ -126,7 +128,7 @@ export default function DashboardLayout() {
           <ConversationChromeProvider>
             <SwiftShell
               // Home sets the streak and profile beside its greeting.
-              hideTopBar={!headerShown || location.pathname === "/overview" || location.pathname === "/"}
+              hideTopBar={!headerShown || location.pathname === "/overview" || location.pathname === "/" || swiftOwnChat}
               pageScrollsItself={isChatRoute || isPeopleRoute || isSettingsRoute || isInsightsRoute}
               banners={
                 !isSettingsRoute && !isMobileStoryRoute ? (
@@ -152,10 +154,10 @@ export default function DashboardLayout() {
               }
             >
               <div
-                data-chat-head={isChatWorkspace(location.pathname) ? "" : undefined}
+                data-chat-head={isChatWorkspace(location.pathname) && !swiftOwnChat ? "" : undefined}
                 className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col"
               >
-                {isChatWorkspace(location.pathname) ? (
+                {isChatWorkspace(location.pathname) && !swiftOwnChat ? (
                   // Whose Memento this is, centred over the messages, which fade out beneath it.
                   <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center px-4 [&>*]:pointer-events-auto">
                     <ChatSwitcher />

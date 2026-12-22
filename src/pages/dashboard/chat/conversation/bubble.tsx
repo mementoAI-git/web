@@ -184,6 +184,7 @@ export default function Bubble({
           </div>
         ) : null}
         {showSurface ? <div
+          data-chat-surface={isUser ? "user" : topic ? "topic" : "ai"}
           className={cn(
             "w-fit max-w-full",
             !hostChatDeepDive && "sky-card",
