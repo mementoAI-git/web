@@ -2,6 +2,7 @@ import { Flame } from "lucide-react";
 import { useStore } from "@/hooks/use-store";
 import StreakTracker from "@/components/streak-tracker";
 import { ProfileDropdown } from "@/pages/dashboard/component/profile-dropdown";
+import type { ReactNode } from "react";
 import { cn } from "@/utility";
 
 /** Swift's top right: the streak chip (flame and count), then the profile picture, which opens the account menu. */
@@ -26,9 +27,14 @@ export function SwiftAccountControls({ className }: { className?: string }) {
 }
 
 /** The top right on every page but Home, which puts these beside its greeting. */
-export function SwiftTopBar({ className }: { className?: string }) {
+export function SwiftTopBar({ className, children }: {
+  className?: string;
+  /** A page's own control, set to the left of the streak. */
+  children?: ReactNode;
+}) {
   return (
-    <div className={cn("mx-auto flex w-full max-w-[1248px] justify-end px-4 pt-4 sm:px-6 sm:pt-[54px]", className)}>
+    <div className={cn("mx-auto flex w-full max-w-[1248px] items-center justify-end gap-3 px-4 pt-4 sm:px-6 sm:pt-[54px]", className)}>
+      {children}
       <SwiftAccountControls />
     </div>
   );

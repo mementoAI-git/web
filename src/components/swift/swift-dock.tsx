@@ -14,7 +14,7 @@ const places: { title: string; link: string; place: DockPlace }[] = [
 ];
 
 const roundClass =
-  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#0a0a0a] transition-[transform,background-color] duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:size-12";
+  "swift-dock-round flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#0a0a0a] transition-[transform,background-color] duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:size-12";
 
 function DockButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
@@ -56,12 +56,13 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false }: {
               key={link}
               to={link}
               aria-current={active ? "page" : undefined}
+              title={title}
               className="swift-dock-link relative flex w-[46px] shrink-0 flex-col items-center rounded-2xl no-underline outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:w-[54px]"
             >
               <DockArt place={place} className="swift-dock-art block [&>svg]:size-full" />
               <span
                 className={cn(
-                  "mt-0.5 font-rounded text-[11px] leading-[13px] tracking-[-0.005em]",
+                  "swift-dock-label mt-0.5 font-rounded text-[11px] leading-[13px] tracking-[-0.005em]",
                   active ? "font-semibold text-[#0a0a0a]" : "font-medium text-[#383838]",
                 )}
               >
@@ -86,7 +87,7 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false }: {
           aria-label="Talk to your Memento"
           aria-pressed={talking}
           onClick={onTalk}
-          className="flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#20C660] px-3 font-rounded text-base font-semibold text-[#0a0a0a] transition-[transform,background-color] duration-150 hover:bg-[#1db856] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:ml-0.5 sm:h-12 sm:px-4"
+          className="swift-dock-round swift-dock-talk flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#20C660] px-3 font-rounded text-base font-semibold text-[#0a0a0a] transition-[transform,background-color] duration-150 hover:bg-[#1db856] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:ml-0.5 sm:h-12 sm:px-4"
         >
           <Phone className="size-5" strokeWidth={1.75} aria-hidden />
           <span className="max-sm:sr-only">Talk</span>

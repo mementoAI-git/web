@@ -217,14 +217,16 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 
 /* ---------- Chat ---------- */
 
-/* Messages fade out under the title rather than cutting off against it. */
+/* Messages fade out under the avatar and above the composer, so none ever passes behind either. */
 .swift-chat-scroll {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 28px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 24px), transparent 100%);
 }
 
-.swift-shell .swift-chat-scroll .chat-composer-footer {
-  background: transparent;
+/* The settings column fades at its top edge as it scrolls under its title. */
+.swift-chat-settings-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
 }
 
 /* Day lines: a hairline either side of a small centred date. */
@@ -299,30 +301,30 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 }
 
 /* The composer: one frosted pill with a white attach button and a green call button. */
-.swift-chat-scroll .chat-composer-surface {
+.swift-chat-composer .chat-composer-surface {
   min-height: 58px;
   padding: 7px;
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
 }
 
-:is(.light-sky, .daylight) .swift-chat-scroll .chat-composer-surface {
+:is(.light-sky, .daylight) .swift-chat-composer .chat-composer-surface {
   background-color: rgba(255, 255, 255, 0.72);
   border-color: rgba(255, 255, 255, 0.6);
 }
 
-.swift-chat-scroll .chat-composer-surface button:is([aria-label="Attach file"], [aria-label="Voice call"]),
-.swift-chat-scroll .chat-composer-surface label[aria-label="Attach file"] {
+.swift-chat-composer .chat-composer-surface button:is([aria-label="Attach file"], [aria-label="Voice call"]),
+.swift-chat-composer .chat-composer-surface label[aria-label="Attach file"] {
   width: 44px;
   height: 44px;
 }
 
-:is(.light-sky, .daylight) .swift-chat-scroll .chat-composer-surface :is(button, label)[aria-label="Attach file"] {
+:is(.light-sky, .daylight) .swift-chat-composer .chat-composer-surface :is(button, label)[aria-label="Attach file"] {
   background-color: #ffffff;
   border-color: rgba(10, 10, 10, 0.12);
 }
 
-.swift-chat-scroll .chat-composer-surface button[aria-label="Voice call"] {
+.swift-chat-composer .chat-composer-surface button[aria-label="Voice call"] {
   background-color: #20c660;
 }
 
@@ -344,4 +346,60 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   font-size: 15px;
   font-weight: 600;
   line-height: 20px;
+}
+
+/* ---------- Compact dock ---------- */
+
+/* On Chat the dock steps back: shorter, lower and without labels, so the composer leads. */
+.swift-shell[data-dock="compact"] {
+  --swift-dock-height: 50px;
+  --swift-dock-offset: max(10px, env(safe-area-inset-bottom));
+  --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 10px);
+}
+
+@media (min-width: 640px) {
+  .swift-shell[data-dock="compact"] {
+    --swift-dock-offset: 14px;
+    --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 12px);
+  }
+}
+
+.swift-shell[data-dock="compact"] .swift-dock {
+  border-radius: 22px;
+}
+
+.swift-shell[data-dock="compact"] .swift-dock > :first-child {
+  padding-bottom: 4px;
+}
+
+.swift-shell[data-dock="compact"] .swift-dock-art {
+  width: 40px;
+  height: 40px;
+}
+
+/* Still read out, and shown as a tooltip; only the drawn label goes. */
+.swift-shell[data-dock="compact"] .swift-dock-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.swift-shell[data-dock="compact"] .swift-dock-round {
+  height: 38px;
+}
+
+.swift-shell[data-dock="compact"] .swift-dock-round:not(.swift-dock-talk) {
+  width: 38px;
+}
+
+.swift-shell[data-dock="compact"] .swift-dock-talk {
+  font-size: 15px;
+}
+
+/* Chat keeps its own room above the dock, so nothing scrolls beneath it to blur. */
+.swift-shell[data-dock="compact"] .swift-dock-veil {
+  display: none;
 }

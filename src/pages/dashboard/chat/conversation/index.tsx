@@ -47,10 +47,11 @@ import type { ConversationFilesRequest } from "./conversation-assets";
 import posthog from "@/lib/posthog";
 import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import { isChatWorkspace } from "@/pages/dashboard/component/chat-workspace";
-import { SwiftChatHeader } from "@/components/swift/chat/swift-chat-header";
+import { SwiftChatSettingsButton } from "@/components/swift/chat/swift-chat-header";
+import { ChatSwitcher } from "../chat-switcher";
 import { SwiftChatSettings } from "@/components/swift/chat/swift-chat-settings";
 import { useSwiftChatIsWide } from "@/components/swift/chat/swift-chat-layout";
-import { SwiftAccountControls } from "@/components/swift/swift-top-bar";
+import { SwiftTopBar } from "@/components/swift/swift-top-bar";
 
 type StreamlinePayload = {
   text: string;
@@ -632,21 +633,20 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
   if (swiftChat) {
     return (
       <div className="relative flex h-full min-h-0 min-w-0 flex-1 justify-center overflow-hidden px-4 sm:px-6">
-        {swiftWide && !isSidebarOpen ? (
-          <SwiftAccountControls className="absolute right-[max(24px,calc((100%-1200px)/2))] top-10 z-10" />
-        ) : null}
+        {/* Where every page has it: settings beside the streak, and both stay put as the panel opens. */}
+        <SwiftTopBar className="pointer-events-none absolute inset-x-0 top-0 z-10 [&>*]:pointer-events-auto">
+          <SwiftChatSettingsButton open={isSidebarOpen} onToggle={handleToggleSettingsDrawer} />
+        </SwiftTopBar>
         <div className="flex min-h-0 w-full min-w-0 max-w-[600px] flex-col">
-          <SwiftChatHeader
-            label={isHostChat || isNew ? "One ongoing conversation" : "Conversation"}
-            title={isHostChat || isNew ? "Chat" : memory?.title || "Conversation"}
-            settingsOpen={isSidebarOpen}
-            onToggleSettings={handleToggleSettingsDrawer}
-            showAccount
-          />
-          <div className={cn(CHAT_SCROLL_LAYOUT, "swift-chat-scroll")} ref={scrollContainerRef} onScroll={handleScroll}>
-            <div className="flex w-full min-w-0 flex-1 flex-col pt-6">{historyNode}</div>
-            <div className={cn(CHAT_COMPOSER_FOOTER, "pt-2")}>{chatInput}</div>
+          {/* Whose Memento this is: the avatar with the name tucked under it. */}
+          <div className="relative z-[11] flex shrink-0 justify-start pt-4 sm:justify-center sm:pt-[54px]">
+            <ChatSwitcher />
           </div>
+          <div className={cn(CHAT_SCROLL_LAYOUT, "swift-chat-scroll")} ref={scrollContainerRef} onScroll={handleScroll}>
+            <div className="flex w-full min-w-0 flex-1 flex-col pb-4 pt-6">{historyNode}</div>
+          </div>
+          {/* Outside the scroller, so messages end above the composer instead of passing behind it. */}
+          <div className="swift-chat-composer shrink-0 pb-3 pt-1">{chatInput}</div>
         </div>
         {swiftWide ? (
           <SwiftChatSettings

@@ -22,12 +22,15 @@ export function SwiftShell({
   pageScrollsItself = false,
   /** Pages that hide the top bar, such as a story read full screen on a phone. */
   hideTopBar = false,
+  /** A smaller dock that sits lower, for pages with their own bar at the foot, such as Chat's composer. */
+  compactDock = false,
 }: {
   banners?: ReactNode;
   children: ReactNode;
   aside?: ReactNode;
   pageScrollsItself?: boolean;
   hideTopBar?: boolean;
+  compactDock?: boolean;
 }) {
   const { open } = useModal();
   const { user } = useStore();
@@ -44,7 +47,10 @@ export function SwiftShell({
   };
 
   return (
-    <div className="swift-shell relative flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+    <div
+      data-dock={compactDock ? "compact" : undefined}
+      className="swift-shell relative flex min-h-0 w-full flex-1 flex-col overflow-hidden"
+    >
       {banners}
       {hideTopBar ? null : <SwiftTopBar className="relative z-[45] shrink-0" />}
       <div className="flex min-h-0 w-full flex-1 overflow-hidden">

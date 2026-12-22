@@ -130,6 +130,7 @@ export default function DashboardLayout() {
               // Home sets the streak and profile beside its greeting.
               hideTopBar={!headerShown || location.pathname === "/overview" || location.pathname === "/" || swiftOwnChat}
               pageScrollsItself={isChatRoute || isPeopleRoute || isSettingsRoute || isInsightsRoute}
+              compactDock={isChatWorkspace(location.pathname)}
               banners={
                 !isSettingsRoute && !isMobileStoryRoute ? (
                   <div className="relative z-[46] shrink-0 [&>*:not(:first-child)]:hidden">
