@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import useSWR, { mutate } from "swr";
 import dayjs from "dayjs";
@@ -13,10 +13,12 @@ import {
   CloudRain,
   CloudSnow,
   CloudSun,
+  Loader2,
   Moon,
   Pause,
   Play,
   SkipBack,
+  Shuffle,
   SkipForward,
   Square,
   Sun,
@@ -31,30 +33,43 @@ import { useBackgroundMusic } from "@/hooks/use-background-music";
 import { useInsights } from "@/features/insights/use-insights";
 import { useSignedMediaAccess } from "@/features/media/signed-media-access";
 import { resolveExploreCatalog } from "@/features/explore/explore-catalog";
-import type { UserStatsData } from "@/features/enrichment/enrichment-api.types";
+import ExploreCategoryImage from "@/features/explore/explore-category-image";
 import { storyDestination } from "@/lib/story-destination";
+import { requestSpokenAudio } from "@/features/speech/spoken-audio";
 import { getPromptReplyCounts } from "@/pages/dashboard/overview/sections/prompt-reply-count";
 import { getPromptAccent } from "@/pages/dashboard/overview/sections/prompt-accent";
-import { avatarsForCard, createAvatarOrder } from "@/pages/dashboard/overview/sections/reflection-avatars";
+import { avatarsForCard, createAvatarOrder, refreshAvatarOrder } from "@/pages/dashboard/overview/sections/reflection-avatars";
 import { Skeleton } from "@/components/ui/skeleton";
 import { inferMimeType, uploadMimeBaseType } from "@/utility/constant";
 import type { DashboardPromptSlot, IFile, IMemory } from "@/utility/interface";
-import { cn } from "@/utility";
+import { cn, getCategory } from "@/utility";
 import { Widget, WidgetLabel, WidgetNote } from "./widget";
+import { pickQuote } from "./quote";
+import { SwipeDots, SwipeTrack, type SwipeTrackHandle } from "./swipe-track";
 
 type Page<T> = IResponse<{ docs?: T[] }>;
 
 const titleClass = "font-garamond font-medium tracking-[-0.005em] text-[var(--swift-text)]";
 
+/** Photos a browser can draw; HEIC and HEIF only open in Safari, so they're left out. */
 function isPhoto(file: IFile) {
-  return uploadMimeBaseType(file.type || inferMimeType(file.name) || inferMimeType(file.url)).startsWith("image/");
+  const type = uploadMimeBaseType(file.type || inferMimeType(file.name) || inferMimeType(file.url));
+  return type.startsWith("image/") && !/hei[cf]/.test(type);
 }
 
+/** Your stories' photos, the first of each story before any seconds, so one album doesn't fill the strip. */
 function photosOf(stories: IMemory[]) {
-  return stories.flatMap((memory) =>
-    (memory.attachments ?? []).filter(isPhoto).map((file) => ({ memory, file })),
+  const perStory = stories.map((memory) =>
+    (memory.attachments ?? []).filter((file): file is IFile => typeof file === "object" && !!file && isPhoto(file)),
   );
+  const rounds = Math.max(0, ...perStory.map((files) => files.length));
+  return Array.from({ length: rounds }, (_, round) =>
+    perStory.flatMap((files, i) => (files[round] ? [{ memory: stories[i], file: files[round] }] : [])),
+  ).flat();
 }
+
+/** Your latest stories; the photo strip, the quote and the calendar share this one request. */
+const latestStories = `${endpoint.stories}?page=1&limit=100`;
 
 const storiesBetween = (from: dayjs.Dayjs, to: dayjs.Dayjs, limit = 50) =>
   `${endpoint.stories}?page=1&limit=${limit}&from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`;
@@ -94,73 +109,67 @@ export function OnThisDayWidget({ className }: { className?: string }) {
   });
   const onThisDay = useMemo(() => photosOf(pastYears ?? []), [pastYears]);
   const useRecent = !isLoading && onThisDay.length === 0;
-  const { data: recent, isLoading: recentLoading } = useSWR<Page<IMemory>>(
-    useRecent ? `${endpoint.stories}?page=1&limit=30` : null,
-  );
-  const photos = (useRecent ? photosOf(recent?.data?.docs ?? []) : onThisDay).slice(0, 8);
+  const { data: recent, isLoading: recentLoading } = useSWR<Page<IMemory>>(useRecent ? latestStories : null);
+  // A few featured photos, not the whole album.
+  const photos = (useRecent ? photosOf(recent?.data?.docs ?? []) : onThisDay).slice(0, 4);
   const [index, setIndex] = useState(0);
-  const shown = photos.length ? photos[index % photos.length] : undefined;
+  const track = useRef<SwipeTrackHandle>(null);
   const navigate = useNavigate();
   const loading = isLoading || (useRecent && recentLoading);
-  const step = (by: number) => setIndex((current) => (current + by + photos.length) % photos.length);
+  const current = Math.min(index, Math.max(photos.length - 1, 0));
+  const go = (to: number) => track.current?.go((to + photos.length) % photos.length);
+  const heading = useRecent ? "From your stories" : "On this day";
 
   return (
     <section
-      aria-labelledby="swift-widget-on-this-day"
+      aria-label={heading}
       className={cn("swift-card relative isolate flex min-w-0 flex-col justify-end overflow-hidden !p-0", className)}
     >
       {loading ? <Skeleton className="absolute inset-0 rounded-none" /> : null}
-      {shown ? (
+      {photos.length ? (
         <>
-          <SignedPhoto
-            key={shown.file._id}
-            file={shown.file}
-            memoryId={shown.memory._id}
-            className="absolute inset-0 -z-10 size-full object-cover"
+          <SwipeTrack
+            ref={track}
+            label={`${heading}, photos`}
+            onIndex={setIndex}
+            className="absolute inset-0"
+            slides={photos.map(({ memory, file }) => (
+              <Fragment key={`${memory._id}:${file._id}`}>
+                <SignedPhoto file={file} memoryId={memory._id} className="pointer-events-none absolute inset-0 size-full object-cover" />
+                <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[124px] bg-gradient-to-t from-[rgba(10,10,10,0.85)] to-transparent" />
+                <button
+                  type="button"
+                  onClick={() => navigate(storyDestination(memory))}
+                  className="absolute inset-x-0 bottom-0 flex cursor-pointer flex-col gap-1.5 px-6 pb-[22px] pr-28 text-left"
+                >
+                  <WidgetLabel className="text-white">
+                    {useRecent ? `${heading} · ${dayjs(memory.created_at).format("D MMM")}` : `${heading} · ${dayjs(memory.created_at).year()}`}
+                  </WidgetLabel>
+                  <span className="line-clamp-2 font-garamond text-[28px] font-medium leading-8 tracking-[-0.005em] text-white">
+                    {memory.title || "Untitled story"}
+                  </span>
+                </button>
+              </Fragment>
+            ))}
           />
-          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[124px] bg-gradient-to-t from-[rgba(10,10,10,0.85)] to-transparent" />
           {photos.length > 1 ? (
             <>
-              <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className={cn(photoArrow, "left-3")}>
+              <button type="button" aria-label="Previous photo" onClick={() => go(current - 1)} className={cn(photoArrow, "left-3 max-sm:hidden")}>
                 <ChevronLeft className="size-[18px]" strokeWidth={2} aria-hidden />
               </button>
-              <button type="button" aria-label="Next photo" onClick={() => step(1)} className={cn(photoArrow, "right-3")}>
+              <button type="button" aria-label="Next photo" onClick={() => go(current + 1)} className={cn(photoArrow, "right-3 max-sm:hidden")}>
                 <ChevronRight className="size-[18px]" strokeWidth={2} aria-hidden />
               </button>
-              <div aria-hidden className="absolute bottom-9 right-6 flex items-center gap-1.5">
-                {photos.map((photo, dot) => (
-                  <span
-                    key={`${photo.memory._id}:${photo.file._id}`}
-                    className={cn(
-                      "h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none",
-                      dot === index % photos.length ? "w-[18px] bg-white" : "w-1.5 bg-[rgba(250,250,250,0.45)]",
-                    )}
-                  />
-                ))}
-              </div>
+              <SwipeDots count={photos.length} index={current} onGo={go} tone="light" className="absolute bottom-8 right-6 z-10" />
             </>
           ) : null}
-          <button
-            type="button"
-            onClick={() => navigate(storyDestination(shown.memory))}
-            className="flex cursor-pointer flex-col gap-1.5 px-6 pb-[22px] text-left"
-          >
-            <WidgetLabel id="swift-widget-on-this-day" className="text-white">
-              {useRecent ? "Recent photos" : "On this day"} · {dayjs(shown.memory.created_at).year()}
-            </WidgetLabel>
-            <span className="max-w-[80%] font-garamond text-[28px] font-medium leading-8 tracking-[-0.005em] text-white">
-              {shown.memory.title || "Untitled story"}
-            </span>
-          </button>
         </>
       ) : !loading ? (
         <div className="flex flex-1 flex-col justify-between p-5 pt-[22px]">
-          <WidgetLabel id="swift-widget-on-this-day">On this day</WidgetLabel>
+          <WidgetLabel>On this day</WidgetLabel>
           <WidgetNote>Photos you add to your stories will come back here on the same day in years to come.</WidgetNote>
         </div>
-      ) : (
-        <span id="swift-widget-on-this-day" className="sr-only">On this day</span>
-      )}
+      ) : null}
     </section>
   );
 }
@@ -171,24 +180,78 @@ function slotText(row: DashboardPromptSlot) {
   return row.slot_kind === "ai" ? row.ai_prompt_text : row.prompt.title;
 }
 
+type ShuffleUsage = { used: number; remaining: number; resets_at: string };
+
+const topicCatalog = resolveExploreCatalog(null).categories;
+
+/** The question with its key phrase in the brand colour, as on the reflection cards everywhere else. */
+function PromptText({ text }: { text: string }) {
+  const accent = getPromptAccent(text);
+  if (!accent) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, accent.start)}
+      <i className="font-medium text-text-brand-strong">{text.slice(accent.start, accent.end)}</i>
+      {text.slice(accent.end)}
+    </>
+  );
+}
+
+/** The topic a question comes from, named as on the Topics page. */
+function promptTopic(row: DashboardPromptSlot) {
+  const category = row.slot_kind === "static" ? getCategory(row.prompt.category ?? "") : null;
+  const label = topicCatalog.find((topic) => topic.slug === category?.slug)?.title || row.display_label || "Who I Am";
+  return { label, voice: category?.slug === "people-i-love" };
+}
+
+/**
+ * Today's three reflections: swipe between them. Shuffle spends one of the day's shuffles, as on the
+ * other layouts, and brings the next one forward. Reply opens the one in view to answer.
+ */
 export function ReflectionWidget({ className }: { className?: string }) {
   const navigate = useNavigate();
-  const { data: shuffle } = useSWR(`${endpoint.prompts}/shuffle`);
-  const offset = (shuffle?.data as { used?: number } | undefined)?.used ?? 0;
+  const shuffleUrl = `${endpoint.prompts}/shuffle`;
+  const { data: shuffle, mutate: refreshShuffle } = useSWR(shuffleUrl);
+  const { trigger: requestShuffle, isMutating: shuffling } = useFetcher(shuffleUrl);
+  const usage = shuffle?.data as ShuffleUsage | undefined;
   const { data, isLoading } = useSWR(`${endpoint.prompts}?date_key=${encodeURIComponent(dayjs().format("YYYY-MM-DD"))}`);
-  const [avatarOrder] = useState(createAvatarOrder);
+  const [avatarOrder, setAvatarOrder] = useState(createAvatarOrder);
   const rows = (data?.data ?? []) as DashboardPromptSlot[];
   const counts = getPromptReplyCounts(rows);
-  const index = rows.length ? offset % rows.length : 0;
+  const offset = usage?.used ?? 0;
+  // The day's order: each shuffle brings the next question to the front.
+  const ordered = rows.map((_, i) => (i + offset) % rows.length);
+  const [position, setPosition] = useState(0);
+  const track = useRef<SwipeTrackHandle>(null);
+  const index = ordered[Math.min(position, Math.max(ordered.length - 1, 0))] ?? 0;
   const row = rows[index];
   const count = counts[index];
-  const faces = avatarsForCard(avatarOrder, index);
 
-  /** Opens today's reflection as the app does; by voice, the call starts as it opens. */
-  const answer = (byVoice: boolean) => {
+  useEffect(() => {
+    if (!usage?.resets_at) return;
+    const wait = Math.max(1000, Date.parse(usage.resets_at) - Date.now() + 100);
+    const timeout = window.setTimeout(() => void refreshShuffle().catch(() => undefined), wait);
+    return () => window.clearTimeout(timeout);
+  }, [usage?.resets_at, refreshShuffle]);
+
+  const reshuffle = async () => {
+    try {
+      const response = await requestShuffle({});
+      await refreshShuffle(response, { revalidate: false });
+      if ((response?.data as { allowed?: boolean } | undefined)?.allowed) {
+        track.current?.go(0);
+        setAvatarOrder(refreshAvatarOrder);
+      }
+    } catch {
+      // The request helper reports the error; the current question stays.
+      void refreshShuffle().catch(() => undefined);
+    }
+  };
+
+  const reply = () => {
     if (!row) return;
     const ai = row.slot_kind === "ai";
-    navigate(`/chat/reflection/new${byVoice ? "?voice=1" : ""}`, {
+    navigate("/chat/reflection/new", {
       state: {
         reflectionEntry: {
           question: slotText(row),
@@ -204,8 +267,34 @@ export function ReflectionWidget({ className }: { className?: string }) {
     });
   };
 
+  const left = usage?.remaining ?? 0;
+  const shuffleHint = !usage ? "Shuffle" : left === 0 ? "Daily limit reached. Resets at midnight UTC." : `${left} ${left === 1 ? "shuffle" : "shuffles"} left today`;
+
   return (
-    <Widget label="Today’s reflection" className={className} bodyClassName="justify-between gap-6 pt-[18px]">
+    <Widget
+      label="Today’s reflection"
+      className={className}
+      bodyClassName="justify-between gap-4 pt-3"
+      labelAside={
+        rows.length > 1 ? (
+          <div className="-my-2 -mr-2 flex items-center gap-1">
+            <span aria-hidden className="font-rounded text-xs text-[var(--swift-text-muted)]">
+              {usage ? `${left} left` : ""}
+            </span>
+            <button
+              type="button"
+              aria-label={`Shuffle reflections. ${shuffleHint}`}
+              title={shuffleHint}
+              disabled={!usage || left === 0 || shuffling}
+              onClick={() => void reshuffle()}
+              className="flex size-8 cursor-pointer items-center justify-center rounded-full text-[var(--swift-text)] transition-colors hover:bg-[var(--swift-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--swift-text)] disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent"
+            >
+              <Shuffle className={cn("size-4", shuffling && "animate-pulse")} strokeWidth={1.9} aria-hidden />
+            </button>
+          </div>
+        ) : null
+      }
+    >
       {isLoading ? (
         <div className="flex flex-col gap-2">
           <Skeleton className="h-7 w-full" />
@@ -213,39 +302,49 @@ export function ReflectionWidget({ className }: { className?: string }) {
         </div>
       ) : row ? (
         <>
-          <p className={cn(titleClass, "text-[24px] leading-[28px] sm:text-[28px] sm:leading-8")}>{slotText(row)}</p>
+          <div className="-mx-5 min-h-0 flex-1">
+            <SwipeTrack
+              ref={track}
+              label="Today’s reflections"
+              onIndex={setPosition}
+              slides={ordered.map((i) => {
+                const topic = promptTopic(rows[i]);
+                return (
+                  <div key={`${offset}:${i}`} className="flex h-full flex-col items-start gap-3 px-5">
+                    <p className="line-clamp-5 font-garamond text-[24px] font-normal leading-[29px] text-[var(--swift-text)] sm:text-[26px] sm:leading-[32px]">
+                      <PromptText text={slotText(rows[i])} />
+                    </p>
+                    <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--swift-text)_8%,transparent)] px-[7px] py-0.5 font-rounded text-xs text-[var(--swift-text)]">
+                      <span aria-hidden className={cn("size-[9px] shrink-0 rounded-full", topic.voice ? "bg-fill-overview-voice" : "bg-fill-warning-strong")} />
+                      <span className="truncate">{topic.label}</span>
+                    </span>
+                  </div>
+                );
+              })}
+            />
+          </div>
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap gap-3">
+            <div className="flex items-center justify-between gap-3">
               <button
                 type="button"
-                onClick={() => answer(true)}
-                className="h-11 cursor-pointer rounded-[10px] bg-[var(--swift-text)] px-[18px] font-rounded text-base font-semibold text-[var(--swift-on-text)] transition-transform active:scale-[0.97]"
+                onClick={reply}
+                className="h-11 cursor-pointer rounded-[10px] bg-[var(--swift-text)] px-[22px] font-rounded text-base font-semibold text-[var(--swift-on-text)] transition-transform active:scale-[0.97]"
               >
-                {row.answered ? "Talk about it again" : "Answer by voice"}
+                Reply
               </button>
-              <button
-                type="button"
-                onClick={() => answer(false)}
-                className="h-11 cursor-pointer rounded-[10px] bg-[var(--swift-soft)] px-[18px] font-rounded text-base font-semibold text-[var(--swift-text)] transition-transform active:scale-[0.97]"
-              >
-                Write
-              </button>
+              <SwipeDots count={rows.length} index={Math.min(position, rows.length - 1)} onGo={(to) => track.current?.go(to)} />
             </div>
-            {typeof count === "number" ? (
-              <div className="flex items-center gap-2">
+            {row.answered ? (
+              <p className="swift-fit-tall-hide font-rounded text-xs text-[var(--swift-text-muted)]">You’ve already shared a reflection for this one today.</p>
+            ) : typeof count === "number" ? (
+              <div className="swift-fit-tall-hide flex items-center gap-2">
                 <span className="flex">
-                  {faces.map((face, i) => (
-                    <img
-                      key={face}
-                      src={face}
-                      alt=""
-                      aria-hidden
-                      className={cn("size-7 rounded-full object-cover ring-2 ring-white", i > 0 && "-ml-2")}
-                    />
+                  {avatarsForCard(avatarOrder, index).map((face, i) => (
+                    <img key={face} src={face} alt="" aria-hidden className={cn("size-7 rounded-full object-cover ring-2 ring-white", i > 0 && "-ml-2")} />
                   ))}
                 </span>
                 <span className="font-rounded text-xs text-[var(--swift-text-muted)]">
-                  {count} {count === 1 ? "person has" : "people have"} answered this today
+                  {count.toLocaleString("en-US")} {count === 1 ? "person has" : "people have"} answered this today
                 </span>
               </div>
             ) : null}
@@ -297,7 +396,7 @@ export function InsightWidget({ className }: { className?: string }) {
         <Skeleton className="mt-3 h-12 w-full bg-black/5" />
       ) : (
         <button type="button" onClick={open} className="flex flex-1 cursor-pointer flex-col justify-between gap-4 pt-3 text-left after:absolute after:inset-0">
-          <span className="line-clamp-3 font-garamond text-[20px] font-medium leading-[26px] text-[#0a0a0a]">
+          <span className="swift-fit-clamp2 line-clamp-3 font-garamond text-[20px] font-medium leading-[26px] text-[#0a0a0a]">
             {insight ? <AccentedTitle text={insight.title} /> : list?.generating ? "Finding patterns in your stories…" : "Insights appear once you’ve shared a few stories."}
           </span>
           {insight ? (
@@ -420,6 +519,16 @@ export function CalendarWidget({ className }: { className?: string }) {
 
 /* ---------- Recent stories ---------- */
 
+/** "Today", "Yesterday", "Mon" within the week, then "Dec 3"; another year adds it. */
+function storyDate(value: string) {
+  const day = dayjs(value);
+  const today = dayjs().startOf("day");
+  if (day.isAfter(today)) return "Today";
+  if (day.isAfter(today.subtract(1, "day"))) return "Yesterday";
+  if (day.isAfter(today.subtract(6, "day"))) return day.format("ddd");
+  return day.format(day.year() === today.year() ? "MMM D" : "MMM D, YYYY");
+}
+
 export function RecentStoriesWidget({ className, limit = 3 }: { className?: string; limit?: number }) {
   const { data, isLoading } = useSWR<Page<IMemory>>(`${endpoint.memories}?page=1&limit=${limit}&sort=-created_at`);
   const stories = (data?.data?.docs ?? []).slice(0, limit);
@@ -433,13 +542,13 @@ export function RecentStoriesWidget({ className, limit = 3 }: { className?: stri
         </div>
       ) : stories.length ? (
         <ul className="swift-card-rows flex flex-col">
-          {stories.map((story) => (
-            <li key={story._id}>
+          {stories.map((story, i) => (
+            <li key={story._id} className={cn(i === 2 && "swift-fit-hide")}>
               <Link to={storyDestination(story)} className="flex items-baseline justify-between gap-3 py-2 no-underline">
                 <span className="truncate font-rounded text-sm font-semibold text-[var(--swift-text)]">{story.title || "Untitled story"}</span>
-                <span className="shrink-0 font-azeret text-[11px] font-medium tracking-[0.1em] text-[var(--swift-text-muted)]">
-                  {dayjs(story.created_at).format("DD · MM")}
-                </span>
+                <time dateTime={story.created_at} className="shrink-0 font-rounded text-xs text-[var(--swift-text-muted)] tabular-nums">
+                  {storyDate(story.created_at)}
+                </time>
               </Link>
             </li>
           ))}
@@ -459,7 +568,7 @@ function Vinyl({ spinning }: { spinning: boolean }) {
     <svg
       viewBox="0 0 138 138"
       aria-hidden
-      className={cn("size-[138px] shrink-0 animate-[spin_6s_linear_infinite] motion-reduce:animate-none", !spinning && "[animation-play-state:paused]")}
+      className={cn("size-[138px] shrink-0 lg:aspect-square lg:h-full lg:max-h-[138px] lg:w-auto animate-[spin_6s_linear_infinite] motion-reduce:animate-none", !spinning && "[animation-play-state:paused]")}
     >
       <circle cx="69" cy="69" r="68.5" fill="#0b0c10" stroke="#333" />
       {Array.from({ length: 14 }, (_, i) => (
@@ -522,16 +631,16 @@ export function AmbienceWidget({ className }: { className?: string }) {
           <WidgetLabel id="swift-widget-ambience" className="text-[#C9C9C9]">
             Ambience
           </WidgetLabel>
-          <p className="mt-3 truncate font-garamond text-[28px] font-medium leading-8 tracking-[-0.005em] text-white" aria-live="polite">
+          <p className="mt-2 truncate font-garamond text-[28px] font-medium leading-8 tracking-[-0.005em] text-white" aria-live="polite">
             {track?.title ?? "No music yet"}
           </p>
           {audioFiles.length ? (
-            <p className="mt-0.5 font-rounded text-xs text-[#C9C9C9]">
+            <p className="swift-fit-hide mt-0.5 font-rounded text-xs text-[#C9C9C9]">
               Sound {index + 1} of {audioFiles.length}
             </p>
           ) : null}
         </div>
-        <div className="-ml-2 mt-4 flex items-center gap-3">
+        <div className="-ml-2 mt-3 flex items-center gap-3">
           <button type="button" aria-label="Previous sound" disabled={isMutating || audioFiles.length < 2} onClick={() => skip(-1)} className={control}>
             <SkipBack className="size-[18px]" fill="currentColor" aria-hidden />
           </button>
@@ -560,49 +669,54 @@ export function TopicsWidget({ className }: { className?: string }) {
   const { data } = useSWR(endpoint.exploreCategories);
   const categories = resolveExploreCatalog(data?.data).categories.slice(0, 3);
   return (
-    <Widget label="Topics" className={className} bodyClassName="justify-between pt-2">
-      <ul className="flex flex-col">
-        {categories.map((category) => (
-          <li key={category.slug}>
+    <Widget
+      label="Topics"
+      className={className}
+      bodyClassName="justify-center pt-2"
+      labelAside={
+        <Link to="/explore" aria-label="All topics" className="-my-2 -mr-2 flex size-8 items-center justify-center rounded-full text-[var(--swift-text)] hover:bg-[var(--swift-soft)]">
+          <ChevronRight className="size-4" strokeWidth={2} aria-hidden />
+        </Link>
+      }
+    >
+      <ul className="flex flex-col gap-1.5">
+        {categories.map((category, i) => (
+          <li key={category.slug} className={cn(i === 2 && "swift-fit-hide")}>
             <Link
               to={`/explore/categories/${category.slug}`}
-              className="flex items-center justify-between gap-2 py-[5px] font-rounded text-[13px] font-medium text-[var(--swift-text)] no-underline"
+              className="group flex items-center gap-2.5 rounded-[8px] font-rounded text-[13px] font-medium text-[var(--swift-text)] no-underline"
             >
-              <span className="truncate">{category.title}</span>
-              <ChevronRight className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+              <span className="size-8 shrink-0 overflow-hidden rounded-[8px] bg-[var(--swift-soft)]">
+                <ExploreCategoryImage slug={category.slug} sizes="32px" className="size-full object-cover transition-transform duration-300 group-hover:scale-110 motion-reduce:transition-none" />
+              </span>
+              <span className="min-w-0 truncate">{category.title}</span>
             </Link>
           </li>
         ))}
       </ul>
-      <Link to="/explore" className="font-rounded text-xs font-medium text-[var(--swift-accent-text)] underline underline-offset-2">
-        All topics
-      </Link>
     </Widget>
   );
 }
 
 /* ---------- In your words ---------- */
 
-/** A line from your own stories or conversations, with where it came from. */
 export function InYourWordsWidget({ className }: { className?: string }) {
-  const { data, isLoading } = useSWR<IResponse<UserStatsData>>(endpoint.userStats);
-  const spotlight = data?.data?.spotlight;
-  const to = spotlight
-    ? spotlight.source === "conversation"
-      ? `/chat/${spotlight.memory_id}`
-      : `/stories/${spotlight.memory_id}`
-    : null;
+  const { data, isLoading } = useSWR<Page<IMemory>>(latestStories);
+  const day = dayjs().diff(dayjs("2026-01-01"), "day");
+  const quote = useMemo(() => pickQuote(data?.data?.docs ?? [], day), [data, day]);
   return (
     <Widget label="In your words" className={className} bodyClassName="pt-3">
       {isLoading ? (
         <Skeleton className="h-12 w-full" />
-      ) : spotlight?.excerpt && to ? (
-        <Link to={to} className="flex flex-1 flex-col justify-between gap-3 no-underline">
-          <blockquote className={cn(titleClass, "line-clamp-3 text-[20px] leading-[26px]")}>“{spotlight.excerpt.trim()}”</blockquote>
-          <span className="truncate font-rounded text-xs text-[var(--swift-text-muted)]">{spotlight.title}</span>
+      ) : quote ? (
+        <Link to={storyDestination(quote.story)} className="flex min-h-0 flex-1 flex-col justify-between gap-3 no-underline">
+          <blockquote className={cn(titleClass, "swift-fit-clamp2 line-clamp-3 text-[20px] leading-[26px]")}>“{quote.text}”</blockquote>
+          <span className="truncate font-rounded text-xs text-[var(--swift-text-muted)]">
+            {quote.story.title || "Your story"}, {dayjs(quote.story.created_at).format("D MMM")}
+          </span>
         </Link>
       ) : (
-        <WidgetNote>Share a story or talk with your Memento, and your own words will show up here.</WidgetNote>
+        <WidgetNote>Tell a few stories, and lines worth keeping will come back to you here.</WidgetNote>
       )}
     </Widget>
   );
@@ -625,19 +739,28 @@ function weatherPlace(location?: string) {
 
 /** WMO weather codes, as Open-Meteo reports them. */
 function describeWeather(code: number, day: boolean) {
-  const when = day ? "today" : "tonight";
-  if (code === 0) return { text: `Clear ${when}`, Icon: day ? Sun : Moon };
-  if (code <= 2) return { text: `Partly cloudy ${when}`, Icon: day ? CloudSun : CloudMoon };
-  if (code === 3) return { text: "Overcast", Icon: Cloud };
-  if (code <= 48) return { text: "Foggy", Icon: CloudFog };
+  if (code === 0) return { text: day ? "Sunny" : "Clear", Icon: day ? Sun : Moon };
+  if (code <= 2) return { text: "Cloudy", Icon: day ? CloudSun : CloudMoon };
+  if (code === 3) return { text: "Grey", Icon: Cloud };
+  if (code <= 48) return { text: "Fog", Icon: CloudFog };
   if (code <= 57) return { text: "Drizzle", Icon: CloudDrizzle };
   if (code <= 67 || (code >= 80 && code <= 82)) return { text: "Rain", Icon: CloudRain };
   if (code <= 77 || code === 85 || code === 86) return { text: "Snow", Icon: CloudSnow };
-  return { text: "Thunderstorms", Icon: CloudLightning };
+  return { text: "Storms", Icon: CloudLightning };
+}
+
+/** Fahrenheit only for US English on a US clock; everyone else, including Nigeria, gets Celsius. */
+function usesFahrenheit() {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+    return /-US$/i.test(navigator.language) && /^(America\/|Pacific\/Honolulu|US\/)/.test(zone);
+  } catch {
+    return false;
+  }
 }
 
 async function loadWeather(place: string): Promise<Weather | null> {
-  const fahrenheit = /-US$/i.test(navigator.language);
+  const fahrenheit = usesFahrenheit();
   const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&name=${encodeURIComponent(place)}`).then((r) => r.json());
   const spot = geo?.results?.[0];
   if (!spot) return null;
@@ -686,13 +809,12 @@ export function WeatherWidget({ className }: { className?: string }) {
         {look ? <look.Icon className="-mt-1 size-5 shrink-0" strokeWidth={1.75} aria-hidden /> : null}
       </header>
       {weather && look ? (
-        <>
-          <p className="font-garamond text-[52px] leading-[56px] tracking-[-0.02em]">{weather.temp}°</p>
-          <p className="font-rounded text-xs leading-4">
-            {look.text}
-            <br />H {weather.high}° · L {weather.low}° · humid {weather.humidity}%
+        <div className="flex flex-col gap-1">
+          <p className="font-garamond text-[48px] leading-[50px] tracking-[-0.02em]">{weather.temp}°</p>
+          <p className="truncate font-rounded text-xs leading-4" title={`${look.text}, humidity ${weather.humidity}%`}>
+            {look.text} · H {weather.high}° L {weather.low}°
           </p>
-        </>
+        </div>
       ) : isLoading ? (
         <Skeleton className="h-14 w-20 bg-white/20" />
       ) : (
@@ -731,10 +853,61 @@ function briefingText(stories: IMemory[]) {
   return `${counted}${about}.${latest ? ` One thing to come back to: “${latest}”.` : ""}`;
 }
 
-/** Reading time at an easy spoken pace. */
-function spokenLength(text: string) {
-  const seconds = Math.max(5, Math.round(text.split(/\s+/).length / 2.4));
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+/** Duration as m:ss. */
+function clock(seconds: number) {
+  const whole = Math.max(1, Math.round(seconds));
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
+}
+
+/** Plays text in your Memento's own voice (the one picked in Chat settings), through the app's speech service. */
+function useMementoVoice(text: string) {
+  const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
+  const [duration, setDuration] = useState<number | null>(null);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const spokenText = useRef<string | null>(null);
+  const request = useRef<AbortController | null>(null);
+
+  const stop = useCallback(() => {
+    request.current?.abort();
+    request.current = null;
+    audio.current?.pause();
+    if (audio.current) audio.current.currentTime = 0;
+    setState("idle");
+  }, []);
+
+  useEffect(() => () => {
+    request.current?.abort();
+    audio.current?.pause();
+  }, []);
+
+  const play = async () => {
+    if (state !== "idle") return stop();
+    try {
+      // The clip for this text is kept, so listening again doesn't ask for it twice.
+      if (!audio.current || spokenText.current !== text) {
+        setState("loading");
+        const controller = new AbortController();
+        request.current = controller;
+        const clip = await requestSpokenAudio(text, controller.signal);
+        if (controller.signal.aborted) return;
+        const player = new Audio(`data:${clip.mimeType};base64,${clip.audioBase64}`);
+        player.onloadedmetadata = () => Number.isFinite(player.duration) && setDuration(player.duration);
+        player.onended = () => setState("idle");
+        audio.current = player;
+        spokenText.current = text;
+      }
+      await audio.current.play();
+      setState("playing");
+    } catch (error) {
+      if (request.current?.signal.aborted) return;
+      setState("idle");
+      reportFetcherError(error, "Your briefing couldn’t be read aloud. Try again.");
+    } finally {
+      request.current = null;
+    }
+  };
+
+  return { state, play, duration: spokenText.current === text ? duration : null };
 }
 
 export function BriefingWidget({ className }: { className?: string }) {
@@ -742,41 +915,33 @@ export function BriefingWidget({ className }: { className?: string }) {
   const { data, isLoading } = useSWR<Page<IMemory>>(`${endpoint.memories}?page=1&limit=20&sort=-created_at`);
   const stories = (data?.data?.docs ?? []).filter((story) => dayjs(story.created_at).isAfter(weekStart));
   const text = briefingText(stories);
-  const [speaking, setSpeaking] = useState(false);
-  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
-  useEffect(() => () => { if (canSpeak) window.speechSynthesis.cancel(); }, [canSpeak]);
-
-  const listen = () => {
-    if (!canSpeak) return;
-    if (speaking) {
-      window.speechSynthesis.cancel();
-      setSpeaking(false);
-      return;
-    }
-    const utterance = new SpeechSynthesisUtterance(text.replace(/[“”]/g, ""));
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
-    setSpeaking(true);
-  };
+  const voice = useMementoVoice(text);
+  // Until the clip is in, its length is estimated at an easy speaking pace.
+  const length = voice.duration ?? Math.max(5, text.split(/\s+/).length / 2.4);
 
   return (
-    <Widget label="Daily briefing" className={className} bodyClassName="justify-between gap-4 pt-2">
+    <Widget label="Daily briefing" className={className} bodyClassName="swift-fit-tight justify-between gap-4 pt-2">
       {isLoading ? (
         <Skeleton className="h-10 w-full" />
       ) : (
-        <p className="font-rounded text-sm leading-5 text-[var(--swift-text-body)]">{text}</p>
+        <p className="swift-fit-clamp1 line-clamp-3 font-rounded text-sm leading-5 text-[var(--swift-text-body)]">{text}</p>
       )}
-      {canSpeak && !isLoading ? (
+      {!isLoading ? (
         <button
           type="button"
-          onClick={listen}
-          aria-pressed={speaking}
-          className="flex h-11 w-fit cursor-pointer items-center gap-2 rounded-[10px] bg-[var(--swift-soft)] px-4 font-rounded text-base font-semibold text-[var(--swift-text)] transition-transform active:scale-[0.97]"
+          onClick={() => void voice.play()}
+          aria-pressed={voice.state === "playing"}
+          aria-busy={voice.state === "loading"}
+          className="swift-fit-small flex h-10 w-fit shrink-0 cursor-pointer items-center gap-2 rounded-[10px] bg-[var(--swift-soft)] px-4 font-rounded text-base font-semibold text-[var(--swift-text)] transition-transform active:scale-[0.97]"
         >
-          {speaking ? <Square className="size-3.5" fill="currentColor" aria-hidden /> : <Play className="size-4" fill="currentColor" aria-hidden />}
-          {speaking ? "Stop" : `Listen · ${spokenLength(text)}`}
+          {voice.state === "playing" ? (
+            <Square className="size-3.5" fill="currentColor" aria-hidden />
+          ) : voice.state === "loading" ? (
+            <Loader2 className="size-4 animate-spin" aria-hidden />
+          ) : (
+            <Play className="size-4" fill="currentColor" aria-hidden />
+          )}
+          {voice.state === "playing" ? "Stop" : voice.state === "loading" ? "Getting ready…" : `Listen · ${clock(length)}`}
         </button>
       ) : null}
     </Widget>

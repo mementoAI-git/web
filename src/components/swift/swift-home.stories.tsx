@@ -43,7 +43,11 @@ function sample(url: string) {
       { _id: "t4", title: "The best advice you ignored", category_title: "Lessons" },
     ]);
   if (url.includes("/prompts"))
-    return ok([{ slot_kind: "ai", ai_prompt_text: "What is a small thing you did this week that you’re quietly proud of?", answered: false, reflection_day_key: dayjs().format("YYYY-MM-DD"), display_label: "Today", reply_user_count: 42 }]);
+    return ok([
+      { slot_kind: "ai", ai_prompt_text: "What is a small thing you did this week that you’re quietly proud of?", answered: false, reflection_day_key: dayjs().format("YYYY-MM-DD"), display_label: "For you", reply_user_count: 42 },
+      { slot_kind: "static", prompt: { _id: "p2", title: "Who taught you to cook, and what did they always say in the kitchen?", category: "people-i-love" }, answered: false, reflection_day_key: dayjs().format("YYYY-MM-DD"), reply_user_count: 128 },
+      { slot_kind: "static", prompt: { _id: "p3", title: "What did your first home feel like when you closed the door?", category: "growing-up" }, answered: true, reflection_day_key: dayjs().format("YYYY-MM-DD"), reply_user_count: 64 },
+    ]);
   if (url.includes("/users/insights"))
     return ok({ insights: [{ id: "i1", title: "Lightest on Sunday afternoons", body: "Lakes, rivers and the sea show up in most of the stories you call happy, often with family close by.", categories: ["interests"], source_count: 5, status: "established" }], generating: false });
   if (url.includes("/prompts/categories"))
