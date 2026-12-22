@@ -52,8 +52,8 @@ describe("DashboardLayout", () => {
     expect(screen.getByTestId("classic-sidebar")).toBeInTheDocument();
     expect(screen.queryByTestId("dashboard-sidebar")).not.toBeInTheDocument();
     expect(container.querySelector(".dashboard-panel")).toBeNull();
-    // The banner sits under the top bar, beside the sidebar.
-    expect(screen.getByTestId("dashboard-header").compareDocumentPosition(screen.getByRole("banner"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    // The banner stays at the top of the window, above the sidebar, as in the new layout.
+    expect(screen.getByRole("banner").compareDocumentPosition(screen.getByTestId("classic-sidebar"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it("collapses the Classic sidebar away without the slim rail", () => {

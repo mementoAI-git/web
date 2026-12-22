@@ -55,7 +55,7 @@ export function ClassicSideBar({ onCollapse, current }: ClassicSideBarProps) {
     >
       <Sidebar
         collapsible="none"
-        className="dynamic-height border-r border-stroke-neutral-weak bg-transparent"
+        className="h-full border-r border-stroke-neutral-weak bg-transparent"
       >
         <SidebarHeader className="flex-row items-center justify-between pb-3 pl-7 pr-4 pt-6">
           <Link

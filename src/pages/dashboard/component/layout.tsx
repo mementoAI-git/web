@@ -63,16 +63,6 @@ export default function DashboardLayout() {
   const headerShown = !isVoiceChatRoute && !isMobileStoryRoute;
   /** Classic keeps the original frame: the emoji sidebar beside an open page, no inset panel or rail. */
   const classic = useIsClassicLayout();
-  const bannersShown = !isSettingsRoute && !isMobileStoryRoute;
-  const banners = (
-    // One at a time, in priority order: the first that renders shows;
-    // the next appears once it is dismissed or done.
-    <div className="shrink-0 [&>*:not(:first-child)]:hidden">
-      <OnboardingNudgeBanner />
-      <TrialBanner />
-      <SecurityNudgeBanner />
-    </div>
-  );
   const rightColumn = (
     // Filled by panels such as Chat settings.
     <div id={DASHBOARD_RIGHT_COLUMN_ID} className="hidden min-h-0 shrink-0 md:flex" />
@@ -128,8 +118,16 @@ export default function DashboardLayout() {
           <Modal />
           <AiConsentDialogHost />
           <DigitalMindAccountSync />
-          {/* In the new layout app-wide strips sit above the whole page, sidebar included; Classic shows them under the top bar. */}
-          {bannersShown && !classic ? banners : null}
+          {!isSettingsRoute && !isMobileStoryRoute ? (
+            // App-wide strips sit above the whole page, sidebar included, in both layouts.
+            // One at a time, in priority order: the first that renders shows;
+            // the next appears once it is dismissed or done.
+            <div className="shrink-0 [&>*:not(:first-child)]:hidden">
+              <OnboardingNudgeBanner />
+              <TrialBanner />
+              <SecurityNudgeBanner />
+            </div>
+          ) : null}
           <ConversationChromeProvider>
           {/* On computers and tablets the sidebar runs the full height beside the top bar, and the
               page sits in an inset panel under that bar. Only the panel scrolls. */}
@@ -176,7 +174,6 @@ export default function DashboardLayout() {
               onMainSidebarToggle={handleMainSidebarToggle}
             />
           ) : null}
-          {bannersShown && classic ? banners : null}
           <main
             className={cn(
               "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
