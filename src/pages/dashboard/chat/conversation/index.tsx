@@ -50,8 +50,8 @@ import { isChatWorkspace } from "@/pages/dashboard/component/chat-workspace";
 import { SwiftChatSettingsButton } from "@/components/swift/chat/swift-chat-header";
 import { ChatSwitcher } from "../chat-switcher";
 import { SwiftChatSettings } from "@/components/swift/chat/swift-chat-settings";
-import { useSwiftChatIsWide } from "@/components/swift/chat/swift-chat-layout";
-import { SwiftTopBar } from "@/components/swift/swift-top-bar";
+import { useSwiftChatPanelWidth } from "@/components/swift/chat/swift-chat-layout";
+import { SwiftAccountControls } from "@/components/swift/swift-top-bar";
 
 type StreamlinePayload = {
   text: string;
@@ -89,9 +89,9 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
   const navigate = useNavigate();
   const location = useLocation();
   const swiftLayout = useIsSwiftLayout();
-  const swiftWide = useSwiftChatIsWide();
   // Swift gives your own chat its own head and a settings column; topics and replies keep theirs.
   const swiftChat = swiftLayout && !isTopic && isChatWorkspace(location.pathname);
+  const swiftPageRef = useRef<HTMLDivElement>(null);
   const discussionHandled = useRef<string | null>(null);
   const voiceRouteMatch = useMatch({ path: "/chat/:id/voice", end: true });
   const isVoiceRoute = Boolean(voiceRouteMatch);
@@ -134,6 +134,8 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
       `${endpoint.memoryPrompt}/${id}` :
       null
   );
+  // Measured once the page is up, so the settings panel takes only the room beside the chat.
+  const swiftPanelWidth = useSwiftChatPanelWidth(swiftPageRef, swiftChat && !loadingMemory && !loadingPrompt);
 
   const detailError = type === "prompt" ? promptError : memoryError;
   const retryDetail = useRequestRecovery(`conversation:${type}:${id}`, detailError, type === "prompt" ? refreshPrompt : refreshMemory, "This conversation couldn’t be loaded. Try again.");
@@ -632,14 +634,18 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
 
   if (swiftChat) {
     return (
-      <div className="relative flex h-full min-h-0 min-w-0 flex-1 justify-center overflow-hidden px-4 sm:px-6">
-        {/* Where every page has it: settings beside the streak, and both stay put as the panel opens. */}
-        <SwiftTopBar className="pointer-events-none absolute inset-x-0 top-0 z-10 [&>*]:pointer-events-auto">
-          <SwiftChatSettingsButton open={isSidebarOpen} onToggle={handleToggleSettingsDrawer} />
-        </SwiftTopBar>
+      <div ref={swiftPageRef} className="relative flex h-full min-h-0 min-w-0 flex-1 justify-center overflow-hidden px-4 sm:px-6">
+        {/* The page's title on the left; settings, the streak and the profile on the right. None of it moves. */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-5 [&>*]:pointer-events-auto">
+          <h1 className="font-garamond text-[32px] font-medium leading-[48px] text-[var(--swift-text)] sm:text-[36px]">Chat</h1>
+          <div className="flex shrink-0 items-center gap-3">
+            <SwiftChatSettingsButton open={isSidebarOpen} onToggle={handleToggleSettingsDrawer} />
+            <SwiftAccountControls />
+          </div>
+        </div>
         <div className="flex min-h-0 w-full min-w-0 max-w-[600px] flex-col">
-          {/* Whose Memento this is: the avatar with the name tucked under it. */}
-          <div className="relative z-[11] flex shrink-0 justify-start pt-4 sm:justify-center sm:pt-[54px]">
+          {/* Whose Memento this is: the avatar with the name tucked under it. On phones it sits under the title row. */}
+          <div className="relative z-[11] flex shrink-0 justify-center pt-[72px] sm:pt-5">
             <ChatSwitcher />
           </div>
           <div className={cn(CHAT_SCROLL_LAYOUT, "swift-chat-scroll")} ref={scrollContainerRef} onScroll={handleScroll}>
@@ -648,10 +654,11 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
           {/* Outside the scroller, so messages end above the composer instead of passing behind it. */}
           <div className="swift-chat-composer shrink-0 pb-3 pt-1">{chatInput}</div>
         </div>
-        {swiftWide ? (
+        {swiftPanelWidth ? (
           <SwiftChatSettings
             isOpen={isSidebarOpen}
             onClose={handleCloseSidebar}
+            width={swiftPanelWidth}
             enrichmentScore={enrichmentStats?.enrichment_score}
             onOpenConversationFiles={handleOpenConversationFiles}
             conversationFileCount={conversationFileCount}

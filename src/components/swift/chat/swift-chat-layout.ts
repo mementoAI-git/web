@@ -1,22 +1,36 @@
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, type RefObject } from "react";
 
-/** The settings panel's width beside the chat column, as in the design. */
-export const SWIFT_CHAT_SETTINGS_WIDTH = 400;
-/** The room between the chat column and the panel. */
-export const SWIFT_CHAT_SETTINGS_GAP = 56;
-/** Below this the column and panel don't fit side by side, so settings open as a drawer instead. */
-export const SWIFT_CHAT_SETTINGS_MIN_VIEWPORT = 1120;
+/** The chat column's width, as in the design. */
+export const SWIFT_CHAT_COLUMN_WIDTH = 600;
+/** The page's side margin from the sm breakpoint up. */
+const PAGE_MARGIN = 24;
+/** The room kept between the chat column and the settings panel. */
+const PANEL_GAP = 24;
+const PANEL_MAX_WIDTH = 400;
+/** Narrower than this the settings are cramped, so they open as a drawer instead. */
+const PANEL_MIN_WIDTH = 288;
 
-const query = `(min-width: ${SWIFT_CHAT_SETTINGS_MIN_VIEWPORT}px)`;
-const canMatch = () => typeof window !== "undefined" && typeof window.matchMedia === "function";
-const subscribe = (onChange: () => void) => {
-  if (!canMatch()) return () => {};
-  const list = window.matchMedia(query);
-  list.addEventListener("change", onChange);
-  return () => list.removeEventListener("change", onChange);
-};
+/**
+ * How wide the settings panel can be in the room to the right of the centred chat column, so it
+ * opens without moving the chat. Null when there isn't enough room for it.
+ */
+export function swiftChatPanelWidth(pageWidth: number): number | null {
+  const room = (pageWidth - SWIFT_CHAT_COLUMN_WIDTH) / 2 - PAGE_MARGIN - PANEL_GAP;
+  return room >= PANEL_MIN_WIDTH ? Math.min(PANEL_MAX_WIDTH, Math.floor(room)) : null;
+}
 
-/** Whether the chat column and its settings panel fit side by side. */
-export function useSwiftChatIsWide() {
-  return useSyncExternalStore(subscribe, () => (canMatch() ? window.matchMedia(query).matches : true), () => true);
+/** The settings panel's width for the page as it is now, following resizes. */
+export function useSwiftChatPanelWidth(page: RefObject<HTMLElement | null>, enabled: boolean): number | null {
+  const [width, setWidth] = useState<number | null>(null);
+  useEffect(() => {
+    const element = page.current;
+    if (!enabled || !element) return;
+    const measure = () => setWidth(swiftChatPanelWidth(element.clientWidth));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [page, enabled]);
+  return enabled ? width : null;
 }

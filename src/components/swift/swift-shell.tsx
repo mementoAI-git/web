@@ -22,7 +22,7 @@ export function SwiftShell({
   pageScrollsItself = false,
   /** Pages that hide the top bar, such as a story read full screen on a phone. */
   hideTopBar = false,
-  /** A smaller dock that sits lower, for pages with their own bar at the foot, such as Chat's composer. */
+  /** A smaller dock of just the four places, set lower, for pages with their own bar at the foot, such as Chat's composer. */
   compactDock = false,
 }: {
   banners?: ReactNode;
@@ -78,6 +78,7 @@ export function SwiftShell({
           onRecord={recorder.start}
           onTalk={talk}
           talking={Boolean(voice?.active)}
+          placesOnly={compactDock}
         />
       </div>
       {recorder.recorder}

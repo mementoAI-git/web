@@ -34,12 +34,14 @@ function DockButton({ label, onClick, children }: { label: string; onClick: () =
  * Swift's dock, bottom centre on every page: Overview, Chat, Stories and Topics, a divider,
  * then Write, Record and Talk. Talk is always green.
  */
-export function SwiftDock({ onWrite, onRecord, onTalk, talking = false }: {
+export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, placesOnly = false }: {
   onWrite: () => void;
   onRecord: () => void;
   onTalk: () => void;
   /** A call is on; its floating window is already showing. */
   talking?: boolean;
+  /** Only the four places, for a page whose own bar already writes, records and calls, such as Chat. */
+  placesOnly?: boolean;
 }) {
   const { pathname } = useLocation();
 
@@ -74,25 +76,29 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false }: {
           );
         })}
       </div>
-      <span aria-hidden className="mx-1.5 h-8 w-px shrink-0 bg-[rgba(10,10,10,0.1)] sm:ml-[25px] sm:mr-[10px]" />
-      <div className="flex items-center gap-1 sm:gap-0.5">
-        <DockButton label="Write a story" onClick={onWrite}>
-          <PenLine className="size-5" strokeWidth={1.75} aria-hidden />
-        </DockButton>
-        <DockButton label="Record" onClick={onRecord}>
-          <Mic className="size-5" strokeWidth={1.75} aria-hidden />
-        </DockButton>
-        <button
-          type="button"
-          aria-label="Talk to your Memento"
-          aria-pressed={talking}
-          onClick={onTalk}
-          className="swift-dock-round swift-dock-talk flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#20C660] px-3 font-rounded text-base font-semibold text-[#0a0a0a] transition-[transform,background-color] duration-150 hover:bg-[#1db856] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:ml-0.5 sm:h-12 sm:px-4"
-        >
-          <Phone className="size-5" strokeWidth={1.75} aria-hidden />
-          <span className="max-sm:sr-only">Talk</span>
-        </button>
-      </div>
+      {placesOnly ? null : (
+        <>
+          <span aria-hidden className="mx-1.5 h-8 w-px shrink-0 bg-[rgba(10,10,10,0.1)] sm:ml-[25px] sm:mr-[10px]" />
+          <div className="flex items-center gap-1 sm:gap-0.5">
+            <DockButton label="Write a story" onClick={onWrite}>
+              <PenLine className="size-5" strokeWidth={1.75} aria-hidden />
+            </DockButton>
+            <DockButton label="Record" onClick={onRecord}>
+              <Mic className="size-5" strokeWidth={1.75} aria-hidden />
+            </DockButton>
+            <button
+              type="button"
+              aria-label="Talk to your Memento"
+              aria-pressed={talking}
+              onClick={onTalk}
+              className="swift-dock-round swift-dock-talk flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#20C660] px-3 font-rounded text-base font-semibold text-[#0a0a0a] transition-[transform,background-color] duration-150 hover:bg-[#1db856] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:ml-0.5 sm:h-12 sm:px-4"
+            >
+              <Phone className="size-5" strokeWidth={1.75} aria-hidden />
+              <span className="max-sm:sr-only">Talk</span>
+            </button>
+          </div>
+        </>
+      )}
     </nav>
   );
 }
