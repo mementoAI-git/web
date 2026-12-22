@@ -5,6 +5,7 @@ import { useLocation } from "react-router-dom";
 import { renderWithProviders } from "@/test";
 import { useModal } from "@/hooks/use-modal";
 import { QuickTools } from "./quick-tools";
+import { LAYOUT_STORAGE_KEY, setLayoutMode } from "@/hooks/use-layout-mode";
 
 const music = vi.hoisted(() => ({ stopTrack: vi.fn(), pauseTrack: vi.fn(), resumeTrack: vi.fn(), setVolume: vi.fn(), isPlaying: true }));
 vi.mock("@/hooks/use-background-music", () => ({
@@ -32,7 +33,10 @@ beforeEach(() => {
   Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setLayoutMode("new");
+});
 
 async function openTools() {
   const user = userEvent.setup();
@@ -93,6 +97,14 @@ describe("QuickTools", () => {
     expect(screen.queryByRole("button", { name: "Insights" })).not.toBeInTheDocument();
     expect(within(actions).queryByRole("button", { name: "Voice mode" })).not.toBeInTheDocument();
     expect(within(actions).queryByRole("button", { name: "Add story" })).not.toBeInTheDocument();
+  });
+
+  it("switches between the new and Classic layouts and remembers the choice", async () => {
+    const user = await openTools();
+    await user.click(screen.getByRole("button", { name: "Layout: New" }));
+    await user.click(await screen.findByRole("menuitemradio", { name: "Classic" }));
+    expect(window.localStorage.getItem(LAYOUT_STORAGE_KEY)).toBe("classic");
+    expect(await screen.findByRole("button", { name: "Layout: Classic" })).toBeInTheDocument();
   });
 
   it("uses a bottom sheet on mobile", async () => {

@@ -21,6 +21,8 @@ import { isChatWorkspace } from "./chat-workspace";
 import { isSkyCardPage } from "./sky-card-page";
 import { DashboardHeader } from "./dashboard-header";
 import { DashboardSideBar } from "./dashboard-sidebar";
+import { ClassicSideBar } from "./classic-sidebar";
+import { useIsClassicLayout } from "@/hooks/use-layout-mode";
 import { NavRail } from "./nav-rail";
 import { SidebarCollapseContext } from "./sidebar-collapse";
 import { DashboardChatSidebar } from "./dashboard-chat-sidebar";
@@ -59,6 +61,22 @@ export default function DashboardLayout() {
     useMatch({ path: "/chat/:id/voice", end: true }),
   );
   const headerShown = !isVoiceChatRoute && !isMobileStoryRoute;
+  /** Classic keeps the original frame: the emoji sidebar beside an open page, no inset panel or rail. */
+  const classic = useIsClassicLayout();
+  const bannersShown = !isSettingsRoute && !isMobileStoryRoute;
+  const banners = (
+    // One at a time, in priority order: the first that renders shows;
+    // the next appears once it is dismissed or done.
+    <div className="shrink-0 [&>*:not(:first-child)]:hidden">
+      <OnboardingNudgeBanner />
+      <TrialBanner />
+      <SecurityNudgeBanner />
+    </div>
+  );
+  const rightColumn = (
+    // Filled by panels such as Chat settings.
+    <div id={DASHBOARD_RIGHT_COLUMN_ID} className="hidden min-h-0 shrink-0 md:flex" />
+  );
 
   useEffect(() => {
     const { openModal: modalName, openModalProps } = (location.state ?? {}) as {
@@ -106,20 +124,12 @@ export default function DashboardLayout() {
       <OnboardingGuard>
         <SidebarCollapseContext.Provider value={sidebarCollapse}>
         <VoiceSessionProvider>
-        <div ref={shellRef} data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className="dashboard-shell bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+        <div ref={shellRef} data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className={cn(!classic && "dashboard-shell", "bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]")}>
           <Modal />
           <AiConsentDialogHost />
           <DigitalMindAccountSync />
-          {!isSettingsRoute && !isMobileStoryRoute ? (
-            // App-wide strips sit above the whole page, sidebar included.
-            // One at a time, in priority order: the first that renders shows;
-            // the next appears once it is dismissed or done.
-            <div className="shrink-0 [&>*:not(:first-child)]:hidden">
-              <OnboardingNudgeBanner />
-              <TrialBanner />
-              <SecurityNudgeBanner />
-            </div>
-          ) : null}
+          {/* In the new layout app-wide strips sit above the whole page, sidebar included; Classic shows them under the top bar. */}
+          {bannersShown && !classic ? banners : null}
           <ConversationChromeProvider>
           {/* On computers and tablets the sidebar runs the full height beside the top bar, and the
               page sits in an inset panel under that bar. Only the panel scrolls. */}
@@ -130,7 +140,7 @@ export default function DashboardLayout() {
             onClick={() => setSidebarOpen(false)}
           />
           {/* On computers and tablets the sidebar collapses to a slim rail; on phones it is a side menu. */}
-          {mainSidebarCollapsed ? <NavRail className="hidden md:flex" onExpand={headerShown ? undefined : handleMainSidebarToggle} /> : null}
+          {mainSidebarCollapsed && !classic ? <NavRail className="hidden md:flex" onExpand={headerShown ? undefined : handleMainSidebarToggle} /> : null}
           <div
               inert={isMobile ? !sidebarOpen : mainSidebarCollapsed}
               data-open={sidebarOpen}
@@ -151,7 +161,11 @@ export default function DashboardLayout() {
                   "md:!w-0 md:!min-w-0 md:overflow-hidden md:opacity-0",
               )}
             >
-              <DashboardSideBar compact={false} toggleInHeader={headerShown} onCollapse={handleMainSidebarToggle} />
+              {classic ? (
+                <ClassicSideBar onCollapse={handleMainSidebarToggle} />
+              ) : (
+                <DashboardSideBar compact={false} toggleInHeader={headerShown} onCollapse={handleMainSidebarToggle} />
+              )}
             </div>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {headerShown ? (
@@ -162,10 +176,12 @@ export default function DashboardLayout() {
               onMainSidebarToggle={handleMainSidebarToggle}
             />
           ) : null}
+          {bannersShown && classic ? banners : null}
           <main
             className={cn(
-              "dashboard-panel flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden md:mb-4 md:mr-4 md:rounded-3xl md:border md:border-stroke-neutral-weaker",
-              !headerShown && "md:mt-4",
+              "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
+              !classic && "dashboard-panel md:mb-4 md:mr-4 md:rounded-3xl md:border md:border-stroke-neutral-weaker",
+              !classic && !headerShown && "md:mt-4",
             )}
           >
                 <div
@@ -198,11 +214,12 @@ export default function DashboardLayout() {
                   >
                     <DashboardChatSidebar onClose={() => setChatOpen(false)} />
                   </aside>
-                  {/* The panel's right-hand column, filled by panels such as Chat settings. */}
-                  <div id={DASHBOARD_RIGHT_COLUMN_ID} className="hidden min-h-0 shrink-0 md:flex" />
+                  {/* The panel's right-hand column. Classic runs it the full height of the window instead. */}
+                  {classic ? null : rightColumn}
                 </div>
           </main>
           </div>
+          {classic ? rightColumn : null}
           </div>
           </ConversationChromeProvider>
         </div>

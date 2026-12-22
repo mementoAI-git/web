@@ -20,6 +20,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { LayoutSwitcher } from "@/components/layout-switcher";
 import BackgroundMusic from "@/components/modal/chat-settings/background-music";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { bottomSheetClass } from "@/components/ui/bottom-sheet-class";
@@ -99,6 +100,30 @@ function ToolsContent({ run }: { run: (action: () => void) => void }) {
                 </span>
                 <span className="relative text-sm font-medium leading-5">
                   Theme
+                </span>
+                <span className="relative ml-auto truncate text-sm font-normal text-text-neutral-weak">
+                  {currentLabel}
+                </span>
+              </Button>
+            )}
+          />
+          <LayoutSwitcher
+            contentClassName="navigation-menu z-[60]"
+            renderTrigger={(currentLabel) => (
+              <Button
+                type="button"
+                variant="ghost"
+                aria-label={`Layout: ${currentLabel}`}
+                className={actionRowClass}
+              >
+                <span
+                  aria-hidden="true"
+                  className="relative flex size-5 shrink-0 items-center justify-center text-base leading-none"
+                >
+                  🗂️
+                </span>
+                <span className="relative text-sm font-medium leading-5">
+                  Layout
                 </span>
                 <span className="relative ml-auto truncate text-sm font-normal text-text-neutral-weak">
                   {currentLabel}
