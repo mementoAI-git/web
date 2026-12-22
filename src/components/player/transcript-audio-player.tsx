@@ -16,6 +16,7 @@ import {
   hasSpeakers,
   isVoiceRecording,
   mergeTranscriptTurns,
+  tidyConversationSegments,
   parseFileTranscription,
   resolveTimelineDuration,
   speakerLabel,
@@ -407,7 +408,7 @@ export default function TranscriptAudioPlayer({
   const recordedSpeech = useMemo(() => transcription.data?.speech ?? [], [transcription.data]);
   // Recorded calls note each turn when its text arrived; snap them to the speech actually heard.
   const segments = useMemo(
-    () => alignSegmentsToSpeech(transcription.data?.segments ?? [], recordedSpeech),
+    () => alignSegmentsToSpeech(tidyConversationSegments(transcription.data?.segments ?? []), recordedSpeech),
     [transcription.data, recordedSpeech],
   );
   const turns = useMemo(() => mergeTranscriptTurns(segments), [segments]);
