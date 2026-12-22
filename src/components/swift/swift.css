@@ -1,0 +1,111 @@
+/*
+ * Swift layout: an iPad-like frame with a widget Home, a pop-out dock and calm single-column pages.
+ * Only the frame and the pieces it adds live here; pages keep their own styles.
+ */
+
+/* Light sky gets Swift's own, calmer sky. Deep sky, Dark and System keep the app's theme values. */
+html[data-layout="swift"].light-sky {
+  --swift-backdrop: linear-gradient(180deg, #a9bbda 0%, #9bb0d4 38%, #b3c0d7 72%, #cdced3 100%);
+}
+
+html[data-layout="swift"].light-sky .deep-sky-backdrop {
+  background: var(--swift-backdrop);
+}
+
+/* Cards: frosted white over the sky; the app's raised surface in the other themes. */
+.swift-shell {
+  --swift-card: var(--fill-neutral-weak);
+  --swift-card-line: var(--stroke-neutral-weaker);
+  --swift-dock-bg: color-mix(in srgb, var(--bg-neutral) 82%, transparent);
+  --swift-dock-height: 64px;
+  /* Room the dock needs at the foot of every page. */
+  --swift-dock-clearance: calc(var(--swift-dock-height) + 40px + env(safe-area-inset-bottom));
+}
+
+.light-sky .swift-shell {
+  --swift-card: rgba(255, 255, 255, 0.66);
+  --swift-card-line: rgba(10, 10, 10, 0.12);
+  --swift-dock-bg: rgba(255, 255, 255, 0.72);
+}
+
+.dark .swift-shell {
+  --swift-card: rgba(255, 255, 255, 0.06);
+  --swift-dock-bg: rgba(38, 39, 46, 0.86);
+}
+
+.deep-sky .swift-shell {
+  --swift-card: var(--sky-surface);
+  --swift-dock-bg: color-mix(in srgb, var(--sky-surface) 88%, transparent);
+}
+
+.swift-card {
+  background-color: var(--swift-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border-radius: 20px;
+  padding: 20px;
+}
+
+/* Grouped rows inside a card are split by a hairline. */
+.swift-card-rows > * + * {
+  border-top: 1px solid var(--swift-card-line);
+}
+
+/* Pages scroll under the dock, so their last row clears it. */
+.swift-page-scroll {
+  padding-bottom: var(--swift-dock-clearance);
+}
+
+/* ---------- Pop-out dock ---------- */
+
+.swift-dock {
+  height: var(--swift-dock-height);
+  background-color: var(--swift-dock-bg);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 12px 32px -12px rgba(15, 23, 42, 0.35);
+}
+
+/* The illustration's top half rises above the bar. */
+.swift-dock-art {
+  width: 54px;
+  height: 54px;
+  margin-top: -27px;
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.18));
+}
+
+.swift-dock-link:hover .swift-dock-art,
+.swift-dock-link:focus-visible .swift-dock-art {
+  transform: translateY(-4px) scale(1.06);
+}
+
+.swift-dock-link:active .swift-dock-art {
+  transform: translateY(-1px) scale(0.97);
+}
+
+@media (max-width: 639px) {
+  .swift-shell {
+    --swift-dock-height: 58px;
+  }
+
+  .swift-dock-art {
+    width: 44px;
+    height: 44px;
+    margin-top: -22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swift-dock-art {
+    transition: none;
+  }
+
+  .swift-dock-link:hover .swift-dock-art,
+  .swift-dock-link:focus-visible .swift-dock-art,
+  .swift-dock-link:active .swift-dock-art {
+    transform: none;
+  }
+}

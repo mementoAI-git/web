@@ -12,7 +12,8 @@ import { cn } from "@/utility";
 import { DashboardSideBar, type SidebarAction } from "./dashboard-sidebar";
 import { NavRail } from "./nav-rail";
 import { ClassicSideBar } from "./classic-sidebar";
-import { useIsClassicLayout } from "@/hooks/use-layout-mode";
+import { useLayoutMode } from "@/hooks/use-layout-mode";
+import "@/components/swift/swift.css";
 import { SidebarCollapseContext } from "./sidebar-collapse";
 
 const OverlaySidebarContext = createContext<{
@@ -47,7 +48,8 @@ export function DashboardOverlayFrame({
   const sidebarRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const toggled = useRef(false);
-  const classic = useIsClassicLayout();
+  const layout = useLayoutMode();
+  const classic = layout === "classic";
 
   // Start on the page, or the dialog's focus trap lands on the first sidebar control.
   useEffect(() => {
@@ -72,6 +74,20 @@ export function DashboardOverlayFrame({
     if (isMobile) setMenuOpen(!menuOpen);
     else setCollapsed(!collapsed);
   };
+
+  // Swift has no sidebar, so a full-screen page is just its bar over the page.
+  if (layout === "swift") {
+    return (
+      <OverlaySidebarContext.Provider value={null}>
+        <div className="swift-shell flex min-h-0 w-full flex-1 flex-col">
+          <div ref={contentRef} tabIndex={-1} className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden outline-none">
+            {header}
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
+          </div>
+        </div>
+      </OverlaySidebarContext.Provider>
+    );
+  }
 
   return (
     <OverlaySidebarContext.Provider value={{ expanded, toggle }}>

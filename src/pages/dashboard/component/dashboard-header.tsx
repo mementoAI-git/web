@@ -29,7 +29,7 @@ import { useConversationChrome } from "@/contexts/conversation-chrome";
 import { Button } from "@/components/ui/button";
 import { useOverlaySidebar } from "./dashboard-overlay-frame";
 import { usePageTitle } from "./page-title";
-import { useIsClassicLayout } from "@/hooks/use-layout-mode";
+import { useIsClassicLayout, useIsSwiftLayout } from "@/hooks/use-layout-mode";
 
 const defaultHeaderTitle: Record<string, string> = {
   memories: "my memories",
@@ -105,6 +105,12 @@ function OverviewStreakButton() {
 /** Matches the dashboard's own sidebar control. */
 function OverlaySidebarToggle() {
   const sidebar = useOverlaySidebar();
+  // Swift's full-screen pages have no sidebar to bring back.
+  if (useIsSwiftLayout()) return null;
+  return <OverlaySidebarToggleButton sidebar={sidebar} />;
+}
+
+function OverlaySidebarToggleButton({ sidebar }: { sidebar: ReturnType<typeof useOverlaySidebar> }) {
   const mdUp = useMdViewport();
   const expanded = sidebar?.expanded ?? false;
   // Classic's sidebar carries its own collapse button, so this one only brings it back.

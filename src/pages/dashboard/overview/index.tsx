@@ -4,9 +4,12 @@ import { useModal } from "@/hooks/use-modal";
 import ActivitySummary from "./sections/activity-summary";
 import BrowseTopics from "./sections/browse-topics";
 import WelcomeSection from "./sections/welcome-section";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { SwiftHome } from "@/components/swift/home/swift-home";
 
 export default function OverviewPage() {
   const { open } = useModal();
+  const swift = useIsSwiftLayout();
 
   useEffect(() => {
     try {
@@ -18,6 +21,8 @@ export default function OverviewPage() {
       /* Storage may be unavailable (private mode, embedded context). */
     }
   }, [open]);
+
+  if (swift) return <SwiftHome />;
 
   return (
     <div className="page-viewport hide-scrollbar">

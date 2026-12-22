@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { Link, Route, Routes } from "react-router-dom";
 import { vi } from "vitest";
 import { renderWithProviders } from "@/test";
@@ -45,6 +45,21 @@ import { setLayoutMode } from "@/hooks/use-layout-mode";
 
 describe("DashboardLayout", () => {
   afterEach(() => setLayoutMode("new"));
+
+  it("frames the page with the top-right controls and the dock in the Swift layout", () => {
+    setLayoutMode("swift");
+    renderWithProviders(<ChatSidebarProvider><DashboardLayout /></ChatSidebarProvider>, { route: "/overview", auth: true });
+    expect(document.documentElement.dataset.layout).toBe("swift");
+    expect(screen.queryByTestId("dashboard-sidebar")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("classic-sidebar")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("dashboard-header")).not.toBeInTheDocument();
+    const dock = screen.getByRole("navigation", { name: "Main" });
+    for (const place of ["Overview", "Chat", "Stories", "Topics"]) expect(within(dock).getByRole("link", { name: place })).toBeInTheDocument();
+    expect(within(dock).getByRole("link", { name: "Overview" })).toHaveAttribute("aria-current", "page");
+    for (const action of ["Write a story", "Record", "Talk to your Memento"]) expect(within(dock).getByRole("button", { name: action })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Streak:/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Account menu" })).toBeInTheDocument();
+  });
 
   it("frames the page with the original sidebar in the Classic layout", () => {
     setLayoutMode("classic");

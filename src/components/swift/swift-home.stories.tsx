@@ -1,0 +1,104 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useEffect, type ReactNode } from "react";
+import { MemoryRouter } from "react-router-dom";
+import { SWRConfig } from "swr";
+import dayjs from "dayjs";
+import { ModalProvider } from "@/hooks/use-modal";
+import { initialStates, StoreValueProvider } from "@/hooks/use-store";
+import { SubscriptionProvider } from "@/contexts/subscription";
+import { ThemeProvider, useTheme } from "@/contexts/theme";
+import { BackgroundMusicProvider } from "@/hooks/use-background-music";
+import { setLayoutMode } from "@/hooks/use-layout-mode";
+import type { ThemePreference } from "@/lib/theme";
+import { createMockUser } from "@/test/fixtures";
+import photo1 from "@/assets/image/image-1.jpeg";
+import photo2 from "@/assets/image/image-2.jpeg";
+import photo3 from "@/assets/image/image-3.jpeg";
+import { SwiftShell } from "./swift-shell";
+import { SwiftHome } from "./home/swift-home";
+
+const day = (offset: number) => dayjs().subtract(offset, "day").toISOString();
+const story = (id: string, title: string, created_at: string, url?: string) => ({
+  _id: id,
+  title,
+  created_at,
+  attachments: url ? [{ _id: `${id}-file`, name: `${id}.jpg`, type: "image/jpeg", url }] : [],
+});
+const stories = [
+  story("s1", "Sunday at the lake", day(1), photo1),
+  story("s2", "Grandma’s kitchen", day(3), photo2),
+  story("s3", "The first apartment", day(6), photo3),
+  story("s4", "Why I keep a journal", day(9)),
+];
+
+/** Answers the dashboard's requests with sample data, by path. */
+function sample(url: string) {
+  const ok = (data: unknown) => Promise.resolve({ success: true, data });
+  if (url.includes("/prompts/shuffle")) return ok({ used: 0, remaining: 3, resets_at: dayjs().endOf("day").toISOString() });
+  if (url.includes("/prompts/suggestions/overview"))
+    return ok([
+      { _id: "t1", title: "What did your childhood home smell like?", category_title: "Childhood" },
+      { _id: "t2", title: "Who taught you how to cook?", category_title: "Family" },
+      { _id: "t3", title: "A trip that changed how you see things", category_title: "Travel" },
+      { _id: "t4", title: "The best advice you ignored", category_title: "Lessons" },
+    ]);
+  if (url.includes("/prompts"))
+    return ok([{ slot_kind: "ai", ai_prompt_text: "What is a small thing you did this week that you’re quietly proud of?", answered: false, reflection_day_key: dayjs().format("YYYY-MM-DD"), display_label: "Today", reply_user_count: 42 }]);
+  if (url.includes("/users/insights"))
+    return ok({ insights: [{ id: "i1", title: "You come alive near water", body: "Lakes, rivers and the sea show up in most of the stories you call happy, often with family close by.", categories: ["interests"], source_count: 5, status: "established" }], generating: false });
+  if (url.includes("/users/stats"))
+    return ok({ streak_count: 6, spotlight: { memory_id: "s2", title: "Grandma’s kitchen", excerpt: "She never measured anything. She said you just know when the dough is ready, and somehow she was always right.", source: "explicit", updated_at: day(3) } });
+  if (url.includes("/memories")) return ok({ docs: stories });
+  return ok(null);
+}
+
+function Frame({ theme, route = "/overview", children }: { theme: ThemePreference; route?: string; children: ReactNode }) {
+  setLayoutMode("swift");
+  return (
+    <ThemeProvider>
+      <ApplyTheme theme={theme} />
+      <SWRConfig value={{ provider: () => new Map(), fetcher: sample, shouldRetryOnError: false }}>
+        <StoreValueProvider value={{ ...initialStates, user: { ...createMockUser(), first_name: "Ada", streak: 6 } }}>
+          <ModalProvider>
+            <SubscriptionProvider>
+              <BackgroundMusicProvider>
+                <MemoryRouter initialEntries={[route]}>
+                  <div className="-m-6 flex h-screen flex-col overflow-hidden">{children}</div>
+                </MemoryRouter>
+              </BackgroundMusicProvider>
+            </SubscriptionProvider>
+          </ModalProvider>
+        </StoreValueProvider>
+      </SWRConfig>
+    </ThemeProvider>
+  );
+}
+
+function ApplyTheme({ theme }: { theme: ThemePreference }) {
+  const { setTheme } = useTheme();
+  useEffect(() => setTheme(theme), [setTheme, theme]);
+  return null;
+}
+
+const meta = {
+  title: "Swift/Home",
+  parameters: { layout: "fullscreen" },
+} satisfies Meta;
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+const home = (theme: ThemePreference): Story => ({
+  render: () => (
+    <Frame theme={theme}>
+      <SwiftShell>
+        <SwiftHome />
+      </SwiftShell>
+    </Frame>
+  ),
+});
+
+export const LightSky = home("light-sky");
+export const DeepSky = home("deep-sky");
+export const Dark = home("dark");
+export const Light = home("light");

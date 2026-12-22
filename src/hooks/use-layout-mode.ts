@@ -4,13 +4,15 @@ import { useSyncExternalStore } from "react";
  * How the dashboard is framed.
  * "new": the slim sidebar with line icons, collapsing to a rail, around an inset page panel.
  * "classic": the original sidebar with emoji icons beside an open page, as first launched.
- * Only the frame changes; every page and card inside is the same in both.
+ * "swift": an iPad-like frame with a widget Home, a pop-out dock at the foot and calm single-column pages.
+ * Only the frame changes; the pages inside keep their logic in every layout.
  */
-export type LayoutMode = "new" | "classic";
+export type LayoutMode = "new" | "classic" | "swift";
 
 export const LAYOUT_STORAGE_KEY = "memento:layout";
 
 export const layoutOptions: { value: LayoutMode; label: string }[] = [
+  { value: "swift", label: "Swift" },
   { value: "new", label: "New" },
   { value: "classic", label: "Classic" },
 ];
@@ -19,16 +21,25 @@ const listeners = new Set<() => void>();
 
 function read(): LayoutMode {
   try {
-    return window.localStorage.getItem(LAYOUT_STORAGE_KEY) === "classic" ? "classic" : "new";
+    const stored = window.localStorage.getItem(LAYOUT_STORAGE_KEY);
+    return stored === "classic" || stored === "swift" ? stored : "new";
   } catch {
     return "new";
   }
 }
 
+/** Lets layout-wide styles, such as Swift's own sky, key off the root element. */
+function mark(mode: LayoutMode) {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.layout = mode;
+}
+
 let current: LayoutMode = typeof window === "undefined" ? "new" : read();
+mark(current);
 
 export function setLayoutMode(mode: LayoutMode) {
   current = mode;
+  mark(mode);
   try {
     window.localStorage.setItem(LAYOUT_STORAGE_KEY, mode);
   } catch {
@@ -43,6 +54,7 @@ function subscribe(listener: () => void) {
   const onStorage = (event: StorageEvent) => {
     if (event.key !== LAYOUT_STORAGE_KEY) return;
     current = read();
+    mark(current);
     listener();
   };
   window.addEventListener("storage", onStorage);
@@ -57,3 +69,4 @@ export function useLayoutMode(): LayoutMode {
 }
 
 export const useIsClassicLayout = () => useLayoutMode() === "classic";
+export const useIsSwiftLayout = () => useLayoutMode() === "swift";

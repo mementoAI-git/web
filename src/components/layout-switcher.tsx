@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { LayoutPanelLeft, PanelLeft } from "lucide-react";
+import { layoutIcons } from "./layout-icons";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -15,12 +15,28 @@ import {
   type LayoutMode,
 } from "@/hooks/use-layout-mode";
 
-const layoutIcons: Record<LayoutMode, typeof PanelLeft> = {
-  new: LayoutPanelLeft,
-  classic: PanelLeft,
-};
+/** The layout choices, for use inside a dropdown menu. */
+export function LayoutMenuItems() {
+  const layout = useLayoutMode();
+  return (
+    <>
+      <DropdownMenuLabel>Layout</DropdownMenuLabel>
+      <DropdownMenuRadioGroup value={layout} onValueChange={(value) => setLayoutMode(value as LayoutMode)}>
+        {layoutOptions.map(({ value, label }) => {
+          const Icon = layoutIcons[value];
+          return (
+            <DropdownMenuRadioItem key={value} value={value}>
+              <Icon aria-hidden="true" />
+              {label}
+            </DropdownMenuRadioItem>
+          );
+        })}
+      </DropdownMenuRadioGroup>
+    </>
+  );
+}
 
-/** Picks between the new frame and the Classic one; the pages inside are the same in both. */
+/** Picks the frame: Swift, New or Classic. The pages inside keep their logic in each. */
 export function LayoutSwitcher({
   contentClassName,
   renderTrigger,

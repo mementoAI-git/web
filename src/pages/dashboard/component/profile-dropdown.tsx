@@ -25,11 +25,20 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { ThemeMenuItems } from "@/components/theme-switcher";
+import { LayoutMenuItems } from "@/components/layout-switcher";
+import { layoutIcons } from "@/components/layout-icons";
+import { layoutOptions, setLayoutMode, useLayoutMode } from "@/hooks/use-layout-mode";
 import {
   Check,
   ChevronsUpDown,
+  LayoutDashboard,
+  SunMoon,
   ChevronRight,
   CircleHelp,
   LogOut,
@@ -83,6 +92,7 @@ export function ProfileDropdown({
     : null;
 
   const isMobile = useIsMobile();
+  const swift = useLayoutMode() === "swift";
 
   // Sign out fully before leaving, so the session is never left behind.
   const handleLogout = () => setConfirmingLogout(true);
@@ -176,6 +186,32 @@ export function ProfileDropdown({
             <span className={itemLabelClass}>Log out</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
+        {swift ? (
+          // Swift has no Quick tools, so its account menu carries the theme and the layout.
+          <>
+            <DropdownMenuSeparator className="my-1 bg-v3-stroke-weak" />
+            <DropdownMenuGroup>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className={itemRowClass}>
+                  <SunMoon className={lucideItemIcon} strokeWidth={2} />
+                  <span className={itemLabelClass}>Appearance</span>
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="navigation-menu z-[121] min-w-[200px]">
+                  <ThemeMenuItems />
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger className={itemRowClass}>
+                  <LayoutDashboard className={lucideItemIcon} strokeWidth={2} />
+                  <span className={itemLabelClass}>Layout</span>
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="navigation-menu z-[121] min-w-[200px]">
+                  <LayoutMenuItems />
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            </DropdownMenuGroup>
+          </>
+        ) : null}
         <DropdownMenuSeparator className="my-1 bg-v3-stroke-weak" />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild className={itemRowClass}>
@@ -236,6 +272,7 @@ function AccountSheet({
 }) {
   const [open, setOpen] = useState(false);
   const { theme, setTheme } = useTheme();
+  const layout = useLayoutMode();
   const run = (action: () => void) => () => {
     setOpen(false);
     action();
@@ -319,6 +356,40 @@ function AccountSheet({
                 );
               })}
             </div>
+
+            {layout === "swift" ? (
+              // Swift has no Quick tools, so its account sheet carries the layout.
+              <>
+                <p
+                  id="account-sheet-layout"
+                  className="mb-2 px-0.5 font-inter text-[13px] leading-5 text-text-neutral-weak"
+                >
+                  Layout
+                </p>
+                <div role="radiogroup" aria-labelledby="account-sheet-layout" className={sheetGroupClass}>
+                  {layoutOptions.map(({ value, label }) => {
+                    const Icon = layoutIcons[value];
+                    const selected = layout === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => setLayoutMode(value)}
+                        className={sheetRowClass}
+                      >
+                        <Icon className={sheetIconClass} strokeWidth={1.8} aria-hidden />
+                        <span className="flex-1">{label}</span>
+                        {selected && (
+                          <Check className="size-5 shrink-0 text-text-brand-strong" strokeWidth={2} aria-hidden />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            ) : null}
 
             <div className={sheetGroupClass}>
               <a

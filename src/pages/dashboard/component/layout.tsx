@@ -22,7 +22,8 @@ import { isSkyCardPage } from "./sky-card-page";
 import { DashboardHeader } from "./dashboard-header";
 import { DashboardSideBar } from "./dashboard-sidebar";
 import { ClassicSideBar } from "./classic-sidebar";
-import { useIsClassicLayout } from "@/hooks/use-layout-mode";
+import { useLayoutMode } from "@/hooks/use-layout-mode";
+import { SwiftShell } from "@/components/swift/swift-shell";
 import { NavRail } from "./nav-rail";
 import { SidebarCollapseContext } from "./sidebar-collapse";
 import { DashboardChatSidebar } from "./dashboard-chat-sidebar";
@@ -62,7 +63,10 @@ export default function DashboardLayout() {
   );
   const headerShown = !isVoiceChatRoute && !isMobileStoryRoute;
   /** Classic keeps the original frame: the emoji sidebar beside an open page, no inset panel or rail. */
-  const classic = useIsClassicLayout();
+  const layout = useLayoutMode();
+  const classic = layout === "classic";
+  /** Swift has no sidebar or top bar: the streak and profile sit top right and a dock sits at the foot. */
+  const swift = layout === "swift";
   const rightColumn = (
     // Filled by panels such as Chat settings.
     <div id={DASHBOARD_RIGHT_COLUMN_ID} className="hidden min-h-0 shrink-0 md:flex" />
@@ -114,6 +118,54 @@ export default function DashboardLayout() {
       <OnboardingGuard>
         <SidebarCollapseContext.Provider value={sidebarCollapse}>
         <VoiceSessionProvider>
+        {swift ? (
+        <div ref={shellRef} data-sky-card-page="" className="bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)]">
+          <Modal />
+          <AiConsentDialogHost />
+          <DigitalMindAccountSync />
+          <ConversationChromeProvider>
+            <SwiftShell
+              hideTopBar={!headerShown}
+              pageScrollsItself={isChatRoute || isPeopleRoute || isSettingsRoute || isInsightsRoute}
+              banners={
+                !isSettingsRoute && !isMobileStoryRoute ? (
+                  <div className="relative z-[46] shrink-0 [&>*:not(:first-child)]:hidden">
+                    <OnboardingNudgeBanner />
+                    <TrialBanner />
+                    <SecurityNudgeBanner />
+                  </div>
+                ) : null
+              }
+              aside={
+                <>
+                  <aside
+                    className={cn(
+                      "flex w-full flex-shrink-0 flex-col overflow-hidden rounded-[20px] md:mx-2 md:mb-[var(--swift-dock-clearance)] md:w-[300px] md:max-w-[315px] lg:w-[315px] bg-v3-fill-weak",
+                      !chatOpen && "hidden",
+                    )}
+                  >
+                    <DashboardChatSidebar onClose={() => setChatOpen(false)} />
+                  </aside>
+                  {rightColumn}
+                </>
+              }
+            >
+              <div
+                data-chat-head={isChatWorkspace(location.pathname) ? "" : undefined}
+                className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col"
+              >
+                {isChatWorkspace(location.pathname) ? (
+                  // Whose Memento this is, centred over the messages, which fade out beneath it.
+                  <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex justify-center px-4 [&>*]:pointer-events-auto">
+                    <ChatSwitcher />
+                  </div>
+                ) : null}
+                <Outlet />
+              </div>
+            </SwiftShell>
+          </ConversationChromeProvider>
+        </div>
+        ) : (
         <div ref={shellRef} data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className={cn(!classic && "dashboard-shell", "bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]")}>
           <Modal />
           <AiConsentDialogHost />
@@ -220,6 +272,7 @@ export default function DashboardLayout() {
           </div>
           </ConversationChromeProvider>
         </div>
+        )}
       </VoiceSessionProvider>
       </SidebarCollapseContext.Provider>
       </OnboardingGuard>
