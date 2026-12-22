@@ -2,8 +2,25 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import useSWR, { mutate } from "swr";
 import dayjs from "dayjs";
-import { toast } from "sonner";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Cloud,
+  CloudDrizzle,
+  CloudFog,
+  CloudLightning,
+  CloudMoon,
+  CloudRain,
+  CloudSnow,
+  CloudSun,
+  Moon,
+  Pause,
+  Play,
+  SkipBack,
+  SkipForward,
+  Square,
+  Sun,
+} from "lucide-react";
 import endpoint from "@/api/endpoint";
 import { fetcher } from "@/api/fetcher";
 import { reportFetcherError } from "@/api/report-fetcher-error";
@@ -13,18 +30,21 @@ import { useStore } from "@/hooks/use-store";
 import { useBackgroundMusic } from "@/hooks/use-background-music";
 import { useInsights } from "@/features/insights/use-insights";
 import { useSignedMediaAccess } from "@/features/media/signed-media-access";
+import { resolveExploreCatalog } from "@/features/explore/explore-catalog";
 import type { UserStatsData } from "@/features/enrichment/enrichment-api.types";
 import { storyDestination } from "@/lib/story-destination";
 import { getPromptReplyCounts } from "@/pages/dashboard/overview/sections/prompt-reply-count";
-import { StoryListThumbnail } from "@/pages/dashboard/stories/components/list-thumbnail";
+import { getPromptAccent } from "@/pages/dashboard/overview/sections/prompt-accent";
+import { avatarsForCard, createAvatarOrder } from "@/pages/dashboard/overview/sections/reflection-avatars";
 import { Skeleton } from "@/components/ui/skeleton";
 import { inferMimeType, uploadMimeBaseType } from "@/utility/constant";
 import type { DashboardPromptSlot, IFile, IMemory } from "@/utility/interface";
 import { cn } from "@/utility";
-import musicImage from "@/assets/image/music.png";
-import { Widget, WidgetNote } from "./widget";
+import { Widget, WidgetLabel, WidgetNote } from "./widget";
 
 type Page<T> = IResponse<{ docs?: T[] }>;
+
+const titleClass = "font-garamond font-medium tracking-[-0.005em] text-[var(--swift-text)]";
 
 function isPhoto(file: IFile) {
   return uploadMimeBaseType(file.type || inferMimeType(file.name) || inferMimeType(file.url)).startsWith("image/");
@@ -57,10 +77,13 @@ function SignedPhoto({ file, memoryId, className }: { file: IFile; memoryId: str
   );
 }
 
-/** Photos from this date in past years; until there are any, the latest photos. */
+const photoArrow =
+  "absolute top-1/2 z-10 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[rgba(10,10,10,0.55)] text-white backdrop-blur-sm transition-colors hover:bg-[rgba(10,10,10,0.7)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
+
+/** Photos from this date in past years; until there are any, the latest photos from your stories. */
 export function OnThisDayWidget({ className }: { className?: string }) {
   const today = dayjs().startOf("day");
-  const { data: pastYears, isLoading } = useSWR(`swift:on-this-day:${today.format("MM-DD")}`, async () => {
+  const { data: pastYears, isLoading } = useSWR(`swift:on-this-day:${today.format("YYYY-MM-DD")}`, async () => {
     const pages = await Promise.all(
       Array.from({ length: YEARS_BACK }, (_, index) => {
         const day = today.subtract(index + 1, "year");
@@ -74,81 +97,69 @@ export function OnThisDayWidget({ className }: { className?: string }) {
   const { data: recent, isLoading: recentLoading } = useSWR<Page<IMemory>>(
     useRecent ? `${endpoint.stories}?page=1&limit=30` : null,
   );
-  const photos = useRecent ? photosOf(recent?.data?.docs ?? []).slice(0, 8) : onThisDay;
+  const photos = (useRecent ? photosOf(recent?.data?.docs ?? []) : onThisDay).slice(0, 8);
   const [index, setIndex] = useState(0);
-  const shown = photos[index % Math.max(photos.length, 1)];
+  const shown = photos.length ? photos[index % photos.length] : undefined;
   const navigate = useNavigate();
   const loading = isLoading || (useRecent && recentLoading);
-
-  const caption = shown
-    ? useRecent
-      ? dayjs(shown.memory.created_at).format("MMMM D, YYYY")
-      : (() => {
-          const years = today.diff(dayjs(shown.memory.created_at).startOf("day"), "year");
-          return `${years} ${years === 1 ? "year" : "years"} ago`;
-        })()
-    : "";
+  const step = (by: number) => setIndex((current) => (current + by + photos.length) % photos.length);
 
   return (
     <section
       aria-labelledby="swift-widget-on-this-day"
-      className={cn("swift-card relative flex min-h-[260px] min-w-0 flex-col overflow-hidden !p-0", className)}
+      className={cn("swift-card relative isolate flex min-w-0 flex-col justify-end overflow-hidden !p-0", className)}
     >
-      {/* The label sits over the photo, top left. */}
-      <h2
-        id="swift-widget-on-this-day"
-        className={cn(
-          "pointer-events-none absolute left-5 top-4 z-10 font-azeret text-[11px] font-medium uppercase leading-4 tracking-[0.08em]",
-          shown ? "text-white drop-shadow" : "text-text-neutral-weak",
-        )}
-      >
-        {useRecent ? "Recent photos" : "On this day"}
-      </h2>
-      {loading ? (
-        <Skeleton className="absolute inset-0 rounded-none" />
-      ) : shown ? (
+      {loading ? <Skeleton className="absolute inset-0 rounded-none" /> : null}
+      {shown ? (
         <>
-          <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 z-[1] h-16 bg-gradient-to-b from-black/35 to-transparent" />
+          <SignedPhoto
+            key={shown.file._id}
+            file={shown.file}
+            memoryId={shown.memory._id}
+            className="absolute inset-0 -z-10 size-full object-cover"
+          />
+          <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[124px] bg-gradient-to-t from-[rgba(10,10,10,0.85)] to-transparent" />
+          {photos.length > 1 ? (
+            <>
+              <button type="button" aria-label="Previous photo" onClick={() => step(-1)} className={cn(photoArrow, "left-3")}>
+                <ChevronLeft className="size-[18px]" strokeWidth={2} aria-hidden />
+              </button>
+              <button type="button" aria-label="Next photo" onClick={() => step(1)} className={cn(photoArrow, "right-3")}>
+                <ChevronRight className="size-[18px]" strokeWidth={2} aria-hidden />
+              </button>
+              <div aria-hidden className="absolute bottom-9 right-6 flex items-center gap-1.5">
+                {photos.map((photo, dot) => (
+                  <span
+                    key={`${photo.memory._id}:${photo.file._id}`}
+                    className={cn(
+                      "h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none",
+                      dot === index % photos.length ? "w-[18px] bg-white" : "w-1.5 bg-[rgba(250,250,250,0.45)]",
+                    )}
+                  />
+                ))}
+              </div>
+            </>
+          ) : null}
           <button
             type="button"
             onClick={() => navigate(storyDestination(shown.memory))}
-            className="group absolute inset-0 cursor-pointer overflow-hidden text-left"
-            aria-label={`Open ${shown.memory.title || "story"}`}
+            className="flex cursor-pointer flex-col gap-1.5 px-6 pb-[22px] text-left"
           >
-            <SignedPhoto
-              key={shown.file._id}
-              file={shown.file}
-              memoryId={shown.memory._id}
-              className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none"
-            />
-            <span className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-0.5 bg-gradient-to-t from-black/60 to-transparent px-5 pb-4 pt-12 text-white">
-              <span className="font-garamond text-[22px] leading-7">{shown.memory.title || "Untitled story"}</span>
-              <span className="font-azeret text-[11px] uppercase tracking-[0.08em] text-white/80">{caption}</span>
+            <WidgetLabel id="swift-widget-on-this-day" className="text-white">
+              {useRecent ? "Recent photos" : "On this day"} · {dayjs(shown.memory.created_at).year()}
+            </WidgetLabel>
+            <span className="max-w-[80%] font-garamond text-[28px] font-medium leading-8 tracking-[-0.005em] text-white">
+              {shown.memory.title || "Untitled story"}
             </span>
           </button>
-          {photos.length > 1 ? (
-            <div className="absolute right-3 top-3 z-10 flex gap-1.5">
-              {[
-                { label: "Previous photo", Icon: ChevronLeft, step: -1 },
-                { label: "Next photo", Icon: ChevronRight, step: 1 },
-              ].map(({ label, Icon, step }) => (
-                <button
-                  key={label}
-                  type="button"
-                  aria-label={label}
-                  onClick={() => setIndex((current) => (current + step + photos.length) % photos.length)}
-                  className="flex size-8 cursor-pointer items-center justify-center rounded-full bg-black/35 text-white backdrop-blur transition-colors hover:bg-black/50"
-                >
-                  <Icon className="size-4" aria-hidden />
-                </button>
-              ))}
-            </div>
-          ) : null}
         </>
-      ) : (
-        <div className="flex flex-1 items-end p-5">
-          <WidgetNote>Photos you add to your stories will show here, and on this date in years to come.</WidgetNote>
+      ) : !loading ? (
+        <div className="flex flex-1 flex-col justify-between p-5 pt-[22px]">
+          <WidgetLabel id="swift-widget-on-this-day">On this day</WidgetLabel>
+          <WidgetNote>Photos you add to your stories will come back here on the same day in years to come.</WidgetNote>
         </div>
+      ) : (
+        <span id="swift-widget-on-this-day" className="sr-only">On this day</span>
       )}
     </section>
   );
@@ -165,16 +176,19 @@ export function ReflectionWidget({ className }: { className?: string }) {
   const { data: shuffle } = useSWR(`${endpoint.prompts}/shuffle`);
   const offset = (shuffle?.data as { used?: number } | undefined)?.used ?? 0;
   const { data, isLoading } = useSWR(`${endpoint.prompts}?date_key=${encodeURIComponent(dayjs().format("YYYY-MM-DD"))}`);
+  const [avatarOrder] = useState(createAvatarOrder);
   const rows = (data?.data ?? []) as DashboardPromptSlot[];
   const counts = getPromptReplyCounts(rows);
   const index = rows.length ? offset % rows.length : 0;
   const row = rows[index];
   const count = counts[index];
+  const faces = avatarsForCard(avatarOrder, index);
 
-  const open = () => {
+  /** Opens today's reflection as the app does; by voice, the call starts as it opens. */
+  const answer = (byVoice: boolean) => {
     if (!row) return;
     const ai = row.slot_kind === "ai";
-    navigate("/chat/reflection/new", {
+    navigate(`/chat/reflection/new${byVoice ? "?voice=1" : ""}`, {
       state: {
         reflectionEntry: {
           question: slotText(row),
@@ -191,27 +205,52 @@ export function ReflectionWidget({ className }: { className?: string }) {
   };
 
   return (
-    <Widget label="Today’s reflection" className={className}>
+    <Widget label="Today’s reflection" className={className} bodyClassName="justify-between gap-6 pt-[18px]">
       {isLoading ? (
         <div className="flex flex-col gap-2">
-          <Skeleton className="h-6 w-full" />
-          <Skeleton className="h-6 w-2/3" />
+          <Skeleton className="h-7 w-full" />
+          <Skeleton className="h-7 w-2/3" />
         </div>
       ) : row ? (
-        <button type="button" onClick={open} className="group flex flex-1 cursor-pointer flex-col justify-between gap-4 text-left">
-          <span className="font-garamond text-[22px] leading-[28px] text-text-neutral-strong sm:text-[24px] sm:leading-[30px]">
-            {slotText(row)}
-          </span>
-          <span className="flex items-center justify-between gap-3 font-rounded text-[13px] text-text-neutral-weak">
-            <span>
-              {typeof count === "number" ? `${count} ${count === 1 ? "person" : "people"} answered` : null}
-              {row.answered ? " · You answered" : null}
-            </span>
-            <span className="font-medium text-text-neutral-strong transition-transform group-hover:translate-x-0.5">
-              {row.answered ? "Open" : "Answer"} →
-            </span>
-          </span>
-        </button>
+        <>
+          <p className={cn(titleClass, "text-[24px] leading-[28px] sm:text-[28px] sm:leading-8")}>{slotText(row)}</p>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => answer(true)}
+                className="h-11 cursor-pointer rounded-[10px] bg-[var(--swift-text)] px-[18px] font-rounded text-base font-semibold text-[var(--swift-on-text)] transition-transform active:scale-[0.97]"
+              >
+                {row.answered ? "Talk about it again" : "Answer by voice"}
+              </button>
+              <button
+                type="button"
+                onClick={() => answer(false)}
+                className="h-11 cursor-pointer rounded-[10px] bg-[var(--swift-soft)] px-[18px] font-rounded text-base font-semibold text-[var(--swift-text)] transition-transform active:scale-[0.97]"
+              >
+                Write
+              </button>
+            </div>
+            {typeof count === "number" ? (
+              <div className="flex items-center gap-2">
+                <span className="flex">
+                  {faces.map((face, i) => (
+                    <img
+                      key={face}
+                      src={face}
+                      alt=""
+                      aria-hidden
+                      className={cn("size-7 rounded-full object-cover ring-2 ring-white", i > 0 && "-ml-2")}
+                    />
+                  ))}
+                </span>
+                <span className="font-rounded text-xs text-[var(--swift-text-muted)]">
+                  {count} {count === 1 ? "person has" : "people have"} answered this today
+                </span>
+              </div>
+            ) : null}
+          </div>
+        </>
       ) : (
         <WidgetNote>Today’s reflection will be ready soon.</WidgetNote>
       )}
@@ -221,38 +260,60 @@ export function ReflectionWidget({ className }: { className?: string }) {
 
 /* ---------- Insight ---------- */
 
+/** The title with its defining phrase set in italic orange, as the design draws it. */
+function AccentedTitle({ text }: { text: string }) {
+  const accent = getPromptAccent(text);
+  if (!accent) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, accent.start)}
+      <i className="font-normal text-[#B44A0C]">{text.slice(accent.start)}</i>
+    </>
+  );
+}
+
 export function InsightWidget({ className }: { className?: string }) {
   const { list, isLoading } = useInsights();
   const navigate = useNavigate();
   const insight = list?.insights?.[0];
+  const open = () =>
+    navigate("/insights", insight ? { state: { section: "insights", history: [{ kind: "insight", insight }] } } : undefined);
+
   return (
-    <Widget label="Insight" link={{ to: "/insights", text: "All insights" }} className={className}>
-      {isLoading ? (
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-5 w-3/4" />
-          <Skeleton className="h-4 w-full" />
-        </div>
-      ) : insight ? (
-        <button
-          type="button"
-          onClick={() => navigate("/insights", { state: { section: "insights", history: [{ kind: "insight", insight }] } })}
-          className="flex cursor-pointer flex-col gap-1.5 text-left"
-        >
-          <span className="font-garamond text-[20px] leading-[26px] text-text-neutral-strong">{insight.title}</span>
-          <span className="line-clamp-3 font-inter text-sm leading-5 text-text-neutral-weak">{insight.body}</span>
-        </button>
-      ) : (
-        <WidgetNote>
-          {list?.generating ? "Your Memento is looking for patterns in your stories…" : "Insights appear once you’ve shared a few stories."}
-        </WidgetNote>
+    <section
+      aria-labelledby="swift-widget-insight"
+      className={cn(
+        "swift-insight relative flex min-w-0 flex-col overflow-hidden rounded-[20px] p-5 pt-[22px]",
+        className,
       )}
-    </Widget>
+    >
+      <header className="flex items-center justify-between gap-3">
+        <WidgetLabel id="swift-widget-insight" className="text-[#424242]">
+          Insight
+        </WidgetLabel>
+        <ChevronRight className="size-4 text-[#0a0a0a]" strokeWidth={2} aria-hidden />
+      </header>
+      {isLoading ? (
+        <Skeleton className="mt-3 h-12 w-full bg-black/5" />
+      ) : (
+        <button type="button" onClick={open} className="flex flex-1 cursor-pointer flex-col justify-between gap-4 pt-3 text-left after:absolute after:inset-0">
+          <span className="line-clamp-3 font-garamond text-[20px] font-medium leading-[26px] text-[#0a0a0a]">
+            {insight ? <AccentedTitle text={insight.title} /> : list?.generating ? "Finding patterns in your stories…" : "Insights appear once you’ve shared a few stories."}
+          </span>
+          {insight ? (
+            <span className="font-rounded text-xs text-[#424242]">
+              From {insight.source_count} {insight.source_count === 1 ? "story" : "stories"}
+            </span>
+          ) : null}
+        </button>
+      )}
+    </section>
   );
 }
 
-/* ---------- Calendar with clock ---------- */
+/* ---------- Calendar and clock ---------- */
 
-function useNow(intervalMs = 15_000) {
+function useNow(intervalMs = 10_000) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), intervalMs);
@@ -261,90 +322,130 @@ function useNow(intervalMs = 15_000) {
   return now;
 }
 
-const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
+const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
-/** The time, today's date and this month, with a dot on each day you saved a story. */
+/** "Africa/Lagos" → "Lagos time". */
+function placeTime() {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const place = zone?.split("/").pop()?.replace(/_/g, " ");
+    return place ? `${place} time` : "Local time";
+  } catch {
+    return "Local time";
+  }
+}
+
+/** Today, the time, and this month with every day you saved a story marked. */
 export function CalendarWidget({ className }: { className?: string }) {
   const now = useNow();
-  const month = dayjs(now).startOf("month");
+  const today = dayjs(now);
+  const month = today.startOf("month");
   const { data } = useSWR<Page<IMemory>>(storiesBetween(month, month.add(1, "month"), 100));
   const storyDays = useMemo(
     () => new Set((data?.data?.docs ?? []).map((story) => new Date(story.created_at).getDate())),
     [data],
   );
+  // Weeks start on Monday.
+  const lead = (month.day() + 6) % 7;
   const cells = [
-    ...Array.from({ length: month.day() }, () => null),
+    ...Array.from({ length: lead }, () => null),
     ...Array.from({ length: month.daysInMonth() }, (_, index) => index + 1),
   ];
-  const today = now.getDate();
+  const zoneLabel = useMemo(placeTime, []);
 
   return (
-    <Widget label={dayjs(now).format("dddd")} className={className}>
-      <div className="flex items-baseline justify-between gap-3">
-        <time dateTime={now.toISOString()} className="font-rounded text-[40px] font-semibold leading-none tracking-tight text-text-neutral-strong tabular-nums">
-          {dayjs(now).format("h:mm")}
-          <span className="ml-1 text-base font-medium text-text-neutral-weak">{dayjs(now).format("A")}</span>
-        </time>
-        <span className="font-garamond text-[18px] text-text-neutral-weak">{dayjs(now).format("MMMM D")}</span>
-      </div>
-      <div role="grid" aria-label={month.format("MMMM YYYY")} className="mt-2 grid grid-cols-7 gap-y-1 text-center">
-        {WEEKDAYS.map((day, index) => (
-          <span key={index} aria-hidden className="font-azeret text-[10px] text-text-neutral-weaker">
-            {day}
+    <section aria-labelledby="swift-widget-calendar" className={cn("swift-card flex min-w-0 flex-col !pt-[22px]", className)}>
+      <div className="flex flex-1 flex-wrap gap-x-8 gap-y-5 sm:flex-nowrap">
+        <div className="flex w-[108px] shrink-0 flex-col">
+          <WidgetLabel id="swift-widget-calendar" className="text-[var(--swift-accent-text)]">
+            {today.format("dddd")}
+          </WidgetLabel>
+          <span className="mt-1 font-garamond text-[72px] leading-[80px] tracking-[-0.02em] text-[var(--swift-text)]">
+            {today.date()}
           </span>
-        ))}
-        {cells.map((day, index) => (
-          <span
-            key={index}
-            role={day ? "gridcell" : undefined}
-            aria-current={day === today ? "date" : undefined}
-            aria-label={day ? `${month.format("MMMM")} ${day}${storyDays.has(day) ? ", a story saved" : ""}` : undefined}
-            className={cn(
-              "relative mx-auto flex size-7 items-center justify-center rounded-full font-rounded text-[12px] tabular-nums",
-              day === today ? "bg-fill-brand-strong font-semibold text-white" : "text-text-neutral-strong",
-              day && day > today && "text-text-neutral-weaker",
-            )}
-          >
-            {day}
-            {day && storyDays.has(day) ? (
-              <span aria-hidden className={cn("absolute bottom-0.5 size-1 rounded-full", day === today ? "bg-white" : "bg-fill-brand-strong")} />
-            ) : null}
-          </span>
-        ))}
+          <time dateTime={now.toISOString()} className="mt-2 font-azeret text-[22px] leading-7 tracking-[0.02em] text-[var(--swift-text)] tabular-nums">
+            {today.format("HH:mm")}
+          </time>
+          <span className="mt-0.5 font-rounded text-xs text-[var(--swift-text-muted)]">{zoneLabel}</span>
+        </div>
+        <div className="min-w-0 flex-1">
+          <WidgetLabel className="text-[var(--swift-accent-text)]">{today.format("MMMM")}</WidgetLabel>
+          <div role="grid" aria-label={today.format("MMMM YYYY")} className="mt-1 grid grid-cols-7 text-center">
+            {WEEKDAYS.map((day, i) => (
+              <span key={i} aria-hidden className="pb-1 font-azeret text-[11px] font-medium leading-5 text-[var(--swift-text-muted)]">
+                {day}
+              </span>
+            ))}
+            {cells.map((day, i) => {
+              const isToday = day === today.date();
+              const hasStory = day !== null && storyDays.has(day);
+              return (
+                <span
+                  key={i}
+                  role={day ? "gridcell" : undefined}
+                  aria-current={isToday ? "date" : undefined}
+                  aria-label={day ? `${today.format("MMMM")} ${day}${hasStory ? ", a story saved" : ""}` : undefined}
+                  className="relative flex h-7 items-center justify-center"
+                >
+                  {day ? (
+                    <span
+                      className={cn(
+                        "flex size-[26px] items-center justify-center rounded-full font-rounded text-xs tabular-nums",
+                        isToday
+                          ? "bg-[#FD661A] font-semibold text-white"
+                          : hasStory
+                            ? "font-semibold text-[var(--swift-text)]"
+                            : "text-[var(--swift-text-body)]",
+                      )}
+                    >
+                      {day}
+                    </span>
+                  ) : null}
+                  {hasStory && !isToday ? (
+                    <span aria-hidden className="absolute bottom-[-1px] size-[3px] rounded-full bg-[#FD661A]" />
+                  ) : null}
+                </span>
+              );
+            })}
+          </div>
+        </div>
       </div>
-    </Widget>
+      <div className="mt-4 flex items-center gap-2 border-t border-[var(--swift-card-line)] pt-3.5 font-rounded text-[13px] text-[var(--swift-text-body)]">
+        <span aria-hidden className="size-1.5 rounded-full bg-[#FD661A]" />
+        {storyDays.size} story {storyDays.size === 1 ? "day" : "days"} this month
+      </div>
+    </section>
   );
 }
 
 /* ---------- Recent stories ---------- */
 
-export function RecentStoriesWidget({ className }: { className?: string }) {
-  const { data, isLoading } = useSWR<Page<IMemory>>(`${endpoint.memories}?page=1&limit=4&sort=-created_at`);
-  const stories = (data?.data?.docs ?? []).slice(0, 4);
+export function RecentStoriesWidget({ className, limit = 3 }: { className?: string; limit?: number }) {
+  const { data, isLoading } = useSWR<Page<IMemory>>(`${endpoint.memories}?page=1&limit=${limit}&sort=-created_at`);
+  const stories = (data?.data?.docs ?? []).slice(0, limit);
   return (
-    <Widget label="Recent stories" link={{ to: "/stories", text: "See all" }} className={className}>
+    <Widget label="Recent stories" className={className} bodyClassName="pt-2.5">
       {isLoading ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-3 pt-2">
           {Array.from({ length: 3 }, (_, i) => (
-            <Skeleton key={i} className="h-10 w-full" />
+            <Skeleton key={i} className="h-5 w-full" />
           ))}
         </div>
       ) : stories.length ? (
-        <ul className="swift-card-rows -my-2 flex flex-col">
+        <ul className="swift-card-rows flex flex-col">
           {stories.map((story) => (
             <li key={story._id}>
-              <Link to={storyDestination(story)} className="flex items-center gap-3 py-2.5 no-underline">
-                <StoryListThumbnail memory={story} />
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-inter text-[15px] font-medium text-text-neutral-strong">{story.title || "Untitled story"}</span>
-                  <span className="font-rounded text-xs text-text-neutral-weak">{dayjs(story.created_at).format("MMMM D, YYYY")}</span>
+              <Link to={storyDestination(story)} className="flex items-baseline justify-between gap-3 py-2 no-underline">
+                <span className="truncate font-rounded text-sm font-semibold text-[var(--swift-text)]">{story.title || "Untitled story"}</span>
+                <span className="shrink-0 font-azeret text-[11px] font-medium tracking-[0.1em] text-[var(--swift-text-muted)]">
+                  {dayjs(story.created_at).format("DD · MM")}
                 </span>
               </Link>
             </li>
           ))}
         </ul>
       ) : (
-        <WidgetNote>Your stories will show here. Write one or record one from the dock below.</WidgetNote>
+        <WidgetNote className="pt-1">Your stories will show here. Write or record one from the dock below.</WidgetNote>
       )}
     </Widget>
   );
@@ -352,16 +453,37 @@ export function RecentStoriesWidget({ className }: { className?: string }) {
 
 /* ---------- Ambience ---------- */
 
-/** Background music, drawn as the app's record player. Every track is labelled Tune 1 to Tune 4. */
+/** A record, drawn as in the design: black grooves round an orange label. It turns while music plays. */
+function Vinyl({ spinning }: { spinning: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 138 138"
+      aria-hidden
+      className={cn("size-[138px] shrink-0 animate-[spin_6s_linear_infinite] motion-reduce:animate-none", !spinning && "[animation-play-state:paused]")}
+    >
+      <circle cx="69" cy="69" r="68.5" fill="#0b0c10" stroke="#333" />
+      {Array.from({ length: 14 }, (_, i) => (
+        <circle key={i} cx="69" cy="69" r={64 - i * 2.6} fill="none" stroke="#1c1e25" strokeWidth="0.8" />
+      ))}
+      <circle cx="69" cy="69" r="26" fill="#FD661A" />
+      <rect x="62" y="52" width="14" height="2" rx="1" fill="#0a0a0a" />
+      <circle cx="69" cy="69" r="4" fill="#0a0a0a" />
+    </svg>
+  );
+}
+
+/** Background music: the current sound, its place in the list, and play, back and next. */
 export function AmbienceWidget({ className }: { className?: string }) {
   const { user, setUser } = useStore();
   const { trigger, isMutating } = useFetcher(endpoint.profile, "put");
   const { isPlaying, isBuffering, currentTrack, playTrack, pauseTrack, resumeTrack, audioFiles } = useBackgroundMusic();
-  const tunes = audioFiles.slice(0, 4);
   const saving = useRef(false);
   const playing = isPlaying || isBuffering;
+  const savedIndex = audioFiles.findIndex((track) => track.key === (currentTrack ?? user?.bg_music));
+  const index = Math.max(savedIndex, 0);
+  const track = audioFiles[index];
 
-  const select = useCallback(
+  const choose = useCallback(
     async (key: string) => {
       if (saving.current) return;
       if (key === currentTrack) {
@@ -384,101 +506,84 @@ export function AmbienceWidget({ className }: { className?: string }) {
     },
     [currentTrack, pauseTrack, playTrack, playing, resumeTrack, setUser, trigger, user],
   );
-
-  const currentIndex = tunes.findIndex((tune) => tune.key === currentTrack);
+  const skip = (by: number) => {
+    if (!audioFiles.length) return;
+    void choose(audioFiles[(index + by + audioFiles.length) % audioFiles.length].key);
+  };
+  const control = "flex size-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 disabled:opacity-40";
 
   return (
-    <Widget label="Ambience" className={className}>
-      <div className="flex items-center gap-4">
-        <img
-          src={musicImage}
-          alt=""
-          aria-hidden
-          className={cn("size-[72px] shrink-0 object-contain", playing && "animate-[spin_8s_linear_infinite] motion-reduce:animate-none")}
-        />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="font-garamond text-[20px] leading-6 text-text-neutral-strong" aria-live="polite">
-            {currentIndex >= 0 ? `Tune ${currentIndex + 1}` : "Choose a tune"}
-          </span>
-          <span className="font-rounded text-xs text-text-neutral-weak">{playing ? "Playing" : currentIndex >= 0 ? "Paused" : "Background music"}</span>
+    <section
+      aria-labelledby="swift-widget-ambience"
+      className={cn("swift-ambience flex min-w-0 items-center justify-between gap-4 overflow-hidden rounded-[20px] p-5 pt-[22px]", className)}
+    >
+      <div className="flex h-full min-w-0 flex-col justify-between">
+        <div>
+          <WidgetLabel id="swift-widget-ambience" className="text-[#C9C9C9]">
+            Ambience
+          </WidgetLabel>
+          <p className="mt-3 truncate font-garamond text-[28px] font-medium leading-8 tracking-[-0.005em] text-white" aria-live="polite">
+            {track?.title ?? "No music yet"}
+          </p>
+          {audioFiles.length ? (
+            <p className="mt-0.5 font-rounded text-xs text-[#C9C9C9]">
+              Sound {index + 1} of {audioFiles.length}
+            </p>
+          ) : null}
         </div>
-        {currentIndex >= 0 ? (
+        <div className="-ml-2 mt-4 flex items-center gap-3">
+          <button type="button" aria-label="Previous sound" disabled={isMutating || audioFiles.length < 2} onClick={() => skip(-1)} className={control}>
+            <SkipBack className="size-[18px]" fill="currentColor" aria-hidden />
+          </button>
           <button
             type="button"
-            aria-label={playing ? "Pause music" : "Play music"}
-            disabled={isMutating}
-            onClick={() => void select(tunes[currentIndex].key)}
-            className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-fill-neutral-strong text-text-inverse-strong transition-transform active:scale-95"
+            aria-label={playing ? "Pause" : "Play"}
+            disabled={isMutating || !track}
+            onClick={() => track && void choose(track.key)}
+            className={control}
           >
-            {playing ? <Pause className="size-4" fill="currentColor" aria-hidden /> : <Play className="size-4 translate-x-px" fill="currentColor" aria-hidden />}
+            {playing ? <Pause className="size-5" fill="currentColor" aria-hidden /> : <Play className="size-5" fill="currentColor" aria-hidden />}
           </button>
-        ) : null}
+          <button type="button" aria-label="Next sound" disabled={isMutating || audioFiles.length < 2} onClick={() => skip(1)} className={control}>
+            <SkipForward className="size-[18px]" fill="currentColor" aria-hidden />
+          </button>
+        </div>
       </div>
-      <div role="group" aria-label="Tunes" className="mt-1 grid grid-cols-4 gap-1.5">
-        {tunes.map((tune, index) => {
-          const active = tune.key === currentTrack;
-          return (
-            <button
-              key={tune.key}
-              type="button"
-              aria-pressed={active}
-              disabled={isMutating}
-              onClick={() => {
-                if (!user) return toast.error("Sign in again to play music.");
-                void select(tune.key);
-              }}
-              className={cn(
-                "h-8 cursor-pointer rounded-full font-rounded text-xs font-medium transition-colors",
-                active ? "bg-fill-neutral-strong text-text-inverse-strong" : "bg-fill-neutral-weak text-text-neutral-strong hover:bg-fill-neutral-weaker",
-              )}
-            >
-              Tune {index + 1}
-            </button>
-          );
-        })}
-      </div>
-    </Widget>
+      <Vinyl spinning={playing} />
+    </section>
   );
 }
 
 /* ---------- Topics ---------- */
 
-type TopicPrompt = { _id: string; title: string; category?: string; category_title?: string };
-
 export function TopicsWidget({ className }: { className?: string }) {
-  const { data, isLoading } = useSWR(endpoint.overviewPrompt);
-  const topics = ((data?.data ?? []) as TopicPrompt[]).slice(0, 4);
+  const { data } = useSWR(endpoint.exploreCategories);
+  const categories = resolveExploreCatalog(data?.data).categories.slice(0, 3);
   return (
-    <Widget label="Topics" link={{ to: "/explore", text: "Browse" }} className={className}>
-      {isLoading ? (
-        <div className="flex flex-col gap-2">
-          {Array.from({ length: 3 }, (_, i) => (
-            <Skeleton key={i} className="h-8 w-full" />
-          ))}
-        </div>
-      ) : topics.length ? (
-        <ul className="swift-card-rows -my-2 flex flex-col">
-          {topics.map((topic) => (
-            <li key={topic._id}>
-              <Link to={`/chat/reply/${topic._id}`} className="flex flex-col gap-0.5 py-2.5 no-underline">
-                {topic.category_title ? (
-                  <span className="font-azeret text-[10px] uppercase tracking-[0.08em] text-text-neutral-weaker">{topic.category_title}</span>
-                ) : null}
-                <span className="line-clamp-2 font-inter text-[15px] leading-5 text-text-neutral-strong">{topic.title}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <WidgetNote>New topics are on their way.</WidgetNote>
-      )}
+    <Widget label="Topics" className={className} bodyClassName="justify-between pt-2">
+      <ul className="flex flex-col">
+        {categories.map((category) => (
+          <li key={category.slug}>
+            <Link
+              to={`/explore/categories/${category.slug}`}
+              className="flex items-center justify-between gap-2 py-[5px] font-rounded text-[13px] font-medium text-[var(--swift-text)] no-underline"
+            >
+              <span className="truncate">{category.title}</span>
+              <ChevronRight className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link to="/explore" className="font-rounded text-xs font-medium text-[var(--swift-accent-text)] underline underline-offset-2">
+        All topics
+      </Link>
     </Widget>
   );
 }
 
 /* ---------- In your words ---------- */
 
-/** A line from your own stories or conversations. */
+/** A line from your own stories or conversations, with where it came from. */
 export function InYourWordsWidget({ className }: { className?: string }) {
   const { data, isLoading } = useSWR<IResponse<UserStatsData>>(endpoint.userStats);
   const spotlight = data?.data?.spotlight;
@@ -488,22 +593,192 @@ export function InYourWordsWidget({ className }: { className?: string }) {
       : `/stories/${spotlight.memory_id}`
     : null;
   return (
-    <Widget label="In your words" className={className}>
+    <Widget label="In your words" className={className} bodyClassName="pt-3">
       {isLoading ? (
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-5 w-full" />
-          <Skeleton className="h-5 w-2/3" />
-        </div>
+        <Skeleton className="h-12 w-full" />
       ) : spotlight?.excerpt && to ? (
         <Link to={to} className="flex flex-1 flex-col justify-between gap-3 no-underline">
-          <blockquote className="line-clamp-5 font-garamond text-[20px] italic leading-[27px] text-text-neutral-strong">
-            “{spotlight.excerpt.trim()}”
-          </blockquote>
-          <span className="truncate font-rounded text-xs text-text-neutral-weak">{spotlight.title}</span>
+          <blockquote className={cn(titleClass, "line-clamp-3 text-[20px] leading-[26px]")}>“{spotlight.excerpt.trim()}”</blockquote>
+          <span className="truncate font-rounded text-xs text-[var(--swift-text-muted)]">{spotlight.title}</span>
         </Link>
       ) : (
         <WidgetNote>Share a story or talk with your Memento, and your own words will show up here.</WidgetNote>
       )}
+    </Widget>
+  );
+}
+
+/* ---------- Weather ---------- */
+
+type Weather = { place: string; temp: number; high: number; low: number; humidity: number; code: number; day: boolean; unit: "C" | "F" };
+
+/** Where to forecast for: the city on your profile, else your device's time zone city. */
+function weatherPlace(location?: string) {
+  const fromProfile = location?.split(",")[0]?.trim();
+  if (fromProfile) return fromProfile;
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone?.split("/").pop()?.replace(/_/g, " ") ?? "";
+  } catch {
+    return "";
+  }
+}
+
+/** WMO weather codes, as Open-Meteo reports them. */
+function describeWeather(code: number, day: boolean) {
+  const when = day ? "today" : "tonight";
+  if (code === 0) return { text: `Clear ${when}`, Icon: day ? Sun : Moon };
+  if (code <= 2) return { text: `Partly cloudy ${when}`, Icon: day ? CloudSun : CloudMoon };
+  if (code === 3) return { text: "Overcast", Icon: Cloud };
+  if (code <= 48) return { text: "Foggy", Icon: CloudFog };
+  if (code <= 57) return { text: "Drizzle", Icon: CloudDrizzle };
+  if (code <= 67 || (code >= 80 && code <= 82)) return { text: "Rain", Icon: CloudRain };
+  if (code <= 77 || code === 85 || code === 86) return { text: "Snow", Icon: CloudSnow };
+  return { text: "Thunderstorms", Icon: CloudLightning };
+}
+
+async function loadWeather(place: string): Promise<Weather | null> {
+  const fahrenheit = /-US$/i.test(navigator.language);
+  const geo = await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&name=${encodeURIComponent(place)}`).then((r) => r.json());
+  const spot = geo?.results?.[0];
+  if (!spot) return null;
+  const params = new URLSearchParams({
+    latitude: String(spot.latitude),
+    longitude: String(spot.longitude),
+    current: "temperature_2m,relative_humidity_2m,weather_code,is_day",
+    daily: "temperature_2m_max,temperature_2m_min",
+    timezone: "auto",
+    forecast_days: "1",
+    ...(fahrenheit ? { temperature_unit: "fahrenheit" } : {}),
+  });
+  const data = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`).then((r) => r.json());
+  if (!data?.current) return null;
+  return {
+    place: spot.name ?? place,
+    temp: Math.round(data.current.temperature_2m),
+    high: Math.round(data.daily.temperature_2m_max[0]),
+    low: Math.round(data.daily.temperature_2m_min[0]),
+    humidity: Math.round(data.current.relative_humidity_2m),
+    code: data.current.weather_code,
+    day: data.current.is_day === 1,
+    unit: fahrenheit ? "F" : "C",
+  };
+}
+
+/** Today's weather where you are, from Open-Meteo. */
+export function WeatherWidget({ className }: { className?: string }) {
+  const { user } = useStore();
+  const place = weatherPlace(user?.location);
+  const { data: weather, isLoading } = useSWR(place ? ["swift:weather", place] : null, () => loadWeather(place), {
+    refreshInterval: 30 * 60_000,
+    shouldRetryOnError: false,
+  });
+  const look = weather ? describeWeather(weather.code, weather.day) : null;
+
+  return (
+    <section
+      aria-labelledby="swift-widget-weather"
+      className={cn("flex min-w-0 flex-col justify-between overflow-hidden rounded-[20px] bg-[#3D6FC4] p-5 pt-[22px] text-white", className)}
+    >
+      <header className="flex items-start justify-between gap-3">
+        <WidgetLabel id="swift-widget-weather" className="truncate text-white">
+          {weather?.place ?? (place || "Weather")}
+        </WidgetLabel>
+        {look ? <look.Icon className="-mt-1 size-5 shrink-0" strokeWidth={1.75} aria-hidden /> : null}
+      </header>
+      {weather && look ? (
+        <>
+          <p className="font-garamond text-[52px] leading-[56px] tracking-[-0.02em]">{weather.temp}°</p>
+          <p className="font-rounded text-xs leading-4">
+            {look.text}
+            <br />H {weather.high}° · L {weather.low}° · humid {weather.humidity}%
+          </p>
+        </>
+      ) : isLoading ? (
+        <Skeleton className="h-14 w-20 bg-white/20" />
+      ) : (
+        <p className="font-rounded text-xs leading-4 text-white/85">
+          Add your city to your profile to see the weather here.
+        </p>
+      )}
+    </section>
+  );
+}
+
+/* ---------- Daily briefing ---------- */
+
+const NUMBER_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+const categoryTitles = new Map(resolveExploreCatalog(null).categories.map((category) => [category.slug, category.title.toLowerCase()]));
+
+/** A short note on your week, written from your own stories. */
+function briefingText(stories: IMemory[]) {
+  if (!stories.length) return "No stories yet this week. Today’s reflection is a good place to start.";
+  const count = stories.length;
+  const counted = `${NUMBER_WORDS[count] ?? count} ${count === 1 ? "story" : "stories"} this week`;
+  const tally = new Map<string, number>();
+  for (const story of stories) {
+    const topic = story.category && categoryTitles.get(story.category as never);
+    if (topic) tally.set(topic, (tally.get(topic) ?? 0) + 1);
+  }
+  const [topic, times] = [...tally.entries()].sort((a, b) => b[1] - a[1])[0] ?? [];
+  const about = topic
+    ? times === count
+      ? count === 1
+        ? `, about ${topic}`
+        : `, ${count === 2 ? "both" : "all"} about ${topic}`
+      : `, mostly about ${topic}`
+    : "";
+  const latest = stories[0]?.title?.trim();
+  return `${counted}${about}.${latest ? ` One thing to come back to: “${latest}”.` : ""}`;
+}
+
+/** Reading time at an easy spoken pace. */
+function spokenLength(text: string) {
+  const seconds = Math.max(5, Math.round(text.split(/\s+/).length / 2.4));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+export function BriefingWidget({ className }: { className?: string }) {
+  const weekStart = useMemo(() => dayjs().subtract(7, "day"), []);
+  const { data, isLoading } = useSWR<Page<IMemory>>(`${endpoint.memories}?page=1&limit=20&sort=-created_at`);
+  const stories = (data?.data?.docs ?? []).filter((story) => dayjs(story.created_at).isAfter(weekStart));
+  const text = briefingText(stories);
+  const [speaking, setSpeaking] = useState(false);
+  const canSpeak = typeof window !== "undefined" && "speechSynthesis" in window;
+  useEffect(() => () => { if (canSpeak) window.speechSynthesis.cancel(); }, [canSpeak]);
+
+  const listen = () => {
+    if (!canSpeak) return;
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      setSpeaking(false);
+      return;
+    }
+    const utterance = new SpeechSynthesisUtterance(text.replace(/[“”]/g, ""));
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+    setSpeaking(true);
+  };
+
+  return (
+    <Widget label="Daily briefing" className={className} bodyClassName="justify-between gap-4 pt-2">
+      {isLoading ? (
+        <Skeleton className="h-10 w-full" />
+      ) : (
+        <p className="font-rounded text-sm leading-5 text-[var(--swift-text-body)]">{text}</p>
+      )}
+      {canSpeak && !isLoading ? (
+        <button
+          type="button"
+          onClick={listen}
+          aria-pressed={speaking}
+          className="flex h-11 w-fit cursor-pointer items-center gap-2 rounded-[10px] bg-[var(--swift-soft)] px-4 font-rounded text-base font-semibold text-[var(--swift-text)] transition-transform active:scale-[0.97]"
+        >
+          {speaking ? <Square className="size-3.5" fill="currentColor" aria-hidden /> : <Play className="size-4" fill="currentColor" aria-hidden />}
+          {speaking ? "Stop" : `Listen · ${spokenLength(text)}`}
+        </button>
+      ) : null}
     </Widget>
   );
 }

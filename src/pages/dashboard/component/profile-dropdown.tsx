@@ -65,7 +65,10 @@ export function ProfileDropdown({
   contentClassName,
   variant = "full",
   side = variant === "full" ? "right" : "bottom",
+  large = false,
 }: {
+  /** The avatar at 48px, as Swift's top right draws it. */
+  large?: boolean;
   hideName?: boolean;
   subtitle?: string;
   contentClassName?: string;
@@ -99,7 +102,7 @@ export function ProfileDropdown({
   const logoutDialog = <LogoutConfirmDialog open={confirmingLogout} onOpenChange={setConfirmingLogout} />;
 
   const triggerClassName = isAvatar
-    ? "flex size-10 shrink-0 items-center justify-center rounded-full outline-none transition-transform duration-150 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-v3-brand-strong focus-visible:ring-offset-2"
+    ? cn(large ? "size-12" : "size-10", "flex shrink-0 items-center justify-center rounded-full outline-none transition-transform duration-150 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-v3-brand-strong focus-visible:ring-offset-2")
     : cn(
     "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 outline-none",
     "transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-fill-neutral-weak active:scale-[0.98]",
@@ -116,7 +119,7 @@ export function ProfileDropdown({
           email={user?.email}
           userId={user?._id}
           size="lg"
-          className={cn("!rounded-full", isAvatar ? "!size-9" : "!size-8")}
+          className={cn("!rounded-full", isAvatar ? (large ? "!size-12" : "!size-9") : "!size-8")}
         />
       </span>
       {!hideName && !isAvatar && (

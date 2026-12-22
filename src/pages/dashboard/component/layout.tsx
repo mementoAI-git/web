@@ -125,7 +125,8 @@ export default function DashboardLayout() {
           <DigitalMindAccountSync />
           <ConversationChromeProvider>
             <SwiftShell
-              hideTopBar={!headerShown}
+              // Home sets the streak and profile beside its greeting.
+              hideTopBar={!headerShown || location.pathname === "/overview" || location.pathname === "/"}
               pageScrollsItself={isChatRoute || isPeopleRoute || isSettingsRoute || isInsightsRoute}
               banners={
                 !isSettingsRoute && !isMobileStoryRoute ? (

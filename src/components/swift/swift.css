@@ -14,28 +14,43 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 
 /* Cards: frosted white over the sky; the app's raised surface in the other themes. */
 .swift-shell {
+  --swift-text: var(--text-neutral-strong);
+  --swift-text-body: var(--text-neutral-strong);
+  --swift-text-muted: var(--text-neutral-weak);
+  --swift-on-text: var(--bg-neutral-solid, #0a0a0a);
+  --swift-soft: var(--fill-neutral-weak);
+  --swift-accent-text: #f08a4b;
   --swift-card: var(--fill-neutral-weak);
   --swift-card-line: var(--stroke-neutral-weaker);
-  --swift-dock-bg: color-mix(in srgb, var(--bg-neutral) 82%, transparent);
+  /* The dock keeps its light glass in every theme, so its illustrations and dark labels read. */
+  --swift-dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 247, 250, 0.84));
+  --swift-dock-edge: rgba(255, 255, 255, 0.9);
   --swift-dock-height: 64px;
   /* Room the dock needs at the foot of every page. */
   --swift-dock-clearance: calc(var(--swift-dock-height) + 40px + env(safe-area-inset-bottom));
 }
 
+/* Light themes use the design's exact inks. */
+:is(.light-sky, .daylight) .swift-shell {
+  --swift-text: #0a0a0a;
+  --swift-text-body: #383838;
+  --swift-text-muted: #424242;
+  --swift-on-text: #ffffff;
+  --swift-soft: rgba(10, 10, 10, 0.08);
+  --swift-accent-text: #b44a0c;
+}
+
 .light-sky .swift-shell {
   --swift-card: rgba(255, 255, 255, 0.66);
   --swift-card-line: rgba(10, 10, 10, 0.12);
-  --swift-dock-bg: rgba(255, 255, 255, 0.72);
 }
 
 .dark .swift-shell {
   --swift-card: rgba(255, 255, 255, 0.06);
-  --swift-dock-bg: rgba(38, 39, 46, 0.86);
 }
 
 .deep-sky .swift-shell {
   --swift-card: var(--sky-surface);
-  --swift-dock-bg: color-mix(in srgb, var(--sky-surface) 88%, transparent);
 }
 
 .swift-card {
@@ -44,6 +59,15 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   backdrop-filter: blur(24px);
   border-radius: 20px;
   padding: 20px;
+}
+
+/* The insight card is warm paper and the ambience card a dark record sleeve, in every theme. */
+.swift-insight {
+  background: linear-gradient(160deg, #fff8de 0%, #fdefc0 50%, #fbe3a0 100%);
+}
+
+.swift-ambience {
+  background: linear-gradient(155deg, #262d3f 0%, #171b27 50%, #10131b 100%);
 }
 
 /* Grouped rows inside a card are split by a hairline. */
@@ -60,26 +84,31 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 
 .swift-dock {
   height: var(--swift-dock-height);
-  background-color: var(--swift-dock-bg);
+  background: var(--swift-dock-bg);
+  border: 1px solid var(--swift-dock-edge);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
   backdrop-filter: blur(24px) saturate(1.4);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.35) inset,
-    0 12px 32px -12px rgba(15, 23, 42, 0.35);
+    0 12px 32px rgba(28, 39, 72, 0.18),
+    0 2px 6px rgba(26, 38, 64, 0.08);
 }
 
-/* The illustration's top half rises above the bar. */
+/* The places sit on the bar's floor, so each illustration rises about a third above it. */
+.swift-dock > :first-child {
+  align-self: flex-end;
+  padding-bottom: 7px;
+}
+
 .swift-dock-art {
   width: 54px;
   height: 54px;
-  margin-top: -27px;
   transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
-  filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.18));
+  filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.14));
 }
 
 .swift-dock-link:hover .swift-dock-art,
 .swift-dock-link:focus-visible .swift-dock-art {
-  transform: translateY(-4px) scale(1.06);
+  transform: translateY(-4px) scale(1.05);
 }
 
 .swift-dock-link:active .swift-dock-art {
@@ -87,14 +116,9 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 }
 
 @media (max-width: 639px) {
-  .swift-shell {
-    --swift-dock-height: 58px;
-  }
-
   .swift-dock-art {
     width: 44px;
     height: 44px;
-    margin-top: -22px;
   }
 }
 
@@ -108,4 +132,11 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   .swift-dock-link:active .swift-dock-art {
     transform: none;
   }
+}
+
+/* The streak chip: frosted white, as in the design, in every theme. */
+.swift-chip {
+  background-color: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
 }

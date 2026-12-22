@@ -3,31 +3,28 @@ import { Mic, PenLine, Phone } from "lucide-react";
 import type { ReactNode } from "react";
 import { isActiveLink } from "@/pages/dashboard/component/navigation";
 import { cn } from "@/utility";
-import globeArt from "@/assets/icon/sidebar/globe.svg";
-import storiesArt from "@/assets/icon/sidebar/card-file-box.svg";
-import chatArt from "./art/chat.svg";
-import compassArt from "./art/compass.svg";
+import { DockArt, type DockPlace } from "./dock-art";
 
-/** The four places, drawn as illustrations whose top half rises above the bar. */
-const places = [
-  { title: "Overview", link: "/overview", art: globeArt },
-  { title: "Chat", link: "/chat", art: chatArt },
-  { title: "Stories", link: "/stories", art: storiesArt },
-  { title: "Topics", link: "/explore", art: compassArt },
+/** The four places, drawn as illustrations whose top rises above the bar. */
+const places: { title: string; link: string; place: DockPlace }[] = [
+  { title: "Overview", link: "/overview", place: "overview" },
+  { title: "Chat", link: "/chat", place: "chat" },
+  { title: "Stories", link: "/stories", place: "stories" },
+  { title: "Topics", link: "/explore", place: "topics" },
 ];
 
-const actionClass =
-  "flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-text-neutral-strong transition-[transform,background-color] duration-150 hover:bg-fill-neutral-weak active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:size-12";
+const roundClass =
+  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#0a0a0a] transition-[transform,background-color] duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:size-12";
 
-function DockAction({ label, onClick, className, pressed, children }: {
-  label: string;
-  onClick: () => void;
-  className?: string;
-  pressed?: boolean;
-  children: ReactNode;
-}) {
+function DockButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} aria-pressed={pressed} onClick={onClick} className={cn(actionClass, className)}>
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      className={cn(roundClass, "bg-[rgba(10,10,10,0.07)] hover:bg-[rgba(10,10,10,0.11)]")}
+    >
       {children}
     </button>
   );
@@ -49,52 +46,52 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false }: {
   return (
     <nav
       aria-label="Main"
-      className="swift-dock pointer-events-auto flex max-w-[calc(100vw-16px)] items-center gap-0.5 rounded-[26px] px-2 sm:gap-1 sm:rounded-[28px] sm:px-3"
+      className="swift-dock pointer-events-auto flex max-w-[calc(100vw-16px)] items-center rounded-[26px] px-2 sm:pl-[23px] sm:pr-[15px]"
     >
-      {places.map(({ title, link, art }) => {
-        const active = isActiveLink(pathname, link);
-        return (
-          <Link
-            key={link}
-            to={link}
-            aria-current={active ? "page" : undefined}
-            className="swift-dock-link group relative flex w-[50px] shrink-0 flex-col items-center gap-0.5 rounded-2xl pb-1.5 no-underline outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:w-[68px]"
-          >
-            <img src={art} alt="" aria-hidden draggable={false} className="swift-dock-art object-contain" />
-            <span
-              className={cn(
-                "font-rounded text-[11px] font-medium leading-none sm:text-xs",
-                active ? "text-text-neutral-strong" : "text-text-neutral-weak",
-              )}
+      <div className="flex items-end gap-0.5 sm:gap-[26px]">
+        {places.map(({ title, link, place }) => {
+          const active = isActiveLink(pathname, link);
+          return (
+            <Link
+              key={link}
+              to={link}
+              aria-current={active ? "page" : undefined}
+              className="swift-dock-link relative flex w-[46px] shrink-0 flex-col items-center rounded-2xl no-underline outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:w-[54px]"
             >
-              {title}
-            </span>
-            {/* A dot under the current page. */}
-            <span
-              aria-hidden
-              className={cn(
-                "absolute -bottom-0.5 size-1 rounded-full bg-text-neutral-strong transition-opacity",
-                active ? "opacity-100" : "opacity-0",
-              )}
-            />
-          </Link>
-        );
-      })}
-      <span aria-hidden className="mx-1 h-8 w-px shrink-0 bg-stroke-neutral-weak sm:mx-2" />
-      <DockAction label="Write a story" onClick={onWrite}>
-        <PenLine className="size-5" strokeWidth={1.9} aria-hidden />
-      </DockAction>
-      <DockAction label="Record" onClick={onRecord}>
-        <Mic className="size-5" strokeWidth={1.9} aria-hidden />
-      </DockAction>
-      <DockAction
-        label="Talk to your Memento"
-        pressed={talking}
-        onClick={onTalk}
-        className="ml-0.5 bg-[#20C660] text-white shadow-[0_6px_16px_-6px_rgba(32,198,96,0.8)] hover:bg-[#1cb557]"
-      >
-        <Phone className="size-5" strokeWidth={2} fill="currentColor" aria-hidden />
-      </DockAction>
+              <DockArt place={place} className="swift-dock-art block [&>svg]:size-full" />
+              <span
+                className={cn(
+                  "mt-0.5 font-rounded text-[11px] leading-[13px] tracking-[-0.005em]",
+                  active ? "font-semibold text-[#0a0a0a]" : "font-medium text-[#383838]",
+                )}
+              >
+                {title}
+              </span>
+              {/* A dot under the current page. */}
+              <span aria-hidden className={cn("mt-[3px] size-[3px] rounded-full bg-[#0a0a0a]", !active && "opacity-0")} />
+            </Link>
+          );
+        })}
+      </div>
+      <span aria-hidden className="mx-1.5 h-8 w-px shrink-0 bg-[rgba(10,10,10,0.1)] sm:ml-[25px] sm:mr-[10px]" />
+      <div className="flex items-center gap-1 sm:gap-0.5">
+        <DockButton label="Write a story" onClick={onWrite}>
+          <PenLine className="size-5" strokeWidth={1.75} aria-hidden />
+        </DockButton>
+        <DockButton label="Record" onClick={onRecord}>
+          <Mic className="size-5" strokeWidth={1.75} aria-hidden />
+        </DockButton>
+        <button
+          type="button"
+          aria-label="Talk to your Memento"
+          aria-pressed={talking}
+          onClick={onTalk}
+          className="flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#20C660] px-3 font-rounded text-base font-semibold text-[#0a0a0a] transition-[transform,background-color] duration-150 hover:bg-[#1db856] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:ml-0.5 sm:h-12 sm:px-4"
+        >
+          <Phone className="size-5" strokeWidth={1.75} aria-hidden />
+          <span className="max-sm:sr-only">Talk</span>
+        </button>
+      </div>
     </nav>
   );
 }

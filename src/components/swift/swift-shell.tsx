@@ -65,7 +65,7 @@ export function SwiftShell({
         </main>
         {aside}
       </div>
-      <div className="pointer-events-none fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-[46] flex justify-center px-2 sm:bottom-5">
+      <div className="pointer-events-none fixed inset-x-0 bottom-[max(12px,env(safe-area-inset-bottom))] z-[46] flex justify-center px-2 sm:bottom-8">
         <SwiftDock
           onWrite={() => open("create-memory")}
           onRecord={recorder.start}

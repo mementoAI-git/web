@@ -1,40 +1,45 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
 import { cn } from "@/utility";
 
-/** A Home widget: a frosted card with a small mono label and, optionally, a link or control at the top right. */
+/** The small mono label every widget opens with. */
+export function WidgetLabel({ children, className, id }: { children: ReactNode; className?: string; id?: string }) {
+  return (
+    <h2
+      id={id}
+      className={cn(
+        "font-azeret text-[11px] font-medium uppercase leading-4 tracking-[0.1em] text-[var(--swift-text-muted)]",
+        className,
+      )}
+    >
+      {children}
+    </h2>
+  );
+}
+
+/** A Home widget: a frosted card, 20px round, with its label at the top. */
 export function Widget({
   label,
-  link,
-  control,
+  labelAside,
   className,
   bodyClassName,
+  labelClassName,
   children,
 }: {
   label: string;
-  link?: { to: string; text: string };
-  control?: ReactNode;
+  labelAside?: ReactNode;
   className?: string;
   bodyClassName?: string;
+  labelClassName?: string;
   children: ReactNode;
 }) {
   const id = `swift-widget-${label.toLowerCase().replace(/[^a-z]+/g, "-")}`;
   return (
-    <section aria-labelledby={id} className={cn("swift-card flex min-w-0 flex-col gap-3 overflow-hidden", className)}>
-      <header className="flex min-h-5 items-center justify-between gap-3">
-        <h2 id={id} className="font-azeret text-[11px] font-medium uppercase leading-4 tracking-[0.08em] text-text-neutral-weak">
+    <section aria-labelledby={id} className={cn("swift-card flex min-w-0 flex-col overflow-hidden !pt-[22px]", className)}>
+      <header className="flex items-center justify-between gap-3">
+        <WidgetLabel id={id} className={labelClassName}>
           {label}
-        </h2>
-        {link ? (
-          <Link
-            to={link.to}
-            className="font-rounded text-[13px] font-medium text-text-neutral-weak no-underline transition-colors hover:text-text-neutral-strong"
-          >
-            {link.text}
-          </Link>
-        ) : (
-          control
-        )}
+        </WidgetLabel>
+        {labelAside}
       </header>
       <div className={cn("flex min-h-0 flex-1 flex-col", bodyClassName)}>{children}</div>
     </section>
@@ -42,6 +47,6 @@ export function Widget({
 }
 
 /** A quiet line for a widget with nothing to show yet. */
-export function WidgetNote({ children }: { children: ReactNode }) {
-  return <p className="font-inter text-sm leading-5 text-text-neutral-weak">{children}</p>;
+export function WidgetNote({ children, className }: { children: ReactNode; className?: string }) {
+  return <p className={cn("font-rounded text-[13px] leading-5 text-[var(--swift-text-muted)]", className)}>{children}</p>;
 }

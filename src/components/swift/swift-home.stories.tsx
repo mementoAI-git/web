@@ -45,7 +45,13 @@ function sample(url: string) {
   if (url.includes("/prompts"))
     return ok([{ slot_kind: "ai", ai_prompt_text: "What is a small thing you did this week that you’re quietly proud of?", answered: false, reflection_day_key: dayjs().format("YYYY-MM-DD"), display_label: "Today", reply_user_count: 42 }]);
   if (url.includes("/users/insights"))
-    return ok({ insights: [{ id: "i1", title: "You come alive near water", body: "Lakes, rivers and the sea show up in most of the stories you call happy, often with family close by.", categories: ["interests"], source_count: 5, status: "established" }], generating: false });
+    return ok({ insights: [{ id: "i1", title: "Lightest on Sunday afternoons", body: "Lakes, rivers and the sea show up in most of the stories you call happy, often with family close by.", categories: ["interests"], source_count: 5, status: "established" }], generating: false });
+  if (url.includes("/prompts/categories"))
+    return ok([
+      { slug: "childhood", title: "Growing up", description: "", order: 1, starterTotal: 10 },
+      { slug: "family", title: "People I love", description: "", order: 2, starterTotal: 10 },
+      { slug: "career", title: "Work and purpose", description: "", order: 3, starterTotal: 10 },
+    ]);
   if (url.includes("/users/stats"))
     return ok({ streak_count: 6, spotlight: { memory_id: "s2", title: "Grandma’s kitchen", excerpt: "She never measured anything. She said you just know when the dough is ready, and somehow she was always right.", source: "explicit", updated_at: day(3) } });
   if (url.includes("/memories")) return ok({ docs: stories });
@@ -58,7 +64,7 @@ function Frame({ theme, route = "/overview", children }: { theme: ThemePreferenc
     <ThemeProvider>
       <ApplyTheme theme={theme} />
       <SWRConfig value={{ provider: () => new Map(), fetcher: sample, shouldRetryOnError: false }}>
-        <StoreValueProvider value={{ ...initialStates, user: { ...createMockUser(), first_name: "Ada", streak: 6 } }}>
+        <StoreValueProvider value={{ ...initialStates, user: { ...createMockUser(), first_name: "Groot", streak: 12 } }}>
           <ModalProvider>
             <SubscriptionProvider>
               <BackgroundMusicProvider>
@@ -91,7 +97,7 @@ type Story = StoryObj<typeof meta>;
 const home = (theme: ThemePreference): Story => ({
   render: () => (
     <Frame theme={theme}>
-      <SwiftShell>
+      <SwiftShell hideTopBar>
         <SwiftHome />
       </SwiftShell>
     </Frame>
