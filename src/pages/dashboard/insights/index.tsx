@@ -9,6 +9,7 @@ import {
 import { Archive } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useModal } from "@/hooks/use-modal";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import endpoint from "@/api/endpoint";
 import { getFetcher } from "@/api/fetcher";
 import { resolvePath } from "@/utility";
@@ -68,6 +69,8 @@ type View =
 
 export default function InsightsPage() {
   const { push } = useModal();
+  // Swift names the page in its top bar instead.
+  const swift = useIsSwiftLayout();
   const navigate = useNavigate();
   const location = useLocation();
   const returnState = location.state as ReturnState | null;
@@ -261,9 +264,11 @@ export default function InsightsPage() {
               </div>
             ) : (
               <>
-                <PageHeading className="page-rise page-rise--heading">
-                  My <em>insights</em>
-                </PageHeading>
+                {swift ? null : (
+                  <PageHeading className="page-rise page-rise--heading">
+                    My <em>insights</em>
+                  </PageHeading>
+                )}
                 <div
                   className="page-rise"
                   style={{ "--page-rise-index": 1 } as CSSProperties}

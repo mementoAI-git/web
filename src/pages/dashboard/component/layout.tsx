@@ -37,6 +37,7 @@ function swiftPageTitle(pathname: string) {
   // Stories keeps its own main heading for screen readers, so the bar's title is plain text there.
   if (pathname === "/stories") return { text: "Stories", heading: false };
   if (pathname === "/explore") return { text: "Topics", heading: true };
+  if (pathname === "/insights") return { text: "Insights", heading: true };
   return undefined;
 }
 
