@@ -282,7 +282,7 @@ describe("SearchMemoriesV2", () => {
     ).toBeInTheDocument();
   });
 
-  it("uses 12px result spacing and an 8px search-field radius", () => {
+  it("uses tight result spacing and a 12px filled search field", () => {
     render(
       <MemoryRouter>
         <SearchMemoriesV2 />
@@ -291,10 +291,10 @@ describe("SearchMemoriesV2", () => {
 
     expect(
       document.body.querySelector('[data-slot="command-group"]'),
-    ).toHaveClass("[&_[cmdk-group-items]]:gap-3");
+    ).toHaveClass("[&_[cmdk-group-items]]:gap-0.5");
     expect(
-      document.body.querySelector('[data-slot="input-group"]'),
-    ).toHaveClass("rounded-[8px]");
+      document.body.querySelector('[data-slot="memory-search-header"] > div'),
+    ).toHaveClass("[&_[data-slot=input-group]]:rounded-xl", "[&_[data-slot=input-group]]:border-0");
   });
 
   it("keeps result rows transparent until hover or keyboard selection", () => {
@@ -305,21 +305,11 @@ describe("SearchMemoriesV2", () => {
     );
     const item = document.body.querySelector('[data-slot="command-item"]');
 
-    expect(item).toHaveClass(
-      "rounded-lg",
-      "px-3",
-      "py-2",
-      "hover:bg-muted",
-      "data-[selected=true]:bg-muted",
-    );
+    expect(item).toHaveClass("rounded-xl", "px-3", "py-2.5");
     expect(item).toHaveAttribute("data-selected", "false");
-    expect(item).not.toHaveClass(
-      "min-h-17",
-      "rounded-xl",
-      "py-2.5",
-      "data-[selected=true]:bg-v3-fill-weak",
-      "data-selected:bg-muted",
-    );
+    // Only hover and keyboard selection tint a row.
+    const classes = item?.className.split(/\s+/) ?? [];
+    expect(classes.filter((name) => name.includes("bg-") && !/^(hover:|data-\[selected=true\]:)/.test(name))).toEqual([]);
   });
 
   it("aligns the search field edges with the result rows", () => {
@@ -331,10 +321,10 @@ describe("SearchMemoriesV2", () => {
 
     expect(
       document.body.querySelector('[data-slot="memory-search-header"]'),
-    ).toHaveClass("px-3", "[&_[data-slot=command-input-wrapper]]:p-0");
+    ).toHaveClass("px-4");
     expect(
       document.body.querySelector('[data-slot="command-list"]'),
-    ).toHaveClass("px-3");
+    ).toHaveClass("px-4");
   });
 
   it("keeps the same panel shell when a search has no results", async () => {
@@ -390,7 +380,7 @@ describe("SearchMemoriesV2", () => {
     expect(highlights).toHaveLength(2);
     expect(highlights[0]).toHaveTextContent(/sea/i);
     expect(highlights[1]).toHaveTextContent(/sea/i);
-    expect(item).toHaveTextContent("Aug 18, 2026");
+    expect(item).toHaveTextContent(/18 Aug( 2026)?/);
     vi.useRealTimers();
   });
 

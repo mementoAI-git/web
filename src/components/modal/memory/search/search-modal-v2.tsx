@@ -28,7 +28,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 
-function SearchModalContent() {
+function SearchModalContent({ onClose }: { onClose?: () => void }) {
   const { user } = useStore();
   const [recentMemories, setRecentMemories] = useState([]);
   const [search, setSearch] = useState("");
@@ -99,35 +99,51 @@ function SearchModalContent() {
       defaultValue="__memory-search-no-selection__"
       className="flex size-full flex-col rounded-none bg-bg-neutral-solid p-0"
     >
-      <div
-        data-slot="memory-search-header"
-        className="relative border-b border-v3-stroke-weak px-3 py-4 [&_[data-slot=command-input-wrapper]]:p-0"
-      >
-        <CommandInput
-          ref={inputRef}
-          aria-label="Search memories"
-          placeholder="Describe a memory, or search its words…"
-          maxLength={200}
-          className="h-full pr-10 font-inter text-sm text-v3-text-strong placeholder:text-v3-text-weaker"
-          value={search}
-          onValueChange={setSearch}
-          autoFocus
-        />
-        {Boolean(search) && !isSearching ? (
+      <div data-slot="memory-search-header" className="flex items-center gap-2 px-4 pb-2 pt-4">
+        <div
+          className={[
+            "relative min-w-0 flex-1",
+            "[&_[data-slot=command-input-wrapper]]:p-0",
+            // A soft filled field, as in iOS search: no outline, no focus ring.
+            "[&_[data-slot=input-group]]:h-11 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group]]:border-0 [&_[data-slot=input-group]]:bg-[color-mix(in_srgb,var(--text-neutral-strong)_7%,transparent)] [&_[data-slot=input-group]]:!ring-0",
+          ].join(" ")}
+        >
+          <CommandInput
+            ref={inputRef}
+            aria-label="Search memories"
+            placeholder="Describe a memory, or search its words…"
+            maxLength={200}
+            className="h-full pr-10 font-inter text-[15px] text-v3-text-strong placeholder:text-v3-text-weaker"
+            value={search}
+            onValueChange={setSearch}
+            autoFocus
+          />
+          {Boolean(search) && !isSearching ? (
+            <button
+              type="button"
+              aria-label="Clear search"
+              onClick={handleClearSearch}
+              className="absolute right-2 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-v3-text-weak hover:bg-v3-fill-weak hover:text-v3-text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-brand-strong active:scale-[0.97]"
+            >
+              <X size={14} strokeWidth={1.75} />
+            </button>
+          ) : null}
+          {isSearching ? (
+            <Spinner
+              loading
+              className="memory-search-spinner absolute right-3 top-1/2 !size-4 -translate-y-1/2 !text-v3-text-weak"
+            />
+          ) : null}
+        </div>
+        {onClose ? (
           <button
             type="button"
-            aria-label="Clear search"
-            onClick={handleClearSearch}
-            className="absolute right-7 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-v3-text-weak hover:bg-v3-fill-weak hover:text-v3-text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-brand-strong active:scale-[0.97]"
+            aria-label="Close"
+            onClick={onClose}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-v3-text-weak transition-colors hover:bg-[color-mix(in_srgb,var(--text-neutral-strong)_7%,transparent)] hover:text-v3-text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-brand-strong active:scale-[0.97]"
           >
-            <X size={14} strokeWidth={1.5} />
+            <X size={18} strokeWidth={1.75} />
           </button>
-        ) : null}
-        {isSearching ? (
-          <Spinner
-            loading
-            className="memory-search-spinner absolute right-7 top-1/2 !size-5 -translate-y-1/2 !text-v3-text-weak"
-          />
         ) : null}
       </div>
 
@@ -135,7 +151,7 @@ function SearchModalContent() {
         <div
           role="status"
           aria-live="polite"
-          className="px-6 pt-3 font-inter text-xs text-v3-text-weak"
+          className="px-6 pb-1 pt-1 font-inter text-xs text-v3-text-weaker"
         >
           {isSearching
             ? "Searching your memories…"
@@ -161,7 +177,7 @@ function SearchModalContent() {
       <CommandList
         aria-label="Search results"
         aria-busy={isSearching}
-        className="h-full min-h-0 max-h-none flex-1 overflow-y-auto px-3 py-3"
+        className="h-full min-h-0 max-h-none flex-1 overflow-y-auto px-4 pb-3 pt-1"
       >
         {showEmpty ? (
           <CommandEmpty className="flex min-h-64 items-center justify-center py-10">
@@ -197,7 +213,7 @@ function SearchModalContent() {
                 ? "Recently opened"
                 : `Memories · ${searchResults.length} ${searchResults.length === 1 ? "result" : "results"}`
             }
-            className="p-0 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-2 [&_[cmdk-group-heading]]:pt-1 [&_[cmdk-group-heading]]:font-inter [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wide [&_[cmdk-group-heading]]:text-v3-text-weak [&_[cmdk-group-items]]:flex [&_[cmdk-group-items]]:flex-col [&_[cmdk-group-items]]:gap-3"
+            className="p-0 [&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:font-inter [&_[cmdk-group-heading]]:text-[13px] [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-v3-text-weak [&_[cmdk-group-items]]:flex [&_[cmdk-group-items]]:flex-col [&_[cmdk-group-items]]:gap-0.5"
           >
             {visibleMemories.map((memory) => (
               <SearchItem
@@ -298,7 +314,7 @@ export function SearchMemoriesV2({
         <DialogContent
           ref={setPanelRef}
           data-slot="memory-search-panel"
-          showCloseButton
+          showCloseButton={false}
           onCloseAutoFocus={(event) => {
             if (openerRef.current?.isConnected) {
               event.preventDefault();
@@ -306,14 +322,14 @@ export function SearchMemoriesV2({
             }
           }}
           overlayClassName="memory-search-overlay z-100 bg-overlay-backdrop"
-          className="memory-search-dialog z-[101] flex h-[min(520px,calc(100dvh-3rem))] w-[min(640px,calc(100vw-3rem))] max-w-none flex-col gap-0 overflow-hidden rounded-2xl border border-v3-stroke-weak bg-bg-neutral-solid p-0 shadow-[0px_8px_40px_var(--brown-100)] sm:max-w-none"
+          className="memory-search-dialog z-[101] flex h-[min(520px,calc(100dvh-3rem))] w-[min(640px,calc(100vw-3rem))] max-w-none flex-col gap-0 overflow-hidden border-0 bg-bg-neutral-solid p-0 shadow-[0_24px_64px_rgba(0,0,0,0.18)] sm:max-w-none"
         >
           <DialogTitle className="sr-only">Search memories</DialogTitle>
           <DialogDescription className="sr-only">
             Search your saved memories, stories and chats, or choose a recent
             memory.
           </DialogDescription>
-          <SearchModalContent />
+          <SearchModalContent onClose={() => close?.("search-memory")} />
         </DialogContent>
       </Dialog>
     );
