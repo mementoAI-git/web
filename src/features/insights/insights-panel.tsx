@@ -1,4 +1,6 @@
 import dayjs from "dayjs";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { SwiftCardRowsSkeleton } from "@/components/swift/swift-skeleton";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -12,6 +14,7 @@ export function InsightsPanel({
   onOpen: (insight: Insight) => void;
 }) {
   const { list, error, isLoading, mutate } = useInsights();
+  const swift = useIsSwiftLayout();
   const insights = list?.insights ?? [];
 
   if (error && !list)
@@ -23,6 +26,7 @@ export function InsightsPanel({
         </Button>
       </div>
     );
+  if (isLoading && !list && swift) return <SwiftCardRowsSkeleton label="Loading your insights" />;
   if (isLoading && !list)
     return (
       <div className="insights-empty" role="status">

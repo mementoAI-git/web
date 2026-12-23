@@ -1,4 +1,6 @@
 import { Check } from "lucide-react";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { SwiftCardRowsSkeleton } from "@/components/swift/swift-skeleton";
 import { Link } from "react-router-dom";
 import useSWR from "swr";
 import endpoint from "@/api/endpoint";
@@ -20,6 +22,7 @@ const BENEFICIARIES_KEY = `${endpoint.beneficiaries}?page=1&limit=100`;
 
 /** The milestones reached along the way. Matches mobile `MilestonesPanel.tsx`. */
 export function MilestonesPanel() {
+  const swift = useIsSwiftLayout();
   const { user } = useStore();
   const stats = useSWR<{ data: UserStatsData }>(endpoint.userStats);
   const memories = useSWR(endpoint.memoriesStats);
@@ -35,6 +38,7 @@ export function MilestonesPanel() {
         </Button>
       </div>
     );
+  if (stats.isLoading && !stats.data && swift) return <SwiftCardRowsSkeleton label="Loading your milestones" rows={3} />;
   if (stats.isLoading && !stats.data)
     return (
       <div className="insights-empty" role="status">

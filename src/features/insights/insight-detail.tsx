@@ -1,4 +1,6 @@
 import { useState, type CSSProperties } from "react";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { SwiftCardRowsSkeleton } from "@/components/swift/swift-skeleton";
 import dayjs from "dayjs";
 import { ChevronDown, Undo2 } from "lucide-react";
 import useSWR from "swr";
@@ -63,6 +65,7 @@ function SourcesTable({
   empty: string;
   onView: (source: InsightSource) => void;
 }) {
+  const swift = useIsSwiftLayout();
   const [order, setOrder] = useState<SortOrder>("newest");
   const { data, error, isLoading, mutate } = useSWR<{
     data: InsightSourceList;
@@ -79,6 +82,7 @@ function SourcesTable({
         </Button>
       </div>
     );
+  if (isLoading && !data && swift) return <SwiftCardRowsSkeleton label="Loading memories" rows={3} />;
   if (isLoading && !data)
     return (
       <div className="insights-empty" role="status">

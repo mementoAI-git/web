@@ -10,6 +10,7 @@ import { Archive } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useModal } from "@/hooks/use-modal";
 import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { SwiftCardRowsSkeleton } from "@/components/swift/swift-skeleton";
 import endpoint from "@/api/endpoint";
 import { getFetcher } from "@/api/fetcher";
 import { resolvePath } from "@/utility";
@@ -155,6 +156,8 @@ export default function InsightsPage() {
           </Button>
         </div>
       );
+    if (isLoading && !generating && !items.length && swift)
+      return <SwiftCardRowsSkeleton label="Loading your insights" />;
     if ((isLoading || generating) && !items.length)
       return (
         <div className="insights-empty" role="status">

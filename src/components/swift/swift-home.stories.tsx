@@ -17,6 +17,7 @@ import photo3 from "@/assets/image/image-3.jpeg";
 import { SwiftShell } from "./swift-shell";
 import { SwiftHome } from "./home/swift-home";
 import { SwiftHomeB } from "./home-b/swift-home-b";
+import { SwiftCardRowsSkeleton, SwiftChatSkeleton } from "./swift-skeleton";
 
 const day = (offset: number) => dayjs().subtract(offset, "day").toISOString();
 const story = (id: string, title: string, created_at: string, url?: string) => ({
@@ -128,3 +129,26 @@ const homeB = (theme: ThemePreference): Story => ({
 export const LightSkyB = homeB("light-sky");
 export const DeepSkyB = homeB("deep-sky");
 export const DarkB = homeB("dark");
+
+/** What Swift shows while a chat or a list is still loading. */
+const loading = (theme: ThemePreference, what: "chat" | "list"): Story => ({
+  render: () => (
+    <Frame theme={theme} route={what === "chat" ? "/chat" : "/insights"}>
+      {what === "chat" ? (
+        <SwiftShell hideTopBar pageScrollsItself chatDock>
+          <SwiftChatSkeleton topBar />
+        </SwiftShell>
+      ) : (
+        <SwiftShell topBarTitle={{ text: "Insights", heading: true }}>
+          <div className="mx-auto w-full max-w-[800px] px-6 pt-6">
+            <SwiftCardRowsSkeleton label="Loading your insights" />
+          </div>
+        </SwiftShell>
+      )}
+    </Frame>
+  ),
+});
+
+export const LoadingChatLightSky = loading("light-sky", "chat");
+export const LoadingChatDark = loading("dark", "chat");
+export const LoadingListLightSky = loading("light-sky", "list");

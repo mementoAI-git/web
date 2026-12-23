@@ -1,4 +1,6 @@
 import { Button } from "@/components/ui/button";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { Bone, SwiftCardRowsSkeleton } from "@/components/swift/swift-skeleton";
 import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import { useParams, Navigate } from "react-router-dom";
 import CategoryDetails from "./category-details";
@@ -14,6 +16,7 @@ import {
 } from "@/utility/data/categories";
 
 export default function ExploreCategoryPage() {
+  const swift = useIsSwiftLayout();
   const { id = "" } = useParams<{ id: string }>();
 
   const canonicalSlug = resolveExploreCategorySlug(id);
@@ -30,6 +33,13 @@ export default function ExploreCategoryPage() {
   if (id !== canonicalSlug) {
     return <Navigate to={`/explore/categories/${canonicalSlug}`} replace />;
   }
+  if (isLoading && swift)
+    return (
+      <div className="container flex flex-col gap-6 py-12">
+        <Bone className="h-9 w-56 rounded-full" />
+        <SwiftCardRowsSkeleton label="Loading category" rows={5} />
+      </div>
+    );
   if (isLoading) return <div role="status" className="container py-12 text-text-neutral-weak">Loading category…</div>;
   if (error && !data) return <div className="container py-12"><Button variant="outline" onClick={retry}>Retry loading categories</Button></div>;
 

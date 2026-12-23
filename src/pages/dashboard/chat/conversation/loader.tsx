@@ -1,4 +1,13 @@
+import { useLocation } from "react-router-dom";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { SwiftChatSkeleton } from "@/components/swift/swift-skeleton";
+import { isChatWorkspace } from "@/pages/dashboard/component/chat-workspace";
+
 export default function Loader() {
+  const swift = useIsSwiftLayout();
+  const { pathname, search } = useLocation();
+  // Swift's own chat draws its own top bar; a connection's chat sits under the shell's.
+  if (swift) return <SwiftChatSkeleton topBar={isChatWorkspace(pathname) && !new URLSearchParams(search).get("person")} />;
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 justify-center overflow-hidden">
       <div className="hide-scrollbar flex h-full min-h-0 w-full min-w-0 max-w-[800px] flex-col overflow-y-auto">
