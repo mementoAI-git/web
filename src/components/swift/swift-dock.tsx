@@ -69,7 +69,7 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, hideTalk
               }}
               data-place={place}
               data-pressed={pressed === place ? "" : undefined}
-              className="swift-dock-link relative flex w-[46px] shrink-0 flex-col items-center rounded-2xl no-underline outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:w-[54px]"
+              className="swift-dock-link relative flex w-[44px] shrink-0 flex-col items-center rounded-2xl no-underline outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:w-[50px]"
             >
               <DockArt place={place} className="swift-dock-art block [&>svg]:size-full" />
               <span
