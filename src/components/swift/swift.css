@@ -22,7 +22,7 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   /* iOS's secondary label: #EBEBF5 at 70% on dark, #3C3C43 at 60% on light. */
   --swift-text-secondary: rgba(235, 235, 245, 0.7);
   --swift-soft-hover: var(--fill-neutral-weaker);
-  --swift-accent-text: #f08a4b;
+  --swift-accent-text: var(--text-brand-strong);
   --swift-card: var(--fill-neutral-weak);
   --swift-card-line: var(--stroke-neutral-weaker);
   /* The dock: light glass with dark ink; dark and deep-sky swap in smoked glass below. */

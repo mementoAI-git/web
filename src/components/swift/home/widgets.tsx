@@ -435,7 +435,7 @@ export function CalendarWidget({ className }: { className?: string }) {
                       className={cn(
                         "flex size-[26px] items-center justify-center rounded-full font-rounded text-xs tabular-nums",
                         isToday
-                          ? "bg-[#FD661A] font-semibold text-white"
+                          ? "bg-fill-brand-strong font-semibold text-white"
                           : hasStory
                             ? "font-semibold text-[var(--swift-text)]"
                             : "text-[var(--swift-text-body)]",
@@ -445,7 +445,7 @@ export function CalendarWidget({ className }: { className?: string }) {
                     </span>
                   ) : null}
                   {hasStory && !isToday ? (
-                    <span aria-hidden className="absolute bottom-[-1px] size-[3px] rounded-full bg-[#FD661A]" />
+                    <span aria-hidden className="absolute bottom-[-1px] size-[3px] rounded-full bg-fill-brand-strong" />
                   ) : null}
                 </span>
               );
@@ -454,7 +454,7 @@ export function CalendarWidget({ className }: { className?: string }) {
         </div>
       </div>
       <div className="mt-4 flex items-center gap-2 border-t border-[var(--swift-card-line)] pt-3.5 font-rounded text-[13px] text-[var(--swift-text-body)]">
-        <span aria-hidden className="size-1.5 rounded-full bg-[#FD661A]" />
+        <span aria-hidden className="size-1.5 rounded-full bg-fill-brand-strong" />
         {storyDays.size} story {storyDays.size === 1 ? "day" : "days"} this month
       </div>
     </section>

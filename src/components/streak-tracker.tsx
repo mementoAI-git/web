@@ -92,7 +92,7 @@ function StreakCardSwift({
               className={cn(
                 "flex size-[30px] items-center justify-center rounded-full",
                 active
-                  ? "bg-[#FD661A] text-white"
+                  ? "bg-fill-brand-strong text-white"
                   : isToday
                     ? "border border-text-neutral-strong"
                     : "border border-stroke-neutral-weak",

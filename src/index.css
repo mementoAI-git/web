@@ -115,7 +115,7 @@
   --v3-text-disabled: rgba(23, 11, 0, 0.1);
   --v3-icon-disabled: rgba(23, 11, 0, 0.1);
   /* v3 brand accent (CTAs, links, focus accents) — distinct from --v3-fill-strong (dark UI fill) */
-  --v3-brand-strong: #e98246;
+  --v3-brand-strong: #fd661a;
   /* v3 full-page / sheet background (e.g. host onboarding chat) */
   --v3-bg: #ffffff;
 
@@ -137,10 +137,10 @@
   --brown-dark-25: rgba(255, 255, 255, 0.03);
 
   /* Orange Scale (Brand) */
-  --orange-1000: #e98246;
-  --orange-800: rgba(233, 130, 70, 0.8);
-  --orange-200: rgba(233, 130, 70, 0.2);
-  --orange-50: rgba(233, 130, 70, 0.05);
+  --orange-1000: #fd661a;
+  --orange-800: rgba(253, 102, 26, 0.8);
+  --orange-200: rgba(253, 102, 26, 0.2);
+  --orange-50: rgba(253, 102, 26, 0.05);
 
   /* Overview design surfaces and accents. */
   --fill-lime-weak: rgba(161, 177, 43, 0.11);

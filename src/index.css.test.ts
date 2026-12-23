@@ -35,16 +35,16 @@ describe("dark color token compatibility", () => {
     expect(declaration('button:not(:disabled),\n  [role="button"]:not([aria-disabled="true"])', "cursor")).toBe("pointer");
   });
 
-  it("uses the approved brand orange throughout the semantic scale", () => {
-    expect(declaration(":root", "--orange-1000")).toBe("#e98246");
+  it("uses the brand orange (#FD661A, from the brand book) throughout the semantic scale", () => {
+    expect(declaration(":root", "--orange-1000")).toBe("#fd661a");
     expect(declaration(":root", "--orange-800")).toBe(
-      "rgba(233, 130, 70, 0.8)",
+      "rgba(253, 102, 26, 0.8)",
     );
     expect(declaration(":root", "--orange-200")).toBe(
-      "rgba(233, 130, 70, 0.2)",
+      "rgba(253, 102, 26, 0.2)",
     );
     expect(declaration(":root", "--orange-50")).toBe(
-      "rgba(233, 130, 70, 0.05)",
+      "rgba(253, 102, 26, 0.05)",
     );
   });
 
