@@ -185,12 +185,10 @@ describe("DashboardHeader", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("removes the navigation search field on the stories page", () => {
+  it("keeps the search button on the stories page, which has no search field of its own", () => {
     renderDashboardHeader(<DashboardHeader />, { route: "/stories" });
 
-    expect(
-      screen.queryByRole("button", { name: "Open search" }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open search" })).toBeInTheDocument();
   });
 
   it("uses semantic surfaces and foregrounds in the default header", () => {

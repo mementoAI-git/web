@@ -40,7 +40,7 @@ function Wheel({
   // Follow a value set from outside, such as the day clamping when the month gets shorter.
   useEffect(() => {
     const el = ref.current;
-    if (el && Math.round(el.scrollTop / ROW) !== index) el.scrollTo({ top: index * ROW, behavior: "smooth" });
+    if (el && Math.round(el.scrollTop / ROW) !== index) el.scrollTo?.({ top: index * ROW, behavior: "smooth" });
   }, [index]);
 
   useEffect(() => () => window.clearTimeout(settle.current), []);
@@ -48,7 +48,7 @@ function Wheel({
   const pick = (next: number) => {
     const clamped = Math.min(options.length - 1, Math.max(0, next));
     if (options[clamped] && options[clamped].value !== value) onChange(options[clamped].value);
-    ref.current?.scrollTo({ top: clamped * ROW, behavior: "smooth" });
+    ref.current?.scrollTo?.({ top: clamped * ROW, behavior: "smooth" });
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {

@@ -415,25 +415,23 @@ function DashboardPageHeader({
             usesOverviewNav ? "gap-2 sm:gap-3 md:gap-1" : "gap-2 md:gap-1",
           )}
         >
-          {pathForTitle !== "stories" ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-lg"
-              // On phones the centred chat name needs the room.
-              className={cn(overviewActionClass, showChatWorkspace && "max-sm:hidden")}
-              onClick={() =>
-                host?.onSearch ? host.onSearch() : open("search-memory")
-              }
-              data-search-trigger
-              aria-label={
-                showConversationNav ? "Search memories" : "Open search"
-              }
-              aria-haspopup="dialog"
-            >
-              <IconSearch aria-hidden />
-            </Button>
-          ) : null}
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-lg"
+            // On phones the centred chat name needs the room.
+            className={cn(overviewActionClass, showChatWorkspace && "max-sm:hidden")}
+            onClick={() =>
+              host?.onSearch ? host.onSearch() : open("search-memory")
+            }
+            data-search-trigger
+            aria-label={
+              showConversationNav ? "Search memories" : "Open search"
+            }
+            aria-haspopup="dialog"
+          >
+            <IconSearch aria-hidden />
+          </Button>
           <QuickTools
             overview={usesOverviewNav}
             icon={

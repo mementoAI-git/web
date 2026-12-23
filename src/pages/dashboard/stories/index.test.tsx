@@ -238,15 +238,17 @@ describe("StoriesPage", () => {
     expect(screen.getByText("0 B / 200 MB")).toBeInTheDocument();
     expect(screen.queryByText("1.2/5GB")).not.toBeInTheDocument();
   });
-  it("keeps filter focus and the search trigger mounted when results change", async () => {
+  it("keeps filter focus and the view switch mounted when results change", async () => {
     const user = userEvent.setup();
     renderWithProviders(<StoriesPage />, { route: "/stories", auth: true });
-    const search = screen.getByRole("button", { name: "Search memories" });
+    const toggle = screen.getByRole("group", { name: "Memory view" });
     const bookmarked = screen.getByRole("tab", { name: "Bookmarked 3" });
     await user.click(bookmarked);
     expect(bookmarked).toHaveAttribute("aria-selected", "true");
     expect(bookmarked).toHaveFocus();
-    expect(screen.getByRole("button", { name: "Search memories" })).toBe(search);
+    expect(screen.getByRole("group", { name: "Memory view" })).toBe(toggle);
+    // Search lives in the top bar, not on the page.
+    expect(screen.queryByRole("button", { name: "Search memories" })).not.toBeInTheDocument();
     expect(document.querySelector('[data-slot="stories-results"]')).toHaveAttribute("aria-busy", "false");
   });
 

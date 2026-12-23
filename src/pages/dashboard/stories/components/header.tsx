@@ -1,20 +1,10 @@
 import "../stories-motion.css";
-import { SearchIcon } from "@/components/icons";
-import { useModal } from "@/hooks/use-modal";
 import { storageKeys } from "@/utility/constant";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { TypographyMuted } from "@/components/ui/typography";
 import { LayoutGrid, List } from "lucide-react";
-import { SearchCommandShortcut } from "@/components/search-command-shortcut";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { pillTabClassName, pillTabsListClassName } from "@/components/ui/pill-tabs";
-
-interface IStoriesHeader {
-  mode?: string;
-  onChangeMode: (m: string) => void;
-}
 
 interface StoriesFiltersProps {
   filter: string;
@@ -25,37 +15,7 @@ interface StoriesFiltersProps {
   deletedCount?: number;
 }
 
-export default function StoriesHeader({
-  mode = "list",
-  onChangeMode,
-}: IStoriesHeader) {
-  const { open } = useModal();
-
-  return (
-    <div
-      data-slot="stories-sticky-search"
-      className="stories-search-surface sticky top-4 z-[46] flex items-center gap-3 pb-3"
-    >
-      <Button
-        type="button"
-        variant="ghost"
-        aria-label="Search memories"
-        onClick={() => open("search-memory")}
-        className="h-10 min-w-0 flex-1 justify-start gap-3 rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak px-4 text-text-neutral-weak hover:bg-fill-neutral-weaker hover:text-text-neutral-strong"
-      >
-        <SearchIcon data-icon="inline-start" className="icon-neutral-weak" />
-        <TypographyMuted className="flex-1 text-left font-inter text-base text-text-neutral-weak">
-          Search
-        </TypographyMuted>
-        <SearchCommandShortcut className="hidden sm:inline-flex" />
-      </Button>
-
-      <StoriesViewToggle mode={mode} onChangeMode={onChangeMode} />
-    </div>
-  );
-}
-
-/** Grid or list. Remembers the choice for next time. Swift uses its frosted chip. */
+/** Grid or list, beside the filter tabs. Remembers the choice for next time. Swift uses its frosted chip. */
 export function StoriesViewToggle({
   mode = "list",
   onChangeMode,
@@ -80,7 +40,8 @@ export function StoriesViewToggle({
       data-mode={mode}
       className={cn(
         "stories-view-toggle shrink-0 items-center rounded-full",
-        swift ? "swift-chip h-9 p-1 [&_[data-slot=toggle-group-item]]:size-7" : "h-10 bg-fill-neutral-weaker p-1",
+        "h-9 p-1 [&_[data-slot=toggle-group-item]]:size-7",
+        swift ? "swift-chip" : "bg-fill-neutral-weaker",
       )}
     >
       <ToggleGroupItem
@@ -124,11 +85,12 @@ export function StoriesFilters({
     <Tabs
       value={filter}
       onValueChange={(value) => onChangeFilter(String(value))}
-      className="gap-0"
+      className="min-w-0 gap-0"
     >
       <TabsList
         aria-label="Filter memories"
-        className={cn("stories-filter-tabs", pillTabsListClassName)}
+        // One row beside the view switch, even on a phone.
+        className={cn("stories-filter-tabs", pillTabsListClassName, "flex-nowrap gap-2")}
       >
         {filters.map((item) => (
           <TabsTrigger

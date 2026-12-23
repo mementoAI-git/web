@@ -23,7 +23,7 @@ const memory = {
 } as unknown as IMemory;
 
 describe("StoriesList", () => {
-  it("shows only the title and date in a weak-fill card with the identicon thumbnail", () => {
+  it("shows only the title and date as a row of a weak-fill card, with the identicon thumbnail", () => {
     const { container } = renderWithProviders(
       <StoriesList data={{ docs: [memory] } as never} />,
       { route: "/stories", auth: true },
@@ -34,7 +34,7 @@ describe("StoriesList", () => {
     for (const hidden of ["Music", "Learning", "+1", "An AI summary", "The body text"]) {
       expect(screen.queryByText(hidden)).not.toBeInTheDocument();
     }
-    expect(container.querySelector("article")).toHaveClass("rounded-2xl", "bg-fill-neutral-weak");
+    expect(container.querySelector("article")?.parentElement).toHaveClass("rounded-2xl", "bg-fill-neutral-weak");
     expect(container.querySelector("article img")).toHaveAttribute(
       "src",
       "https://api.dicebear.com/10.x/disco/svg?seed=story-1",

@@ -8,7 +8,7 @@ import { initialStates, StoreValueProvider } from "@/hooks/use-store";
 import { SubscriptionProvider } from "@/contexts/subscription";
 import { ThemeProvider, useTheme } from "@/contexts/theme";
 import { BackgroundMusicProvider } from "@/hooks/use-background-music";
-import { setLayoutMode } from "@/hooks/use-layout-mode";
+import { setLayoutMode, type LayoutMode } from "@/hooks/use-layout-mode";
 import type { ThemePreference } from "@/lib/theme";
 import { createMockUser } from "@/test/fixtures";
 import photo1 from "@/assets/image/image-1.jpeg";
@@ -20,7 +20,6 @@ import { SwiftHomeB } from "./home-b/swift-home-b";
 import { SwiftCardRowsSkeleton, SwiftChatSkeleton } from "./swift-skeleton";
 import { SwiftChatSettings } from "./chat/swift-chat-settings";
 import General from "@/components/modal/settings/general";
-import StoriesHeader from "@/pages/dashboard/stories/components/header";
 import StoriesPage from "@/pages/dashboard/stories";
 
 const day = (offset: number) => dayjs().subtract(offset, "day").toISOString();
@@ -74,8 +73,8 @@ function sample(url: string) {
   return ok(null);
 }
 
-function Frame({ theme, route = "/overview", children }: { theme: ThemePreference; route?: string; children: ReactNode }) {
-  setLayoutMode("swift");
+function Frame({ theme, route = "/overview", layout = "swift", children }: { theme: ThemePreference; route?: string; layout?: LayoutMode; children: ReactNode }) {
+  setLayoutMode(layout);
   return (
     <ThemeProvider>
       <ApplyTheme theme={theme} />
@@ -203,24 +202,6 @@ export const ProfileDark = profile("dark");
 export const ProfileLight = profile("light");
 export const ProfileDeepSky = profile("deep-sky");
 
-const storiesHeader = (theme: ThemePreference): Story => ({
-  render: () => (
-    <Frame theme={theme} route="/stories">
-      <SwiftShell pageScrollsItself topBarTitle={{ text: "Stories", heading: true }}>
-        <div className="px-4 sm:px-6">
-          <div className="mx-auto w-full max-w-[800px] py-6">
-            <StoriesHeader mode="list" onChangeMode={() => undefined} />
-          </div>
-        </div>
-      </SwiftShell>
-    </Frame>
-  ),
-});
-
-export const StoriesSearchLightSky = storiesHeader("light-sky");
-export const StoriesSearchDeepSky = storiesHeader("deep-sky");
-export const StoriesSearchLight = storiesHeader("light");
-
 /** The whole Stories page. Its stories come over the network, so screenshots feed them in. */
 const storiesPage = (theme: ThemePreference): Story => ({
   render: () => (
@@ -234,3 +215,19 @@ const storiesPage = (theme: ThemePreference): Story => ({
 
 export const StoriesPageLightSky = storiesPage("light-sky");
 export const StoriesPageDeepSky = storiesPage("deep-sky");
+
+/** The same page in the New and Classic layouts, which share it, without their sidebars. */
+const plainStoriesPage = (layout: LayoutMode, theme: ThemePreference): Story => ({
+  render: () => (
+    <Frame theme={theme} route="/stories" layout={layout}>
+      <div className="min-h-0 flex-1 bg-background">
+        <StoriesPage />
+      </div>
+    </Frame>
+  ),
+});
+
+export const StoriesPageNewLight = plainStoriesPage("new", "light");
+export const StoriesPageNewDark = plainStoriesPage("new", "dark");
+export const StoriesPageClassicLightSky = plainStoriesPage("classic", "light-sky");
+export const StoriesPageClassicDeepSky = plainStoriesPage("classic", "deep-sky");
