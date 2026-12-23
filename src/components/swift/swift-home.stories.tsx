@@ -19,6 +19,7 @@ import { SwiftHome } from "./home/swift-home";
 import { SwiftHomeB } from "./home-b/swift-home-b";
 import { SwiftCardRowsSkeleton, SwiftChatSkeleton } from "./swift-skeleton";
 import { SwiftChatSettings } from "./chat/swift-chat-settings";
+import General from "@/components/modal/settings/general";
 
 const day = (offset: number) => dayjs().subtract(offset, "day").toISOString();
 const story = (id: string, title: string, created_at: string, url?: string) => ({
@@ -62,6 +63,11 @@ function sample(url: string) {
   if (url.includes("/users/stats"))
     return ok({ streak_count: 6, spotlight: { memory_id: "s2", title: "Grandma’s kitchen", excerpt: "She never measured anything. She said you just know when the dough is ready, and somehow she was always right.", source: "explicit", updated_at: day(3) } });
   if (url.includes("/memories")) return ok({ docs: stories });
+  if (url.includes("/persona"))
+    return ok({
+      self_description: "I build things for people I love, and I keep notes on the small moments so I don’t lose them.",
+      social_accounts: { x: { url: "https://x.com/groot", source: "user" }, linkedin: { url: "https://www.linkedin.com/in/groot", source: "user" } },
+    });
   return ok(null);
 }
 
@@ -168,3 +174,21 @@ const chatSettings = (theme: ThemePreference): Story => ({
 
 export const ChatSettingsLightSky = chatSettings("light-sky");
 export const ChatSettingsDark = chatSettings("dark");
+
+/** Profile in Swift: grouped rows that edit one value at a time. */
+const profile = (theme: ThemePreference): Story => ({
+  render: () => (
+    <Frame theme={theme} route="/settings/general">
+      <SwiftShell pageScrollsItself topBarTitle={{ text: "Settings", heading: false }}>
+        <div className="hide-scrollbar h-full overflow-y-auto px-4 sm:px-6">
+          <div className="mx-auto w-full max-w-[600px] py-6 pb-40">
+            <General />
+          </div>
+        </div>
+      </SwiftShell>
+    </Frame>
+  ),
+});
+
+export const ProfileLightSky = profile("light-sky");
+export const ProfileDark = profile("dark");

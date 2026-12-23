@@ -4,9 +4,20 @@ import { SettingsSubpage } from "@/pages/dashboard/settings/settings-subpage";
 import { GeneralProfileForm } from "./general-profile-form";
 import { SettingsSocialProfiles } from "./settings-social-profiles";
 import { SettingsAbout } from "./settings-about";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { SwiftProfile } from "@/components/swift/settings/swift-profile";
 
 export default function General() {
+  const swift = useIsSwiftLayout();
   const { user } = useStore();
+  // Swift reads like iOS's account page: grouped rows that edit one value at a time.
+  if (swift) {
+    return (
+      <SettingsSubpage title="Profile">
+        <SwiftProfile key={user?._id} />
+      </SettingsSubpage>
+    );
+  }
 
   return (
     <SettingsSubpage title="Profile">
