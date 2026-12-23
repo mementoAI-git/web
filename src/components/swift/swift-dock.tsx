@@ -14,7 +14,7 @@ const places: { title: string; link: string; place: DockPlace }[] = [
 ];
 
 const roundClass =
-  "swift-dock-round flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#0a0a0a] transition-[transform,background-color] duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:size-12";
+  "swift-dock-round flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--swift-dock-ink)] transition-[transform,background-color] duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:size-12";
 
 function DockButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
   return (
@@ -23,7 +23,7 @@ function DockButton({ label, onClick, children }: { label: string; onClick: () =
       aria-label={label}
       title={label}
       onClick={onClick}
-      className={cn(roundClass, "bg-[rgba(10,10,10,0.07)] hover:bg-[rgba(10,10,10,0.11)]")}
+      className={cn(roundClass, "bg-[var(--swift-dock-round)] hover:bg-[var(--swift-dock-round-hover)]")}
     >
       {children}
     </button>
@@ -75,18 +75,18 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, hideTalk
               <span
                 className={cn(
                   "swift-dock-label mt-0.5 font-rounded text-[11px] leading-[13px] tracking-[-0.005em]",
-                  active ? "font-semibold text-[#0a0a0a]" : "font-normal text-[#1a1a1a]",
+                  active ? "font-semibold text-[var(--swift-dock-ink)]" : "font-normal text-[var(--swift-dock-label)]",
                 )}
               >
                 {title}
               </span>
               {/* A dot under the current page. */}
-              <span aria-hidden className={cn("mt-[3px] size-[3px] rounded-full bg-[#0a0a0a]", !active && "opacity-0")} />
+              <span aria-hidden className={cn("mt-[3px] size-[3px] rounded-full bg-[var(--swift-dock-ink)]", !active && "opacity-0")} />
             </Link>
           );
         })}
       </div>
-      <span aria-hidden className="mx-2 h-8 w-px shrink-0 bg-[rgba(10,10,10,0.1)] sm:mx-4" />
+      <span aria-hidden className="mx-2 h-8 w-px shrink-0 bg-[var(--swift-dock-divider)] sm:mx-4" />
       <div className="flex items-center gap-1">
         <DockButton label="Write a story" onClick={onWrite}>
           <PenLine className="size-5" strokeWidth={1.75} aria-hidden />

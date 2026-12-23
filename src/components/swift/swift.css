@@ -25,9 +25,15 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   --swift-accent-text: #f08a4b;
   --swift-card: var(--fill-neutral-weak);
   --swift-card-line: var(--stroke-neutral-weaker);
-  /* The dock keeps its light glass in every theme, so its illustrations and dark labels read. */
+  /* The dock: light glass with dark ink; dark and deep-sky swap in smoked glass below. */
   --swift-dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 247, 250, 0.84));
   --swift-dock-edge: rgba(255, 255, 255, 0.9);
+  --swift-dock-ink: #0a0a0a;
+  --swift-dock-label: #1a1a1a;
+  --swift-dock-round: rgba(10, 10, 10, 0.07);
+  --swift-dock-round-hover: rgba(10, 10, 10, 0.11);
+  --swift-dock-divider: rgba(10, 10, 10, 0.1);
+  --swift-dock-shadow: 0 12px 32px rgba(28, 39, 72, 0.18), 0 2px 6px rgba(26, 38, 64, 0.08);
   --swift-dock-height: 64px;
   /* Where the dock sits, and the room it needs at the foot of every page: its offset, its height
      and a clear gap above it, so the last card never touches the dock. */
@@ -112,9 +118,19 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   border: 1px solid var(--swift-dock-edge);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
   backdrop-filter: blur(24px) saturate(1.4);
-  box-shadow:
-    0 12px 32px rgba(28, 39, 72, 0.18),
-    0 2px 6px rgba(26, 38, 64, 0.08);
+  box-shadow: var(--swift-dock-shadow);
+}
+
+/* In the dark themes the dock turns to smoked glass; its illustrations keep their own colours. */
+:is(.dark, .deep-sky) .swift-shell {
+  --swift-dock-bg: linear-gradient(180deg, rgba(48, 50, 58, 0.94), rgba(30, 32, 39, 0.92));
+  --swift-dock-edge: rgba(255, 255, 255, 0.1);
+  --swift-dock-ink: #ffffff;
+  --swift-dock-label: rgba(255, 255, 255, 0.78);
+  --swift-dock-round: rgba(255, 255, 255, 0.1);
+  --swift-dock-round-hover: rgba(255, 255, 255, 0.16);
+  --swift-dock-divider: rgba(255, 255, 255, 0.14);
+  --swift-dock-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 /* The places sit on the bar's floor, so each illustration rises about a third above it. */
