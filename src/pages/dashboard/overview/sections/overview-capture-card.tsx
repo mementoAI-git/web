@@ -438,7 +438,7 @@ export function OverviewCaptureCard({
         className={cn(
           "overview-capture-card overview-motion sky-card relative isolate flex overflow-hidden rounded-3xl border border-transparent bg-[var(--insights-card)]",
           oneLine
-            ? "flex-row items-center gap-3 rounded-[28px] py-3 pl-6 pr-3"
+            ? "flex-row items-center gap-3 rounded-full py-3 pl-6 pr-3"
             : cn("min-h-[178px] flex-col justify-between gap-0", inline && "rounded-[28px]", hasDraft ? "p-[23px]" : "p-6 max-[374px]:p-4"),
         )}
         data-testid="overview-capture-card"
