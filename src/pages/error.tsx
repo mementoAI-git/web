@@ -1,5 +1,5 @@
-import errorImage from "@/assets/image/error.png";
 import { ErrorState } from "@/components/error-state";
+import { TornPhotoArt } from "@/components/error-art";
 
 /**
  * Also the Sentry fallback, which renders outside the router, so it uses the
@@ -9,15 +9,10 @@ import { ErrorState } from "@/components/error-state";
 export default function ErrorPage() {
   return (
     <ErrorState
-      image={errorImage}
-      imageAlt="Error"
-      code="Error 505"
-      title={
-        <>
-          Sorry, we seem to be <em>having an issue</em>
-        </>
-      }
-      description="We have been automatically notified of this issue and will resolve it."
+      art={<TornPhotoArt />}
+      // An app error, not an HTTP one, so no code: the old "505" was the wrong number.
+      title="Something went wrong"
+      description="We’ve been told about it and we’re fixing it. Try again in a moment."
       primaryLabel="Overview"
       onBack={() => window.history.back()}
       onPrimary={() => window.location.assign("/overview")}

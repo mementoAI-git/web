@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import notFoundImage from "@/assets/image/error_404.png";
 import { ErrorState } from "@/components/error-state";
+import { LostCompassArt } from "@/components/error-art";
 
 export default function NotFoundPage() {
   const navigate = useNavigate();
@@ -12,15 +12,10 @@ export default function NotFoundPage() {
 
   return (
     <ErrorState
-      image={notFoundImage}
-      imageAlt="Not Found"
-      code="Error 404"
-      title={
-        <>
-          Sorry, we couldn’t <em>find that page</em>
-        </>
-      }
-      description="The page you are looking for doesn’t exist or has been moved."
+      art={<LostCompassArt />}
+      eyebrow="Error 404"
+      title="This page wandered off"
+      description="The link may be old, or the page has moved."
       primaryLabel="Overview"
       onBack={handleGoBack}
       onPrimary={() => navigate("/overview")}

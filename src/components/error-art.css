@@ -1,0 +1,5 @@
+/* The torn photo's right half sits a little apart. */
+.error-art-piece-right {
+  transform: translate(2.5px, 1.5px) rotate(2deg);
+  transform-origin: 6px 40px;
+}
