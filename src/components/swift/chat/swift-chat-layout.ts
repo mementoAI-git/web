@@ -6,9 +6,9 @@ export const SWIFT_CHAT_COLUMN_WIDTH = 600;
 const PAGE_MARGIN = 24;
 /** The room kept between the chat column and the settings panel. */
 const PANEL_GAP = 24;
-const PANEL_MAX_WIDTH = 400;
+const PANEL_MAX_WIDTH = 336;
 /** Narrower than this the settings are cramped, so they open as a drawer instead. */
-const PANEL_MIN_WIDTH = 288;
+const PANEL_MIN_WIDTH = 280;
 
 /**
  * How wide the settings panel can be in the room to the right of the centred chat column, so it

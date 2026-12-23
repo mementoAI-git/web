@@ -217,16 +217,16 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 
 /* ---------- Chat ---------- */
 
-/* Messages fade out under the avatar and above the composer, so none ever passes behind either. */
+/* Messages soften only in the last few pixels under the avatar and above the composer. */
 .swift-chat-scroll {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 24px), transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 28px, #000 calc(100% - 24px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 20px), transparent 100%);
 }
 
-/* The settings column fades at its top edge as it scrolls under its title. */
+/* The settings column fades out at both ends rather than being cut off, most of all at its foot. */
 .swift-chat-settings-scroll {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 56px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 16px, #000 calc(100% - 56px), transparent 100%);
 }
 
 /* Day lines: a hairline either side of a small centred date. */
@@ -402,4 +402,19 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 /* Chat keeps its own room above the dock, so nothing scrolls beneath it to blur. */
 .swift-shell[data-dock="compact"] .swift-dock-veil {
   display: none;
+}
+
+/* ---------- Dialogs opened from Swift ---------- */
+
+/* Chat spaces, where you pick whose Memento to talk with: Swift's rounder corners and serif title. */
+html[data-layout="swift"] .people-dialog[data-slot="dialog-content"] {
+  border-radius: 24px;
+}
+
+html[data-layout="swift"] .people-dialog [data-slot="dialog-title"] {
+  font-family: var(--font-garamond);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -0.01em;
 }

@@ -169,10 +169,10 @@ export default function BackgroundMusic({ compact = false, swift = false }: { co
     const check = <Check className="size-5 shrink-0 text-[#D8661A]" strokeWidth={2.2} aria-hidden />;
     return (
       <section aria-labelledby="swift-ambience-label" className="flex flex-col gap-2">
-        <h2 id="swift-ambience-label" className="px-6 font-azeret text-[11px] font-medium uppercase leading-4 tracking-[0.1em] text-[var(--swift-text-muted)]">
+        <h2 id="swift-ambience-label" className="sr-only">
           Ambience
         </h2>
-        <div data-testid="ambience-card" className="swift-card flex flex-col !py-3">
+        <div data-testid="ambience-card" className="swift-card flex flex-col !px-4 !py-3">
           <div className="flex items-center gap-3 py-2.5">
             <Volume1 className="size-[18px] shrink-0 text-[var(--swift-text)]" strokeWidth={1.75} aria-hidden />
             <SliderPrimitive.Root

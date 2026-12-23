@@ -3,8 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { mutate } from "swr";
 import useSWR from "swr";
-import { CheckCircle2, ChevronDown, ChevronRight, Loader2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronsUpDown, Loader2 } from "lucide-react";
 import { cn } from "@/utility";
+import { swiftRowTitle } from "./swift-styles";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -229,24 +230,20 @@ export default function Voices({ swift = false }: { swift?: boolean } = {}) {
             aria-busy={Boolean(previewingVoice)}
             aria-label={`Select voice: ${current.title}, ${current.subtitle}`}
             className={cn(
-              "flex w-full cursor-pointer items-center gap-3 text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none",
+              "flex w-full cursor-pointer items-center text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none",
               swift
-                ? "-mx-2 w-[calc(100%+16px)] rounded-[14px] px-2 py-1 text-[var(--swift-text)] hover:bg-[var(--swift-soft)] data-[state=open]:bg-[var(--swift-soft)]"
-                : "rounded-xl border border-stroke-neutral-weak bg-background py-1.5 pl-3 pr-3 text-text-neutral-strong hover:bg-fill-neutral-weaker data-[state=open]:bg-fill-neutral-weaker",
+                ? "min-h-11 gap-2 rounded-[10px] text-[var(--swift-text)]"
+                : "gap-3 rounded-xl border border-stroke-neutral-weak bg-background py-1.5 pl-3 pr-3 text-text-neutral-strong hover:bg-fill-neutral-weaker data-[state=open]:bg-fill-neutral-weaker",
             )}
           >
             {swift ? (
+              // As on iPhone: the setting's name on the left, its value and a pop-up mark on the right.
               <>
-                <VoiceAvatar artwork={current.artwork} title={current.title} className="size-10" />
-                <span className="grid min-w-0 flex-1">
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span className="truncate font-rounded text-[15px] font-semibold leading-5">{current.title}</span>
-                    {previewingVoice === current.voiceName ? <Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
-                  </span>
-                  <span className="truncate font-rounded text-[13px] leading-[18px] text-[var(--swift-text-body)]">Voice · {current.subtitle}</span>
-                </span>
-                <span className="font-rounded text-[15px] text-[var(--swift-text-body)]">Change</span>
-                <ChevronRight className="size-4 shrink-0 text-[var(--swift-text-muted)]" aria-hidden />
+                <span className={cn(swiftRowTitle, "min-w-0 flex-1")}>Voice</span>
+                {previewingVoice === current.voiceName ? <Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
+                <VoiceAvatar artwork={current.artwork} title={current.title} className="size-6" />
+                <span className="truncate font-rounded text-[15px] leading-5 text-[var(--swift-text-body)]">{current.title}</span>
+                <ChevronsUpDown className="size-4 shrink-0 text-[var(--swift-text-muted)]" aria-hidden />
               </>
             ) : (
               <>
@@ -255,7 +252,14 @@ export default function Voices({ swift = false }: { swift?: boolean } = {}) {
               </>
             )}
           </DropdownMenuTrigger>
-          <DropdownMenuContent aria-label="Voices" align={swift ? "end" : undefined} className="z-[230] font-rounded [--font-geist:var(--font-rounded)] [--font-inter:var(--font-rounded)]">
+          <DropdownMenuContent
+            aria-label="Voices"
+            align={swift ? "end" : undefined}
+            className={cn(
+              "z-[230] font-rounded [--font-geist:var(--font-rounded)] [--font-inter:var(--font-rounded)]",
+              swift && "max-h-[min(420px,var(--radix-dropdown-menu-content-available-height))] min-w-[260px] overflow-y-auto rounded-[16px] p-1.5",
+            )}
+          >
             {dynamicVoices.map((voice) => (
               <DropdownMenuItem
                 key={voice.voiceName}

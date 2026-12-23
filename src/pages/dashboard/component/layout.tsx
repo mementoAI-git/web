@@ -31,6 +31,14 @@ import Modal from "@/components/modal";
 import { ConversationChromeProvider } from "@/contexts/conversation-chrome";
 import { DASHBOARD_RIGHT_COLUMN_ID } from "@/components/memory/chat-settings-inline";
 
+/** Swift names the page in its top bar where the page has no visible title of its own. */
+function swiftPageTitle(pathname: string) {
+  // Stories keeps its own main heading for screen readers, so the bar's title is plain text there.
+  if (pathname === "/stories") return { text: "Stories", heading: false };
+  if (pathname === "/explore") return { text: "Topics", heading: true };
+  return undefined;
+}
+
 export default function DashboardLayout() {
   const isMobile = useIsMobile();
   const shellRef = useRef<HTMLDivElement>(null);
@@ -131,6 +139,7 @@ export default function DashboardLayout() {
               hideTopBar={!headerShown || location.pathname === "/overview" || location.pathname === "/" || swiftOwnChat}
               pageScrollsItself={isChatRoute || isPeopleRoute || isSettingsRoute || isInsightsRoute}
               compactDock={isChatWorkspace(location.pathname)}
+              topBarTitle={swiftPageTitle(location.pathname)}
               banners={
                 !isSettingsRoute && !isMobileStoryRoute ? (
                   <div className="relative z-[46] shrink-0 [&>*:not(:first-child)]:hidden">

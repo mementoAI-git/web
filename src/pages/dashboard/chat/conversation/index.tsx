@@ -51,7 +51,7 @@ import { SwiftChatSettingsButton } from "@/components/swift/chat/swift-chat-head
 import { ChatSwitcher } from "../chat-switcher";
 import { SwiftChatSettings } from "@/components/swift/chat/swift-chat-settings";
 import { useSwiftChatPanelWidth } from "@/components/swift/chat/swift-chat-layout";
-import { SwiftAccountControls } from "@/components/swift/swift-top-bar";
+import { SwiftTopBar } from "@/components/swift/swift-top-bar";
 
 type StreamlinePayload = {
   text: string;
@@ -635,14 +635,10 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
   if (swiftChat) {
     return (
       <div ref={swiftPageRef} className="relative flex h-full min-h-0 min-w-0 flex-1 justify-center overflow-hidden px-4 sm:px-6">
-        {/* The page's title on the left; settings, the streak and the profile on the right. None of it moves. */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-5 [&>*]:pointer-events-auto">
-          <h1 className="font-garamond text-[32px] font-medium leading-[48px] text-[var(--swift-text)] sm:text-[36px]">Chat</h1>
-          <div className="flex shrink-0 items-center gap-3">
-            <SwiftChatSettingsButton open={isSidebarOpen} onToggle={handleToggleSettingsDrawer} />
-            <SwiftAccountControls />
-          </div>
-        </div>
+        {/* The same bar as every page, with settings beside the streak. None of it moves. */}
+        <SwiftTopBar heading title="Chat" className="pointer-events-none absolute inset-x-0 top-0 z-10 [&>*]:pointer-events-auto">
+          <SwiftChatSettingsButton open={isSidebarOpen} onToggle={handleToggleSettingsDrawer} />
+        </SwiftTopBar>
         <div className="flex min-h-0 w-full min-w-0 max-w-[600px] flex-col">
           {/* Whose Memento this is: the avatar with the name tucked under it. On phones it sits under the title row. */}
           <div className="relative z-[11] flex shrink-0 justify-center pt-[72px] sm:pt-5">

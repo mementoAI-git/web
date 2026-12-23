@@ -13,6 +13,7 @@ import endpoint from "@/api/endpoint";
 import brightButtonIcon from "@/assets/icon/noto_bright-button.svg";
 import moonfaceIcon from "@/assets/icon/moonface.svg";
 import {
+  getGreeting,
   getGreetingPunctuation,
   shouldUseBrightWelcomeIcon,
 } from "./welcome-section-helpers";
@@ -20,27 +21,6 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { TypographyH1 } from "@/components/ui/typography";
 import { pageTitleProps } from "@/pages/dashboard/component/page-title";
-
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  const greetings =
-    hour >= 4 && hour < 7
-      ? ["Up early today,", "Starting the day early,", "Rise and shine,"]
-      : hour >= 7 && hour < 12
-        ? ["Good morning,", "Back at it,", "Morning,"]
-        : hour >= 12 && hour < 17
-          ? ["Good afternoon,", "Welcome back,", "Afternoon,"]
-          : hour >= 17 && hour < 21
-            ? ["Good evening,", "Evening,", "Ready to reflect,"]
-            : hour >= 21
-              ? [
-                  "Keeping a late night,",
-                  "Night owl mode,",
-                  "Burning the midnight oil,",
-                ]
-              : ["Still going,", "Can't sleep,", "Late night session,"];
-  return greetings[Math.floor(Math.random() * greetings.length)];
-}
 
 export default function WelcomeSection() {
   const { user } = useStore();

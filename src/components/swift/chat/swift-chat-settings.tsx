@@ -64,21 +64,19 @@ export function SwiftChatSettings({
           style={{ width }}
           className="absolute bottom-0 right-6 top-[84px] z-[9] flex min-h-0 flex-col"
         >
-          <div className="swift-chat-settings-scroll hide-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pb-6 pt-5 font-rounded">
+          <div className="swift-chat-settings-scroll hide-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pb-12 pt-5 font-rounded">
             <EnrichmentSummary
               swift
               score={enrichmentScore}
               onOpenFiles={onOpenConversationFiles}
               fileCount={conversationFileCount}
             />
-            <section aria-label="Your Memento's voice" className="swift-card swift-card-rows flex flex-col !py-1 [&>*]:py-4">
+            <section aria-label="Your Memento's voice" className="swift-card swift-card-rows flex flex-col !px-4 !py-1 [&>*]:py-4">
               <SpokenRepliesSetting swift />
               <RecordConversationsSetting swift />
               <Voices swift />
             </section>
-            <div className="mt-3">
-              <BackgroundMusic swift />
-            </div>
+            <BackgroundMusic swift />
           </div>
         </motion.aside>
       ) : null}
