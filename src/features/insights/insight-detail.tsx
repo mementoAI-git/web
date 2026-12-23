@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import { SwiftCardRowsSkeleton } from "@/components/swift/swift-skeleton";
 import dayjs from "dayjs";
-import { ChevronDown, Undo2 } from "lucide-react";
+import { ChevronDown, ChevronLeft, Undo2 } from "lucide-react";
 import useSWR from "swr";
 import aiFillIcon from "@/assets/icon/mingcute_ai-fill.svg";
 import endpoint from "@/api/endpoint";
@@ -82,7 +82,8 @@ function SourcesTable({
         </Button>
       </div>
     );
-  if (isLoading && !data && swift) return <SwiftCardRowsSkeleton label="Loading memories" rows={3} />;
+  if (isLoading && !data && swift)
+    return <SwiftCardRowsSkeleton label="Loading memories" rows={3} />;
   if (isLoading && !data)
     return (
       <div className="insights-empty" role="status">
@@ -176,28 +177,53 @@ function DetailFrame({
   children: React.ReactNode;
 }) {
   const fields = categories.map(getEnrichmentField);
+  const swift = useIsSwiftLayout();
   return (
     <div className="flex flex-col gap-4">
-      <div className="insights-page-heading">
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="insights-round-button"
-          aria-label="Back to insights"
-          onClick={onBack}
-        >
-          <Undo2 aria-hidden />
-        </Button>
-        <PageHeading kind="detail">
-          <FieldHeading label={fields[0]?.label ?? "Insight"} />
-        </PageHeading>
-      </div>
+      {swift ? (
+        // Swift: a labelled back chip, as in iOS; the card below carries the title, so it isn't said twice.
+        <div>
+          <button
+            type="button"
+            onClick={onBack}
+            className="swift-chip flex h-9 cursor-pointer items-center gap-0.5 rounded-full pl-2 pr-4 font-rounded text-[15px] font-semibold text-[var(--swift-text)] transition-transform duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+          >
+            <ChevronLeft
+              aria-hidden
+              className="size-5 shrink-0"
+              strokeWidth={2.2}
+            />
+            Insights
+          </button>
+        </div>
+      ) : (
+        <div className="insights-page-heading">
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="insights-round-button"
+            aria-label="Back to insights"
+            onClick={onBack}
+          >
+            <Undo2 aria-hidden />
+          </Button>
+          <PageHeading kind="detail">
+            <FieldHeading label={fields[0]?.label ?? "Insight"} />
+          </PageHeading>
+        </div>
+      )}
       <div className="insights-hero">
         <EnrichmentFieldIcon field={categories[0]} className="size-10" />
         <div className="min-w-0 flex-1">
-          <p className="font-inter text-xl font-semibold text-text-neutral-strong">
-            {fields[0]?.label}
-          </p>
+          {swift ? (
+            <h1 className="font-rounded text-[22px] font-semibold leading-tight text-text-neutral-strong">
+              {fields[0]?.label}
+            </h1>
+          ) : (
+            <p className="font-inter text-xl font-semibold text-text-neutral-strong">
+              {fields[0]?.label}
+            </p>
+          )}
           <p className="mt-1 font-inter text-sm text-text-neutral-weak">
             {subtitle}
           </p>

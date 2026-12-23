@@ -602,3 +602,97 @@
   background: var(--fill-tab-active);
   color: var(--text-tab-active);
 }
+
+/* Swift: Insights cards take the Swift card's surface, glass and 20px corners, in every tab and detail
+   page. New and Classic keep the 12px cards above. */
+html[data-layout="swift"] .insights-page {
+  --insights-card: var(--swift-card);
+  --insights-card-radius: 20px;
+}
+html[data-layout="swift"] .insights-page :is(
+    .insights-stat,
+    .insights-card,
+    .insights-table,
+    .insights-hero,
+    .insights-empty
+  ) {
+  border-radius: var(--insights-card-radius);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+html[data-layout="swift"] .insights-page :is(
+    .insights-observation-open,
+    .insights-milestone-open
+  )::after {
+  border-radius: var(--insights-card-radius);
+}
+html[data-layout="swift"] .insights-page .insights-table {
+  border: 0;
+}
+html[data-layout="swift"] .insights-page .insights-note {
+  border-radius: 16px;
+}
+html[data-layout="swift"] .insights-page .insights-action {
+  border-radius: 999px !important;
+}
+/* Stats are plain Swift cards: no grid texture. */
+html[data-layout="swift"] .insights-page .insights-stat::before {
+  display: none;
+}
+/* Content sits a clear step below the tab row. */
+html[data-layout="swift"] .insights-page [data-slot="tabs-content"] {
+  margin-top: 8px;
+}
+/* Lists are one grouped card with hairline rows, as in iOS, not a stack of separate cards. */
+html[data-layout="swift"] .insights-page .insights-list {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--insights-card-radius);
+  background: var(--insights-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+html[data-layout="swift"] .insights-page .insights-list > * {
+  border-radius: 0;
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-layout="swift"] .insights-page .insights-list > * + * {
+  border-top: 1px solid var(--swift-card-line);
+}
+html[data-layout="swift"] .insights-page .insights-list :is(
+    .insights-observation-open,
+    .insights-milestone-open
+  )::after {
+  border-radius: 0;
+}
+@media (hover: hover) {
+  html[data-layout="swift"] .insights-page .insights-list > :is(
+      .insights-observation,
+      .insights-insight,
+      .insights-milestone:has(.insights-milestone-open)
+    ):hover {
+    background-color: color-mix(in srgb, var(--text-neutral-strong) 5%, transparent);
+  }
+}
+/* The grouped card clips at its edge, so focus rings sit inside each row. */
+html[data-layout="swift"] .insights-page .insights-list > :is(
+    .insights-observation,
+    .insights-insight,
+    .insights-milestone
+  ):has(:focus-visible) {
+  outline-offset: -2px;
+}
+/* The table's header is a quiet caption, not a grey band; rows divide with the Swift hairline. */
+html[data-layout="swift"] .insights-page .insights-table-head {
+  background: transparent;
+  color: var(--text-neutral-weak);
+  font-weight: 500;
+}
+html[data-layout="swift"] .insights-page :is(.insights-fields-row, .insights-sources-row) + :is(.insights-fields-row, .insights-sources-row) {
+  border-top-color: var(--swift-card-line);
+}
+html[data-layout="swift"] .insights-page .insights-empty {
+  min-height: 160px;
+}
