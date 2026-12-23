@@ -71,6 +71,8 @@ export function SwiftShell({
         <main
           className={cn(
             "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
+            // Pages scroll softly out under the top bar instead of being cut off at its edge.
+            !hideTopBar && "swift-under-bar-fade",
             pageScrollsItself && !fillsFrame && "pb-[var(--swift-dock-clearance)]",
           )}
         >

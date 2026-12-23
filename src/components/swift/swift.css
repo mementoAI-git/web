@@ -97,6 +97,11 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   padding-bottom: var(--swift-dock-clearance);
 }
 
+.swift-under-bar-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 32px);
+}
+
 /* ---------- Pop-out dock ---------- */
 
 .swift-dock {

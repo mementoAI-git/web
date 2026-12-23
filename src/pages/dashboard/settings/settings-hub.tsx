@@ -8,6 +8,7 @@ import { PlanSummaryCard } from "@/features/insights/plan-summary-card";
 import { OnboardingReminderCard } from "@/features/onboarding-groot/components/OnboardingReminderCard";
 import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { useModal } from "@/hooks/use-modal";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import { SettingsProfileHeader } from "./settings-profile-header";
 import { webVersionDetails } from "./settings-version";
 
@@ -25,6 +26,7 @@ const chevron = <ChevronRight className="size-5 shrink-0 text-icon-neutral-weak"
 export function SettingsHub() {
   const { canUse } = useFeatureFlags();
   const { open } = useModal();
+  const swift = useIsSwiftLayout();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const version = webVersionDetails();
   const copyVersion = async () => {
@@ -39,13 +41,15 @@ export function SettingsHub() {
 
   return (
     <div className="flex flex-col gap-10">
-      {/* The page names itself; the top bar shows Settings once this scrolls away. */}
-      <h1
-        {...pageTitleProps()}
-        className="page-rise page-rise--heading min-w-0 font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px]"
-      >
-        Settings
-      </h1>
+      {/* The page names itself; the top bar shows Settings once this scrolls away. Swift names it in the bar instead. */}
+      {swift ? null : (
+        <h1
+          {...pageTitleProps()}
+          className="page-rise page-rise--heading min-w-0 font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px]"
+        >
+          Settings
+        </h1>
+      )}
       <div className="page-stagger flex flex-col gap-6" style={{ "--page-stagger-start": 1 } as CSSProperties}>
         <SettingsProfileHeader />
         <PlanSummaryCard canUseBilling={canUseBilling} />

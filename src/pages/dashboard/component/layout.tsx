@@ -38,6 +38,9 @@ function swiftPageTitle(pathname: string) {
   if (pathname === "/stories") return { text: "Stories", heading: false };
   if (pathname === "/explore") return { text: "Topics", heading: true };
   if (pathname === "/insights") return { text: "Insights", heading: true };
+  if (pathname === "/settings") return { text: "Settings", heading: true };
+  // A settings section keeps its own heading and back button; the bar names where it sits.
+  if (pathname.startsWith("/settings/")) return { text: "Settings", heading: false };
   return undefined;
 }
 
