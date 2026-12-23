@@ -66,7 +66,8 @@ export function MilestonesPanel() {
   );
 
   return (
-    <div className="insights-list">
+    // A plain column, not a list: the voice cards stay apart from the milestones card below them.
+    <div className="flex flex-col gap-4">
       {/* Voice mode minutes: this month (resets on the 1st) and all time. */}
       <VoiceMinutesCards />
     <ul className="insights-list" aria-label="Milestones">
