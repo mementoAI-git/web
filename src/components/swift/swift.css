@@ -100,7 +100,9 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 /* ---------- Pop-out dock ---------- */
 
 .swift-dock {
+  --dock-ease: cubic-bezier(0.22, 1, 0.36, 1);
   height: var(--swift-dock-height);
+  transition: height 350ms var(--dock-ease);
   background: var(--swift-dock-bg);
   border: 1px solid var(--swift-dock-edge);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
@@ -119,7 +121,10 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 .swift-dock-art {
   width: 54px;
   height: 54px;
-  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition:
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 350ms var(--dock-ease),
+    height 350ms var(--dock-ease);
   filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.14));
 }
 
@@ -132,10 +137,62 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   transform: translateY(-1px) scale(0.97);
 }
 
+/*
+ * Each place answers the pointer with one small move of its own, then rests lifted: the calendar
+ * hops, the speech bubbles nod, the photos fan and the compass turns once.
+ */
+.swift-dock-link[data-place]:hover .swift-dock-art {
+  animation: swift-dock-hop 480ms var(--dock-ease) both;
+}
+
+.swift-dock-link[data-place="chat"]:hover .swift-dock-art {
+  transform-origin: 30% 90%;
+  animation-name: swift-dock-nod;
+}
+
+.swift-dock-link[data-place="stories"]:hover .swift-dock-art {
+  transform-origin: 50% 85%;
+  animation-name: swift-dock-fan;
+}
+
+.swift-dock-link[data-place="topics"]:hover .swift-dock-art {
+  animation: swift-dock-turn 700ms var(--dock-ease) both;
+}
+
+@keyframes swift-dock-hop {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-10px) scale(1.07); }
+  100% { transform: translateY(-4px) scale(1.05); }
+}
+
+@keyframes swift-dock-nod {
+  0% { transform: translateY(0) rotate(0) scale(1); }
+  35% { transform: translateY(-5px) rotate(-9deg) scale(1.06); }
+  70% { transform: translateY(-4px) rotate(5deg) scale(1.05); }
+  100% { transform: translateY(-4px) rotate(0) scale(1.05); }
+}
+
+@keyframes swift-dock-fan {
+  0% { transform: translateY(0) rotate(0) scale(1); }
+  35% { transform: translateY(-5px) rotate(8deg) scale(1.06); }
+  70% { transform: translateY(-4px) rotate(-5deg) scale(1.05); }
+  100% { transform: translateY(-4px) rotate(0) scale(1.05); }
+}
+
+@keyframes swift-dock-turn {
+  0% { transform: translateY(0) rotate(0) scale(1); }
+  100% { transform: translateY(-4px) rotate(360deg) scale(1.05); }
+}
+
 /* A pressed place jumps once and lands with a small squash, like an app opening from the Dock. */
-.swift-dock-link[data-pressed] .swift-dock-art {
+.swift-dock .swift-dock-link[data-place][data-pressed] .swift-dock-art {
   transform-origin: 50% 100%;
-  animation: swift-dock-bounce 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: swift-dock-bounce 520ms var(--dock-ease);
+}
+
+/* Once it has landed it stays lifted under the pointer, without playing its hover move again. */
+.swift-dock .swift-dock-link[data-place][data-settled]:hover .swift-dock-art {
+  animation: none;
 }
 
 @keyframes swift-dock-bounce {
@@ -164,8 +221,15 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
     transform: none;
   }
 
-  .swift-dock-link[data-pressed] .swift-dock-art {
-    animation: none;
+  .swift-dock .swift-dock-link[data-place] .swift-dock-art {
+    animation: none !important;
+  }
+
+  .swift-dock,
+  .swift-dock-art,
+  .swift-dock-label,
+  .swift-dock-round {
+    transition: none !important;
   }
 }
 
@@ -410,60 +474,62 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   line-height: 20px;
 }
 
-/* ---------- Compact dock ---------- */
+/* ---------- The dock on Chat ---------- */
 
-/* On Chat the dock steps back: shorter, lower and without labels, so the composer leads. */
-.swift-shell[data-dock="compact"] {
-  --swift-dock-height: 50px;
-  --swift-dock-offset: max(10px, env(safe-area-inset-bottom));
-  --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 10px);
+/* Chat tucks its composer just above the dock, and nothing scrolls beneath the dock to blur. */
+.swift-shell[data-chat-dock] {
+  --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 14px);
 }
 
-@media (min-width: 640px) {
-  .swift-shell[data-dock="compact"] {
-    --swift-dock-offset: 14px;
-    --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 12px);
-  }
+.swift-shell[data-chat-dock] .swift-dock-veil {
+  display: none;
 }
 
-.swift-shell[data-dock="compact"] .swift-dock {
-  border-radius: 22px;
+/*
+ * While the conversation is being scrolled the dock shrinks out of the way, as the tab bar does on
+ * iPhone, and grows back when the scrolling stops. Only the dock changes; the page keeps its room.
+ */
+.swift-dock-label {
+  max-height: 13px;
+  overflow: hidden;
+  transition:
+    max-height 350ms var(--dock-ease),
+    margin 350ms var(--dock-ease),
+    opacity 200ms ease-out;
 }
 
-.swift-shell[data-dock="compact"] .swift-dock > :first-child {
+.swift-dock-round {
+  transition-property: transform, background-color, height, width;
+  transition-duration: 150ms, 150ms, 350ms, 350ms;
+  transition-timing-function: ease, ease, var(--dock-ease), var(--dock-ease);
+}
+
+.swift-shell[data-dock-min] .swift-dock {
+  height: 48px;
+}
+
+.swift-shell[data-dock-min] .swift-dock > :first-child {
   padding-bottom: 4px;
 }
 
-.swift-shell[data-dock="compact"] .swift-dock-art {
-  width: 40px;
-  height: 40px;
-}
-
-/* Still read out, and shown as a tooltip; only the drawn label goes. */
-.swift-shell[data-dock="compact"] .swift-dock-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.swift-shell[data-dock="compact"] .swift-dock-round {
+.swift-shell[data-dock-min] .swift-dock-art {
+  width: 38px;
   height: 38px;
 }
 
-.swift-shell[data-dock="compact"] .swift-dock-round:not(.swift-dock-talk) {
-  width: 38px;
+/* Still read out, and shown as a tooltip; only the drawn label goes. */
+.swift-shell[data-dock-min] .swift-dock-label {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
 }
 
-.swift-shell[data-dock="compact"] .swift-dock-talk {
-  font-size: 15px;
+.swift-shell[data-dock-min] .swift-dock-round {
+  height: 36px;
 }
 
-/* Chat keeps its own room above the dock, so nothing scrolls beneath it to blur. */
-.swift-shell[data-dock="compact"] .swift-dock-veil {
-  display: none;
+.swift-shell[data-dock-min] .swift-dock-round:not(.swift-dock-talk) {
+  width: 36px;
 }
 
 /* ---------- Dialogs opened from Swift ---------- */

@@ -1,5 +1,5 @@
 import "./swift.css";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import useSWR from "swr";
 import endpoint from "@/api/endpoint";
 import { useModal } from "@/hooks/use-modal";
@@ -9,6 +9,7 @@ import { cn } from "@/utility";
 import { SwiftTopBar } from "./swift-top-bar";
 import { SwiftDock } from "./swift-dock";
 import { useSwiftRecorder } from "./use-swift-recorder";
+import { useDockYield } from "./use-dock-yield";
 
 /**
  * The Swift frame: the sky behind, the streak and profile top right, the page, and the pop-out dock
@@ -23,8 +24,11 @@ export function SwiftShell({
   /** Pages that hide the top bar, such as a story read full screen on a phone. */
   hideTopBar = false,
   topBarTitle,
-  /** A smaller dock of just the four places, set lower, for pages with their own bar at the foot, such as Chat's composer. */
-  compactDock = false,
+  /**
+   * Chat has its own bar at the foot: the dock drops Talk, which the composer already has, sits just
+   * under it, and shrinks out of the way while the conversation is being scrolled.
+   */
+  chatDock = false,
 }: {
   banners?: ReactNode;
   children: ReactNode;
@@ -33,13 +37,15 @@ export function SwiftShell({
   hideTopBar?: boolean;
   /** The page's name in the top bar, and whether it is the page's main heading. */
   topBarTitle?: { text: string; heading: boolean };
-  compactDock?: boolean;
+  chatDock?: boolean;
 }) {
   const { open } = useModal();
   const { user } = useStore();
   const voice = useVoiceSession();
   const { data: profile } = useSWR(endpoint.profile);
   const recorder = useSwiftRecorder();
+  const shellRef = useRef<HTMLDivElement>(null);
+  const dockYielding = useDockYield(shellRef, chatDock);
 
   const talk = () => {
     // One call at a time; while one is on, its window is already showing.
@@ -51,7 +57,9 @@ export function SwiftShell({
 
   return (
     <div
-      data-dock={compactDock ? "compact" : undefined}
+      ref={shellRef}
+      data-chat-dock={chatDock ? "" : undefined}
+      data-dock-min={dockYielding ? "" : undefined}
       className="swift-shell relative flex min-h-0 w-full flex-1 flex-col overflow-hidden"
     >
       {banners}
@@ -81,7 +89,7 @@ export function SwiftShell({
           onRecord={recorder.start}
           onTalk={talk}
           talking={Boolean(voice?.active)}
-          placesOnly={compactDock}
+          hideTalk={chatDock}
         />
       </div>
       {recorder.recorder}
