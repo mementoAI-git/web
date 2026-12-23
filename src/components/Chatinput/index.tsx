@@ -439,7 +439,7 @@ function ChatinputImpl({
             <ImagePreview {...{ files, handleRemoveFile }} />
           )}
           {replyQuote?.text?.trim() ? (
-            <div className="flex w-full min-w-0 items-start gap-2 rounded-xl border-l-[3px] border-stroke-brand-strong bg-fill-neutral-weaker px-3 py-2">
+            <div className="flex w-full min-w-0 items-start gap-2 rounded-l-[2px] rounded-r-xl border-l-[3px] border-stroke-brand-strong bg-fill-neutral-weaker px-3 py-2">
               <div className="min-w-0 flex-1">
                 <p className="font-inter text-[11px] font-semibold uppercase tracking-wide text-text-neutral-weak">
                   Replying to{" "}

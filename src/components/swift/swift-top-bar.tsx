@@ -15,7 +15,7 @@ export function SwiftAccountControls({ className }: { className?: string }) {
         <button
           type="button"
           aria-label={`Streak: ${streak} ${streak === 1 ? "day" : "days"}`}
-          className="swift-chip flex h-12 cursor-pointer items-center gap-2 rounded-full pl-4 pr-[18px] font-rounded text-base font-semibold text-[#0a0a0a] transition-transform duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+          className="swift-chip flex h-12 cursor-pointer items-center gap-2 rounded-full pl-4 pr-[18px] font-rounded text-base font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
         >
           <OverviewDesignIcon name="streak" />
           <span className="tabular-nums">{streak}</span>

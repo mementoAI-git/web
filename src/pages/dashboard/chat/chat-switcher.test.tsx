@@ -65,6 +65,12 @@ describe("Memento switcher", () => {
     expect(screen.queryByRole("menuitem", { name: "Customize" })).not.toBeInTheDocument();
     localStorage.removeItem("memento.digital-mind");
   });
+  it("opens the switcher from the avatar as well as the name", async () => {
+    renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
+    const avatar = screen.getByRole("button", { name: "Change Memento" }).previousElementSibling as HTMLElement;
+    await userEvent.click(avatar);
+    expect(await screen.findByRole("dialog", { name: "Chat spaces" })).toBeInTheDocument();
+  });
   it("shows the profile photo even when the app has a shape saved", () => {
     localStorage.setItem(
       "memento.digital-mind",

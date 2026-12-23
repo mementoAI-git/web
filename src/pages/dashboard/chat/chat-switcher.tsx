@@ -219,14 +219,24 @@ export function ChatSwitcher({ children }: { children?: ReactNode }) {
                 />
               </button>
             ) : (
-              <UserAvatar
-                alt=""
-                size="lg"
-                userId={user?._id}
-                name={ownerName}
-                src={getProfileAvatarUrl(user)}
-                className="!size-10"
-              />
+              // The avatar and the name are one control: either opens the switcher. The name's
+              // button carries the label, so this one stays out of the tab order.
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-hidden
+                onClick={() => setOpen(true)}
+                className="people-control rounded-full transition-transform active:scale-[0.97]"
+              >
+                <UserAvatar
+                  alt=""
+                  size="lg"
+                  userId={user?._id}
+                  name={ownerName}
+                  src={getProfileAvatarUrl(user)}
+                  className="!size-10"
+                />
+              </button>
             )}
             <DialogTrigger asChild>
               <button

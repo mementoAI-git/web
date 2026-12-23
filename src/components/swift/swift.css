@@ -299,10 +299,41 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 }
 
 /* The streak chip: frosted white, as in the design, in every theme. */
+/*
+ * The round glass buttons in the top bar (streak, chat settings, the widget toggle). On a light sky
+ * they're frosted white with dark ink; on dark and deep-sky a smoked glass with white ink and a
+ * hairline edge, as iOS draws its controls over dark material.
+ */
 .swift-chip {
+  color: #0a0a0a;
   background-color: rgba(255, 255, 255, 0.6);
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
+}
+
+.swift-chip:hover {
+  background-color: rgba(255, 255, 255, 0.75);
+}
+
+:is(.dark, .deep-sky) .swift-chip {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+:is(.dark, .deep-sky) .swift-chip:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* A chip that's switched on (chat settings open): solid ink, flipped for dark. */
+.swift-chip-on {
+  color: #ffffff;
+  background-color: #0a0a0a;
+}
+
+:is(.dark, .deep-sky) .swift-chip-on {
+  color: #0a0a0a;
+  background-color: #ffffff;
 }
 
 /* Under the dock, pages blur as they scroll past it, fading out upwards. */

@@ -12,7 +12,7 @@ import { usePanelOpen } from "./use-panel-open";
 
 /** The panel's hide and show controls wear the streak chip's frosted pill, so the top row reads as one set. */
 const chip =
-  "swift-chip flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full font-rounded text-base font-semibold text-[#0a0a0a] transition-transform duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
+  "swift-chip flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full font-rounded text-base font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
 
 /** The panel's widgets, top to bottom. On phones the same cards sit in one sideways row under the greeting. */
 function PanelWidgets({ row = false }: { row?: boolean }) {

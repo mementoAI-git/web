@@ -12,7 +12,7 @@ export function SwiftChatSettingsButton({ open, onToggle }: { open: boolean; onT
       onClick={onToggle}
       className={cn(
         "flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong",
-        open ? "bg-[#0a0a0a] text-white" : "swift-chip text-[#0a0a0a]",
+        open ? "swift-chip-on" : "swift-chip",
       )}
     >
       <SlidersHorizontal className="size-5" strokeWidth={2} aria-hidden />
