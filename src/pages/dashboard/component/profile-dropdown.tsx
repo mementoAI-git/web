@@ -24,6 +24,7 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuPortal,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
@@ -199,18 +200,23 @@ export function ProfileDropdown({
                   <SunMoon className={lucideItemIcon} strokeWidth={2} />
                   <span className={itemLabelClass}>Appearance</span>
                 </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="navigation-menu z-[121] min-w-[200px]">
-                  <ThemeMenuItems />
-                </DropdownMenuSubContent>
+                {/* Portalled: the menu scrolls, so a submenu drawn inside it would be clipped out of sight. */}
+                <DropdownMenuPortal>
+                  <DropdownMenuSubContent className="navigation-menu z-[121] min-w-[200px]">
+                    <ThemeMenuItems />
+                  </DropdownMenuSubContent>
+                </DropdownMenuPortal>
               </DropdownMenuSub>
               <DropdownMenuSub>
                 <DropdownMenuSubTrigger className={itemRowClass}>
                   <LayoutDashboard className={lucideItemIcon} strokeWidth={2} />
                   <span className={itemLabelClass}>Layout</span>
                 </DropdownMenuSubTrigger>
-                <DropdownMenuSubContent className="navigation-menu z-[121] min-w-[200px]">
-                  <LayoutMenuItems />
-                </DropdownMenuSubContent>
+                <DropdownMenuPortal>
+                  <DropdownMenuSubContent className="navigation-menu z-[121] min-w-[200px]">
+                    <LayoutMenuItems />
+                  </DropdownMenuSubContent>
+                </DropdownMenuPortal>
               </DropdownMenuSub>
             </DropdownMenuGroup>
           </>
