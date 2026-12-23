@@ -67,6 +67,7 @@ function sample(url: string) {
     return ok({
       self_description: "I build things for people I love, and I keep notes on the small moments so I don’t lose them.",
       social_accounts: { x: { url: "https://x.com/groot", source: "user" }, linkedin: { url: "https://www.linkedin.com/in/groot", source: "user" } },
+      profile_links: [{ label: "Website", url: "https://groot.dev/" }],
     });
   return ok(null);
 }

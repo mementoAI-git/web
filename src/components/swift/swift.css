@@ -799,3 +799,89 @@ html[data-layout="swift"] .people-dialog [data-slot="dialog-title"] {
 .swift-dock-talk:hover {
   background-color: #1db856;
 }
+
+/* Date wheels: no scrollbar, and rows fade out towards the top and bottom edges, as on iOS. */
+.swift-wheel {
+  scrollbar-width: none;
+  mask-image: linear-gradient(180deg, transparent 0, #000 36%, #000 64%, transparent 100%);
+}
+
+.swift-wheel::-webkit-scrollbar {
+  display: none;
+}
+
+/* A thin, quiet scrollbar for text that scrolls inside a sheet: a slim rounded thumb, no track. */
+.swift-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 22%, transparent) transparent;
+}
+
+.swift-thin-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.swift-thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.swift-thin-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 22%, transparent) padding-box;
+}
+
+/* Sheets are grouped like iOS: a grey sheet with white cells in light, raised cells in the dark themes. */
+.swift-sheet {
+  --sheet-bg: #f2f2f7;
+  --sheet-cell: #ffffff;
+  --sheet-line: rgba(60, 60, 67, 0.14);
+  --sheet-band: rgba(118, 118, 128, 0.12);
+}
+
+:is(.dark, .deep-sky) .swift-sheet {
+  --sheet-bg: var(--bg-raised);
+  --sheet-cell: var(--fill-neutral-weak);
+  --sheet-line: var(--stroke-neutral-weak);
+  --sheet-band: var(--fill-neutral-weak);
+}
+
+/* The app paints every dialog with its raised surface; Swift's sheets use the grouped grey instead. */
+.swift-sheet[role="dialog"] {
+  background: var(--sheet-bg);
+}
+
+/* The phone row in a Swift sheet: flag and dialling code, then the number, on one line. */
+.swift-phone .settings-phone-country {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 2;
+  width: calc(var(--phone-prefix) + 16px);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.swift-phone input[data-phone] {
+  height: 48px !important;
+  width: 100%;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 16px 0 calc(var(--phone-prefix) + 34px) !important;
+  font-size: 17px;
+  color: var(--text-neutral-strong);
+  outline: none;
+}
+
+.swift-phone input[data-phone]::placeholder {
+  color: var(--text-neutral-weak);
+}
+
+.swift-phone > span[aria-hidden="true"] {
+  left: 16px;
+  height: 24px;
+  padding-right: 12px;
+  border-right: 1px solid var(--sheet-line);
+  font-size: 17px;
+}

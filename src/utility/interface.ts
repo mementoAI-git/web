@@ -60,6 +60,8 @@ export interface IPersona {
   goals_and_aspirations?: string[];
   self_description?: string;
   social_accounts?: import("@/features/profile/social-accounts").SocialAccounts;
+  /** Links beyond the known platforms: a website, a portfolio, a newsletter. */
+  profile_links?: { label: string; url: string }[];
   current_priority?: string[];
   join_reasons?: string[];
   audience?: string[];

@@ -211,50 +211,6 @@ export function ListSelectRow({
   );
 }
 
-/** A date: the row opens the system date picker and the choice saves at once. */
-export function ListDateRow({
-  label,
-  value,
-  display,
-  placeholder,
-  onSave,
-}: {
-  label: string;
-  /** YYYY-MM-DD, or empty. */
-  value: string;
-  display: string;
-  placeholder: string;
-  onSave: (next: string) => Promise<boolean>;
-}) {
-  const id = useId();
-  const [saving, setSaving] = useState(false);
-  const tick = useSavedTick();
-  return (
-    <div className={cn(rowBase, "transition-colors focus-within:bg-[var(--swift-soft)] hover:bg-[var(--swift-soft)]")}>
-      <label htmlFor={id} className={rowLabel}>{label}</label>
-      <span aria-hidden className={cn(rowValue, !value && "text-[var(--swift-text-muted)] opacity-60")}>{value ? display : placeholder}</span>
-      <SavedTick shown={tick.shown} />
-      {chevron}
-      <input
-        id={id}
-        type="date"
-        value={value}
-        disabled={saving}
-        onClick={(event) => event.currentTarget.showPicker?.()}
-        onChange={async (event) => {
-          const next = event.target.value;
-          if (!next || next === value) return;
-          setSaving(true);
-          const ok = await onSave(next);
-          setSaving(false);
-          if (ok) tick.flash();
-        }}
-        className="absolute inset-0 cursor-pointer opacity-0"
-      />
-    </div>
-  );
-}
-
 /**
  * A small sheet for an edit that needs more than one row, as on iOS: Cancel on the left, the
  * title in the middle, Done on the right.
@@ -265,6 +221,7 @@ export function SwiftSheet({
   open,
   busy = false,
   doneDisabled = false,
+  size = "md",
   onCancel,
   onDone,
   children,
@@ -272,6 +229,8 @@ export function SwiftSheet({
   title: string;
   description: string;
   open: boolean;
+  /** "lg" for sheets that hold writing. */
+  size?: "md" | "lg";
   busy?: boolean;
   doneDisabled?: boolean;
   onCancel: () => void;
@@ -282,7 +241,18 @@ export function SwiftSheet({
     <Dialog open={open} onOpenChange={(next) => !next && !busy && onCancel()}>
       <DialogContent
         showCloseButton={false}
-        className="swift-sheet w-[min(440px,calc(100vw-32px))] max-w-none gap-0 border-0 bg-bg-raised p-0 font-rounded [--radius-modal:24px]"
+        // Start in the first field, as iOS does, rather than on Cancel.
+        onOpenAutoFocus={(event) => {
+          const field = (event.currentTarget as HTMLElement).querySelector<HTMLElement>("input:not([type=hidden]), textarea, [role=listbox]");
+          if (field) {
+            event.preventDefault();
+            field.focus();
+          }
+        }}
+        className={cn(
+          "swift-sheet max-w-none gap-0 border-0 p-0 font-rounded [--radius-modal:24px]",
+          size === "lg" ? "w-[min(560px,calc(100vw-32px))]" : "w-[min(440px,calc(100vw-32px))]",
+        )}
       >
         <form
           onSubmit={(event) => {
@@ -318,8 +288,29 @@ export function SwiftSheet({
 
 /** Fields inside a sheet: one inset card, hairlines between, placeholders as labels. */
 export function SheetFields({ children }: { children: ReactNode }) {
-  return <div className="flex flex-col overflow-hidden rounded-[14px] bg-fill-neutral-weak [&>*+*]:border-t [&>*+*]:border-stroke-neutral-weak">{children}</div>;
+  return <div className="flex flex-col overflow-hidden rounded-[14px] bg-[var(--sheet-cell)] [&>*+*]:border-t [&>*+*]:border-[var(--sheet-line)]">{children}</div>;
 }
+
+/** A labelled row inside SheetFields, as in iOS Contacts: the name on the left, the field on the right. */
+export function SheetField({ label, htmlFor, children }: { label: string; htmlFor: string; children: ReactNode }) {
+  return (
+    <div className="flex min-h-12 items-center gap-3 pl-4">
+      <label htmlFor={htmlFor} className="w-[112px] shrink-0 text-[17px] text-text-neutral-weak">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+/** A note under a group of sheet fields. */
+export function SheetNote({ children }: { children: ReactNode }) {
+  return <p className="-mt-1 px-4 text-[13px] leading-[18px] text-text-neutral-weak">{children}</p>;
+}
+
+/** The input inside a SheetField. */
+export const sheetFieldInput =
+  "h-12 min-w-0 flex-1 bg-transparent pr-4 font-rounded text-[17px] text-text-neutral-strong outline-none placeholder:text-text-neutral-weak";
 
 export const sheetInput =
   "h-12 w-full bg-transparent px-4 font-rounded text-[17px] text-text-neutral-strong outline-none placeholder:text-text-neutral-weak";
