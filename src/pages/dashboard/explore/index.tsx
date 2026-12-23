@@ -24,11 +24,11 @@ export default function ExplorePage() {
   return (
     <div className="page-viewport hide-scrollbar">
       <div className="container">
-        <div className="mx-auto w-full max-w-[600px] pt-6 md:pt-12">
+        <div className="mx-auto w-full max-w-[800px] pt-6 md:pt-12">
           <DailyPromptSection pageTitle />
         </div>
 
-        <div className="mx-auto w-full max-w-[600px] space-y-6 py-6 md:py-12">
+        <div className="mx-auto w-full max-w-[800px] space-y-6 py-6 md:py-12">
           <div className="flex w-full items-center justify-between">
             <TypographyH2 className="font-garamond text-[30px] leading-[32px] text-text-neutral-strong sm:text-[40px] sm:leading-[48px]">
               Categories

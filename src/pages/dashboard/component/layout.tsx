@@ -37,6 +37,8 @@ function swiftPageTitle(pathname: string) {
   // Stories keeps its own main heading for screen readers, so the bar's title is plain text there.
   if (pathname === "/stories") return { text: "Stories", heading: false };
   if (pathname === "/explore") return { text: "Topics", heading: true };
+  // A category and a topic reply keep their own headings; the bar names the section they sit in.
+  if (pathname.startsWith("/explore/categories/") || pathname.startsWith("/chat/reply/")) return { text: "Topics", heading: false };
   if (pathname === "/insights") return { text: "Insights", heading: true };
   if (pathname === "/settings") return { text: "Settings", heading: true };
   // A settings section keeps its own heading and back button; the bar names where it sits.
