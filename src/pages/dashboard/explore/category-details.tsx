@@ -1,6 +1,8 @@
 "use client";
 
 import { useRequestRecovery } from "@/hooks/use-request-recovery";
+import { cn } from "@/utility";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import useSWRInfinite from "swr/infinite";
@@ -31,6 +33,7 @@ interface CategoryDetailsProps {
 }
 
 export default function CategoryDetails({ category }: CategoryDetailsProps) {
+  const swift = useIsSwiftLayout();
   const [activeTab, setActiveTab] = useState("all");
   const [pendingFeedbackId, setPendingFeedbackId] = useState<string | null>(
     null,
@@ -117,7 +120,7 @@ export default function CategoryDetails({ category }: CategoryDetailsProps) {
 
   return (
     <div className="page-viewport hide-scrollbar px-4 sm:px-6">
-      <div className="mx-auto flex w-full max-w-[800px] flex-col gap-10 py-6 sm:gap-16 sm:py-12">
+      <div className={cn("mx-auto flex w-full max-w-[800px] flex-col gap-10 py-6 sm:gap-16 sm:py-12", swift && "max-w-[600px]")}>
         <div className="flex flex-col gap-6">
           <Button
             asChild

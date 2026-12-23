@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { cn } from "@/utility";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import { Ellipsis } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,7 @@ export default function CategoryPromptCard({
   isFeedbackPending = false,
   onFeedback,
 }: CategoryPromptCardProps) {
+  const swift = useIsSwiftLayout();
   const sourceLabel =
     source === "ai-generated"
       ? "Just for you"
@@ -37,7 +40,7 @@ export default function CategoryPromptCard({
   return (
     <article className="sky-card relative flex w-full items-start gap-3 rounded-[12px] border border-stroke-neutral-weak bg-fill-neutral-weaker p-3 sm:gap-6 sm:rounded-3xl sm:p-4">
       <img
-        className="size-8 shrink-0 rounded-md bg-fill-neutral-weak object-cover sm:h-[113px] sm:w-[135px]"
+        className={cn("size-8 shrink-0 rounded-md bg-fill-neutral-weak object-cover", swift ? "sm:h-[57px] sm:w-[68px] sm:rounded-[10px]" : "sm:h-[113px] sm:w-[135px]")}
         alt=""
         src={getQuestionIdenticonUrl(_id)}
         width={135}
