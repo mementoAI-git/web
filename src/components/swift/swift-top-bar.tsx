@@ -4,33 +4,29 @@ import { ProfileDropdown } from "@/pages/dashboard/component/profile-dropdown";
 import type { ReactNode } from "react";
 import { OverviewDesignIcon } from "@/components/overview-design-icon";
 import { cn } from "@/utility";
-import { useLocation } from "react-router-dom";
 import { useModal } from "@/hooks/use-modal";
 import { SearchIcon } from "@/components/icons";
 
 /**
  * Swift's top right: a search button that opens memory search, the streak chip (flame and count), then
- * the profile picture, which opens the account menu. Stories has its own search bar, so it skips the button.
+ * the profile picture, which opens the account menu.
  */
 export function SwiftAccountControls({ className }: { className?: string }) {
   const { user } = useStore();
   const { open } = useModal();
-  const { pathname } = useLocation();
   const streak = user?.streak || 0;
   return (
     <div className={cn("flex shrink-0 items-center gap-3", className)}>
-      {pathname.startsWith("/stories") ? null : (
-        <button
-          type="button"
-          data-search-trigger
-          aria-label="Search memories"
-          aria-haspopup="dialog"
-          onClick={() => open?.("search-memory")}
-          className="swift-chip flex size-12 cursor-pointer items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
-        >
-          <SearchIcon aria-hidden className="size-5" />
-        </button>
-      )}
+      <button
+        type="button"
+        data-search-trigger
+        aria-label="Search memories"
+        aria-haspopup="dialog"
+        onClick={() => open?.("search-memory")}
+        className="swift-chip flex size-12 cursor-pointer items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+      >
+        <SearchIcon aria-hidden className="size-5" />
+      </button>
       <StreakTracker>
         <button
           type="button"

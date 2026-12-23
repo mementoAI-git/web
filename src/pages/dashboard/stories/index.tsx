@@ -18,7 +18,9 @@ import favouritesCardBg from "@/assets/icon/favourites-card.svg";
 import storageCardBg from "@/assets/icon/storage-card.svg";
 
 import { storageKeys } from "@/utility/constant";
-import StoriesHeader, { StoriesFilters } from "./components/header";
+import StoriesHeader, { StoriesFilters, StoriesViewToggle } from "./components/header";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { cn } from "@/lib/utils";
 import StoriesGrid from "./components/grid";
 import { StoriesList } from "./components/list";
 import { StoriesLoadMore } from "./components/load-more";
@@ -77,6 +79,9 @@ export default function StoriesPage() {
   }, [location.key, location.search]);
   const { open } = useModal();
   const { summary, usage, isProOrAbove } = useSubscription();
+  // Swift: search lives in the top bar, the view switch sits beside the tabs, and the page is one
+  // centred column.
+  const swift = useIsSwiftLayout();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -187,8 +192,14 @@ export default function StoriesPage() {
         data-slot="stories-workspace"
         className="hide-scrollbar size-full min-h-0 w-full overflow-y-auto px-4"
       >
-        <div className="mx-auto flex min-h-full w-full max-w-[1920px] flex-col gap-6 py-4 lg:gap-8">
-          <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between xl:hidden">
+        <div
+          className={cn(
+            "mx-auto flex min-h-full w-full flex-col gap-6 py-4 lg:gap-8",
+            // One width for grid and list, so switching views doesn't move the switch from under the pointer.
+            swift ? "swift-page-scroll max-w-[960px]" : "max-w-[1920px]",
+          )}
+        >
+          <div className={cn("flex flex-col gap-2 md:flex-row md:items-end md:justify-between xl:hidden", swift && "hidden")}>
             <MotionHeading>
               <TypographyH1 className="t-stagger-line font-garamond font-normal text-[32px] leading-tight text-v3-text-strong sm:leading-snug md:text-4xl md:leading-[48px] lg:text-[40px]">
                 My stories
@@ -206,10 +217,12 @@ export default function StoriesPage() {
             </div>
           </div>
 
-          <StoriesHeader
-            mode={mode}
-            onChangeMode={setMode}
-          />
+          {swift ? null : (
+            <StoriesHeader
+              mode={mode}
+              onChangeMode={setMode}
+            />
+          )}
 
           <div data-slot="stories-catalog" className="flex flex-1 flex-col">
             <section
@@ -253,7 +266,7 @@ export default function StoriesPage() {
               </div>
             </section>
 
-            <div data-slot="stories-filter-region">
+            <div data-slot="stories-filter-region" className={cn(swift && "flex items-center justify-between gap-3")}>
               <StoriesFilters
                 filter={filter}
                 onChangeFilter={changeFilter}
@@ -261,6 +274,7 @@ export default function StoriesPage() {
                 bookmarkedCount={stats?.data?.stories_bookmarked_count || 0}
                 deletedCount={stats?.data?.stories_deleted_count || 0}
               />
+              {swift ? <StoriesViewToggle mode={mode} onChangeMode={setMode} swift /> : null}
             </div>
 
             <div ref={resultsRef} data-slot="stories-results" data-loading={resultsLoading} aria-busy={resultsLoading} className="stories-results-reveal mt-4 flex flex-1 flex-col">

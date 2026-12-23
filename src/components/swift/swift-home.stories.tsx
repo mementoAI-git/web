@@ -21,6 +21,7 @@ import { SwiftCardRowsSkeleton, SwiftChatSkeleton } from "./swift-skeleton";
 import { SwiftChatSettings } from "./chat/swift-chat-settings";
 import General from "@/components/modal/settings/general";
 import StoriesHeader from "@/pages/dashboard/stories/components/header";
+import StoriesPage from "@/pages/dashboard/stories";
 
 const day = (offset: number) => dayjs().subtract(offset, "day").toISOString();
 const story = (id: string, title: string, created_at: string, url?: string) => ({
@@ -219,3 +220,17 @@ const storiesHeader = (theme: ThemePreference): Story => ({
 export const StoriesSearchLightSky = storiesHeader("light-sky");
 export const StoriesSearchDeepSky = storiesHeader("deep-sky");
 export const StoriesSearchLight = storiesHeader("light");
+
+/** The whole Stories page. Its stories come over the network, so screenshots feed them in. */
+const storiesPage = (theme: ThemePreference): Story => ({
+  render: () => (
+    <Frame theme={theme} route="/stories">
+      <SwiftShell pageScrollsItself topBarTitle={{ text: "Stories", heading: false }}>
+        <StoriesPage />
+      </SwiftShell>
+    </Frame>
+  ),
+});
+
+export const StoriesPageLightSky = storiesPage("light-sky");
+export const StoriesPageDeepSky = storiesPage("deep-sky");

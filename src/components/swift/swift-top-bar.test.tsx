@@ -12,7 +12,7 @@ vi.mock("@/pages/dashboard/component/profile-dropdown", () => ({ ProfileDropdown
 import { SwiftAccountControls } from "./swift-top-bar";
 
 describe("SwiftAccountControls", () => {
-  it("opens memory search from the search bar", () => {
+  it("opens memory search from the search button", () => {
     render(
       <MemoryRouter initialEntries={["/overview"]}>
         <SwiftAccountControls />
@@ -20,14 +20,5 @@ describe("SwiftAccountControls", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Search memories" }));
     expect(open).toHaveBeenCalledWith("search-memory");
-  });
-
-  it("leaves the search bar out on Stories, which has its own search", () => {
-    render(
-      <MemoryRouter initialEntries={["/stories"]}>
-        <SwiftAccountControls />
-      </MemoryRouter>,
-    );
-    expect(screen.queryByRole("button", { name: "Search memories" })).toBeNull();
   });
 });
