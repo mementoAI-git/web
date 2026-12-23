@@ -789,3 +789,13 @@ html[data-layout="swift"] .people-dialog [data-slot="dialog-title"] {
     display: none;
   }
 }
+
+/* Talk: mobile's call green with its soft top highlight (white at 34% fading to clear). */
+.swift-dock-talk {
+  background-color: #20c660;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0));
+}
+
+.swift-dock-talk:hover {
+  background-color: #1db856;
+}

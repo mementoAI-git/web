@@ -100,7 +100,7 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, hideTalk
             aria-label="Talk to your Memento"
             aria-pressed={talking}
             onClick={onTalk}
-            className="swift-dock-round swift-dock-talk flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-[#20C660] px-3 font-rounded text-base font-semibold text-white transition-[transform,background-color,height,width] duration-150 hover:bg-[#1db856] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:h-12 sm:px-4"
+            className="swift-dock-round swift-dock-talk flex h-11 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full px-3 font-rounded text-base font-semibold text-white transition-[transform,background-color,height,width] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:h-12 sm:px-4"
           >
             <Phone className="size-5" fill="currentColor" strokeWidth={1.5} aria-hidden />
             <span className="max-sm:sr-only">Talk</span>
