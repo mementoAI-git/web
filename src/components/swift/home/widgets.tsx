@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import useSWR, { mutate } from "swr";
 import dayjs from "dayjs";
@@ -42,7 +42,7 @@ import { avatarsForCard, createAvatarOrder, refreshAvatarOrder } from "@/pages/d
 import { Skeleton } from "@/components/ui/skeleton";
 import { inferMimeType, uploadMimeBaseType } from "@/utility/constant";
 import type { DashboardPromptSlot, IFile, IMemory } from "@/utility/interface";
-import { cn, getCategory } from "@/utility";
+import { cn } from "@/utility";
 import { Widget, WidgetLabel, WidgetNote } from "./widget";
 import { pickQuote } from "./quote";
 import { SwipeDots, SwipeTrack, type SwipeTrackHandle } from "./swipe-track";
@@ -182,8 +182,6 @@ function slotText(row: DashboardPromptSlot) {
 
 type ShuffleUsage = { used: number; remaining: number; resets_at: string };
 
-const topicCatalog = resolveExploreCatalog(null).categories;
-
 /** The question with its key phrase in the brand colour, as on the reflection cards everywhere else. */
 function PromptText({ text }: { text: string }) {
   const accent = getPromptAccent(text);
@@ -197,11 +195,33 @@ function PromptText({ text }: { text: string }) {
   );
 }
 
-/** The topic a question comes from, named as on the Topics page. */
-function promptTopic(row: DashboardPromptSlot) {
-  const category = row.slot_kind === "static" ? getCategory(row.prompt.category ?? "") : null;
-  const label = topicCatalog.find((topic) => topic.slug === category?.slug)?.title || row.display_label || "Who I Am";
-  return { label, voice: category?.slug === "people-i-love" };
+/**
+ * As many whole lines as the space holds, ending in an ellipsis, so a long question never shows
+ * the top of a cut-off line. Measures its box and sets the clamp to fit.
+ */
+function FitLines({ className, children }: { className?: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [lines, setLines] = useState<number>();
+  useEffect(() => {
+    const element = box.current;
+    const text = element?.firstElementChild as HTMLElement | null;
+    if (!element || !text || typeof ResizeObserver === "undefined") return;
+    const fit = () => {
+      const lineHeight = parseFloat(getComputedStyle(text).lineHeight) || 30;
+      setLines(Math.max(1, Math.floor(element.clientHeight / lineHeight)));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="min-h-0 flex-1 overflow-hidden">
+      <p className={cn("overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical]", className)} style={{ WebkitLineClamp: lines ?? 5 }}>
+        {children}
+      </p>
+    </div>
+  );
 }
 
 /**
@@ -274,24 +294,20 @@ export function ReflectionWidget({ className }: { className?: string }) {
     <Widget
       label="Today’s reflection"
       className={className}
-      bodyClassName="justify-between gap-4 pt-3"
+      bodyClassName="gap-3 pt-3"
       labelAside={
         rows.length > 1 ? (
-          <div className="-my-2 -mr-2 flex items-center gap-1">
-            <span aria-hidden className="font-rounded text-xs text-[var(--swift-text-muted)]">
-              {usage ? `${left} left` : ""}
-            </span>
-            <button
-              type="button"
-              aria-label={`Shuffle reflections. ${shuffleHint}`}
-              title={shuffleHint}
-              disabled={!usage || left === 0 || shuffling}
-              onClick={() => void reshuffle()}
-              className="flex size-8 cursor-pointer items-center justify-center rounded-full text-[var(--swift-text)] transition-colors hover:bg-[var(--swift-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--swift-text)] disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent"
-            >
-              <Shuffle className={cn("size-4", shuffling && "animate-pulse")} strokeWidth={1.9} aria-hidden />
-            </button>
-          </div>
+          <button
+            type="button"
+            aria-label={`Shuffle reflections. ${shuffleHint}`}
+            title={shuffleHint}
+            disabled={!usage || left === 0 || shuffling}
+            onClick={() => void reshuffle()}
+            className="-my-2 flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--swift-soft)] pl-3 pr-3.5 font-rounded text-[13px] font-medium text-[var(--swift-text)] transition-[background-color,transform] hover:bg-[var(--swift-soft-hover)] active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--swift-text)] disabled:cursor-default disabled:opacity-45 disabled:hover:bg-[var(--swift-soft)] disabled:active:scale-100"
+          >
+            <Shuffle className={cn("size-[18px]", shuffling && "animate-pulse")} strokeWidth={2} aria-hidden />
+            <span aria-hidden>{usage ? `${left} left` : "Shuffle"}</span>
+          </button>
         ) : null
       }
     >
@@ -307,47 +323,38 @@ export function ReflectionWidget({ className }: { className?: string }) {
               ref={track}
               label="Today’s reflections"
               onIndex={setPosition}
-              slides={ordered.map((i) => {
-                const topic = promptTopic(rows[i]);
-                return (
-                  <div key={`${offset}:${i}`} className="flex h-full flex-col items-start gap-3 px-5">
-                    <p className="line-clamp-5 font-garamond text-[24px] font-normal leading-[29px] text-[var(--swift-text)] sm:text-[26px] sm:leading-[32px]">
-                      <PromptText text={slotText(rows[i])} />
-                    </p>
-                    <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--swift-text)_8%,transparent)] px-[7px] py-0.5 font-rounded text-xs text-[var(--swift-text)]">
-                      <span aria-hidden className={cn("size-[9px] shrink-0 rounded-full", topic.voice ? "bg-fill-overview-voice" : "bg-fill-warning-strong")} />
-                      <span className="truncate">{topic.label}</span>
-                    </span>
-                  </div>
-                );
-              })}
+              slides={ordered.map((i) => (
+                <div key={`${offset}:${i}`} className="flex h-full flex-col px-5">
+                  <FitLines className="font-garamond text-[24px] font-normal leading-[29px] text-[var(--swift-text)] sm:text-[26px] sm:leading-[32px]">
+                    <PromptText text={slotText(rows[i])} />
+                  </FitLines>
+                </div>
+              ))}
             />
           </div>
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={reply}
-                className="h-11 cursor-pointer rounded-[10px] bg-[var(--swift-text)] px-[22px] font-rounded text-base font-semibold text-[var(--swift-on-text)] transition-transform active:scale-[0.97]"
-              >
-                Reply
-              </button>
-              <SwipeDots count={rows.length} index={Math.min(position, rows.length - 1)} onGo={(to) => track.current?.go(to)} />
+          {row.answered ? (
+            <p className="swift-fit-tall-hide font-rounded text-[13px] text-[var(--swift-text-muted)]">You’ve already shared a reflection for this one today.</p>
+          ) : typeof count === "number" ? (
+            <div className="swift-fit-tall-hide flex items-center gap-2">
+              <span className="flex">
+                {avatarsForCard(avatarOrder, index).map((face, i) => (
+                  <img key={face} src={face} alt="" aria-hidden className={cn("size-6 rounded-full object-cover ring-2 ring-white", i > 0 && "-ml-2")} />
+                ))}
+              </span>
+              <span className="font-rounded text-[13px] text-[var(--swift-text-muted)]">
+                {count.toLocaleString("en-US")} {count === 1 ? "person has" : "people have"} answered this today
+              </span>
             </div>
-            {row.answered ? (
-              <p className="swift-fit-tall-hide font-rounded text-xs text-[var(--swift-text-muted)]">You’ve already shared a reflection for this one today.</p>
-            ) : typeof count === "number" ? (
-              <div className="swift-fit-tall-hide flex items-center gap-2">
-                <span className="flex">
-                  {avatarsForCard(avatarOrder, index).map((face, i) => (
-                    <img key={face} src={face} alt="" aria-hidden className={cn("size-7 rounded-full object-cover ring-2 ring-white", i > 0 && "-ml-2")} />
-                  ))}
-                </span>
-                <span className="font-rounded text-xs text-[var(--swift-text-muted)]">
-                  {count.toLocaleString("en-US")} {count === 1 ? "person has" : "people have"} answered this today
-                </span>
-              </div>
-            ) : null}
+          ) : null}
+          <div className="flex items-center justify-between gap-3">
+            <SwipeDots count={rows.length} index={Math.min(position, rows.length - 1)} onGo={(to) => track.current?.go(to)} />
+            <button
+              type="button"
+              onClick={reply}
+              className="ml-auto h-11 cursor-pointer rounded-full bg-[var(--swift-text)] px-6 font-rounded text-base font-semibold text-[var(--swift-on-text)] transition-transform active:scale-[0.97]"
+            >
+              Reply
+            </button>
           </div>
         </>
       ) : (

@@ -236,7 +236,7 @@ export default function ConversationFiles({ data }: { data: ConversationFilesMod
         title="Shared files"
         description="Media, documents, and links from this conversation."
         onClose={() => close?.("conversation-files")}
-        className={cn("conversation-files-dialog flex max-h-[min(520px,calc(100dvh-2rem))] flex-col gap-0 sm:min-h-[min(480px,calc(100dvh-2rem))]", swift && "swift-files-dialog !rounded-[24px]")}
+        className={cn("conversation-files-dialog flex max-h-[min(520px,calc(100dvh-2rem))] flex-col gap-0 sm:min-h-[min(480px,calc(100dvh-2rem))]", swift && "swift-files-dialog")}
         headerClassName={swift ? "mb-4" : "mb-3"}
         onCloseAutoFocus={(event) => event.preventDefault()}
       >

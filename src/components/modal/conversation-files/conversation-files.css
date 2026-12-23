@@ -6,7 +6,11 @@
 
 /* ---------- Swift: laid out the way iOS does it ---------- */
 
-/* Same title as the other Swift dialogs. */
+/* Same corners and title as the other Swift dialogs. */
+html[data-layout="swift"] .swift-files-dialog[data-slot="dialog-content"] {
+  --radius-modal: 24px;
+}
+
 html[data-layout="swift"] .swift-files-dialog [data-slot="dialog-title"] {
   font-family: var(--font-garamond);
   font-size: 28px;

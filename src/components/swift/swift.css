@@ -617,8 +617,9 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 /* ---------- Dialogs opened from Swift ---------- */
 
 /* Chat spaces, where you pick whose Memento to talk with: Swift's rounder corners and serif title. */
+/* Every dialog's corner comes from --radius-modal (with !important), so set the variable, not the radius. */
 html[data-layout="swift"] .people-dialog[data-slot="dialog-content"] {
-  border-radius: 24px;
+  --radius-modal: 24px;
 }
 
 html[data-layout="swift"] .people-dialog [data-slot="dialog-title"] {
