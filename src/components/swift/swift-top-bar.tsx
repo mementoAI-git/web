@@ -1,8 +1,8 @@
-import { Flame } from "lucide-react";
 import { useStore } from "@/hooks/use-store";
 import StreakTracker from "@/components/streak-tracker";
 import { ProfileDropdown } from "@/pages/dashboard/component/profile-dropdown";
 import type { ReactNode } from "react";
+import { OverviewDesignIcon } from "@/components/overview-design-icon";
 import { cn } from "@/utility";
 
 /** Swift's top right: the streak chip (flame and count), then the profile picture, which opens the account menu. */
@@ -17,7 +17,7 @@ export function SwiftAccountControls({ className }: { className?: string }) {
           aria-label={`Streak: ${streak} ${streak === 1 ? "day" : "days"}`}
           className="swift-chip flex h-12 cursor-pointer items-center gap-2 rounded-full pl-4 pr-[18px] font-rounded text-base font-semibold text-[#0a0a0a] transition-transform duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
         >
-          <Flame className="size-5 text-[#FD661A]" strokeWidth={2} aria-hidden />
+          <OverviewDesignIcon name="streak" />
           <span className="tabular-nums">{streak}</span>
         </button>
       </StreakTracker>

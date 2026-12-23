@@ -6,7 +6,7 @@ import "./volume-slider.css";
 import { useCallback, useRef } from "react";
 import { mutate } from "swr";
 import { toast } from "sonner";
-import { Check, CheckCircle2, Disc3, Heart, Moon, Music, Play, SkipBack, SkipForward, Sparkles, Square, Volume1, Volume2, VolumeX, Waves, type LucideIcon } from "lucide-react";
+import { CheckCircle2, Disc3, Heart, Moon, Music, Play, SkipBack, SkipForward, Sparkles, Square, Volume1, Volume2, VolumeX, Waves, type LucideIcon } from "lucide-react";
 import { Slider as SliderPrimitive } from "radix-ui";
 import musicImage from "@/assets/image/music.png";
 import endpoint from "@/api/endpoint";
@@ -165,15 +165,18 @@ export default function BackgroundMusic({ compact = false, swift = false }: { co
   }
 
   if (swift) {
-    const row = "relative flex w-full items-center gap-3 py-2.5 text-left transition-opacity disabled:cursor-not-allowed";
-    const check = <Check className="size-5 shrink-0 text-[#D8661A]" strokeWidth={2.2} aria-hidden />;
+    // Tiles rather than a long list, like the sound choices on iPhone: the one that's on is filled in.
+    const tile = "flex min-h-[84px] min-w-0 cursor-pointer flex-col items-start justify-between gap-2 rounded-[16px] p-3 text-left transition-[background-color,color,transform] duration-200 active:scale-[0.97] disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
+    const on = "bg-[var(--swift-text)] text-[var(--swift-on-text)]";
+    const off = "bg-[var(--swift-soft)] text-[var(--swift-text)] hover:bg-[var(--swift-soft-hover)]";
+    const label = "line-clamp-2 w-full font-rounded text-[13px] font-semibold leading-4";
     return (
       <section aria-labelledby="swift-ambience-label" className="flex flex-col gap-2">
         <h2 id="swift-ambience-label" className="sr-only">
           Ambience
         </h2>
-        <div data-testid="ambience-card" className="swift-card flex flex-col !px-4 !py-3">
-          <div className="flex items-center gap-3 py-2.5">
+        <div data-testid="ambience-card" className="swift-card flex flex-col gap-3 !p-4">
+          <div className="flex items-center gap-3">
             <Volume1 className="size-[18px] shrink-0 text-[var(--swift-text)]" strokeWidth={1.75} aria-hidden />
             <SliderPrimitive.Root
               className="relative flex h-7 min-w-0 flex-1 cursor-pointer touch-none select-none items-center"
@@ -193,17 +196,13 @@ export default function BackgroundMusic({ compact = false, swift = false }: { co
             </SliderPrimitive.Root>
             <Volume2 className="size-[18px] shrink-0 text-[var(--swift-text)]" strokeWidth={1.75} aria-hidden />
           </div>
-          {audioFiles.length === 0 ? <p className="py-2 font-rounded text-[13px] text-[var(--swift-text-muted)]">No background tracks are available.</p> : null}
-          <div className="swift-card-rows flex flex-col border-t border-[var(--swift-card-line)]">
-            <button type="button" className={row} onClick={() => void handleToggle(false)} disabled={isMutating} aria-pressed={!isEnabled} aria-label="Off, no tune">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--swift-soft)] text-[var(--swift-text)]">
-                <VolumeX className="size-[18px]" strokeWidth={1.75} aria-hidden />
+          {audioFiles.length === 0 ? <p className="font-rounded text-[13px] text-[var(--swift-text-muted)]">No background tracks are available.</p> : null}
+          <div className="grid grid-cols-3 gap-2">
+            <button type="button" className={cn(tile, !isEnabled ? on : off)} onClick={() => void handleToggle(false)} disabled={isMutating} aria-pressed={!isEnabled}>
+              <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-[rgba(128,128,128,0.28)]">
+                <VolumeX className="size-3.5" strokeWidth={2} />
               </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="font-rounded text-[15px] font-semibold leading-5 text-[var(--swift-text)]">Off</span>
-                <span className="font-rounded text-[13px] leading-[18px] text-[var(--swift-text-body)]">No tune</span>
-              </span>
-              {!isEnabled ? check : null}
+              <span className={label}>Off</span>
             </button>
             {audioFiles.map((audio, index) => {
               const { Icon, color } = tuneBadge(audio.title);
@@ -212,25 +211,16 @@ export default function BackgroundMusic({ compact = false, swift = false }: { co
                 <button
                   type="button"
                   key={audio.key}
-                  className={row}
+                  className={cn(tile, selected ? on : off)}
                   onClick={() => !isMutating && handleTrackSelect(index)}
                   disabled={isMutating}
                   aria-pressed={selected}
+                  aria-busy={selected && isBuffering ? true : undefined}
                 >
-                  <span className="relative size-10 shrink-0">
-                    <img src={musicImage} width={40} height={40} alt="" className="size-10" />
-                    <span aria-hidden className="absolute -bottom-0.5 -right-0.5 flex size-[18px] items-center justify-center rounded-full ring-2 ring-white" style={{ backgroundColor: color }}>
-                      <Icon className="size-2.5 text-white" strokeWidth={2.4} />
-                    </span>
+                  <span aria-hidden className="flex size-7 items-center justify-center rounded-full" style={{ backgroundColor: color }}>
+                    <Icon className="size-3.5 text-white" strokeWidth={2.2} />
                   </span>
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="truncate font-rounded text-[15px] font-semibold leading-5 text-[var(--swift-text)]">{audio.title}</span>
-                    <span className="font-rounded text-[13px] leading-[18px] text-[var(--swift-text-body)]">
-                      Tune {index + 1}
-                      {selected && isPlaying ? " · Playing" : selected && isBuffering ? " · Loading…" : ""}
-                    </span>
-                  </span>
-                  {selected ? check : null}
+                  <span className={label}>{audio.title}</span>
                 </button>
               );
             })}

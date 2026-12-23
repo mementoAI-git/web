@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { Mic, PenLine, Phone } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { isActiveLink } from "@/pages/dashboard/component/navigation";
 import { cn } from "@/utility";
 import { DockArt, type DockPlace } from "./dock-art";
@@ -44,6 +44,8 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, placesOn
   placesOnly?: boolean;
 }) {
   const { pathname } = useLocation();
+  /** The place just pressed, which bounces once. */
+  const [pressed, setPressed] = useState<DockPlace | null>(null);
 
   return (
     <nav
@@ -59,6 +61,9 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, placesOn
               to={link}
               aria-current={active ? "page" : undefined}
               title={title}
+              onClick={() => setPressed(place)}
+              onAnimationEnd={() => setPressed(null)}
+              data-pressed={pressed === place ? "" : undefined}
               className="swift-dock-link relative flex w-[46px] shrink-0 flex-col items-center rounded-2xl no-underline outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:w-[54px]"
             >
               <DockArt place={place} className="swift-dock-art block [&>svg]:size-full" />

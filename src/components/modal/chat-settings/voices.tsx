@@ -265,7 +265,11 @@ export default function Voices({ swift = false }: { swift?: boolean } = {}) {
                 key={voice.voiceName}
                 role="menuitemradio"
                 aria-checked={selectedVoice === voice.voiceName}
-                className="cursor-pointer gap-3 py-1.5 focus:bg-fill-neutral-weaker focus:text-text-neutral-strong"
+                className={cn(
+                  "cursor-pointer gap-3 py-1.5 focus:text-text-neutral-strong",
+                  // A clearer highlight in Swift, where the app's faint one is lost on the white menu.
+                  swift ? "rounded-[10px] focus:bg-black/[0.07] dark:focus:bg-white/[0.12]" : "focus:bg-fill-neutral-weaker",
+                )}
                 onSelect={(event) => {
                   // Stays open, so every voice can be tried in turn.
                   event.preventDefault();
