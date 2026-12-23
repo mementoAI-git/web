@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, type ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
-import { SWRConfig } from "swr";
+import { SWRConfig, unstable_serialize } from "swr";
 import dayjs from "dayjs";
 import { ModalProvider } from "@/hooks/use-modal";
 import { initialStates, StoreValueProvider } from "@/hooks/use-store";
@@ -21,6 +21,8 @@ import { SwiftCardRowsSkeleton, SwiftChatSkeleton } from "./swift-skeleton";
 import { SwiftChatSettings } from "./chat/swift-chat-settings";
 import General from "@/components/modal/settings/general";
 import StoriesPage from "@/pages/dashboard/stories";
+import FilePreview from "@/components/modal/file-preview";
+import { parseFileTranscription } from "@/features/audio/transcript-player";
 
 const day = (offset: number) => dayjs().subtract(offset, "day").toISOString();
 const story = (id: string, title: string, created_at: string, url?: string) => ({
@@ -206,7 +208,7 @@ export const ProfileDeepSky = profile("deep-sky");
 const storiesPage = (theme: ThemePreference): Story => ({
   render: () => (
     <Frame theme={theme} route="/stories">
-      <SwiftShell pageScrollsItself topBarTitle={{ text: "Stories", heading: false }}>
+      <SwiftShell topBarTitle={{ text: "Stories", heading: false }}>
         <StoriesPage />
       </SwiftShell>
     </Frame>
@@ -231,3 +233,40 @@ export const StoriesPageNewLight = plainStoriesPage("new", "light");
 export const StoriesPageNewDark = plainStoriesPage("new", "dark");
 export const StoriesPageClassicLightSky = plainStoriesPage("classic", "light-sky");
 export const StoriesPageClassicDeepSky = plainStoriesPage("classic", "deep-sky");
+
+/** A recorded conversation opened from Stories: a page in the frame, with the top bar and dock. */
+const RECORDING_TRANSCRIPT = parseFileTranscription({
+  full_text: "",
+  segments: [
+    { start: 0, end: 6, text: "So she had three plates out before I even sat down.", speaker: "user" },
+    { start: 6, end: 11, text: "Three plates for two people. Does she always do that?", speaker: "ai" },
+    { start: 11, end: 24, text: "Every time. If I say I am full, she packs it for the road. The third plate is for whatever I take home.", speaker: "user" },
+    { start: 24, end: 31, text: "That sounds like the way she says she is glad you came.", speaker: "ai" },
+    { start: 31, end: 40, text: "Yeah. She never says it. She just cooks too much and watches me eat.", speaker: "user" },
+  ],
+})!;
+
+const recordingPage = (theme: ThemePreference): Story => ({
+  render: () => (
+    <Frame theme={theme} route="/stories">
+      <SWRConfig value={{ fallback: { [unstable_serialize(["file-transcription", "call-1"])]: RECORDING_TRANSCRIPT } }}>
+        <SwiftShell topBarTitle={{ text: "Stories", heading: false }}>
+          <StoriesPage />
+        </SwiftShell>
+        <FilePreview
+          swift
+          data={{
+            title: "Sunday at Mum’s",
+            storyId: "story-call-1",
+            files: [{ _id: "call-1", name: `voice_call_${dayjs().subtract(3, "day").hour(16).minute(12).valueOf()}.m4a`, type: "audio/mp4", url: "call.m4a", duration: 84 } as never],
+          }}
+        />
+      </SWRConfig>
+    </Frame>
+  ),
+});
+
+export const RecordingLightSky = recordingPage("light-sky");
+export const RecordingLight = recordingPage("light");
+export const RecordingDark = recordingPage("dark");
+export const RecordingDeepSky = recordingPage("deep-sky");

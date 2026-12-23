@@ -46,8 +46,11 @@ export function SwiftAccountControls({ className }: { className?: string }) {
  * The bar at the top of every Swift page: the page's title on the left, then any control of the
  * page's own, the streak and the profile on the right. Same place and margins on every page.
  */
-export function SwiftTopBar({ className, title, heading = false, children }: {
+export function SwiftTopBar({ className, title, heading = false, lead, children, ...rest }: {
   className?: string;
+  "data-swift-under-layer"?: string;
+  /** Sits where the title would, such as a page's back button. */
+  lead?: ReactNode;
   /** The page's name, or Home's greeting. */
   title?: ReactNode;
   /** Make the title the page's main heading, for pages that have no other. */
@@ -57,8 +60,8 @@ export function SwiftTopBar({ className, title, heading = false, children }: {
 }) {
   const Title = heading ? "h1" : "p";
   return (
-    <div className={cn("flex w-full items-center justify-between gap-3 px-4 pb-4 pt-4 sm:px-6 sm:pt-5", className)}>
-      {title ? (
+    <div {...rest} className={cn("flex w-full items-center justify-between gap-3 px-4 pb-4 pt-4 sm:px-6 sm:pt-5", className)}>
+      {lead ? <div className="min-w-0">{lead}</div> : title ? (
         <Title className="min-w-0 truncate font-garamond text-[30px] font-medium leading-[48px] text-[var(--swift-text)] sm:text-[36px]">
           {title}
         </Title>

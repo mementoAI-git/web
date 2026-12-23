@@ -73,14 +73,16 @@ export function SwiftShell({
       data-dock-min={dockSmall ? "" : undefined}
       className="swift-shell relative flex min-h-0 w-full flex-1 flex-col overflow-hidden"
     >
-      {banners}
-      {hideTopBar ? null : <SwiftTopBar className="relative z-[45] shrink-0" title={topBarTitle?.text} heading={topBarTitle?.heading} />}
-      <div className="flex min-h-0 w-full flex-1 overflow-hidden">
+      {banners ? <div data-swift-under-layer="" className="contents">{banners}</div> : null}
+      {hideTopBar ? null : <SwiftTopBar data-swift-under-layer="" className="relative z-[45] shrink-0" title={topBarTitle?.text} heading={topBarTitle?.heading} />}
+      <div data-swift-under-layer="" className="flex min-h-0 w-full flex-1 overflow-hidden">
         <main
           className={cn(
             "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
             // Pages scroll softly out under the top bar instead of being cut off at its edge.
             !hideTopBar && "swift-under-bar-fade",
+            // Content passes under the dock, fading a little on the way.
+            !pageScrollsItself && !fillsFrame && "swift-under-dock-fade",
             pageScrollsItself && !fillsFrame && "pb-[var(--swift-dock-clearance)]",
           )}
         >

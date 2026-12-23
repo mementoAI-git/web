@@ -19,6 +19,7 @@ import { DashboardHeader } from "@/pages/dashboard/component/dashboard-header";
 import { overlayTitleClass } from "@/pages/dashboard/component/overlay-title";
 import { isSkyCardPage } from "@/pages/dashboard/component/sky-card-page";
 import { getQuestionIdenticonUrl } from "@/features/explore/question-identicon";
+import { SwiftRecordingPage } from "./swift-recording-page";
 
 export interface FilePreviewItemBase extends ConversationPreviewFile {
   onDelete: (id: string) => void;
@@ -47,7 +48,10 @@ function recordedAt(file: ConversationPreviewFile): Date | null {
 const clampIndex = (value: number, length: number) =>
   Math.max(0, Math.min(value, Math.max(0, length - 1)));
 
-export default function FilePreview({ data }: FilePreviewProps) {
+export default function FilePreview({ data, swift = false }: FilePreviewProps & {
+  /** Swift: a recording opens as a page inside the Swift frame, keeping its top bar and dock. */
+  swift?: boolean;
+}) {
   const [files, setFiles] = useState<ConversationPreviewFile[]>(data.files);
   const [index, setIndex] = useState(() => clampIndex(data.startIndex ?? 0, data.files.length));
   const { close } = useModal();
@@ -95,6 +99,23 @@ export default function FilePreview({ data }: FilePreviewProps) {
     : null;
 
   // Recordings open as a full page, like My plan: the player beside its transcript.
+  if (kind === "audio" && swift) {
+    const { eyebrow, heading, meta } = recordingHeading(active, data.title, sharedLabel);
+    return (
+      <SwiftRecordingPage
+        active={active}
+        files={files}
+        index={index}
+        setIndex={setIndex}
+        onDelete={handleDelete}
+        readOnly={data.readOnly}
+        eyebrow={eyebrow}
+        heading={heading}
+        meta={meta}
+        identicon={getQuestionIdenticonUrl(data.storyId || active._id || active.name)}
+      />
+    );
+  }
   if (kind === "audio") {
     return (
       <RecordingPage
@@ -152,6 +173,19 @@ export default function FilePreview({ data }: FilePreviewProps) {
       </section>
     </FocusTrap>
   );
+}
+
+/** A recording's title, what kind it is, and when it was made. */
+function recordingHeading(active: ConversationPreviewFile, rawTitle: string | undefined, sharedLabel: string | null) {
+  const conversation = isVoiceConversationName(active.name);
+  const voice = Boolean(voiceNoteLabel(active.name));
+  const kind = voice ? (conversation ? "Voice conversation" : "Voice note") : "Audio";
+  const storyTitle = rawTitle?.trim() && rawTitle.trim() !== "Untitled Memory" ? rawTitle.trim() : null;
+  const heading = storyTitle || (voice ? kind : displayFileName(active.name) || "Audio");
+  const at = recordedAt(active);
+  const when = at ? dayjs(at).format(dayjs(at).year() === dayjs().year() ? "MMM D [at] h:mm A" : "MMM D, YYYY [at] h:mm A") : null;
+  const meta = [when ?? sharedLabel, conversation ? "with your Memento" : null].filter(Boolean).join(" · ");
+  return { eyebrow: heading === kind ? null : kind, heading, meta };
 }
 
 /** A recording as a full page, like My plan: the player beside its transcript. */

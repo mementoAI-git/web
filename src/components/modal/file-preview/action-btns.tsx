@@ -11,6 +11,7 @@ import { useSignedMediaAccess } from "@/features/media/signed-media-access";
 import DeleteMemoryAttachment from "./delete-attachment";
 import type { FilePreviewItemBase } from "./index";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,7 +28,7 @@ import {
  * "page": labelled Download and Delete for a full page (it has its own close),
  * confirming in a dialog that sits above the page.
  */
-export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewItemBase & { variant?: "viewer" | "page" }) {
+export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewItemBase & { variant?: "viewer" | "page" | "swift" }) {
   const { close } = useModal();
   const [downloading, setDownloading] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
@@ -84,17 +85,22 @@ export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewI
     }
   };
 
-  if (variant === "page") {
+  if (variant === "page" || variant === "swift") {
     const canDelete = Boolean(props._id && !props.readOnly);
+    // Swift: its frosted chips, as on the rest of the layout.
+    const swift = variant === "swift";
+    const surface = swift
+      ? "swift-chip h-11 gap-2 rounded-full border-0 px-5 font-rounded text-[15px] font-semibold hover:bg-[var(--swift-soft-hover)]"
+      : "transcript-quiet-fill h-11 gap-2 rounded-full border-transparent bg-fill-neutral-weak px-5 font-geist text-sm font-semibold";
     return (
       <div className="flex flex-wrap items-center gap-3">
         <Button
           type="button"
-          variant="outline"
+          variant={swift ? "ghost" : "outline"}
           onClick={handleDownload}
           disabled={downloading}
           aria-busy={downloading}
-          className="transcript-quiet-fill h-11 gap-2 rounded-full border-transparent bg-fill-neutral-weak px-5 font-geist text-sm font-semibold text-text-neutral-strong hover:bg-fill-neutral-weaker"
+          className={cn(surface, swift ? "text-[var(--swift-text)] hover:text-[var(--swift-text)]" : "text-text-neutral-strong hover:bg-fill-neutral-weaker")}
         >
           {downloading ? <Spinner loading className="!m-0 !text-text-neutral-weaker" /> : <Download className="size-4" aria-hidden />}
           Download
@@ -102,9 +108,9 @@ export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewI
         {canDelete ? (
           <Button
             type="button"
-            variant="outline"
+            variant={swift ? "ghost" : "outline"}
             onClick={() => setShowDeleteConfirmation(true)}
-            className="transcript-quiet-fill h-11 gap-2 rounded-full border-transparent bg-fill-neutral-weak px-5 font-geist text-sm font-semibold text-text-error-strong hover:bg-fill-error-weak"
+            className={cn(surface, "!text-text-error-strong", !swift && "hover:bg-fill-error-weak")}
           >
             <Trash2 className="size-4" aria-hidden />
             Delete

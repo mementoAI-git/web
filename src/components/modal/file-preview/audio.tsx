@@ -10,9 +10,10 @@ export interface AudioPreviewProps extends FilePreviewItem {
   heading?: React.ReactNode;
   /** The story's identicon, shown when there's no artwork. */
   identicon?: string;
+  variant?: "split" | "swift";
 }
 
-export default function AudioPreview({ isActive, heading, identicon, ...props }: AudioPreviewProps) {
+export default function AudioPreview({ isActive, heading, identicon, variant, ...props }: AudioPreviewProps) {
   const { src, onError } = useSignedMediaAccess(props);
   const audioRef = useRef<HTMLAudioElement>(null);
   useEffect(() => { if (!isActive) audioRef.current?.pause(); }, [isActive]);
@@ -31,6 +32,7 @@ export default function AudioPreview({ isActive, heading, identicon, ...props }:
       audioRef={audioRef}
       heading={heading}
       identicon={identicon}
+      variant={variant}
     />
   );
 }

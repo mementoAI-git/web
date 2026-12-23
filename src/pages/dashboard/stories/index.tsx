@@ -197,7 +197,6 @@ export default function StoriesPage() {
             "mx-auto flex min-h-full w-full flex-col gap-6 py-4 lg:gap-8",
             // One width for grid and list, so switching views doesn't move the switch from under the pointer.
             "max-w-[960px]",
-            swift && "swift-page-scroll",
           )}
         >
           <div className={cn("flex flex-col gap-2 md:flex-row md:items-end md:justify-between xl:hidden", swift && "hidden")}>

@@ -39,6 +39,25 @@ describe("FilePreview recordings", () => {
     expect(close).toHaveBeenCalledWith("file-preview");
   });
 
+  it("opens as a page inside the Swift frame, with a back button to the page it came from", async () => {
+    const shell = document.createElement("div");
+    shell.className = "swift-shell";
+    document.body.appendChild(shell);
+    try {
+      renderWithProviders(<FilePreview swift data={{ files: [call], title: "Sunday at Mum’s", storyId: "story-1" }} />, { route: "/stories", auth: true });
+      const page = await screen.findByRole("region", { name: "Sunday at Mum’s" });
+      expect(shell).toContainElement(page);
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(within(page).getByText("Voice conversation")).toBeInTheDocument();
+      expect(within(page).getByText(/with your Memento/)).toBeInTheDocument();
+      expect(within(page).getByRole("button", { name: "Download" })).toHaveClass("swift-chip");
+      await userEvent.click(within(page).getByRole("button", { name: "Stories" }));
+      expect(close).toHaveBeenCalledWith("file-preview");
+    } finally {
+      shell.remove();
+    }
+  });
+
   it("closes when the sidebar beside it leads to another page", async () => {
     renderWithProviders(<FilePreview data={{ files: [call] }} />, { route: "/stories", auth: true });
     const page = await screen.findByRole("dialog");

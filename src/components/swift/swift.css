@@ -105,6 +105,32 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   padding-bottom: var(--swift-dock-clearance);
 }
 
+/* Pages that scroll inside their own viewport (Stories, Topics) run down to the foot of the frame,
+   under the dock, and keep the dock's room at the end of their own scroll instead. */
+.swift-page-scroll:has(> .page-viewport) {
+  padding-bottom: 0;
+}
+.swift-page-scroll > .page-viewport:not(.overflow-hidden),
+.swift-page-scroll > .page-viewport.overflow-hidden > .overflow-y-auto {
+  padding-bottom: var(--swift-dock-clearance);
+}
+
+/* A page laid over the frame (a recording) hides the page beneath without unmounting it, so the
+   back button returns to it as it was. The dock and floating windows stay. */
+.swift-shell:has(> .swift-page-layer) > [data-swift-under-layer] {
+  visibility: hidden;
+}
+
+/* Content fades a little as it passes under the dock, and the veil there blurs it lightly. */
+.swift-under-dock-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+}
+.swift-under-bar-fade.swift-under-dock-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+}
+
 .swift-under-bar-fade {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
   mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
@@ -357,8 +383,8 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 /* Under the dock, pages blur as they scroll past it, fading out upwards. */
 .swift-dock-veil {
   height: calc(var(--swift-dock-clearance) + 8px);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
   -webkit-mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
   mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
 }

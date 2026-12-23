@@ -4,6 +4,8 @@ import { useModal } from "@/hooks/use-modal";
 import { SharePost } from "./share-post";
 import Welcome from "./welcome";
 import FilePreview from "./file-preview";
+import { opensAsRecording } from "./file-preview/swift-back-label";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import { isEmpty } from "@/utility";
 import UploadFiles from "./upload-file";
 import SetTagPermissions from "./memory/set-tag-permission";
@@ -36,7 +38,7 @@ import { SearchMemoriesV2 } from "./memory/search/search-modal-v2";
 import CreateCapsule from "./capsule/create";
 import { DeleteCapsule } from "./capsule/delete";
 import { PauseCapsule } from "./capsule/pause";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, type ComponentProps } from "react";
 import { EXIT_ANIMATED_MODALS, ModalClosingContext, modalCloseMs } from "./modal-presence";
 // import { DatePickerFilter } from "../Memories/MemoriesFilter";
 import ShareMemory from "./memory/share-memory";
@@ -113,6 +115,11 @@ const MODAL_COMPONENTS = {
 
 export default function Modal() {
   const { state } = useModal();
+  // Swift shows a recording as a page in its frame, under the top bar and the dock, when nothing
+  // else is open beneath it; the stack's full-screen overlay would cover the frame.
+  const swift = useIsSwiftLayout();
+  const base = state[state.length - 1];
+  const swiftRecording = swift && base?.name === "file-preview" && opensAsRecording(base.props) ? base : undefined;
   const conversationFiles = state.find((modal) => modal.name === "conversation-files");
   const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
@@ -124,7 +131,8 @@ export default function Modal() {
   return <>
     <SearchMemoriesV2 open={state[0]?.name === "search-memory"} isMobile={isMobile} />
     {conversationFiles && <ConversationFiles data={conversationFiles.props as ConversationFilesModalData} />}
-    <ModalStack isMobile={isMobile} />
+    {swiftRecording ? <FilePreview data={swiftRecording.props as ComponentProps<typeof FilePreview>["data"]} swift /> : null}
+    <ModalStack isMobile={isMobile} skip={swiftRecording} />
   </>;
 }
 
@@ -137,8 +145,10 @@ function isConnectionInvite(modal: { name: string; props?: unknown }) {
 
 type ModalEntry = { name: string; props?: unknown };
 
-function ModalStack({ isMobile }: { isMobile: boolean }) {
-  const { state, close } = useModal();
+function ModalStack({ isMobile, skip }: { isMobile: boolean; skip?: ModalEntry }) {
+  const { state: allState, close } = useModal();
+  // Kept the same array while nothing changes, as the close animation compares it.
+  const state = useMemo(() => (skip ? allState.filter((modal) => modal !== skip) : allState), [allState, skip]);
 
   // A closed story stays mounted for its close animation. Worked out during
   // render (not in an effect) so the same instance keeps rendering, never a remount.
