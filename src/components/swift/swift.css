@@ -420,6 +420,66 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   }
 }
 
+/*
+ * Inside, the cards follow the panel in one after another, 45ms apart: the same short slide, fade
+ * and blur, so the column settles from the top down instead of landing as one block. On the way
+ * out they leave together with the panel.
+ */
+.swift-chat-panel [data-stagger] {
+  opacity: 0;
+  transform: translateX(18px);
+  filter: blur(2px);
+  transition:
+    opacity 200ms var(--panel-ease),
+    transform 200ms var(--panel-ease),
+    filter 200ms var(--panel-ease);
+}
+
+.swift-chat-panel[data-open="true"] [data-stagger] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-duration: 420ms;
+  transition-delay: calc(60ms + var(--i, 0) * 45ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swift-chat-panel [data-stagger] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none !important;
+  }
+}
+
+/* The ambience volume: a quiet bar and a matte handle, not a bright white control. */
+.swift-shell {
+  --swift-slider-track: rgba(255, 255, 255, 0.1);
+  --swift-slider-fill: rgba(255, 255, 255, 0.34);
+  --swift-slider-thumb: #8e9099;
+}
+
+:is(.light-sky, .daylight) .swift-shell {
+  --swift-slider-track: rgba(10, 10, 10, 0.08);
+  --swift-slider-fill: rgba(10, 10, 10, 0.3);
+  --swift-slider-thumb: #f3f4f7;
+}
+
+/* The chosen ambience tile: lifted and outlined. */
+.swift-tile-on {
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+}
+
+:is(.light-sky, .daylight) .swift-tile-on {
+  background-color: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 0 0 1.5px rgba(10, 10, 10, 0.45);
+}
+
+.swift-tile-on > span:last-child {
+  font-weight: 600;
+}
+
 /* Day lines: a hairline either side of a small centred date. */
 .swift-chat-scroll [data-chat-day] {
   align-items: center;

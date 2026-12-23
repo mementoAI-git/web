@@ -18,6 +18,7 @@ import { SwiftShell } from "./swift-shell";
 import { SwiftHome } from "./home/swift-home";
 import { SwiftHomeB } from "./home-b/swift-home-b";
 import { SwiftCardRowsSkeleton, SwiftChatSkeleton } from "./swift-skeleton";
+import { SwiftChatSettings } from "./chat/swift-chat-settings";
 
 const day = (offset: number) => dayjs().subtract(offset, "day").toISOString();
 const story = (id: string, title: string, created_at: string, url?: string) => ({
@@ -152,3 +153,18 @@ const loading = (theme: ThemePreference, what: "chat" | "list"): Story => ({
 export const LoadingChatLightSky = loading("light-sky", "chat");
 export const LoadingChatDark = loading("dark", "chat");
 export const LoadingListLightSky = loading("light-sky", "list");
+
+/** Chat settings open beside the chat. */
+const chatSettings = (theme: ThemePreference): Story => ({
+  render: () => (
+    <Frame theme={theme} route="/chat">
+      <SwiftShell hideTopBar pageScrollsItself chatDock>
+        <SwiftChatSkeleton topBar />
+        <SwiftChatSettings isOpen onClose={() => undefined} place={{ width: 380, top: 84, right: 24 }} enrichmentScore={62} conversationFileCount={14} />
+      </SwiftShell>
+    </Frame>
+  ),
+});
+
+export const ChatSettingsLightSky = chatSettings("light-sky");
+export const ChatSettingsDark = chatSettings("dark");

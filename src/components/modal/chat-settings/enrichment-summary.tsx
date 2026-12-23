@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { ChevronRight, Image } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { chatSettingsCard } from "./chat-settings-card";
@@ -29,34 +30,38 @@ export function EnrichmentSummary({
   const openInsight = () => navigate("/insights", { state: { section: "enrichment" } });
 
   if (swift) {
+    // Fragment, so the chat settings column can stagger each card in on its own.
     return (
-      <div className="flex flex-col gap-3">
-        <section className="swift-insight flex flex-col gap-2 rounded-[20px] p-4">
+      <>
+        <section data-stagger style={{ "--i": 0 } as CSSProperties} className="swift-insight flex flex-col gap-1 rounded-[20px] p-4">
+          <p aria-hidden className="font-rounded text-[13px] font-medium leading-[18px] text-[rgba(10,10,10,0.55)]">Enrichment score</p>
           <div className="flex items-center justify-between gap-3">
             <h2 aria-label={`Enrichment score: ${strength}`} className="min-w-0 flex-1 font-garamond text-[28px] font-medium leading-8 text-[#0a0a0a]">{strength}</h2>
             <button
               type="button"
               onClick={openInsight}
-              className="h-9 shrink-0 cursor-pointer rounded-full bg-[#0a0a0a] px-3.5 font-rounded text-[15px] font-semibold text-white transition-transform active:scale-[0.97]"
+              className="h-9 shrink-0 cursor-pointer rounded-full bg-[rgba(10,10,10,0.08)] px-3.5 font-rounded text-[15px] font-medium text-[#0a0a0a] transition-[background-color,transform] hover:bg-[rgba(10,10,10,0.12)] active:scale-[0.97]"
             >
               View insight
             </button>
           </div>
-          <p className="font-rounded text-[13px] leading-[18px] text-[#383838]">
+          <p className="mt-1 font-rounded text-[13px] leading-[18px] text-[rgba(10,10,10,0.6)]">
             Your enrichment score reflects your memory health across 10 key life areas.
           </p>
         </section>
         <button
           type="button"
+          data-stagger
+          style={{ "--i": 1 } as CSSProperties}
           onClick={() => onOpenFiles?.({ tab: "media" })}
           className="swift-card flex w-full cursor-pointer items-center gap-3 !px-4 !py-[15px] text-left font-rounded text-[var(--swift-text)] transition-transform active:scale-[0.99]"
         >
-          <Image className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
+          <Image className="size-[18px] shrink-0 text-[var(--swift-text-secondary)]" strokeWidth={1.75} aria-hidden />
           <span className="min-w-0 flex-1 text-[17px] leading-[22px]">Shared media and links</span>
           {fileCount === undefined ? null : <span className="text-[17px] text-[var(--swift-text-secondary)] tabular-nums">{fileCount}</span>}
           <ChevronRight className="size-4 shrink-0 text-[var(--swift-text-muted)]" aria-hidden />
         </button>
-      </div>
+      </>
     );
   }
 

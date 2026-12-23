@@ -167,17 +167,18 @@ export default function BackgroundMusic({ compact = false, swift = false }: { co
   if (swift) {
     // Tiles rather than a long list, like the sound choices on iPhone: the one that's on is filled in.
     const tile = "flex min-h-[64px] min-w-0 cursor-pointer flex-col items-start justify-between gap-2 rounded-[16px] p-3 text-left transition-[background-color,color,transform] duration-200 active:scale-[0.97] disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
-    const on = "bg-[var(--swift-text)] text-[var(--swift-on-text)]";
+    // The chosen sound is lifted and outlined rather than filled solid, so it doesn't outweigh the rest of the column.
+    const on = "swift-tile-on text-[var(--swift-text)]";
     const off = "bg-[var(--swift-soft)] text-[var(--swift-text)] hover:bg-[var(--swift-soft-hover)]";
-    const label = "line-clamp-2 w-full font-rounded text-[13px] font-semibold leading-4";
+    const label = "line-clamp-2 w-full font-rounded text-[13px] font-medium leading-4";
     return (
       <section aria-labelledby="swift-ambience-label" className="flex flex-col gap-2">
-        <h2 id="swift-ambience-label" className="sr-only">
+        <h2 id="swift-ambience-label" className="px-4 font-rounded text-[13px] font-medium leading-[18px] text-[var(--swift-text-secondary)]">
           Ambience
         </h2>
         <div data-testid="ambience-card" className="swift-card flex flex-col gap-3 !p-4">
           <div className="flex items-center gap-3">
-            <Volume1 className="size-[18px] shrink-0 text-[var(--swift-text)]" strokeWidth={1.75} aria-hidden />
+            <Volume1 className="size-[18px] shrink-0 text-[var(--swift-text-secondary)]" strokeWidth={1.75} aria-hidden />
             <SliderPrimitive.Root
               className="relative flex h-7 min-w-0 flex-1 cursor-pointer touch-none select-none items-center"
               value={[volume]}
@@ -186,15 +187,15 @@ export default function BackgroundMusic({ compact = false, swift = false }: { co
               step={1}
               onValueChange={([next]) => setVolume(next)}
             >
-              <SliderPrimitive.Track className="relative h-1.5 grow overflow-hidden rounded-full bg-[rgba(10,10,10,0.12)] dark:bg-white/15">
-                <SliderPrimitive.Range className="absolute h-full rounded-full bg-[var(--swift-text)]" />
+              <SliderPrimitive.Track className="relative h-1 grow overflow-hidden rounded-full bg-[var(--swift-slider-track)]">
+                <SliderPrimitive.Range className="absolute h-full rounded-full bg-[var(--swift-slider-fill)]" />
               </SliderPrimitive.Track>
               <SliderPrimitive.Thumb
                 aria-label="Volume"
-                className="block size-6 cursor-grab rounded-full bg-white shadow-[0_2px_8px_rgba(10,10,10,0.22)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:cursor-grabbing"
+                className="block size-5 cursor-grab rounded-full bg-[var(--swift-slider-thumb)] shadow-[0_1px_3px_rgba(10,10,10,0.14)] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 active:cursor-grabbing"
               />
             </SliderPrimitive.Root>
-            <Volume2 className="size-[18px] shrink-0 text-[var(--swift-text)]" strokeWidth={1.75} aria-hidden />
+            <Volume2 className="size-[18px] shrink-0 text-[var(--swift-text-secondary)]" strokeWidth={1.75} aria-hidden />
           </div>
           {audioFiles.length === 0 ? <p className="font-rounded text-[13px] text-[var(--swift-text-muted)]">No background tracks are available.</p> : null}
           <div className="grid grid-cols-3 gap-2">
