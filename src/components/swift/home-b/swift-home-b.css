@@ -81,20 +81,39 @@
 
 /*
  * The feed starts below the top row (Show panel, streak and profile), on the same line as the
- * panel's first card: 24px + the 48px header + 12px.
+ * panel's first card, with room under the buttons: 24px + the 48px header + 28px.
  */
 .swift-home-b-main {
   container-type: inline-size;
 }
 
 .swift-home-b-feed {
-  padding-top: 84px;
+  padding-top: 100px;
 }
 
 @media (max-width: 767px) {
   .swift-home-b-feed {
-    padding-top: 76px;
+    padding-top: 88px;
   }
+}
+
+/* Weather: the app's blue, lit from the top left with a soft sheen, deeper at the far corner. */
+.swift-weather-card {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 45%),
+    radial-gradient(90% 120% at 100% 100%, rgba(20, 52, 120, 0.55) 0%, rgba(20, 52, 120, 0) 60%),
+    radial-gradient(60% 80% at 85% 10%, rgba(140, 190, 255, 0.45) 0%, rgba(140, 190, 255, 0) 60%),
+    #3d6fc4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.swift-weather-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0) 54%);
 }
 
 /* The dock sits under the feed, not under the panel. */

@@ -14,13 +14,13 @@ function part(markup: string, pattern: RegExp, name: string) {
 
 /**
  * The drawings, split into the pieces that move on hover:
- * Overview's two lower tiles trade places; Chat's orange bubble comes to the front while the dots
- * ripple; Stories' back photo is brought forward; Topics' needle spins and settles on north.
+ * Overview's top-right and bottom-left tiles trade places; Chat's orange bubble comes to the front
+ * while the dots ripple; Stories' back photo is brought forward; Topics' needle spins.
  */
 const art: Record<DockPlace, string> = {
   overview: [
     (m: string) => part(m, /<rect x="8" y="25"[\s\S]*?<circle cx="17\.5" cy="32" r="1\.6"[^>]*\/>/, "ov-left"),
-    (m: string) => part(m, /<rect x="26" y="25"[\s\S]*?<circle cx="33" cy="28\.6"[^>]*\/>/, "ov-right"),
+    (m: string) => part(m, /<rect x="29" y="7"[\s\S]*?<path d="M31\.5 11\.5h6M31\.5 14\.5h4"[^>]*\/>/, "ov-top-right"),
   ].reduce((m, step) => step(m), overviewSvg),
   chat: (() => {
     const back = chatSvg.match(/<path d="M22 6h16[\s\S]*?<path d="M24 8h12[^>]*\/>/)?.[0] ?? "";

@@ -9,7 +9,7 @@ it("marks every moving part of the dock art", () => {
     unmount();
     return names;
   };
-  expect(parts("overview")).toEqual(["ov-left", "ov-right"]);
+  expect(parts("overview")).toEqual(["ov-top-right", "ov-left"]);
   expect(parts("chat")).toEqual(["ch-back", "ch-front", "ch-dot", "ch-dot", "ch-dot", "ch-back-top"]);
   expect(parts("stories")).toEqual(["ph-back", "ph-front", "ph-back-top"]);
   expect(parts("topics")).toEqual(["tp-needle"]);

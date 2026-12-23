@@ -46,8 +46,8 @@ export function SwiftHomeB() {
         className="swift-home-b-panel max-md:hidden"
       >
         <div className="swift-home-b-panel-inner flex h-full w-[440px] flex-col">
-          <div className="flex shrink-0 items-center justify-between px-6 pb-3 pt-6">
-            <Wordmark className="text-[var(--swift-text)]" />
+          <div className="flex shrink-0 items-center justify-between px-6 pb-7 pt-6">
+            <Wordmark className="-translate-y-0.5 text-[var(--swift-text)]" />
             <button type="button" aria-label="Hide widgets" title="Hide widgets" onClick={() => setPanelOpen(false)} className={cn(chip, "w-12")}>
               <ChevronsLeft className="size-5" strokeWidth={2} aria-hidden />
             </button>
@@ -75,7 +75,7 @@ export function SwiftHomeB() {
           aria-hidden={panelOpen}
           inert={panelOpen}
         >
-          <Wordmark className="text-[var(--swift-text)]" />
+          <Wordmark className="-translate-y-0.5 text-[var(--swift-text)]" />
           <button type="button" onClick={() => setPanelOpen(true)} className={cn(chip, "pl-4 pr-[18px]")}>
             <LayoutGrid className="size-[18px]" strokeWidth={2} aria-hidden />
             Widgets
@@ -95,7 +95,7 @@ export function SwiftHomeB() {
             />
             <DailyPromptSection />
             <RecentStoriesSection layout="cards" />
-            <BrowseTopics />
+            <BrowseTopics shuffle={false} />
           </div>
         </div>
       </div>

@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useSWR from "swr";
 import dayjs from "dayjs";
-import { Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { ChevronRight, Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { getPromptAccent } from "@/pages/dashboard/overview/sections/prompt-accent";
 import type { IResponse } from "@/api/interface";
 import { useInsights } from "@/features/insights/use-insights";
 import { storyDestination } from "@/lib/story-destination";
@@ -10,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { IMemory } from "@/utility/interface";
 import { cn } from "@/utility";
 import { WidgetLabel, WidgetNote } from "../home/widget";
-import { AccentedTitle, SignedPhoto, Vinyl } from "../home/widgets";
+import { SignedPhoto, Vinyl } from "../home/widgets";
 import { SwipeDots, SwipeTrack, type SwipeTrackHandle } from "../home/swipe-track";
 import { describeWeather, placeName, storiesBetween, useAmbience, useNow, useOnThisDayPhotos, useWeather } from "../home/widget-data";
 
@@ -87,7 +88,7 @@ export function PanelWeather({ className }: { className?: string }) {
   return (
     <section
       aria-labelledby="swift-b-weather"
-      className={cn("flex min-w-0 items-center justify-between gap-4 rounded-[22px] bg-[#3D6FC4] px-6 py-5 text-white", className)}
+      className={cn("swift-weather-card relative isolate flex min-w-0 items-center justify-between gap-4 overflow-hidden rounded-[22px] px-6 py-5 text-white", className)}
     >
       <div className="min-w-0">
         <WidgetLabel id="swift-b-weather" className="truncate text-white">
@@ -108,39 +109,72 @@ export function PanelWeather({ className }: { className?: string }) {
 
 /* ---------- Insight ---------- */
 
-/** The newest insight, which opens on its own, and a way to all of them. */
+/** Only the insight's key phrase in italic brown, as on the reflection cards; the rest stays plain. */
+function InsightTitle({ text }: { text: string }) {
+  const accent = getPromptAccent(text);
+  if (!accent) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, accent.start)}
+      <i className="text-[#B44A0C]">{text.slice(accent.start, accent.end)}</i>
+      {text.slice(accent.end)}
+    </>
+  );
+}
+
+/**
+ * The newest insight. The whole card opens it; "All insights", set apart below a hairline, opens the
+ * Insights page. The badge says how many stories it comes from.
+ */
 export function PanelInsight({ className }: { className?: string }) {
   const { list, isLoading } = useInsights();
   const navigate = useNavigate();
   const insight = list?.insights?.[0];
+  const openInsight = () =>
+    insight && navigate("/insights", { state: { section: "insights", history: [{ kind: "insight", insight }] } });
 
   return (
-    <section aria-labelledby="swift-b-insight" className={cn("swift-insight flex min-w-0 flex-col items-start rounded-[22px] p-6", className)}>
-      <WidgetLabel id="swift-b-insight" className="text-[#424242]">
-        Insight
-      </WidgetLabel>
+    <section
+      aria-labelledby="swift-b-insight"
+      className={cn("swift-insight relative flex min-w-0 flex-col rounded-[22px] p-6 pb-4", insight && "transition-transform active:scale-[0.99]", className)}
+    >
+      <header className="flex items-center justify-between gap-3">
+        <WidgetLabel id="swift-b-insight" className="text-[#424242]">
+          Insight
+        </WidgetLabel>
+        {insight ? (
+          <span className="rounded-full bg-[rgba(10,10,10,0.06)] px-2.5 py-0.5 font-rounded text-[12px] font-medium text-[#424242]">
+            {insight.source_count} {insight.source_count === 1 ? "story" : "stories"}
+          </span>
+        ) : null}
+      </header>
       {isLoading ? (
         <Skeleton className="mt-4 h-16 w-full bg-black/5" />
       ) : insight ? (
         <button
           type="button"
-          onClick={() => navigate("/insights", { state: { section: "insights", history: [{ kind: "insight", insight }] } })}
-          className="mt-3 line-clamp-4 cursor-pointer rounded-md text-left font-garamond text-[26px] font-normal leading-8 text-[#0a0a0a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a]"
+          onClick={openInsight}
+          className="mt-3 cursor-pointer text-left font-garamond text-[26px] font-normal leading-8 text-[#0a0a0a] outline-none after:absolute after:inset-0 after:rounded-[22px] focus-visible:after:ring-2 focus-visible:after:ring-[#0a0a0a]"
         >
-          <AccentedTitle text={insight.title} />
+          <span className="line-clamp-4">
+            <InsightTitle text={insight.title} />
+          </span>
         </button>
       ) : (
         <p className="mt-3 font-garamond text-[22px] leading-7 text-[#0a0a0a]">
           {list?.generating ? "Finding patterns in your stories…" : "Insights appear once you’ve shared a few stories."}
         </p>
       )}
-      <button
-        type="button"
-        onClick={() => navigate("/insights")}
-        className="mt-5 flex h-10 cursor-pointer items-center rounded-full bg-[rgba(10,10,10,0.06)] px-4 font-rounded text-[15px] font-semibold text-[#0a0a0a] transition-[background-color,transform] hover:bg-[rgba(10,10,10,0.1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a]"
-      >
-        All insights
-      </button>
+      <div className="relative z-10 mt-5 flex justify-end border-t border-black/10 pt-3">
+        <button
+          type="button"
+          onClick={() => navigate("/insights")}
+          className="flex h-10 cursor-pointer items-center gap-1 rounded-full px-3 font-rounded text-[15px] font-semibold text-[#0a0a0a] transition-[background-color,transform] hover:bg-[rgba(10,10,10,0.06)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a]"
+        >
+          All insights
+          <ChevronRight className="size-4" strokeWidth={2} aria-hidden />
+        </button>
+      </div>
     </section>
   );
 }

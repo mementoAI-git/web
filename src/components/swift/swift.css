@@ -128,9 +128,10 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.14));
 }
 
+/* Hovered, the tile lifts and tilts a little, and stays that way until the pointer moves on. */
 .swift-dock-link:hover .swift-dock-art,
 .swift-dock-link:focus-visible .swift-dock-art {
-  transform: translateY(-4px) scale(1.05);
+  transform: translateY(-4px) scale(1.05) rotate(-5deg);
 }
 
 .swift-dock-link:active .swift-dock-art {
@@ -138,13 +139,16 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 }
 
 /*
- * On hover each drawing comes alive from the inside, while the whole tile only lifts a little:
- * Overview's two lower tiles trade places and trade back; Chat's dots ripple, then the orange
- * bubble comes to the front and the white one returns; Stories' back photo fans out and comes
- * forward, then settles behind again; Topics' needle spins and settles on north.
+ * On hover each drawing moves into a new pose and holds it while the pointer stays; it eases back
+ * only once the pointer leaves. Overview's top-right and bottom-left tiles trade places; Chat's
+ * orange bubble comes to the front while the dots keep rippling; Stories' back photo fans out and
+ * comes forward; Topics' needle spins round and rests a little past north.
  */
 .swift-dock-art [data-part] {
   transform-box: view-box;
+  transition:
+    transform 420ms var(--dock-ease),
+    opacity 300ms var(--dock-ease);
 }
 
 .swift-dock-art [data-part="ch-back-top"],
@@ -152,43 +156,39 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   opacity: 0;
 }
 
-/* Overview: the moon tile and the date tile swap, one passing over and one under. */
-.swift-dock-art [data-part="ov-left"],
-.swift-dock-art [data-part="ov-right"] {
-  transform-origin: 24px 32px;
+/* Overview: the sun note (top right) and the record (bottom left) cross over. */
+.swift-dock-art [data-part="ov-top-right"] {
+  transform-origin: 34.5px 14.5px;
 }
 
-.swift-dock-link:hover .swift-dock-art [data-part="ov-left"] {
-  animation: swift-ov-left 1100ms var(--dock-ease) both;
+.swift-dock-art [data-part="ov-left"] {
+  transform-origin: 15.5px 32px;
 }
 
-.swift-dock-link:hover .swift-dock-art [data-part="ov-right"] {
-  animation: swift-ov-right 1100ms var(--dock-ease) both;
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ov-top-right"] {
+  transform: translate(-19px, 17.5px) scale(1.05);
 }
 
-@keyframes swift-ov-left {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  18%, 82% { transform: translate(9px, -3px) scale(0.9); }
-  36%, 64% { transform: translate(18px, 0) scale(1); }
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ov-left"] {
+  transform: translate(19px, -17.5px) scale(0.8);
 }
 
-@keyframes swift-ov-right {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  18%, 82% { transform: translate(-9px, 3px) scale(0.9); }
-  36%, 64% { transform: translate(-18px, 0) scale(1); }
-}
-
-/* Chat: the typing dots ripple, then the bubbles trade places and trade back. */
+/* Chat: the dots ripple for as long as you hover; the orange bubble comes forward and stays. */
 .swift-dock-link:hover .swift-dock-art [data-part="ch-dot"] {
-  animation: swift-ch-dot 520ms ease-in-out both;
+  animation: swift-ch-dot 1100ms ease-in-out infinite;
 }
 
 .swift-dock-link:hover .swift-dock-art [data-dot="19"] {
-  animation-delay: 90ms;
+  animation-delay: 120ms;
 }
 
 .swift-dock-link:hover .swift-dock-art [data-dot="26"] {
-  animation-delay: 180ms;
+  animation-delay: 240ms;
+}
+
+@keyframes swift-ch-dot {
+  0%, 50%, 100% { transform: translateY(0); }
+  22% { transform: translateY(-3px); }
 }
 
 .swift-dock-art [data-part="ch-front"],
@@ -196,78 +196,46 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   transform-origin: 24px 26px;
 }
 
-.swift-dock-link:hover .swift-dock-art [data-part="ch-front"] {
-  animation: swift-ch-front 1150ms var(--dock-ease) 380ms both;
+.swift-dock-art [data-part="ch-back-top"] {
+  transform: translate(0, 2px) scale(0.96);
 }
 
-.swift-dock-link:hover .swift-dock-art [data-part="ch-back-top"] {
-  animation: swift-ch-back-top 1150ms var(--dock-ease) 380ms both;
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ch-front"] {
+  transform: translate(-2px, 3px) scale(0.92);
 }
 
-@keyframes swift-ch-dot {
-  0%, 100% { transform: translateY(0); }
-  45% { transform: translateY(-3px); }
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ch-back-top"] {
+  opacity: 1;
+  transform: translate(0, -1px) scale(1.05);
 }
 
-@keyframes swift-ch-front {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  28%, 64% { transform: translate(-2px, 3px) scale(0.92); }
-}
-
-@keyframes swift-ch-back-top {
-  0%, 100% { opacity: 0; transform: translate(0, 2px) scale(0.96); }
-  28%, 64% { opacity: 1; transform: translate(0, -1px) scale(1.05); }
-}
-
-/* Stories: the photos fan apart, the back one comes forward, then both settle where they were. */
+/* Stories: the photos fan apart and the back one comes forward. */
 .swift-dock-art [data-part^="ph-"] {
   transform-origin: 24px 42px;
 }
 
-.swift-dock-link:hover .swift-dock-art [data-part="ph-back"] {
-  animation: swift-ph-back 1200ms var(--dock-ease) both;
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ph-back"] {
+  transform: translate(-3px, -1px) rotate(-8deg);
 }
 
-.swift-dock-link:hover .swift-dock-art [data-part="ph-back-top"] {
-  animation: swift-ph-back-top 1200ms var(--dock-ease) both;
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ph-back-top"] {
+  opacity: 1;
+  transform: translate(-1px, -2px) rotate(-4deg) scale(1.04);
 }
 
-.swift-dock-link:hover .swift-dock-art [data-part="ph-front"] {
-  animation: swift-ph-front 1200ms var(--dock-ease) both;
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ph-front"] {
+  transform: translate(4px, 2px) rotate(9deg) scale(0.95);
 }
 
-@keyframes swift-ph-back {
-  0%, 100% { transform: translate(0, 0) rotate(0); }
-  25%, 70% { transform: translate(-3px, -1px) rotate(-8deg); }
-}
-
-@keyframes swift-ph-back-top {
-  0%, 30% { opacity: 0; transform: translate(-3px, -1px) rotate(-8deg); }
-  42%, 70% { opacity: 1; transform: translate(-1px, -2px) rotate(-4deg) scale(1.04); }
-  86%, 100% { opacity: 0; transform: translate(0, 0) rotate(0); }
-}
-
-@keyframes swift-ph-front {
-  0%, 100% { transform: translate(0, 0) rotate(0); }
-  25% { transform: translate(3px, 0) rotate(7deg); }
-  42%, 70% { transform: translate(4px, 2px) rotate(9deg) scale(0.95); }
-}
-
-/* Topics: the compass barely moves; its needle spins and swings to rest on north. */
+/* Topics: the compass barely moves; its needle spins once and settles just past north, then
+   unwinds when you move on. */
 .swift-dock-art [data-part="tp-needle"] {
   transform-origin: 24px 24.5px;
 }
 
-.swift-dock-link:hover .swift-dock-art [data-part="tp-needle"] {
-  animation: swift-tp-needle 1300ms cubic-bezier(0.25, 0.8, 0.3, 1) both;
-}
-
-@keyframes swift-tp-needle {
-  0% { transform: rotate(0); }
-  55% { transform: rotate(400deg); }
-  72% { transform: rotate(340deg); }
-  86% { transform: rotate(368deg); }
-  100% { transform: rotate(360deg); }
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="tp-needle"] {
+  transform: rotate(385deg);
+  transition: transform 1100ms cubic-bezier(0.3, 1.35, 0.45, 1);
 }
 
 /* A pressed place jumps once and lands with a small squash, like an app opening from the Dock. */
@@ -305,6 +273,16 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   .swift-dock .swift-dock-link[data-place] .swift-dock-art,
   .swift-dock-art [data-part] {
     animation: none !important;
+    transition: none !important;
+  }
+
+  /* With reduced motion the drawings stay as they are. */
+  .swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part] {
+    transform: none !important;
+  }
+
+  .swift-dock-link:is(:hover, :focus-visible) .swift-dock-art :is([data-part="ch-back-top"], [data-part="ph-back-top"]) {
+    opacity: 0 !important;
   }
 
   .swift-dock,
