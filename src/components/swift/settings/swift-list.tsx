@@ -14,16 +14,13 @@ const rowLabel = "shrink-0 text-[17px] leading-[22px] text-[var(--swift-text)]";
 const rowValue = "min-w-0 flex-1 truncate text-right text-[17px] leading-[22px] text-[var(--swift-text-secondary)]";
 const chevron = <ChevronRight className="size-4 shrink-0 text-[var(--swift-text-muted)] opacity-60" strokeWidth={2} aria-hidden />;
 
-/** A titled group of rows, with an optional note under it. */
-export function ListGroup({ title, footer, children }: { title?: string; footer?: ReactNode; children: ReactNode }) {
-  const id = useId();
+/**
+ * A group of rows in one card. Groups carry no visible title: the rows name themselves, and the
+ * label is for screen readers.
+ */
+export function ListGroup({ label, footer, children }: { label: string; footer?: ReactNode; children: ReactNode }) {
   return (
-    <section aria-labelledby={title ? id : undefined} className="flex flex-col gap-2">
-      {title ? (
-        <h2 id={id} className="px-4 font-rounded text-[13px] font-medium leading-[18px] text-[var(--swift-text-secondary)]">
-          {title}
-        </h2>
-      ) : null}
+    <section aria-label={label} className="flex flex-col gap-2">
       <div className="swift-card swift-card-rows overflow-hidden !p-0">{children}</div>
       {footer ? <p className="px-4 font-rounded text-[13px] leading-[18px] text-[var(--swift-text-secondary)]">{footer}</p> : null}
     </section>
@@ -61,11 +58,12 @@ export function ListButtonRow({
 }
 
 /** A row that only shows a value. */
-export function ListValueRow({ label, value }: { label: ReactNode; value: ReactNode }) {
+export function ListValueRow({ label, value, trailing }: { label: ReactNode; value: ReactNode; trailing?: ReactNode }) {
   return (
     <div className={rowBase}>
       <span className={rowLabel}>{label}</span>
       <span className={rowValue}>{value}</span>
+      {trailing}
     </div>
   );
 }

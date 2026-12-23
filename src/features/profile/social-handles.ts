@@ -24,3 +24,23 @@ export function toProfileUrlInput(key: SocialPlatform, value: string) {
     : value;
 }
 
+
+/** Platforms whose handles read with an @ in front. */
+const atPlatforms = new Set<SocialPlatform>(["x", "instagram", "youtube", "bluesky"]);
+/** Path parts that sit before the handle and say nothing about the person. */
+const pathPrefixes = new Set(["in", "profile", "channel", "c", "user", "company"]);
+
+/**
+ * The short name a profile link goes by, for showing in a list: "@groot" for
+ * https://x.com/groot, "groot" for https://www.linkedin.com/in/groot.
+ */
+export function profileHandle(key: SocialPlatform, value: string) {
+  try {
+    const parts = new URL(value).pathname.split("/").filter((part) => part && !pathPrefixes.has(part.toLowerCase()));
+    const name = parts.at(-1)?.replace(/^@/, "");
+    if (!name) return value;
+    return atPlatforms.has(key) ? `@${name}` : name;
+  } catch {
+    return value;
+  }
+}

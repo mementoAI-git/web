@@ -1,8 +1,8 @@
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import dayjs from "dayjs";
 import { mutate } from "swr";
 import { toast } from "sonner";
-import { Camera } from "lucide-react";
+import { Camera, ChevronRight, Lock } from "lucide-react";
 import endpoint from "@/api/endpoint";
 import { put } from "@/api/mutations";
 import useFetcher from "@/hooks/use-fetcher";
@@ -22,7 +22,7 @@ import { COUNTRIES } from "@/features/account/countries";
 import { browserCountry, countryCodeFromName } from "@/features/account/phone-country";
 import { socialPlatforms } from "@/features/profile/social-platforms";
 import { normalizeSocialProfileUrl, type SocialPlatform } from "@/features/profile/social-accounts";
-import { labelFor, toDisplayValue, toProfileUrlInput } from "@/features/profile/social-handles";
+import { labelFor, profileHandle, toDisplayValue, toProfileUrlInput } from "@/features/profile/social-handles";
 import { PhoneField } from "@/components/modal/settings/phone-field";
 import { useProfileAvatarUpload } from "@/pages/dashboard/settings/use-profile-avatar-upload";
 import {
@@ -278,6 +278,49 @@ function SocialSheet({
   );
 }
 
+
+/**
+ * A linked profile. The handle is a link that opens the profile; the rest of the row opens the
+ * sheet to change or remove it.
+ */
+function SocialRow({
+  icon,
+  label,
+  handle,
+  href,
+  onEdit,
+}: {
+  icon: ReactNode;
+  label: string;
+  handle: string;
+  href: string | null;
+  onEdit: () => void;
+}) {
+  return (
+    <div className="group/social relative flex min-h-[52px] w-full min-w-0 items-center gap-3 px-4 py-3 font-rounded transition-colors hover:bg-[var(--swift-soft)] focus-within:bg-[var(--swift-soft)]">
+      <button type="button" onClick={onEdit} aria-label={`Edit ${label}`} className="absolute inset-0 cursor-pointer focus-visible:outline-none" />
+      {icon}
+      <span className="pointer-events-none shrink-0 text-[17px] leading-[22px] text-[var(--swift-text)]">{label}</span>
+      <span className="flex min-w-0 flex-1 justify-end">
+        {href ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`Open ${label}`}
+            className="relative z-[1] min-w-0 truncate text-[17px] leading-[22px] text-[var(--swift-accent-text)] underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+          >
+            {handle}
+          </a>
+        ) : (
+          <span className="pointer-events-none min-w-0 truncate text-[17px] leading-[22px] text-[var(--swift-text-secondary)]">{handle}</span>
+        )}
+      </span>
+      <ChevronRight className="pointer-events-none size-4 shrink-0 text-[var(--swift-text-muted)] opacity-60" strokeWidth={2} aria-hidden />
+    </div>
+  );
+}
+
 function SocialGroup() {
   const { data, mutate: refresh, isLoading } = useApi<IPersona | null>(endpoint.persona);
   const accounts = data?.data?.social_accounts;
@@ -312,23 +355,28 @@ function SocialGroup() {
   };
 
   return (
-    <ListGroup title="Social profiles" footer="Links you add here can show on your shared profile.">
-      {linked.map(({ key, label, Icon }) => (
-        <ListButtonRow
-          key={key}
-          icon={<Icon aria-hidden className="size-5 shrink-0 text-[var(--swift-text)]" />}
-          label={labelFor(key, label)}
-          value={toDisplayValue(key, accounts?.[key]?.url ?? "")}
-          onClick={() => setEditing(key)}
-        />
-      ))}
+    <ListGroup label="Social profiles">
+      {linked.map(({ key, label, Icon }) => {
+        const url = accounts?.[key]?.url ?? "";
+        const href = normalizeSocialProfileUrl(key, url);
+        return (
+          <SocialRow
+            key={key}
+            icon={<Icon aria-hidden className="size-5 shrink-0 text-[var(--swift-text)]" />}
+            label={labelFor(key, label)}
+            handle={profileHandle(key, url)}
+            href={href}
+            onEdit={() => setEditing(key)}
+          />
+        );
+      })}
       {available.length ? (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
               type="button"
               disabled={isLoading || !data}
-              className="flex min-h-[52px] w-full cursor-pointer items-center px-4 py-3 text-left font-rounded text-[17px] text-text-brand-strong transition-colors hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)] focus-visible:outline-none disabled:opacity-50"
+              className="flex min-h-[52px] w-full cursor-pointer items-center px-4 py-3 text-left font-rounded text-[17px] text-[var(--swift-accent-text)] transition-colors hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)] focus-visible:outline-none disabled:opacity-50"
             >
               Add profile
             </button>
@@ -369,33 +417,45 @@ export function SwiftProfile() {
     <div className="page-stagger flex flex-col gap-7" style={{ "--page-stagger-start": 1 } as CSSProperties}>
       <ProfileHeader />
 
-      <ListGroup title="About me">
+      <section aria-label="About me" className="swift-card overflow-hidden !p-0">
         <button
           type="button"
           onClick={() => setSheet("about")}
-          className="flex w-full cursor-pointer items-start gap-3 px-4 py-3.5 text-left font-rounded transition-colors hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)] focus-visible:outline-none"
+          className="flex w-full cursor-pointer flex-col gap-1.5 px-4 py-3.5 text-left font-rounded transition-colors hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)] focus-visible:outline-none"
         >
-          <span className={bio.trim() ? "line-clamp-3 flex-1 text-[17px] leading-[22px] text-[var(--swift-text)]" : "flex-1 text-[17px] leading-[22px] text-[var(--swift-text-secondary)]"}>
+          <span className="flex items-center justify-between gap-3">
+            <span className="text-[13px] font-medium leading-[18px] text-[var(--swift-text-secondary)]">About me</span>
+            <span className="text-[15px] leading-[20px] text-[var(--swift-accent-text)]">Edit</span>
+          </span>
+          <span className={bio.trim() ? "line-clamp-4 text-[17px] leading-[24px] text-[var(--swift-text)]" : "text-[17px] leading-[24px] text-[var(--swift-text-muted)]"}>
             {bio.trim() || "Write a little about yourself, in your own words."}
           </span>
-          <span className="pt-0.5 text-[17px] text-text-brand-strong">Edit</span>
         </button>
-      </ListGroup>
+      </section>
 
-      <ListGroup title="Personal details">
-        <ListButtonRow label="Name" value={fullName || "Add your name"} onClick={() => setSheet("name")} />
-        <ListButtonRow label="Display name" value={user?.nickname?.trim() || "Add"} onClick={() => setSheet("name")} />
-        <ListDateRow label="Birthday" value={dob} display={dob ? dayjs(dob).format("D MMMM YYYY") : ""} placeholder="Add" onSave={field("dob")} />
-      </ListGroup>
+      <div className="flex flex-col gap-4">
+        <ListGroup label="Personal details">
+          <ListButtonRow label="Name" value={fullName || "Add your name"} onClick={() => setSheet("name")} />
+          <ListButtonRow label="Display name" value={user?.nickname?.trim() || "Add"} onClick={() => setSheet("name")} />
+          <ListDateRow label="Birthday" value={dob} display={dob ? dayjs(dob).format("D MMMM YYYY") : ""} placeholder="Add" onSave={field("dob")} />
+        </ListGroup>
 
-      <ListGroup title="Contact" footer="To change your email, contact support.">
-        <ListValueRow label="Email" value={user?.email ?? ""} />
-        <ListButtonRow label="Phone" value={user?.phone_number?.trim() || "Add"} onClick={() => setSheet("phone")} />
-        <ListSelectRow label="Country" value={user?.country ?? ""} placeholder="Choose" options={COUNTRIES} onSave={field("country")} />
-        <ListTextRow label="City" value={user?.location ?? ""} placeholder="Add your city" autoComplete="address-level2" onSave={field("location")} />
-      </ListGroup>
+        <ListGroup label="Contact">
+          <ListValueRow
+            label="Email"
+            value={<span title="To change your email, contact support.">{user?.email ?? ""}</span>}
+            trailing={<Lock className="size-3.5 shrink-0 text-[var(--swift-text-muted)] opacity-60" strokeWidth={2} aria-label="Email can’t be changed here" />}
+          />
+          <ListButtonRow label="Phone" value={user?.phone_number?.trim() || "Add"} onClick={() => setSheet("phone")} />
+        </ListGroup>
 
-      <SocialGroup />
+        <ListGroup label="Location">
+          <ListSelectRow label="Country" value={user?.country ?? ""} placeholder="Choose" options={COUNTRIES} onSave={field("country")} />
+          <ListTextRow label="City" value={user?.location ?? ""} placeholder="Add your city" autoComplete="address-level2" onSave={field("location")} />
+        </ListGroup>
+
+        <SocialGroup />
+      </div>
 
       {sheet === "name" ? <NameSheet open onClose={() => setSheet(null)} /> : null}
       {sheet === "phone" ? <PhoneSheet open onClose={() => setSheet(null)} /> : null}
