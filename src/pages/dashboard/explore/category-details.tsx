@@ -132,8 +132,8 @@ export default function CategoryDetails({ category }: CategoryDetailsProps) {
               Back
             </Link>
           </Button>
-          <header className="sky-card flex w-full flex-col gap-3 rounded-[12px] border border-stroke-neutral-weak bg-fill-neutral-weak p-3 sm:gap-6 sm:rounded-[32px] sm:px-6 sm:py-5 md:flex-row">
-            <div className={cn("aspect-[2/1] w-full shrink-0 overflow-hidden rounded-[8px] sm:aspect-[336/266] sm:rounded-[20px]", swift ? "md:w-[36%] md:max-w-[302px]" : "md:w-[40%] md:max-w-[336px]")}>
+          <header className={cn("sky-card flex w-full flex-col gap-3 rounded-[12px] border border-stroke-neutral-weak bg-fill-neutral-weak p-3 sm:gap-6 sm:px-6 sm:py-5 md:flex-row", swift ? "rounded-3xl" : "sm:rounded-[32px]")}>
+            <div className={cn("aspect-[2/1] w-full shrink-0 overflow-hidden rounded-[8px] sm:aspect-[336/266]", swift ? "rounded-2xl" : "sm:rounded-[20px]", swift ? "md:w-[36%] md:max-w-[302px]" : "md:w-[40%] md:max-w-[336px]")}>
               <ExploreCategoryImage
                 slug={category.slug}
                 alt=""
