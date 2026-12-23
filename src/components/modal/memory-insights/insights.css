@@ -2,7 +2,9 @@
   --insights-page-background: var(--bg-neutral-solid);
   --insights-card: var(--fill-neutral-weak);
   --insights-table-head: var(--fill-neutral-weak);
-  --insights-note: color-mix(in srgb, #d99a1c 12%, transparent);
+  /* The AI note sits on a pale yellow, like a sticky note. */
+  --insights-note: #fdf3d0;
+  --insights-note-edge: rgba(201, 150, 20, 0.18);
   --enrichment-memories-experiences: #1f7fd1;
   --enrichment-heritage-roots: #3d8fc9;
   --enrichment-lessons-wisdom: #1f9e6e;
@@ -15,6 +17,8 @@
   --enrichment-identity-self: #c23aa0;
 }
 .dark {
+  --insights-note: color-mix(in srgb, #ffd84a 15%, transparent);
+  --insights-note-edge: color-mix(in srgb, #ffd84a 20%, transparent);
   --enrichment-memories-experiences: #2196f3;
   --enrichment-heritage-roots: #6dbcf5;
   --enrichment-lessons-wisdom: #6fdca6;
@@ -43,7 +47,7 @@
 .light-sky {
   --insights-card: var(--sky-surface);
   --insights-table-head: rgba(255, 255, 255, 0.4);
-  --insights-note: rgba(255, 244, 214, 0.62);
+  --insights-note: #fdf3d0;
 }
 .insights-overlay-backdrop {
   background: var(--insights-page-background);
@@ -519,7 +523,7 @@
   gap: 16px;
   border-radius: 12px;
   padding: 24px;
-  background: color-mix(in srgb, var(--field) 12%, var(--insights-card));
+  background: var(--insights-card);
 }
 .insights-note {
   display: flex;
@@ -528,6 +532,7 @@
   border-radius: 10px;
   padding: 12px 14px;
   background: var(--insights-note);
+  box-shadow: inset 0 0 0 1px var(--insights-note-edge);
 }
 .insights-empty {
   display: flex;

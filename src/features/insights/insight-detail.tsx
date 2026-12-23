@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import { SwiftCardRowsSkeleton } from "@/components/swift/swift-skeleton";
 import dayjs from "dayjs";
@@ -18,7 +18,7 @@ import type { EnrichmentCategory } from "@/features/enrichment/enrichment-catego
 import { PageHeading } from "@/pages/dashboard/component/page-heading";
 import { EnrichmentFieldIcon } from "./enrichment-field-icon";
 import { getQuestionIdenticonUrl } from "@/features/explore/question-identicon";
-import { enrichmentFieldColor, getEnrichmentField } from "./enrichment-fields";
+import { getEnrichmentField } from "./enrichment-fields";
 import type {
   Insight,
   InsightSource,
@@ -192,14 +192,7 @@ function DetailFrame({
           <FieldHeading label={fields[0]?.label ?? "Insight"} />
         </PageHeading>
       </div>
-      <div
-        className="insights-hero"
-        style={
-          {
-            "--field": enrichmentFieldColor(categories[0]),
-          } as CSSProperties
-        }
-      >
+      <div className="insights-hero">
         <EnrichmentFieldIcon field={categories[0]} className="size-10" />
         <div className="min-w-0 flex-1">
           <p className="font-inter text-xl font-semibold text-text-neutral-strong">
