@@ -47,8 +47,6 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, hideTalk
   const { pathname } = useLocation();
   /** The place just pressed, which bounces once. */
   const [pressed, setPressed] = useState<DockPlace | null>(null);
-  /** The place whose bounce has finished while the pointer is still on it, so its hover move isn't replayed. */
-  const [settled, setSettled] = useState<DockPlace | null>(null);
 
   return (
     <nav
@@ -64,18 +62,13 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, hideTalk
               to={link}
               aria-current={active ? "page" : undefined}
               title={title}
-              onClick={() => {
-                setSettled(null);
-                setPressed(place);
+              onClick={() => setPressed(place)}
+              onAnimationEnd={(event) => {
+                // Only the press bounce ends the press; the hover moves inside the drawing don't.
+                if (event.animationName === "swift-dock-bounce") setPressed(null);
               }}
-              onAnimationEnd={() => {
-                if (pressed === place) setSettled(place);
-                setPressed(null);
-              }}
-              onMouseLeave={() => setSettled(null)}
               data-place={place}
               data-pressed={pressed === place ? "" : undefined}
-              data-settled={settled === place ? "" : undefined}
               className="swift-dock-link relative flex w-[46px] shrink-0 flex-col items-center rounded-2xl no-underline outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:w-[54px]"
             >
               <DockArt place={place} className="swift-dock-art block [&>svg]:size-full" />

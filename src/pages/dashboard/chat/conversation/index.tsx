@@ -50,7 +50,7 @@ import { isChatWorkspace } from "@/pages/dashboard/component/chat-workspace";
 import { SwiftChatSettingsButton } from "@/components/swift/chat/swift-chat-header";
 import { ChatSwitcher } from "../chat-switcher";
 import { SwiftChatSettings } from "@/components/swift/chat/swift-chat-settings";
-import { useSwiftChatPanelWidth } from "@/components/swift/chat/swift-chat-layout";
+import { useSwiftChatPanelPlace } from "@/components/swift/chat/swift-chat-layout";
 import { SwiftTopBar } from "@/components/swift/swift-top-bar";
 
 type StreamlinePayload = {
@@ -135,7 +135,7 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
       null
   );
   // Measured once the page is up, so the settings panel takes only the room beside the chat.
-  const swiftPanelWidth = useSwiftChatPanelWidth(swiftPageRef, swiftChat && !loadingMemory && !loadingPrompt);
+  const swiftPanelPlace = useSwiftChatPanelPlace(swiftPageRef, swiftChat && !loadingMemory && !loadingPrompt);
 
   const detailError = type === "prompt" ? promptError : memoryError;
   const retryDetail = useRequestRecovery(`conversation:${type}:${id}`, detailError, type === "prompt" ? refreshPrompt : refreshMemory, "This conversation couldn’t be loaded. Try again.");
@@ -650,11 +650,11 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
           {/* Outside the scroller, so messages end above the composer instead of passing behind it. */}
           <div className="swift-chat-composer shrink-0 pb-3 pt-1">{chatInput}</div>
         </div>
-        {swiftPanelWidth ? (
+        {swiftPanelPlace ? (
           <SwiftChatSettings
             isOpen={isSidebarOpen}
             onClose={handleCloseSidebar}
-            width={swiftPanelWidth}
+            place={swiftPanelPlace}
             enrichmentScore={enrichmentStats?.enrichment_score}
             onOpenConversationFiles={handleOpenConversationFiles}
             conversationFileCount={conversationFileCount}

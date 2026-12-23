@@ -19,18 +19,36 @@ export function swiftChatPanelWidth(pageWidth: number): number | null {
   return room >= PANEL_MIN_WIDTH ? Math.min(PANEL_MAX_WIDTH, Math.floor(room)) : null;
 }
 
-/** The settings panel's width for the page as it is now, following resizes. */
-export function useSwiftChatPanelWidth(page: RefObject<HTMLElement | null>, enabled: boolean): number | null {
-  const [width, setWidth] = useState<number | null>(null);
+/** Where the settings panel sits: as wide as the room allows, under the top bar, at the page's right margin. */
+export type SwiftChatPanelPlace = { width: number; top: number; right: number };
+
+/** The space from the top of the chat page to the top of the settings panel, under the top bar. */
+const PANEL_TOP = 84;
+
+/** Where the settings panel goes on the page as it is now, following resizes. Null when it doesn't fit. */
+export function useSwiftChatPanelPlace(page: RefObject<HTMLElement | null>, enabled: boolean): SwiftChatPanelPlace | null {
+  const [place, setPlace] = useState<SwiftChatPanelPlace | null>(null);
   useEffect(() => {
     const element = page.current;
     if (!enabled || !element) return;
-    const measure = () => setWidth(swiftChatPanelWidth(element.clientWidth));
+    const measure = () => {
+      const width = swiftChatPanelWidth(element.clientWidth);
+      const rect = element.getBoundingClientRect();
+      setPlace((previous) => {
+        if (width === null) return null;
+        const next = { width, top: Math.round(rect.top + PANEL_TOP), right: Math.round(window.innerWidth - rect.right + PAGE_MARGIN) };
+        return previous && previous.width === next.width && previous.top === next.top && previous.right === next.right ? previous : next;
+      });
+    };
     measure();
-    if (typeof ResizeObserver === "undefined") return;
+    window.addEventListener("resize", measure);
+    if (typeof ResizeObserver === "undefined") return () => window.removeEventListener("resize", measure);
     const observer = new ResizeObserver(measure);
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      window.removeEventListener("resize", measure);
+      observer.disconnect();
+    };
   }, [page, enabled]);
-  return enabled ? width : null;
+  return enabled ? place : null;
 }

@@ -4,6 +4,7 @@ import { SpokenRepliesSetting } from "@/components/modal/chat-settings/chat-pref
 import { RecordConversationsSetting } from "@/components/Chatinput/record-conversations-setting";
 import Voices from "@/components/modal/chat-settings/voices";
 import BackgroundMusic from "@/components/modal/chat-settings/background-music";
+import type { SwiftChatPanelPlace } from "./swift-chat-layout";
 import type { ConversationFilesRequest } from "@/pages/dashboard/chat/conversation/conversation-assets";
 
 /**
@@ -13,15 +14,15 @@ import type { ConversationFilesRequest } from "@/pages/dashboard/chat/conversati
 export function SwiftChatSettings({
   isOpen,
   onClose,
-  width,
+  place,
   enrichmentScore,
   onOpenConversationFiles,
   conversationFileCount,
 }: {
   isOpen: boolean;
   onClose: () => void;
-  /** As wide as the room beside the chat allows. */
-  width: number;
+  /** As wide as the room beside the chat allows, under the top bar at the page's right margin. */
+  place: SwiftChatPanelPlace;
   enrichmentScore?: number;
   onOpenConversationFiles?: (request: ConversationFilesRequest) => void;
   conversationFileCount?: number;
@@ -54,17 +55,19 @@ export function SwiftChatSettings({
       data-testid="swift-chat-settings"
       data-open={isOpen}
       onKeyDown={onKeyDown}
-      style={{ width }}
-      className="swift-chat-panel absolute bottom-0 right-6 top-[84px] z-[9] flex min-h-0 flex-col"
+      // Fixed to the window so it runs to the bottom of the screen beside the dock, rather than
+      // stopping at the dock's line and cutting off what's below.
+      style={{ width: place.width, top: place.top, right: place.right }}
+      className="swift-chat-panel fixed bottom-0 z-[44] flex min-h-0 flex-col"
     >
-      <div className="swift-chat-settings-scroll hide-scrollbar flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain pb-2 pt-5 font-rounded">
+      <div className="swift-chat-settings-scroll hide-scrollbar flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain pb-[max(16px,env(safe-area-inset-bottom))] pt-4 font-rounded">
         <EnrichmentSummary
           swift
           score={enrichmentScore}
           onOpenFiles={onOpenConversationFiles}
           fileCount={conversationFileCount}
         />
-        <section aria-label="Your Memento's voice" className="swift-card swift-card-rows flex flex-col !px-4 !py-1 [&>*]:py-4">
+        <section aria-label="Your Memento's voice" className="swift-card swift-card-rows flex flex-col !px-4 !py-0.5 [&>*]:py-3">
           <Voices swift />
           <SpokenRepliesSetting swift />
           <RecordConversationsSetting swift />

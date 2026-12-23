@@ -166,7 +166,7 @@ export default function BackgroundMusic({ compact = false, swift = false }: { co
 
   if (swift) {
     // Tiles rather than a long list, like the sound choices on iPhone: the one that's on is filled in.
-    const tile = "flex min-h-[84px] min-w-0 cursor-pointer flex-col items-start justify-between gap-2 rounded-[16px] p-3 text-left transition-[background-color,color,transform] duration-200 active:scale-[0.97] disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
+    const tile = "flex min-h-[64px] min-w-0 cursor-pointer flex-col items-start justify-between gap-2 rounded-[16px] p-3 text-left transition-[background-color,color,transform] duration-200 active:scale-[0.97] disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
     const on = "bg-[var(--swift-text)] text-[var(--swift-on-text)]";
     const off = "bg-[var(--swift-soft)] text-[var(--swift-text)] hover:bg-[var(--swift-soft-hover)]";
     const label = "line-clamp-2 w-full font-rounded text-[13px] font-semibold leading-4";
