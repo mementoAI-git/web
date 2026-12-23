@@ -2,7 +2,6 @@ import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 import { useStore } from "@/hooks/use-store";
-import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import { cn } from "@/utility";
 import type { PropsWithChildren, ReactNode } from "react";
 import {
@@ -44,7 +43,7 @@ function getStreakMessage(days: number, firstName?: string) {
 const WEEKDAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /**
- * Swift's streak card, in the iOS manner: the count leads, everything else is quiet, and the one
+ * The weekly streak card (every layout), in the iOS manner: the count leads, everything else is quiet, and the one
  * colour is the streak orange on the days you showed up. Rings are hairlines, not thick bands.
  */
 function StreakCardSwift({
@@ -62,7 +61,7 @@ function StreakCardSwift({
 }) {
   return (
     <div
-      data-variant="swift"
+      data-variant="b"
       className="flex w-[300px] max-w-[calc(100vw-2rem)] flex-col rounded-[22px] border border-stroke-neutral-weak bg-popover p-5 font-rounded shadow-drop-down"
     >
       <div className="flex items-center gap-1.5 text-text-neutral-weak">
@@ -72,7 +71,7 @@ function StreakCardSwift({
         <span className="text-[13px] font-medium leading-[18px]">Weekly streak</span>
       </div>
       <p className="mt-1.5 flex items-baseline gap-1.5 text-text-neutral-strong">
-        <span className="text-[34px] font-semibold leading-[40px] tracking-[-0.01em] tabular-nums">{streakCount}</span>
+        <span className="text-[34px] font-semibold leading-[40px] tracking-[-0.01em] tabular-nums">{streakCount}</span>{" "}
         <span className="text-[17px] font-medium text-text-neutral-weak">{streakCount === 1 ? "day" : "days"}</span>
       </p>
       <div className="mt-5 flex justify-between">
@@ -118,84 +117,8 @@ function StreakCardSwift({
   );
 }
 
-/** Streak card B, the default. Card A stays available with `?streakCard=a` until one layout is chosen. */
-function StreakCardB({
-  streakCount,
-  reflections,
-  stories,
-  days,
-  retryControl,
-}: {
-  streakCount: number;
-  reflections: number;
-  stories: number;
-  days: { label: string; date: string; isToday: boolean; active: boolean }[];
-  retryControl: ReactNode;
-}) {
-  return (
-    <div
-      data-variant="b"
-      className="flex w-[288px] max-w-[calc(100vw-2rem)] flex-col rounded-3xl border border-stroke-neutral-weak bg-popover p-4 shadow-drop-down sm:max-w-[calc(100vw-4rem)]"
-    >
-      <div className="flex items-center gap-1.5">
-        <span
-          aria-hidden
-          className="flex items-center justify-center [&_svg]:size-5"
-        >
-          <OverviewDesignIcon name="streak" />
-        </span>
-        <span className="font-geist text-sm font-semibold text-text-neutral-strong">Weekly streak</span>
-      </div>
-      <p className="mt-3 font-geist text-[28px] font-semibold leading-9 text-text-neutral-strong">
-        {streakCount} {streakCount === 1 ? "day" : "days"}
-      </p>
-      <div className="mt-3 flex justify-between border-y border-stroke-neutral-weak py-3.5">
-        {days.map(({ label, date, isToday, active }) => (
-          <div key={label} className="flex flex-col items-center gap-2">
-            <span
-              className={cn(
-                "font-inter text-[11px] font-medium leading-3 text-text-neutral-weak",
-                isToday && "font-semibold text-text-brand-strong",
-              )}
-            >
-              {label}
-            </span>
-            <span
-              role="img"
-              aria-label={`${date}: ${active ? "active" : "no activity"}`}
-              className={cn(
-                "flex size-[30px] items-center justify-center rounded-full",
-                active
-                  ? "bg-fill-brand-strong"
-                  : "bg-[var(--neutral-50)] dark:bg-fill-neutral-weak",
-                !active && (isToday ? "border border-stroke-brand-strong" : "border border-stroke-neutral-weak"),
-              )}
-            >
-              <span className="flex size-[18px] items-center justify-center rounded-full bg-popover text-text-brand-strong">
-                {active ? <CheckIcon width={11} height={11} strokeWidth={1.75} /> : null}
-              </span>
-            </span>
-          </div>
-        ))}
-      </div>
-      {retryControl ? <div className="mt-3">{retryControl}</div> : null}
-      <p className="mt-3 flex gap-5 font-inter text-[13px] text-text-neutral-weak">
-        <span>
-          <span className="font-semibold text-text-neutral-strong">{reflections}</span>{" "}
-          {reflections === 1 ? "reflection" : "reflections"}
-        </span>
-        <span>
-          <span className="font-semibold text-text-neutral-strong">{stories}</span>{" "}
-          {stories === 1 ? "story" : "stories"}
-        </span>
-      </p>
-    </div>
-  );
-}
-
 function Streak() {
   const { user } = useStore();
-  const swift = useIsSwiftLayout();
   const { data: statsData, error, isValidating, mutate } = useSWR(endpoint.userStats, { refreshInterval: 60000 });
   const retry = useRequestRecovery("streak", error, mutate, "Couldn’t load your streak. Please retry.");
   const [now, setNow] = useState(() => dayjs());
@@ -217,9 +140,8 @@ function Streak() {
     day.valueOf() >= lastActive!.subtract(streakCount - 1, "day").valueOf();
 
   if (new URLSearchParams(window.location.search).get("streakCard") !== "a") {
-    const Card = swift ? StreakCardSwift : StreakCardB;
     return (
-      <Card
+      <StreakCardSwift
         streakCount={streakCount}
         reflections={stats.reflections_count || 0}
         stories={stats.stories_count || 0}

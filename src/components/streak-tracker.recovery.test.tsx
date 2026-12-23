@@ -20,7 +20,7 @@ it("does not manufacture zeroes during loading or failure and retries stats", as
   fail = false;
   await userEvent.click(retry);
   expect(await screen.findByText("Weekly streak")).toBeVisible();
-  expect(screen.getByText("0 days")).toBeVisible();
+  expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "0 days")).toBeVisible();
   expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   expect(screen.queryByLabelText(/: active/)).not.toBeInTheDocument();
 });
