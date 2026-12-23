@@ -26,7 +26,7 @@ export default function WelcomeSection({
   variant = "default",
   belowGreeting,
 }: {
-  /** "swift": Swift Home B's feed. A larger greeting, and no Talk in the writing box, as it lives in the dock. */
+  /** "swift": Swift Home B's feed. A greeting sized like the feed titles, and no Talk in the writing box, as it lives in the dock. */
   variant?: "default" | "swift";
   /** Shown between the greeting and the writing box, such as Swift's widgets on phones. */
   belowGreeting?: ReactNode;
@@ -85,7 +85,7 @@ export default function WelcomeSection({
           // Drawn through a mask so Swift can tint it to suit the sky (see swift-home-b.css).
           <span
             aria-hidden
-            className="swift-greeting-icon size-8 shrink-0 sm:size-9"
+            className="swift-greeting-icon size-8 shrink-0"
             style={{ "--greeting-icon": `url(${useBrightWelcomeIcon ? brightButtonIcon : moonfaceIcon})` } as CSSProperties}
           />
         ) : (
@@ -96,7 +96,7 @@ export default function WelcomeSection({
           />
         )}
         <TypographyH1 {...pageTitleProps()} className={swift
-            ? "t-stagger-line min-w-0 font-garamond text-[30px] font-normal leading-[38px] tracking-[-0.01em] text-[var(--swift-text)] sm:text-[36px] sm:leading-[44px]"
+            ? "t-stagger-line min-w-0 font-garamond text-[32px] font-normal leading-[40px] tracking-[-0.01em] text-[var(--swift-text)]"
             : "t-stagger-line min-w-0 font-garamond text-[30px] lg:text-[30px] font-normal leading-[38px] tracking-normal text-text-neutral-strong"}>
           {greeting}
           {(user?.nickname || user?.first_name || user?.last_name) && (
