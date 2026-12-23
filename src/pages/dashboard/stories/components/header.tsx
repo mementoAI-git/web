@@ -10,6 +10,7 @@ import { LayoutGrid, List } from "lucide-react";
 import { SearchCommandShortcut } from "@/components/search-command-shortcut";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { pillTabClassName, pillTabsListClassName } from "@/components/ui/pill-tabs";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 
 interface IStoriesHeader {
   mode?: string;
@@ -30,6 +31,8 @@ export default function StoriesHeader({
   onChangeMode,
 }: IStoriesHeader) {
   const { open } = useModal();
+  // Swift: the taller frosted chip of its top bar, in place of the thin outlined field.
+  const swift = useIsSwiftLayout();
 
   const handleChangeMode = (m: string) => {
     if (!m) return;
@@ -47,10 +50,14 @@ export default function StoriesHeader({
         variant="ghost"
         aria-label="Search memories"
         onClick={() => open("search-memory")}
-        className="h-10 min-w-0 flex-1 justify-start gap-3 rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak px-4 text-text-neutral-weak hover:bg-fill-neutral-weaker hover:text-text-neutral-strong"
+        className={
+          swift
+            ? "swift-chip h-12 min-w-0 flex-1 justify-start gap-2.5 rounded-full border-0 px-4 font-rounded"
+            : "h-10 min-w-0 flex-1 justify-start gap-3 rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak px-4 text-text-neutral-weak hover:bg-fill-neutral-weaker hover:text-text-neutral-strong"
+        }
       >
-        <SearchIcon data-icon="inline-start" className="icon-neutral-weak" />
-        <TypographyMuted className="flex-1 text-left font-inter text-base text-text-neutral-weak">
+        <SearchIcon data-icon="inline-start" className={swift ? "size-5 opacity-70" : "icon-neutral-weak"} />
+        <TypographyMuted className={cn("flex-1 text-left text-base", swift ? "font-rounded text-inherit opacity-60" : "font-inter text-text-neutral-weak")}>
           Search
         </TypographyMuted>
         <SearchCommandShortcut className="hidden sm:inline-flex" />
@@ -63,7 +70,10 @@ export default function StoriesHeader({
         onValueChange={handleChangeMode}
         aria-label="Memory view"
         data-mode={mode}
-        className="stories-view-toggle h-10 shrink-0 items-center rounded-full bg-fill-neutral-weaker p-1"
+        className={cn(
+          "stories-view-toggle shrink-0 items-center rounded-full",
+          swift ? "swift-chip h-12 p-1.5 [&_[data-slot=toggle-group-item]]:size-9" : "h-10 bg-fill-neutral-weaker p-1",
+        )}
       >
         <ToggleGroupItem
           value="grid"

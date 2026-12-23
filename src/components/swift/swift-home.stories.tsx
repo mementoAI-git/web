@@ -20,6 +20,7 @@ import { SwiftHomeB } from "./home-b/swift-home-b";
 import { SwiftCardRowsSkeleton, SwiftChatSkeleton } from "./swift-skeleton";
 import { SwiftChatSettings } from "./chat/swift-chat-settings";
 import General from "@/components/modal/settings/general";
+import StoriesHeader from "@/pages/dashboard/stories/components/header";
 
 const day = (offset: number) => dayjs().subtract(offset, "day").toISOString();
 const story = (id: string, title: string, created_at: string, url?: string) => ({
@@ -200,3 +201,21 @@ export const ProfileLightSky = profile("light-sky");
 export const ProfileDark = profile("dark");
 export const ProfileLight = profile("light");
 export const ProfileDeepSky = profile("deep-sky");
+
+const storiesHeader = (theme: ThemePreference): Story => ({
+  render: () => (
+    <Frame theme={theme} route="/stories">
+      <SwiftShell pageScrollsItself topBarTitle={{ text: "Stories", heading: true }}>
+        <div className="px-4 sm:px-6">
+          <div className="mx-auto w-full max-w-[800px] py-6">
+            <StoriesHeader mode="list" onChangeMode={() => undefined} />
+          </div>
+        </div>
+      </SwiftShell>
+    </Frame>
+  ),
+});
+
+export const StoriesSearchLightSky = storiesHeader("light-sky");
+export const StoriesSearchDeepSky = storiesHeader("deep-sky");
+export const StoriesSearchLight = storiesHeader("light");

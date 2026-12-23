@@ -9,8 +9,8 @@ import { useModal } from "@/hooks/use-modal";
 import { SearchIcon } from "@/components/icons";
 
 /**
- * Swift's top right: a search bar that opens memory search, the streak chip (flame and count), then
- * the profile picture, which opens the account menu. Stories has its own search, so it skips the bar.
+ * Swift's top right: a search button that opens memory search, the streak chip (flame and count), then
+ * the profile picture, which opens the account menu. Stories has its own search bar, so it skips the button.
  */
 export function SwiftAccountControls({ className }: { className?: string }) {
   const { user } = useStore();
@@ -26,10 +26,9 @@ export function SwiftAccountControls({ className }: { className?: string }) {
           aria-label="Search memories"
           aria-haspopup="dialog"
           onClick={() => open?.("search-memory")}
-          className="swift-chip flex h-12 cursor-pointer items-center gap-2.5 rounded-full px-4 font-rounded text-base transition-[background-color,transform] duration-150 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong md:w-[220px]"
+          className="swift-chip flex size-12 cursor-pointer items-center justify-center rounded-full transition-[background-color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
         >
-          <SearchIcon aria-hidden className="size-5 shrink-0 opacity-70" />
-          <span className="hidden opacity-60 md:inline">Search</span>
+          <SearchIcon aria-hidden className="size-5" />
         </button>
       )}
       <StreakTracker>
