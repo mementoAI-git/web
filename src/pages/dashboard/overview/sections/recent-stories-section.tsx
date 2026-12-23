@@ -10,8 +10,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { TypographyH2, TypographyMuted } from "@/components/ui/typography";
 import { StoryListThumbnail } from "@/pages/dashboard/stories/components/list-thumbnail";
 import { storyArtworkFile } from "@/pages/dashboard/stories/components/story-artwork";
+import { RecordingStrip } from "@/pages/dashboard/stories/components/recording-card";
+import { storyRecording } from "@/features/recording/story-recording";
 import { inferMimeType, uploadMimeBaseType } from "@/utility/constant";
 import type { IMemory } from "@/utility/interface";
+import { isVoiceConversationName } from "@/utility/file-label";
 
 interface StoriesResponse {
   data?: { docs?: IMemory[] };
@@ -26,8 +29,10 @@ function formatStoryDate(date: string) {
   return `${day.format("MMM D")} · ${time}`;
 }
 
-/** What the story mostly is, for the cards' small line: a voice note, a photo, a video or text. */
+/** What the story mostly is, for the cards' small line: a voice conversation or note, a photo, a video or text. */
 function storyKind(story: IMemory) {
+  if (story.capture_source === "voice_call" || story.attachments?.some((file) => isVoiceConversationName(file.name)))
+    return "Voice conversation";
   const types = (story.attachments ?? []).map((file) =>
     uploadMimeBaseType(file.type || inferMimeType(file.name) || inferMimeType(file.url)),
   );
@@ -54,10 +59,14 @@ function storyTitle(story: IMemory) {
   return (story.prompt_type && story.prompt_text?.trim()) || story.title || "Untitled story";
 }
 
-/** Swift Home B: three cards in a row, a picture on top when the story has one, else its opening lines. */
+/**
+ * Swift Home B: three cards in a row. A picture on top when the story has one; a recording shows as a
+ * voice memo, as on the Stories page (its body is only the transcript); anything else shows its opening lines.
+ */
 function StoryCard({ story }: { story: IMemory }) {
   const artwork = storyArtworkFile(story);
-  const excerpt = artwork ? "" : plainText(story.body);
+  const recording = artwork ? undefined : storyRecording(story);
+  const excerpt = artwork || recording ? "" : plainText(story.body);
   return (
     <Link
       to={storyDestination(story)}
@@ -74,6 +83,7 @@ function StoryCard({ story }: { story: IMemory }) {
         {excerpt ? (
           <p className="mt-1 line-clamp-3 font-rounded text-[14px] leading-5 text-[var(--swift-text-body)] opacity-80">{excerpt}</p>
         ) : null}
+        {recording ? <RecordingStrip duration={recording.duration} className="mt-auto" /> : null}
       </div>
     </Link>
   );
