@@ -24,22 +24,15 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuPortal,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ThemeMenuItems } from "@/components/theme-switcher";
-import { LayoutMenuItems } from "@/components/layout-switcher";
+import { SwiftAccountMenu } from "@/components/swift/swift-account-menu";
 import { layoutIcons } from "@/components/layout-icons";
 import { layoutOptions, setLayoutMode, useLayoutMode } from "@/hooks/use-layout-mode";
 import {
   Check,
   ChevronsUpDown,
-  LayoutDashboard,
-  SunMoon,
   ChevronRight,
   CircleHelp,
   LogOut,
@@ -172,11 +165,33 @@ export function ProfileDropdown({
         sideOffset={side === "right" ? 20 : 8}
         aria-label="Account menu"
         className={cn(
-          "navigation-menu min-w-[260px] gap-0 rounded-xl border border-border bg-popover p-1",
-          "shadow-xl",
+          "navigation-menu gap-0 border border-border bg-popover shadow-xl",
+          swift ? "w-[300px] rounded-2xl p-1.5" : "min-w-[260px] rounded-xl p-1",
           contentClassName,
         )}
       >
+        {swift ? (
+          <SwiftAccountMenu
+            avatar={
+              <UserAvatar
+                alt=""
+                src={!isEmpty(photo) ? photo : undefined}
+                name={rawName || undefined}
+                email={user?.email}
+                userId={user?._id}
+                size="lg"
+                className="!size-10 !rounded-full"
+              />
+            }
+            name={rawName || user?.first_name || "You"}
+            detail={user?.email}
+            plan={planLabel}
+            onProfile={() => navigate("/settings")}
+            onSettings={() => navigate("/settings")}
+            onLogout={handleLogout}
+            links={{ contact: CONTACT_URL, x: X_URL, community: DISCORD_URL }}
+          />
+        ) : <>
         <DropdownMenuGroup>
           <DropdownMenuItem
             onClick={() => navigate("/settings")}
@@ -190,37 +205,6 @@ export function ProfileDropdown({
             <span className={itemLabelClass}>Log out</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
-        {swift ? (
-          // Swift has no Quick tools, so its account menu carries the theme and the layout.
-          <>
-            <DropdownMenuSeparator className="my-1 bg-v3-stroke-weak" />
-            <DropdownMenuGroup>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger className={itemRowClass}>
-                  <SunMoon className={lucideItemIcon} strokeWidth={2} />
-                  <span className={itemLabelClass}>Appearance</span>
-                </DropdownMenuSubTrigger>
-                {/* Portalled: the menu scrolls, so a submenu drawn inside it would be clipped out of sight. */}
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="navigation-menu z-[121] min-w-[200px]">
-                    <ThemeMenuItems />
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
-              </DropdownMenuSub>
-              <DropdownMenuSub>
-                <DropdownMenuSubTrigger className={itemRowClass}>
-                  <LayoutDashboard className={lucideItemIcon} strokeWidth={2} />
-                  <span className={itemLabelClass}>Layout</span>
-                </DropdownMenuSubTrigger>
-                <DropdownMenuPortal>
-                  <DropdownMenuSubContent className="navigation-menu z-[121] min-w-[200px]">
-                    <LayoutMenuItems />
-                  </DropdownMenuSubContent>
-                </DropdownMenuPortal>
-              </DropdownMenuSub>
-            </DropdownMenuGroup>
-          </>
-        ) : null}
         <DropdownMenuSeparator className="my-1 bg-v3-stroke-weak" />
         <DropdownMenuGroup>
           <DropdownMenuItem asChild className={itemRowClass}>
@@ -250,6 +234,7 @@ export function ProfileDropdown({
             </a>
           </DropdownMenuItem>
         </DropdownMenuGroup>
+        </>}
       </DropdownMenuContent>
     </DropdownMenu>
     {logoutDialog}

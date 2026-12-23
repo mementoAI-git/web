@@ -3,6 +3,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test";
 import { ProfileDropdown } from "./profile-dropdown";
+import { setLayoutMode } from "@/hooks/use-layout-mode";
 
 const mockNavigate = vi.fn();
 
@@ -115,5 +116,29 @@ describe("ProfileDropdown", () => {
     expect(label).toBeTruthy();
     expect(label).toHaveClass("text-[13px]");
     expect(label).toHaveTextContent("Settings");
+  });
+
+  it("in Swift, shows who you are, pictures for appearance and layout, and Log out last", async () => {
+    setLayoutMode("swift");
+    try {
+      const user = userEvent.setup();
+      renderWithProviders(<ProfileDropdown variant="avatar" />, { auth: true });
+      await user.click(screen.getByRole("button", { name: "Account menu" }));
+      const menu = await screen.findByRole("menu");
+
+      expect(within(menu).getAllByRole("menuitemradio").map((item) => item.textContent)).toEqual([
+        "Light sky", "Dark", "Deep sky", "System", "Swift", "New", "Classic",
+      ]);
+      expect(within(menu).getByRole("menuitemradio", { name: "Swift" })).toHaveAttribute("aria-checked", "true");
+      // Picking a theme keeps the menu open.
+      await user.click(within(menu).getByRole("menuitemradio", { name: "Dark" }));
+      expect(screen.getByRole("menu")).toBeInTheDocument();
+
+      const items = within(menu).getAllByRole("menuitem");
+      expect(items.at(-1)).toHaveTextContent("Log out");
+      expect(menu.querySelector('a[href="https://x.com/MementoAI"]')).toHaveTextContent("Follow us on X");
+    } finally {
+      setLayoutMode("new");
+    }
   });
 });
