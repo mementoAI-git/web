@@ -120,7 +120,7 @@ export default function CategoryDetails({ category }: CategoryDetailsProps) {
 
   return (
     <div className="page-viewport hide-scrollbar px-4 sm:px-6">
-      <div className={cn("mx-auto flex w-full max-w-[800px] flex-col gap-10 py-6 sm:gap-16 sm:py-12", swift && "max-w-[600px]")}>
+      <div className="mx-auto flex w-full max-w-[600px] flex-col gap-10 py-6 sm:gap-16 sm:py-12">
         <div className="flex flex-col gap-6">
           <Button
             asChild

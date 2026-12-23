@@ -10,7 +10,7 @@ export default function Loader() {
   if (swift) return <SwiftChatSkeleton topBar={isChatWorkspace(pathname) && !new URLSearchParams(search).get("person")} />;
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 justify-center overflow-hidden">
-      <div className="hide-scrollbar flex h-full min-h-0 w-full min-w-0 max-w-[800px] flex-col overflow-y-auto">
+      <div className="hide-scrollbar flex h-full min-h-0 w-full min-w-0 max-w-[632px] flex-col overflow-y-auto">
         <div className="w-full max-w-full flex-1">
           <div className="py-12 space-y-6">
             {/* Loading Header */}

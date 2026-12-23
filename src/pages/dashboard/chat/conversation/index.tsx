@@ -672,12 +672,11 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
           ref={scrollContainerRef}
           onScroll={handleScroll}
         >
-          {/* Swift keeps every chat, topic replies included, at its chat's 600px column. */}
-          <div className={cn(CHAT_CONTENT_LAYOUT, isSidebarOpen && CHAT_WIDTH_WITH_SETTINGS_OPEN, isTopic ? "px-3 pt-3 sm:px-0" : CHAT_CONTENT_INSET, swiftLayout && "max-w-[600px] min-[1200px]:max-w-[600px]")}>
+          <div className={cn(CHAT_CONTENT_LAYOUT, isSidebarOpen && CHAT_WIDTH_WITH_SETTINGS_OPEN, isTopic ? "px-3 pt-3 sm:px-4" : CHAT_CONTENT_INSET)}>
           {historyNode}
           </div>
           <div className={cn(CHAT_COMPOSER_FOOTER, isTopic ? "pt-2" : "pt-1")}>
-            <div className={cn(CHAT_COMPOSER_LAYOUT, isSidebarOpen && CHAT_WIDTH_WITH_SETTINGS_OPEN, isTopic ? "px-7" : "px-3", swiftLayout && "max-w-[600px] px-3 sm:px-0 min-[1200px]:max-w-[600px]")}>
+            <div className={cn(CHAT_COMPOSER_LAYOUT, isSidebarOpen && CHAT_WIDTH_WITH_SETTINGS_OPEN, "px-3")}>
               {chatInput}
             </div>
           </div>
