@@ -4,7 +4,7 @@
   --insights-table-head: var(--fill-neutral-weak);
   /* The AI note sits on a pale yellow, like a sticky note. */
   --insights-note: #fdf3d0;
-  --insights-note-edge: rgba(201, 150, 20, 0.18);
+  --insights-note-edge: rgba(201, 150, 20, 0.1);
   --enrichment-memories-experiences: #1f7fd1;
   --enrichment-heritage-roots: #3d8fc9;
   --enrichment-lessons-wisdom: #1f9e6e;
@@ -18,7 +18,7 @@
 }
 .dark {
   --insights-note: color-mix(in srgb, #ffd84a 15%, transparent);
-  --insights-note-edge: color-mix(in srgb, #ffd84a 20%, transparent);
+  --insights-note-edge: color-mix(in srgb, #ffd84a 7%, transparent);
   --enrichment-memories-experiences: #2196f3;
   --enrichment-heritage-roots: #6dbcf5;
   --enrichment-lessons-wisdom: #6fdca6;
