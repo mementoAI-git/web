@@ -121,6 +121,7 @@ export default function WelcomeSection({
         key={user?._id ?? "guest"}
         userId={user?._id}
         onVoiceConversation={swift ? undefined : () => setVoiceActive(true)}
+        inline={swift}
       />
       )}
 

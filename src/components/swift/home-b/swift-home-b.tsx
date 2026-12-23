@@ -46,13 +46,13 @@ export function SwiftHomeB() {
         className="swift-home-b-panel max-md:hidden"
       >
         <div className="swift-home-b-panel-inner flex h-full w-[440px] flex-col">
-          <div className="flex shrink-0 items-center justify-between px-6 pb-7 pt-6">
+          <div className="flex shrink-0 items-center justify-between px-6 pt-6">
             <Wordmark className="-translate-y-0.5 text-[var(--swift-text)]" />
             <button type="button" aria-label="Hide widgets" title="Hide widgets" onClick={() => setPanelOpen(false)} className={cn(chip, "w-12")}>
               <ChevronsLeft className="size-5" strokeWidth={2} aria-hidden />
             </button>
           </div>
-          <div className="swift-home-b-panel-scroll hide-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [&>*]:shrink-0 px-6 pb-[calc(var(--swift-dock-clearance)+8px)]">
+          <div className="swift-home-b-panel-scroll hide-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [&>*]:shrink-0 px-6 pt-7 pb-[calc(var(--swift-dock-clearance)+8px)]">
             <PanelWidgets />
             <button
               type="button"

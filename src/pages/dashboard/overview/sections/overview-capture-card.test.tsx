@@ -183,6 +183,15 @@ it("leaves out Talk when there's no voice conversation to start, as on Swift whe
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "A draft" } });
   expect(labels()).toEqual(["Record more", "Continue as a full story", "Save as a quick note"]);
 });
+it("sits on one row while empty when inline, and grows into the full card with a draft", () => {
+  renderWithProviders(<OverviewCaptureCard userId="a" inline />);
+  const card = screen.getByTestId("overview-capture-card");
+  expect(card).toHaveClass("flex-row");
+  expect(card).not.toHaveClass("min-h-[178px]");
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "A draft" } });
+  expect(card).toHaveClass("flex-col", "min-h-[178px]");
+  expect(screen.getByRole("button", { name: "Save as a quick note" })).toBeInTheDocument();
+});
 it("saves the full text privately using quick capture", async () => {
   const user = userEvent.setup();
   vi.mocked(postFetcher).mockResolvedValue({

@@ -99,8 +99,11 @@ function storyBodyFromText(text: string) {
 export function OverviewCaptureCard({
   userId,
   onVoiceConversation,
+  inline = false,
 }: {
   userId?: string;
+  /** Swift Home B: while empty, the card is one row like a chat input; it grows into the full card once there's a draft. */
+  inline?: boolean;
   /** Starts a voice conversation from the Talk button. Without it there's no Talk here (Swift's lives in the dock). */
   onVoiceConversation?: () => void;
 }) {
@@ -365,6 +368,7 @@ export function OverviewCaptureCard({
     return () => observer.disconnect();
   }, [text, showRecording, files.length, recording.phase]);
   const canEdit = !showRecording && !busy && !saving;
+  const oneLine = inline && !hasDraft && !showRecording && !recording.recovered;
   const cardState = hasDraft ? "draft" : "default";
   const dark = resolvedTheme === "dark";
   const roundButton =
@@ -431,12 +435,17 @@ export function OverviewCaptureCard({
           textareaRef.current?.focus();
         }}
         data-state={cardState}
-        className={`overview-capture-card overview-motion sky-card relative isolate flex min-h-[178px] flex-col justify-between overflow-hidden rounded-3xl border border-transparent bg-[var(--insights-card)] ${hasDraft ? "p-[23px]" : "p-6 max-[374px]:p-4"} gap-0`}
+        className={cn(
+          "overview-capture-card overview-motion sky-card relative isolate flex overflow-hidden rounded-3xl border border-transparent bg-[var(--insights-card)]",
+          oneLine
+            ? "flex-row items-center gap-3 rounded-[28px] py-3 pl-6 pr-3"
+            : cn("min-h-[178px] flex-col justify-between gap-0", inline && "rounded-[28px]", hasDraft ? "p-[23px]" : "p-6 max-[374px]:p-4"),
+        )}
         data-testid="overview-capture-card"
       >
         <div
           data-testid="capture-writing-area"
-          className={`relative flex-1 ${canEdit ? "cursor-text" : ""} ${hasDraft ? "pb-[45px]" : "pb-8"}`}
+          className={`relative min-w-0 flex-1 ${canEdit ? "cursor-text" : ""} ${oneLine ? "" : hasDraft ? "pb-[45px]" : "pb-8"}`}
         >
           <textarea
                 ref={textareaRef}

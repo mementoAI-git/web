@@ -40,7 +40,7 @@ export function PanelCalendar({ className }: { className?: string }) {
     <section aria-labelledby="swift-b-calendar" className={cn("swift-card swift-panel-card flex min-w-0 flex-col gap-4", className)}>
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <WidgetLabel id="swift-b-calendar" className="text-[var(--swift-accent-text)]">
+          <WidgetLabel id="swift-b-calendar" className="text-[var(--text-success-strong)]">
             {today.format("dddd")}
           </WidgetLabel>
           <p className="mt-1 font-garamond text-[56px] leading-[56px] tracking-[-0.02em] text-[var(--swift-text)]">{today.date()}</p>
@@ -63,15 +63,15 @@ export function PanelCalendar({ className }: { className?: string }) {
               aria-label={`${day.format("dddd, MMMM D")}${hasStory ? ", a story saved" : ""}`}
               className={cn(
                 "relative flex flex-col items-center gap-0.5 rounded-[14px] py-2",
-                // Today is a quiet tint, not a solid block of brand orange.
-                isToday ? "bg-[rgba(253,102,26,0.14)] text-[var(--swift-accent-text)]" : "text-[var(--swift-text)]",
+                // Today is a quiet neutral tint; green marks the days with stories.
+                isToday ? "bg-[var(--swift-soft)] text-[var(--swift-text)]" : "text-[var(--swift-text)]",
               )}
             >
-              <span aria-hidden className={cn("font-azeret text-[11px] leading-4", isToday ? "text-[var(--swift-accent-text)]" : "text-[var(--swift-text-muted)]")}>
+              <span aria-hidden className={cn("font-azeret text-[11px] leading-4", isToday ? "text-[var(--swift-text)]" : "text-[var(--swift-text-muted)]")}>
                 {WEEKDAYS[i]}
               </span>
               <span aria-hidden className={cn("font-rounded text-[18px] leading-6 tabular-nums", isToday ? "font-semibold" : "font-normal")}>{day.date()}</span>
-              {hasStory && !isToday ? <span aria-hidden className="absolute bottom-0.5 size-1 rounded-full bg-[#FD661A]" /> : null}
+              {hasStory ? <span aria-hidden className="absolute bottom-0.5 size-1 rounded-full bg-[var(--text-success-strong)]" /> : null}
             </li>
           );
         })}
@@ -136,7 +136,7 @@ export function PanelInsight({ className }: { className?: string }) {
   return (
     <section
       aria-labelledby="swift-b-insight"
-      className={cn("swift-insight relative flex min-w-0 flex-col rounded-[22px] p-6 pb-4", insight && "transition-transform active:scale-[0.99]", className)}
+      className={cn("swift-insight swift-insight-b relative isolate flex min-w-0 flex-col rounded-[22px] p-6 pb-4", insight && "transition-transform active:scale-[0.99]", className)}
     >
       <header className="flex items-center justify-between gap-3">
         <WidgetLabel id="swift-b-insight" className="text-[#424242]">

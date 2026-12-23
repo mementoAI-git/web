@@ -10,8 +10,8 @@
   height: 100%;
   overflow: hidden;
   background: rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(30px);
-  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   border-right: 1px solid transparent;
   transition:
     width 350ms var(--panel-ease),
@@ -51,10 +51,10 @@
   transition-duration: 400ms;
 }
 
-/* The widgets scroll on their own and fade out over the last 70px. */
+/* The widgets scroll on their own and fade out softly under the header and over the last 70px. */
 .swift-home-b-panel-scroll {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 70px), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 70px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 70px), transparent);
 }
 
 .swift-panel-card {
@@ -107,11 +107,23 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
+/* Insight: the weather card's light, in a deeper honey yellow. */
+.swift-insight-b {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 45%),
+    radial-gradient(90% 120% at 100% 100%, rgba(214, 140, 20, 0.45) 0%, rgba(214, 140, 20, 0) 60%),
+    radial-gradient(60% 80% at 85% 10%, rgba(255, 236, 160, 0.6) 0%, rgba(255, 236, 160, 0) 60%),
+    #f6cf63;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.swift-insight-b::after,
 .swift-weather-card::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
+  border-radius: inherit;
   pointer-events: none;
   background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0) 54%);
 }
