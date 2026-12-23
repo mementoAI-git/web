@@ -2,7 +2,7 @@ import "@/components/modal/memory-insights/insights.css";
 import { reportFetcherError } from "@/api/report-fetcher-error";
 import "../overview-motion.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Maximize2, Mic, PhoneCall, Plus } from "lucide-react";
+import { Maximize2, PhoneCall } from "lucide-react";
 import { cn } from "@/utility";
 import { toast } from "sonner";
 import useSWRMutation from "swr/mutation";
@@ -99,19 +99,11 @@ function storyBodyFromText(text: string) {
 export function OverviewCaptureCard({
   userId,
   onVoiceConversation,
-  variant = "default",
 }: {
   userId?: string;
-  /** Starts a voice conversation from the Talk button; Swift has no Talk here, as it lives in the dock. */
+  /** Starts a voice conversation from the Talk button. Without it there's no Talk here (Swift's lives in the dock). */
   onVoiceConversation?: () => void;
-  /**
-   * "swift": Swift Home B's box. No Talk; attach and a hint on the left; record and a black Save on
-   * the right, Save dimmed until there's something to save; expand at the top right.
-   */
-  variant?: "default" | "swift";
 }) {
-  const swift = variant === "swift";
-  const attachRef = useRef<HTMLInputElement>(null);
   const { resolvedTheme } = useTheme();
   const { open } = useModal();
   const { trigger: saveThought, isMutating: saving } = useSWRMutation(
@@ -195,11 +187,8 @@ export function OverviewCaptureCard({
     // updateText only touches refs and this user's keys.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setFiles, userId]);
-  // Only recordings reach this card elsewhere; Swift can also attach photos and videos.
   const voiceNoteIds = Object.fromEntries(
-    files
-      .filter((file) => !swift || (file.file?.type || file.uploadedFile?.type || "").startsWith("audio/"))
-      .map((file) => [file.id, true as const]),
+    files.map((file) => [file.id, true as const]),
   );
   const attachmentIds = files.flatMap((file) =>
     file.uploadedFile ? [file.uploadedFile._id] : [],
@@ -424,74 +413,6 @@ export function OverviewCaptureCard({
     </Button>
   );
 
-  const attachFiles = (list: FileList | null) => {
-    Array.from(list ?? []).forEach((file) => {
-      void handleUpload({ id: crypto.randomUUID(), file, progress: 0 });
-    });
-    if (attachRef.current) attachRef.current.value = "";
-  };
-
-  const swiftControls = (
-    <div data-capture-actions className="relative flex items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <input
-          ref={attachRef}
-          type="file"
-          accept="image/*,video/*"
-          multiple
-          hidden
-          aria-hidden
-          tabIndex={-1}
-          onChange={(event) => attachFiles(event.target.files)}
-        />
-        <button
-          type="button"
-          aria-label="Attach photos or videos"
-          disabled={busy || saving}
-          onClick={() => attachRef.current?.click()}
-          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--swift-soft)] text-[var(--swift-text)] transition-[background-color,transform] hover:bg-[var(--swift-soft-hover)] active:scale-[0.95] disabled:cursor-default disabled:opacity-40"
-        >
-          <Plus className="size-5" strokeWidth={1.75} aria-hidden />
-        </button>
-        <span className="min-w-0 truncate font-rounded text-[14px] text-[var(--swift-text-muted)] max-[420px]:hidden">
-          Saved to My stories as a quick note
-        </span>
-      </div>
-      <div className="flex shrink-0 items-center gap-2.5">
-        {files.length > 0 ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Clear this draft"
-            disabled={busy || saving}
-            onClick={() => setClearOpen(true)}
-            className="size-10 rounded-full bg-fill-error-weak text-icon-error-strong hover:bg-fill-error-weak/80"
-          >
-            <img src={trash} alt="" aria-hidden width={20} height={20} className="size-5 shrink-0" />
-          </Button>
-        ) : null}
-        <button
-          type="button"
-          disabled={busy || saving}
-          aria-label={hasDraft ? "Record more" : "Record your thoughts"}
-          onClick={() => void recording.start()}
-          className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-fill-error-weak text-icon-error-strong transition-transform active:scale-[0.95] disabled:cursor-default disabled:opacity-40"
-        >
-          <Mic className="size-[18px]" strokeWidth={1.9} aria-hidden />
-        </button>
-        <button
-          type="button"
-          aria-label="Save as a quick note"
-          disabled={!hasDraft || busy || saving || uploadsPending}
-          onClick={() => void saveNow()}
-          className="h-10 shrink-0 cursor-pointer rounded-full bg-[var(--swift-text)] px-5 font-rounded text-[15px] font-semibold text-[var(--swift-on-text)] transition-[opacity,transform] active:scale-[0.97] disabled:cursor-default disabled:opacity-35"
-        >
-          {saving ? "Saving…" : "Save"}
-        </button>
-      </div>
-    </div>
-  );
-
   return (
     <div
       className="overview-capture-resize t-resize"
@@ -515,7 +436,7 @@ export function OverviewCaptureCard({
       >
         <div
           data-testid="capture-writing-area"
-          className={`relative flex-1 ${canEdit ? "cursor-text" : ""} ${swift ? "pb-6 pr-12" : hasDraft ? "pb-[45px]" : "pb-8"}`}
+          className={`relative flex-1 ${canEdit ? "cursor-text" : ""} ${hasDraft ? "pb-[45px]" : "pb-8"}`}
         >
           <textarea
                 ref={textareaRef}
@@ -564,19 +485,6 @@ export function OverviewCaptureCard({
             </div>
           </div>
         ) : null}
-        {swift ? (
-          <div data-capture-actions className="absolute right-4 top-4 z-10">
-            <button
-              type="button"
-              disabled={busy || saving || uploadsPending}
-              aria-label={hasDraft ? "Continue as a full story" : "Write a full story"}
-              onClick={() => (hasDraft ? continueAsStory() : open?.("create-memory"))}
-              className="flex size-10 cursor-pointer items-center justify-center rounded-full text-[var(--swift-text)] transition-colors hover:bg-[var(--swift-soft)] disabled:cursor-default disabled:opacity-40"
-            >
-              <Maximize2 className="size-[18px]" strokeWidth={1.75} aria-hidden />
-            </button>
-          </div>
-        ) : null}
         {showRecording ? (
           <FloatingVoiceRecorder
             phase={recording.phase}
@@ -588,7 +496,7 @@ export function OverviewCaptureCard({
             onTogglePause={recording.togglePause}
           />
         ) : null}
-        {swift ? swiftControls : <div
+        <div
             key={hasDraft ? "draft-controls" : "default-controls"}
             data-capture-actions
             data-open="true"
@@ -629,7 +537,7 @@ export function OverviewCaptureCard({
               </>
             ) : (
               <>
-                <Button
+                {onVoiceConversation ? <Button
                   key="voice-conversation"
                   disabled={busy}
                   onClick={onVoiceConversation}
@@ -637,14 +545,14 @@ export function OverviewCaptureCard({
                   className={`h-10 gap-2 rounded-[14px] border-0 bg-fill-overview-voice px-4 font-geist text-sm font-semibold text-white [background-image:none] hover:bg-fill-overview-voice/90 ${compactPill}`}
                 >
                   <PhoneCall className="size-[17px] shrink-0" strokeWidth={2} aria-hidden /> Talk
-                </Button>
+                </Button> : null}
                 <div className="ml-auto flex shrink-0 items-center gap-2.5">
                   {recordButton}
                   {expandButton}
                 </div>
               </>
             )}
-          </div>}
+          </div>
         <AlertDialog open={clearOpen} onOpenChange={setClearOpen}>
           <AlertDialogContent>
             <AlertDialogHeader>

@@ -35,7 +35,7 @@ describe("Swift Home B's widget panel", () => {
     const { unmount } = render(<SwiftHomeB />);
     expect(panel()).toHaveAttribute("data-open");
 
-    await user.click(screen.getByRole("button", { name: "Hide panel" }));
+    await user.click(screen.getByRole("button", { name: "Hide widgets" }));
     expect(panel()).not.toHaveAttribute("data-open");
     expect(localStorage.getItem(PANEL_STORAGE_KEY)).toBe("hidden");
     unmount();
@@ -43,7 +43,7 @@ describe("Swift Home B's widget panel", () => {
     // Coming back, it stays hidden until shown again.
     render(<SwiftHomeB />);
     expect(panel()).not.toHaveAttribute("data-open");
-    await user.click(screen.getByRole("button", { name: "Show panel" }));
+    await user.click(screen.getByRole("button", { name: "Widgets" }));
     expect(panel()).toHaveAttribute("data-open");
     expect(localStorage.getItem(PANEL_STORAGE_KEY)).toBe("shown");
   });
@@ -53,6 +53,6 @@ describe("Swift Home B's widget panel", () => {
     setWidth(1000);
     render(<SwiftHomeB />);
     expect(panel()).not.toHaveAttribute("data-open");
-    expect(screen.getByRole("button", { name: "Show panel" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Widgets" })).toBeInTheDocument();
   });
 });

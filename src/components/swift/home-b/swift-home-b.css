@@ -80,28 +80,15 @@
 }
 
 /*
- * The feed: the greeting lines up with the streak chip. It drops below the top row when the column
- * would run under the controls: the streak and profile on narrow screens, or, with the panel
- * hidden, the Show panel button and wordmark at the top left.
+ * The feed starts below the top row (Show panel, streak and profile), on the same line as the
+ * panel's first card: 24px + the 48px header + 12px.
  */
 .swift-home-b-main {
   container-type: inline-size;
 }
 
 .swift-home-b-feed {
-  padding-top: 26px;
-}
-
-@container (max-width: 760px) {
-  .swift-home-b-feed {
-    padding-top: 88px;
-  }
-}
-
-@container (max-width: 1240px) {
-  .swift-home-b[data-panel="closed"] .swift-home-b-feed {
-    padding-top: 88px;
-  }
+  padding-top: 84px;
 }
 
 @media (max-width: 767px) {
@@ -152,6 +139,8 @@
 
 /* Reflection cards: frosted like the panel's, the question in 19px serif. */
 .swift-feed [aria-labelledby="reflection-heading"] article.sky-card {
+  /* A tenth shorter than the shared 250px. */
+  height: 225px;
   border-radius: 22px;
   background-color: var(--swift-card);
   -webkit-backdrop-filter: blur(24px);
@@ -211,4 +200,19 @@
   .swift-dock-slot {
     transition: none;
   }
+}
+
+/*
+ * The greeting's sun or moon. In its own colours by default; on Light sky its yellow washes into
+ * the blue, so it takes one solid burnt orange there, the same as the calendar's weekday.
+ */
+.swift-greeting-icon {
+  display: inline-block;
+  background: var(--greeting-icon) center / contain no-repeat;
+}
+
+.light-sky .swift-greeting-icon {
+  background: #b44a0c;
+  -webkit-mask: var(--greeting-icon) center / contain no-repeat;
+  mask: var(--greeting-icon) center / contain no-repeat;
 }

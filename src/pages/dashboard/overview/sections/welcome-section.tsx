@@ -7,7 +7,7 @@ import { InlineVoiceSession } from "@/components/Chatinput/inline-voice-session"
 import { useNavigate } from "react-router-dom";
 import { useStore } from "@/hooks/use-store";
 import { useModal } from "@/hooks/use-modal";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import useSWR from "swr";
 import endpoint from "@/api/endpoint";
 import brightButtonIcon from "@/assets/icon/noto_bright-button.svg";
@@ -26,7 +26,7 @@ export default function WelcomeSection({
   variant = "default",
   belowGreeting,
 }: {
-  /** "swift": Swift Home B's feed. A larger greeting and the Swift writing box; Talk lives in the dock. */
+  /** "swift": Swift Home B's feed. A larger greeting, and no Talk in the writing box, as it lives in the dock. */
   variant?: "default" | "swift";
   /** Shown between the greeting and the writing box, such as Swift's widgets on phones. */
   belowGreeting?: ReactNode;
@@ -81,11 +81,20 @@ export default function WelcomeSection({
   return (
     <section className="overview-motion flex w-full flex-col gap-6">
       <MotionHeading className="flex min-w-0 items-center gap-3">
-        <img
-          src={useBrightWelcomeIcon ? brightButtonIcon : moonfaceIcon}
-          alt=""
-          className={swift ? "size-8 shrink-0 sm:size-9" : "size-9 shrink-0 md:size-7"}
-        />
+        {swift ? (
+          // Drawn through a mask so Swift can tint it to suit the sky (see swift-home-b.css).
+          <span
+            aria-hidden
+            className="swift-greeting-icon size-8 shrink-0 sm:size-9"
+            style={{ "--greeting-icon": `url(${useBrightWelcomeIcon ? brightButtonIcon : moonfaceIcon})` } as CSSProperties}
+          />
+        ) : (
+          <img
+            src={useBrightWelcomeIcon ? brightButtonIcon : moonfaceIcon}
+            alt=""
+            className="size-9 shrink-0 md:size-7"
+          />
+        )}
         <TypographyH1 {...pageTitleProps()} className={swift
             ? "t-stagger-line min-w-0 font-garamond text-[30px] font-normal leading-[38px] tracking-[-0.01em] text-[var(--swift-text)] sm:text-[36px] sm:leading-[44px]"
             : "t-stagger-line min-w-0 font-garamond text-[30px] lg:text-[30px] font-normal leading-[38px] tracking-normal text-text-neutral-strong"}>
@@ -111,7 +120,6 @@ export default function WelcomeSection({
       <OverviewCaptureCard
         key={user?._id ?? "guest"}
         userId={user?._id}
-        variant={swift ? "swift" : "default"}
         onVoiceConversation={swift ? undefined : () => setVoiceActive(true)}
       />
       )}

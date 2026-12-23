@@ -1,5 +1,5 @@
 import "./swift-home-b.css";
-import { PanelLeft, SlidersHorizontal } from "lucide-react";
+import { ChevronsLeft, LayoutGrid, SlidersHorizontal } from "lucide-react";
 import { Wordmark } from "@/components/wordmark";
 import WelcomeSection from "@/pages/dashboard/overview/sections/welcome-section";
 import DailyPromptSection from "@/pages/dashboard/overview/sections/daily-prompt-section";
@@ -10,8 +10,9 @@ import { SwiftAccountControls } from "../swift-top-bar";
 import { PanelAmbience, PanelCalendar, PanelInsight, PanelOnThisDay, PanelWeather } from "./panel-widgets";
 import { usePanelOpen } from "./use-panel-open";
 
-const roundButton =
-  "flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--swift-soft)] text-[var(--swift-text)] transition-[background-color,transform] hover:bg-[var(--swift-soft-hover)] active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--swift-text)]";
+/** The panel's hide and show controls wear the streak chip's frosted pill, so the top row reads as one set. */
+const chip =
+  "swift-chip flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full font-rounded text-base font-semibold text-[#0a0a0a] transition-transform duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
 
 /** The panel's widgets, top to bottom. On phones the same cards sit in one sideways row under the greeting. */
 function PanelWidgets({ row = false }: { row?: boolean }) {
@@ -45,13 +46,13 @@ export function SwiftHomeB() {
         className="swift-home-b-panel max-md:hidden"
       >
         <div className="swift-home-b-panel-inner flex h-full w-[440px] flex-col">
-          <div className="flex shrink-0 items-center justify-between px-6 pb-4 pt-6">
+          <div className="flex shrink-0 items-center justify-between px-6 pb-3 pt-6">
             <Wordmark className="text-[var(--swift-text)]" />
-            <button type="button" aria-label="Hide panel" title="Hide panel" onClick={() => setPanelOpen(false)} className={roundButton}>
-              <PanelLeft className="size-5" strokeWidth={1.75} aria-hidden />
+            <button type="button" aria-label="Hide widgets" title="Hide widgets" onClick={() => setPanelOpen(false)} className={cn(chip, "w-12")}>
+              <ChevronsLeft className="size-5" strokeWidth={2} aria-hidden />
             </button>
           </div>
-          <div className="swift-home-b-panel-scroll hide-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [&>*]:shrink-0 px-6 pb-[calc(var(--swift-dock-clearance)+8px)] pt-1">
+          <div className="swift-home-b-panel-scroll hide-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [&>*]:shrink-0 px-6 pb-[calc(var(--swift-dock-clearance)+8px)]">
             <PanelWidgets />
             <button
               type="button"
@@ -68,16 +69,17 @@ export function SwiftHomeB() {
         {/* With the panel hidden, its button and the wordmark wait top left. */}
         <div
           className={cn(
-            "absolute left-6 top-6 z-20 flex items-center gap-3 transition-opacity duration-300 max-md:hidden",
+            "absolute left-6 top-6 z-20 flex items-center gap-4 transition-opacity duration-300 max-md:hidden",
             panelOpen ? "pointer-events-none opacity-0" : "opacity-100",
           )}
           aria-hidden={panelOpen}
           inert={panelOpen}
         >
-          <button type="button" aria-label="Show panel" title="Show panel" onClick={() => setPanelOpen(true)} className={roundButton}>
-            <PanelLeft className="size-5" strokeWidth={1.75} aria-hidden />
-          </button>
           <Wordmark className="text-[var(--swift-text)]" />
+          <button type="button" onClick={() => setPanelOpen(true)} className={cn(chip, "pl-4 pr-[18px]")}>
+            <LayoutGrid className="size-[18px]" strokeWidth={2} aria-hidden />
+            Widgets
+          </button>
         </div>
         <SwiftAccountControls className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6" />
 

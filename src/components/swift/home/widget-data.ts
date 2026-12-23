@@ -85,6 +85,16 @@ export function useNow(intervalMs = 10_000) {
 
 
 /** "Africa/Lagos" → "Lagos time". */
+/** "Africa/Lagos" → "Lagos". */
+export function placeName() {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return zone?.split("/").pop()?.replace(/_/g, " ") || "Local time";
+  } catch {
+    return "Local time";
+  }
+}
+
 export function placeTime() {
   try {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
