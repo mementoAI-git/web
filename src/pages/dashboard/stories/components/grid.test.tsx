@@ -124,10 +124,10 @@ describe("StoriesGrid", () => {
 
   it.each([
     [390, 2],
+    [700, 2],
     [1024, 3],
-    [1440, 4],
-    [1920, 5],
-  ])("at a %ipx viewport uses %i masonry columns", (width, columns) => {
+    [1920, 3],
+  ])("at a %ipx viewport uses %i masonry columns, as many as fit the page column", (width, columns) => {
     window.innerWidth = width;
     const { container } = renderWithProviders(
       <StoriesGrid data={pagination(false)} />,

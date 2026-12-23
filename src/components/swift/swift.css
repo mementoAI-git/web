@@ -107,11 +107,11 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 
 /* Pages that scroll inside their own viewport (Stories, Topics) run down to the foot of the frame,
    under the dock, and keep the dock's room at the end of their own scroll instead. */
-.swift-page-scroll:has(> .page-viewport) {
+.swift-page-scroll:has(.page-viewport) {
   padding-bottom: 0;
 }
-.swift-page-scroll > .page-viewport:not(.overflow-hidden),
-.swift-page-scroll > .page-viewport.overflow-hidden > .overflow-y-auto {
+.swift-page-scroll .page-viewport:not(.overflow-hidden),
+.swift-page-scroll .page-viewport.overflow-hidden > .overflow-y-auto {
   padding-bottom: var(--swift-dock-clearance);
 }
 

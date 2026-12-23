@@ -209,7 +209,8 @@ const storiesPage = (theme: ThemePreference): Story => ({
   render: () => (
     <Frame theme={theme} route="/stories">
       <SwiftShell topBarTitle={{ text: "Stories", heading: false }}>
-        <StoriesPage />
+        {/* The same wrapper the app's layout puts around every page. */}
+        <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col"><StoriesPage /></div>
       </SwiftShell>
     </Frame>
   ),
@@ -251,7 +252,7 @@ const recordingPage = (theme: ThemePreference): Story => ({
     <Frame theme={theme} route="/stories">
       <SWRConfig value={{ fallback: { [unstable_serialize(["file-transcription", "call-1"])]: RECORDING_TRANSCRIPT } }}>
         <SwiftShell topBarTitle={{ text: "Stories", heading: false }}>
-          <StoriesPage />
+          <div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col"><StoriesPage /></div>
         </SwiftShell>
         <FilePreview
           swift

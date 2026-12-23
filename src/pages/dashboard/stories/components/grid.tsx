@@ -9,6 +9,7 @@ import { Link } from "react-router-dom";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -39,24 +40,21 @@ function getStoryKey(memory: IMemory, index: number) {
   return memory._id || `${memory.createdAt || "story"}-${index}`;
 }
 
+/** The narrowest a column gets on computers, so a card's lines and its player fit. */
+const MIN_COLUMN_WIDTH = 260;
+/** The Stories column is 960px wide at most (16px padding each side below that). */
+const PAGE_COLUMN_WIDTH = 960;
+
 /**
- * Columns stay around 300px wide so a card's lines read comfortably and titles rarely wrap.
- * The page stops growing at 1920px, so five is the most.
+ * Columns follow the grid's own width, not the window's, since the page is one 960px column:
+ * two on phones with tight gutters, then as many columns of at least 260px as fit, at most three
+ * (three columns of about 300px across the full 960px).
  */
-function getMasonryConfig(width: number) {
-  if (width >= 1800) {
-    return { columns: 5, gutter: 24 };
-  }
-  if (width >= 1280) {
-    return { columns: 4, gutter: 24 };
-  }
-  if (width >= 900) {
-    return { columns: 3, gutter: 20 };
-  }
-  if (width >= 640) {
-    return { columns: 2, gutter: 20 };
-  }
-  return { columns: 2, gutter: 12 };
+function getMasonryConfig(gridWidth: number) {
+  if (gridWidth < 600) return { columns: 2, gutter: 12 };
+  const gutter = 20;
+  const fit = Math.floor((gridWidth + gutter) / (MIN_COLUMN_WIDTH + gutter));
+  return { columns: Math.max(2, Math.min(3, fit)), gutter };
 }
 
 function getStoryCardTitle(memory: IMemory): string {
@@ -271,7 +269,21 @@ export default function StoriesGrid({
   const resizeObserverRef = useRef<ResizeObserver | null>(null);
   const observedNodesRef = useRef(new Map<string, HTMLElement>());
   const stories = useMemo(() => data?.docs ?? [], [data?.docs]);
-  const { columns: columnsCount, gutter } = getMasonryConfig(viewportWidth);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [gridWidth, setGridWidth] = useState(0);
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    setGridWidth(grid.clientWidth);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => setGridWidth(Math.round(entry.contentRect.width)));
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, []);
+  // Before it's measured (and in tests, which have no layout): the page column's width.
+  const { columns: columnsCount, gutter } = getMasonryConfig(
+    gridWidth || Math.min(viewportWidth - 32, PAGE_COLUMN_WIDTH),
+  );
   const isMobile = viewportWidth < 640;
   useEffect(() => {
     const check = () => setViewportWidth(window.innerWidth);
@@ -375,7 +387,7 @@ export default function StoriesGrid({
   }
 
   return (
-    <div className="flex w-full flex-col gap-6">
+    <div ref={gridRef} className="flex w-full flex-col gap-6">
       {stories.length > 0 ? (
         <div
           className="flex w-full items-start"
