@@ -56,7 +56,7 @@ export function SwiftHomeB() {
             <PanelWidgets />
             <button
               type="button"
-              className="mx-auto mt-2 flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-[var(--swift-soft)] px-5 font-rounded text-[15px] font-semibold text-[var(--swift-text)] transition-[background-color,transform] hover:bg-[var(--swift-soft-hover)] active:scale-[0.97]"
+              className="mx-auto mt-1 flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 font-rounded text-[15px] font-medium text-[var(--swift-text-muted)] transition-[background-color,color,transform] hover:bg-[var(--swift-soft)] hover:text-[var(--swift-text)] active:scale-[0.97]"
             >
               <SlidersHorizontal className="size-4" strokeWidth={2} aria-hidden />
               Edit widgets

@@ -46,7 +46,7 @@ export function PanelCalendar({ className }: { className?: string }) {
           <p className="mt-1 font-garamond text-[56px] leading-[56px] tracking-[-0.02em] text-[var(--swift-text)]">{today.date()}</p>
         </div>
         <div className="shrink-0 text-right">
-          <time dateTime={now.toISOString()} className="block font-rounded text-[28px] font-normal leading-9 tabular-nums text-[var(--swift-text)]">
+          <time dateTime={now.toISOString()} className="block font-rounded text-[22px] font-normal leading-7 tabular-nums text-[var(--swift-text-body)]">
             {today.format("HH:mm")}
           </time>
           <span className="font-rounded text-[13px] text-[var(--swift-text-muted)]">{zoneLabel}</span>
@@ -64,7 +64,8 @@ export function PanelCalendar({ className }: { className?: string }) {
               className={cn(
                 "relative flex flex-col items-center gap-0.5 rounded-[14px] py-2",
                 // Today is a quiet neutral tint; green marks the days with stories.
-                isToday ? "bg-[var(--swift-soft)] text-[var(--swift-text)]" : "text-[var(--swift-text)]",
+                // Days already gone step back, so the eye lands on today and the days ahead.
+                isToday ? "bg-[var(--swift-soft)] text-[var(--swift-text)]" : day.isBefore(today, "day") ? "text-[var(--swift-text)] opacity-50" : "text-[var(--swift-text)]",
               )}
             >
               <span aria-hidden className={cn("font-azeret text-[11px] leading-4", isToday ? "text-[var(--swift-text)]" : "text-[var(--swift-text-muted)]")}>
@@ -91,10 +92,10 @@ export function PanelWeather({ className }: { className?: string }) {
       className={cn("swift-weather-card relative isolate flex min-w-0 items-center justify-between gap-4 overflow-hidden rounded-[22px] px-6 py-5 text-white", className)}
     >
       <div className="min-w-0">
-        <WidgetLabel id="swift-b-weather" className="truncate text-white">
+        <WidgetLabel id="swift-b-weather" className="truncate text-white/75">
           {weather?.place ?? (place || "Weather")}
         </WidgetLabel>
-        <p className="mt-1.5 truncate font-rounded text-[15px] leading-5" title={weather ? `${look?.text}, humidity ${weather.humidity}%` : undefined}>
+        <p className="mt-1.5 truncate font-rounded text-[15px] leading-5 text-white/85" title={weather ? `${look?.text}, humidity ${weather.humidity}%` : undefined}>
           {weather && look ? `${look.text} · H ${weather.high}° L ${weather.low}°` : isLoading ? "" : "Add your city to your profile to see the weather."}
         </p>
       </div>
@@ -139,11 +140,11 @@ export function PanelInsight({ className }: { className?: string }) {
       className={cn("swift-insight swift-insight-b relative isolate flex min-w-0 flex-col rounded-[22px] p-6 pb-4", insight && "transition-transform active:scale-[0.99]", className)}
     >
       <header className="flex items-center justify-between gap-3">
-        <WidgetLabel id="swift-b-insight" className="text-[#424242]">
+        <WidgetLabel id="swift-b-insight" className="text-[rgba(10,10,10,0.55)]">
           Insight
         </WidgetLabel>
         {insight ? (
-          <span className="rounded-full bg-[rgba(10,10,10,0.06)] px-2.5 py-0.5 font-rounded text-[12px] font-medium text-[#424242]">
+          <span className="rounded-full bg-[rgba(10,10,10,0.06)] px-2.5 py-0.5 font-rounded text-[12px] font-medium text-[rgba(10,10,10,0.6)]">
             {insight.source_count} {insight.source_count === 1 ? "story" : "stories"}
           </span>
         ) : null}
@@ -169,7 +170,7 @@ export function PanelInsight({ className }: { className?: string }) {
         <button
           type="button"
           onClick={() => navigate("/insights")}
-          className="flex h-10 cursor-pointer items-center gap-1 rounded-full px-3 font-rounded text-[15px] font-semibold text-[#0a0a0a] transition-[background-color,transform] hover:bg-[rgba(10,10,10,0.06)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a]"
+          className="flex h-10 cursor-pointer items-center gap-1 rounded-full px-3 font-rounded text-[15px] font-medium text-[rgba(10,10,10,0.7)] transition-[background-color,color,transform] hover:text-[#0a0a0a] hover:bg-[rgba(10,10,10,0.06)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a]"
         >
           All insights
           <ChevronRight className="size-4" strokeWidth={2} aria-hidden />
@@ -183,7 +184,7 @@ export function PanelInsight({ className }: { className?: string }) {
 
 export function PanelAmbience({ className }: { className?: string }) {
   const { track, count, playing, busy, skip, toggle } = useAmbience();
-  const plain = "flex size-9 cursor-pointer items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 disabled:cursor-default disabled:opacity-40";
+  const plain = "flex size-9 cursor-pointer items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white disabled:cursor-default disabled:opacity-40";
   return (
     <section
       aria-label="Ambience"
@@ -255,7 +256,7 @@ export function PanelOnThisDay({ className }: { className?: string }) {
                 <SignedPhoto file={file} memoryId={memory._id} className="pointer-events-none absolute inset-0 size-full object-cover" />
                 <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[130px] bg-gradient-to-t from-[rgba(10,10,10,0.8)] to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 px-6 pb-5 pr-20">
-                  <WidgetLabel className="text-white">
+                  <WidgetLabel className="text-white/75">
                     {heading} · {dayjs(memory.created_at).format(useRecent ? "D MMM" : "YYYY")}
                   </WidgetLabel>
                   <span className="line-clamp-2 font-garamond text-[26px] font-medium leading-8 text-white">{memory.title || "Untitled story"}</span>

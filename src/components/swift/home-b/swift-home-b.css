@@ -91,6 +91,12 @@
   padding-top: 100px;
 }
 
+/* The feed fades out before it reaches the streak and profile buttons, which stay put on top. */
+.swift-home-b-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 24px, #000 84px);
+  mask-image: linear-gradient(to bottom, transparent 24px, #000 84px);
+}
+
 @media (max-width: 767px) {
   .swift-home-b-feed {
     padding-top: 88px;
@@ -159,7 +165,13 @@
   font-size: 15px;
   font-weight: 500;
   color: var(--swift-text);
+  opacity: 0.6;
   text-decoration: none;
+  transition: opacity 150ms ease;
+}
+
+.swift-feed :is(a[href="/stories"], a[href="/explore"]):hover {
+  opacity: 1;
 }
 
 .swift-feed #reflection-shuffle-status {
