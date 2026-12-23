@@ -6,10 +6,13 @@ import BrowseTopics from "./sections/browse-topics";
 import WelcomeSection from "./sections/welcome-section";
 import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import { SwiftHome } from "@/components/swift/home/swift-home";
+import { SwiftHomeB } from "@/components/swift/home-b/swift-home-b";
+import { useSwiftHomeVariant } from "@/hooks/use-swift-home-variant";
 
 export default function OverviewPage() {
   const { open } = useModal();
   const swift = useIsSwiftLayout();
+  const swiftHome = useSwiftHomeVariant();
 
   useEffect(() => {
     try {
@@ -22,7 +25,7 @@ export default function OverviewPage() {
     }
   }, [open]);
 
-  if (swift) return <SwiftHome />;
+  if (swift) return swiftHome === "b" ? <SwiftHomeB /> : <SwiftHome />;
 
   return (
     <div className="page-viewport hide-scrollbar">

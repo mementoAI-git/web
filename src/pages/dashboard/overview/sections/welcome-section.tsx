@@ -7,7 +7,7 @@ import { InlineVoiceSession } from "@/components/Chatinput/inline-voice-session"
 import { useNavigate } from "react-router-dom";
 import { useStore } from "@/hooks/use-store";
 import { useModal } from "@/hooks/use-modal";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import useSWR from "swr";
 import endpoint from "@/api/endpoint";
 import brightButtonIcon from "@/assets/icon/noto_bright-button.svg";
@@ -22,11 +22,21 @@ import { Spinner } from "@/components/ui/spinner";
 import { TypographyH1 } from "@/components/ui/typography";
 import { pageTitleProps } from "@/pages/dashboard/component/page-title";
 
-export default function WelcomeSection() {
+export default function WelcomeSection({
+  variant = "default",
+  belowGreeting,
+}: {
+  /** "swift": Swift Home B's feed. A larger greeting and the Swift writing box; Talk lives in the dock. */
+  variant?: "default" | "swift";
+  /** Shown between the greeting and the writing box, such as Swift's widgets on phones. */
+  belowGreeting?: ReactNode;
+} = {}) {
+  const swift = variant === "swift";
   const { user } = useStore();
   const voice = useVoiceSession();
   const [localVoiceActive, setLocalVoiceActive] = useState(false);
-  const voiceActive = voice?.active ?? localVoiceActive;
+  // Swift's calls open in their own floating window, so the box stays put during one.
+  const voiceActive = swift ? false : (voice?.active ?? localVoiceActive);
   const setVoiceActive = (active: boolean) => {
     if (voice) {
       if (active) voice.start({ memoryId: voiceProfile?.data?.primary_conversation_id ?? user?.primary_conversation_id ?? null });
@@ -74,9 +84,11 @@ export default function WelcomeSection() {
         <img
           src={useBrightWelcomeIcon ? brightButtonIcon : moonfaceIcon}
           alt=""
-          className="size-9 shrink-0 md:size-7"
+          className={swift ? "size-8 shrink-0 sm:size-9" : "size-9 shrink-0 md:size-7"}
         />
-        <TypographyH1 {...pageTitleProps()} className="t-stagger-line min-w-0 font-garamond text-[30px] lg:text-[30px] font-normal leading-[38px] tracking-normal text-text-neutral-strong">
+        <TypographyH1 {...pageTitleProps()} className={swift
+            ? "t-stagger-line min-w-0 font-garamond text-[30px] font-normal leading-[38px] tracking-[-0.01em] text-[var(--swift-text)] sm:text-[36px] sm:leading-[44px]"
+            : "t-stagger-line min-w-0 font-garamond text-[30px] lg:text-[30px] font-normal leading-[38px] tracking-normal text-text-neutral-strong"}>
           {greeting}
           {(user?.nickname || user?.first_name || user?.last_name) && (
             <i className="text-text-neutral-weak">
@@ -87,6 +99,7 @@ export default function WelcomeSection() {
           )}
         </TypographyH1>
       </MotionHeading>
+      {belowGreeting}
       {voiceActive && voice ? <OverviewVoiceSlot /> : voiceActive ? (
           voiceProfile?.data ? <InlineVoiceSession variant="overview" memoryId={voiceProfile.data.primary_conversation_id ?? null} onEnd={() => setVoiceActive(false)} /> : (
             <div className="flex items-center gap-3">
@@ -95,7 +108,12 @@ export default function WelcomeSection() {
             </div>
           )
         ) : (
-      <OverviewCaptureCard key={user?._id ?? "guest"} userId={user?._id} onVoiceConversation={() => setVoiceActive(true)} />
+      <OverviewCaptureCard
+        key={user?._id ?? "guest"}
+        userId={user?._id}
+        variant={swift ? "swift" : "default"}
+        onVoiceConversation={swift ? undefined : () => setVoiceActive(true)}
+      />
       )}
 
       {quickPending > 0 ? (

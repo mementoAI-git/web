@@ -9,6 +9,8 @@ import { useModal } from "@/hooks/use-modal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TypographyH2, TypographyMuted } from "@/components/ui/typography";
 import { StoryListThumbnail } from "@/pages/dashboard/stories/components/list-thumbnail";
+import { storyArtworkFile } from "@/pages/dashboard/stories/components/story-artwork";
+import { inferMimeType, uploadMimeBaseType } from "@/utility/constant";
 import type { IMemory } from "@/utility/interface";
 
 interface StoriesResponse {
@@ -24,7 +26,65 @@ function formatStoryDate(date: string) {
   return `${day.format("MMM D")} · ${time}`;
 }
 
-export default function RecentStoriesSection() {
+/** What the story mostly is, for the cards' small line: a voice note, a photo, a video or text. */
+function storyKind(story: IMemory) {
+  const types = (story.attachments ?? []).map((file) =>
+    uploadMimeBaseType(file.type || inferMimeType(file.name) || inferMimeType(file.url)),
+  );
+  if (types.some((type) => type.startsWith("audio/"))) return "Voice note";
+  if (types.some((type) => type.startsWith("video/"))) return "Video";
+  if (types.some((type) => type.startsWith("image/"))) return "Photo";
+  return "Text";
+}
+
+function storyDay(date: string) {
+  const day = dayjs(date);
+  if (day.isSame(dayjs(), "day")) return "Today";
+  if (day.isSame(dayjs().subtract(1, "day"), "day")) return "Yesterday";
+  return day.format(day.isSame(dayjs(), "year") ? "MMM D" : "MMM D, YYYY");
+}
+
+function plainText(html?: string) {
+  if (!html) return "";
+  if (typeof DOMParser === "undefined") return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return (new DOMParser().parseFromString(html, "text/html").body.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
+function storyTitle(story: IMemory) {
+  return (story.prompt_type && story.prompt_text?.trim()) || story.title || "Untitled story";
+}
+
+/** Swift Home B: three cards in a row, a picture on top when the story has one, else its opening lines. */
+function StoryCard({ story }: { story: IMemory }) {
+  const artwork = storyArtworkFile(story);
+  const excerpt = artwork ? "" : plainText(story.body);
+  return (
+    <Link
+      to={storyDestination(story)}
+      className="swift-card swift-story-card flex h-full min-w-0 flex-col gap-3 !p-3 outline-none transition-transform active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-stroke-brand-strong"
+    >
+      {artwork ? (
+        <StoryListThumbnail memory={story} className="aspect-[16/9] w-full shrink-0 rounded-[14px] bg-fill-neutral-weak object-cover" />
+      ) : null}
+      <div className="flex min-w-0 flex-1 flex-col gap-1 px-2 pb-2 pt-1">
+        <p className="font-rounded text-[13px] text-[var(--swift-text-muted)]">
+          {storyKind(story)} · <time dateTime={story.created_at}>{storyDay(story.created_at)}</time>
+        </p>
+        <p className="line-clamp-2 font-rounded text-[17px] font-semibold leading-[22px] text-[var(--swift-text)]">{storyTitle(story)}</p>
+        {excerpt ? (
+          <p className="mt-1 line-clamp-3 font-rounded text-[14px] leading-5 text-[var(--swift-text-body)] opacity-80">{excerpt}</p>
+        ) : null}
+      </div>
+    </Link>
+  );
+}
+
+export default function RecentStoriesSection({
+  layout = "list",
+}: {
+  /** "cards": three cards in a row, for Swift Home B. */
+  layout?: "list" | "cards";
+} = {}) {
   // The memories endpoint returns saved stories newest first, excluding drafts and deleted stories.
   const { data, isLoading, error, mutate } = useSWR<StoriesResponse>(
     `${endpoint.memories}?page=1&limit=3&sort=-created_at`,
@@ -91,6 +151,14 @@ export default function RecentStoriesSection() {
             Try again
           </Button>
         </div>
+      ) : stories.length && layout === "cards" ? (
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {stories.map((story) => (
+            <li key={story._id} className="min-w-0">
+              <StoryCard story={story} />
+            </li>
+          ))}
+        </ul>
       ) : stories.length ? (
         <ul className="flex flex-col gap-3">
           {stories.map((story) => (
@@ -103,9 +171,7 @@ export default function RecentStoriesSection() {
                 <StoryListThumbnail memory={story} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-inter text-base text-text-neutral-strong">
-                    {(story.prompt_type && story.prompt_text?.trim()) ||
-                      story.title ||
-                      "Untitled story"}
+                    {storyTitle(story)}
                   </p>
                   <time
                     dateTime={story.created_at}

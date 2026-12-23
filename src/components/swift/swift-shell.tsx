@@ -21,6 +21,8 @@ export function SwiftShell({
   aside,
   /** The page scrolls itself (Chat, Insights and so on), so the frame keeps the dock's room clear instead. */
   pageScrollsItself = false,
+  /** The page fills the frame edge to edge and scrolls its own parts, keeping clear of the dock itself (Home B). */
+  fillsFrame = false,
   /** Pages that hide the top bar, such as a story read full screen on a phone. */
   hideTopBar = false,
   topBarTitle,
@@ -34,6 +36,7 @@ export function SwiftShell({
   children: ReactNode;
   aside?: ReactNode;
   pageScrollsItself?: boolean;
+  fillsFrame?: boolean;
   hideTopBar?: boolean;
   /** The page's name in the top bar, and whether it is the page's main heading. */
   topBarTitle?: { text: string; heading: boolean };
@@ -68,13 +71,13 @@ export function SwiftShell({
         <main
           className={cn(
             "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
-            pageScrollsItself && "pb-[var(--swift-dock-clearance)]",
+            pageScrollsItself && !fillsFrame && "pb-[var(--swift-dock-clearance)]",
           )}
         >
           <div
             className={cn(
               "hide-scrollbar h-full min-h-0 w-full flex-1",
-              pageScrollsItself ? "overflow-hidden" : "swift-page-scroll overflow-y-auto",
+              pageScrollsItself || fillsFrame ? "overflow-hidden" : "swift-page-scroll overflow-y-auto",
             )}
           >
             {children}
@@ -83,7 +86,7 @@ export function SwiftShell({
         {aside}
       </div>
       <div aria-hidden className="swift-dock-veil pointer-events-none fixed inset-x-0 bottom-0 z-[45]" />
-      <div className="pointer-events-none fixed inset-x-0 bottom-[var(--swift-dock-offset)] z-[46] flex justify-center px-2">
+      <div className="swift-dock-slot pointer-events-none fixed inset-x-0 bottom-[var(--swift-dock-offset)] z-[46] flex justify-center px-2">
         <SwiftDock
           onWrite={() => open("create-memory")}
           onRecord={recorder.start}

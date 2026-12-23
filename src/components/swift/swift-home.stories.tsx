@@ -16,6 +16,7 @@ import photo2 from "@/assets/image/image-2.jpeg";
 import photo3 from "@/assets/image/image-3.jpeg";
 import { SwiftShell } from "./swift-shell";
 import { SwiftHome } from "./home/swift-home";
+import { SwiftHomeB } from "./home-b/swift-home-b";
 
 const day = (offset: number) => dayjs().subtract(offset, "day").toISOString();
 const story = (id: string, title: string, created_at: string, url?: string) => ({
@@ -112,3 +113,18 @@ export const LightSky = home("light-sky");
 export const DeepSky = home("deep-sky");
 export const Dark = home("dark");
 export const Light = home("light");
+
+/** Home B: the widget panel beside a feed, tried alongside the board above. */
+const homeB = (theme: ThemePreference): Story => ({
+  render: () => (
+    <Frame theme={theme}>
+      <SwiftShell hideTopBar fillsFrame>
+        <SwiftHomeB />
+      </SwiftShell>
+    </Frame>
+  ),
+});
+
+export const LightSkyB = homeB("light-sky");
+export const DeepSkyB = homeB("deep-sky");
+export const DarkB = homeB("dark");

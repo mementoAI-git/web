@@ -172,6 +172,20 @@ it("shows the app's actions: Talk, record and expand when empty; tools and Save 
     screen.queryByText(/Draft saved on this device/),
   ).not.toBeInTheDocument();
 });
+it("Swift's box has no Talk button: attach and the hint left, record and a dimmed Save right, expand on top", () => {
+  renderWithProviders(<OverviewCaptureCard userId="a" variant="swift" />);
+  const labels = () =>
+    screen
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label") || button.textContent);
+  expect(screen.queryByRole("button", { name: /talk/i })).not.toBeInTheDocument();
+  expect(labels()).toEqual(["Write a full story", "Attach photos or videos", "Record your thoughts", "Save as a quick note"]);
+  expect(screen.getByText("Saved to My stories as a quick note")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Save as a quick note" })).toBeDisabled();
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "A draft" } });
+  expect(screen.getByRole("button", { name: "Save as a quick note" })).toBeEnabled();
+  expect(screen.queryByRole("button", { name: /talk/i })).not.toBeInTheDocument();
+});
 it("saves the full text privately using quick capture", async () => {
   const user = userEvent.setup();
   vi.mocked(postFetcher).mockResolvedValue({

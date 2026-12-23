@@ -23,6 +23,7 @@ import { DashboardHeader } from "./dashboard-header";
 import { DashboardSideBar } from "./dashboard-sidebar";
 import { ClassicSideBar } from "./classic-sidebar";
 import { useLayoutMode } from "@/hooks/use-layout-mode";
+import { useSwiftHomeVariant } from "@/hooks/use-swift-home-variant";
 import { SwiftShell } from "@/components/swift/swift-shell";
 import { NavRail } from "./nav-rail";
 import { SidebarCollapseContext } from "./sidebar-collapse";
@@ -77,6 +78,7 @@ export default function DashboardLayout() {
   const classic = layout === "classic";
   /** Swift has no sidebar or top bar: the streak and profile sit top right and a dock sits at the foot. */
   const swift = layout === "swift";
+  const swiftHomeB = useSwiftHomeVariant() === "b";
   const rightColumn = (
     // Filled by panels such as Chat settings.
     <div id={DASHBOARD_RIGHT_COLUMN_ID} className="hidden min-h-0 shrink-0 md:flex" />
@@ -138,6 +140,7 @@ export default function DashboardLayout() {
               // Home sets the streak and profile beside its greeting.
               hideTopBar={!headerShown || location.pathname === "/overview" || location.pathname === "/" || swiftOwnChat}
               pageScrollsItself={isChatRoute || isPeopleRoute || isSettingsRoute || isInsightsRoute}
+              fillsFrame={swiftHomeB && (location.pathname === "/overview" || location.pathname === "/")}
               chatDock={isChatWorkspace(location.pathname)}
               topBarTitle={swiftPageTitle(location.pathname)}
               banners={
