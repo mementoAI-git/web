@@ -3,15 +3,15 @@ import { createPortal } from "react-dom";
 import { useLocation } from "react-router-dom";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useModal } from "@/hooks/use-modal";
-import { SwiftTopBar } from "@/components/swift/swift-top-bar";
+import { setSwiftBack } from "@/components/swift/swift-back";
 import type { ConversationPreviewFile } from "@/pages/dashboard/chat/conversation/conversation-assets";
 import AudioPreview from "./audio";
 import ActionBtn from "./action-btns";
 import { backLabel } from "./swift-back-label";
 
 /**
- * A recording in the Swift layout: a page inside the Swift frame, so the top bar and the dock stay.
- * The back button returns to the page it was opened from, which stays as it was underneath.
+ * A recording in the Swift layout: a page inside the Swift frame, under its top bar, which shows a
+ * back button to the page it was opened from (kept as it was underneath). The dock steps aside.
  */
 export function SwiftRecordingPage({
   active,
@@ -43,11 +43,18 @@ export function SwiftRecordingPage({
   const [host, setHost] = useState<HTMLElement | null>(null);
   const pageRef = useRef<HTMLElement>(null);
   const titleId = useId();
-  const closePage = () => close?.("file-preview");
+  const closeRef = useRef(() => close?.("file-preview"));
+  closeRef.current = () => close?.("file-preview");
 
-  useLayoutEffect(() => setHost(document.querySelector<HTMLElement>(".swift-shell")), []);
+  // The page sits in the frame's page area, under the top bar, which carries its back button.
+  useLayoutEffect(() => setHost(document.querySelector<HTMLElement>("[data-swift-main]")), []);
+  const label = backLabel(pathname);
   useEffect(() => {
-    // Focus moves to the page, so screen readers start at its title and Tab reaches Back first.
+    setSwiftBack({ label, onBack: () => closeRef.current() });
+    return () => setSwiftBack(null);
+  }, [label]);
+  useEffect(() => {
+    // Focus moves to the page, so screen readers start at its title.
     if (host) pageRef.current?.focus({ preventScroll: true });
   }, [host]);
   // Escape goes back, unless something opened over the page (search, a confirmation) has it.
@@ -72,65 +79,45 @@ export function SwiftRecordingPage({
   const step = (by: number) => setIndex((value) => Math.max(0, Math.min(files.length - 1, value + by)));
 
   return createPortal(
-    <section ref={pageRef} tabIndex={-1} aria-labelledby={titleId} className="swift-page-layer absolute inset-0 z-[45] flex flex-col outline-none">
-      <SwiftTopBar
-        className="shrink-0"
-        lead={
-          <button
-            type="button"
-            onClick={closePage}
-            className="swift-chip flex h-12 max-w-full cursor-pointer items-center gap-1 rounded-full pl-3 pr-5 font-rounded text-[17px] font-semibold text-[var(--swift-text)] transition-transform duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
-          >
-            <ChevronLeft aria-hidden className="size-5 shrink-0" strokeWidth={2.2} />
-            <span className="truncate">{backLabel(pathname)}</span>
-          </button>
-        }
-      />
-      <div className="swift-under-bar-fade swift-under-dock-fade relative min-h-0 flex-1">
-        <div className="hide-scrollbar swift-page-scroll h-full overflow-y-auto px-4 sm:px-6">
-          <div className="page-motion mx-auto w-full max-w-[760px] pt-2 sm:pt-4">
-            <AudioPreview
-              {...active}
-              onDelete={onDelete}
-              isActive
-              identicon={identicon}
-              variant="swift"
-              heading={
-                <div className="page-rise page-rise--heading flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex min-w-0 items-center gap-4">
-                    <img
-                      src={identicon}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="size-16 shrink-0 rounded-[18px] object-cover"
-                    />
-                    <div className="min-w-0">
-                      {eyebrow ? (
-                        <p className="font-rounded text-[13px] font-semibold text-[var(--swift-text-secondary)]">{eyebrow}</p>
-                      ) : null}
-                      <h1 id={titleId} className="font-garamond text-[32px] font-normal leading-tight text-[var(--swift-text)] sm:text-[40px]">
-                        {heading}
-                      </h1>
-                      {meta ? <p className="font-rounded text-[15px] text-[var(--swift-text-secondary)]">{meta}</p> : null}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <ActionBtn {...active} onDelete={onDelete} readOnly={readOnly} variant="swift" />
-                    {files.length > 1 ? (
-                      <>
-                        <button type="button" onClick={() => step(-1)} disabled={index === 0} aria-label="Previous file" className="swift-chip flex size-11 cursor-pointer items-center justify-center rounded-full text-[var(--swift-text)] disabled:cursor-default disabled:opacity-40">
-                          <ChevronLeft className="size-5" aria-hidden />
-                        </button>
-                        <button type="button" onClick={() => step(1)} disabled={index === files.length - 1} aria-label="Next file" className="swift-chip flex size-11 cursor-pointer items-center justify-center rounded-full text-[var(--swift-text)] disabled:cursor-default disabled:opacity-40">
-                          <ChevronRight className="size-5" aria-hidden />
-                        </button>
-                      </>
+    <section ref={pageRef} tabIndex={-1} aria-labelledby={titleId} className="swift-page-layer absolute inset-0 z-[5] outline-none">
+      <div className="hide-scrollbar h-full overflow-y-auto px-4 pb-8 sm:px-6">
+        <div className="page-motion mx-auto w-full max-w-[720px] pt-1 sm:pt-2">
+          <AudioPreview
+            {...active}
+            onDelete={onDelete}
+            isActive
+            identicon={identicon}
+            variant="swift"
+            heading={
+              <div className="page-rise page-rise--heading flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                <div className="flex min-w-0 items-center gap-3">
+                  <img src={identicon} alt="" referrerPolicy="no-referrer" className="size-12 shrink-0 rounded-[14px] object-cover" />
+                  <div className="min-w-0">
+                    {eyebrow ? (
+                      <p className="font-rounded text-[12px] font-semibold leading-4 text-[var(--swift-text-secondary)]">{eyebrow}</p>
                     ) : null}
+                    <h1 id={titleId} className="truncate font-rounded text-[20px] font-semibold leading-7 text-[var(--swift-text)]">
+                      {heading}
+                    </h1>
+                    {meta ? <p className="truncate font-rounded text-[13px] leading-4 text-[var(--swift-text-secondary)]">{meta}</p> : null}
                   </div>
                 </div>
-              }
-            />
-          </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <ActionBtn {...active} onDelete={onDelete} readOnly={readOnly} variant="swift" />
+                  {files.length > 1 ? (
+                    <>
+                      <button type="button" onClick={() => step(-1)} disabled={index === 0} aria-label="Previous file" className="swift-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-[var(--swift-text)] disabled:cursor-default disabled:opacity-40">
+                        <ChevronLeft className="size-4" aria-hidden />
+                      </button>
+                      <button type="button" onClick={() => step(1)} disabled={index === files.length - 1} aria-label="Next file" className="swift-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-[var(--swift-text)] disabled:cursor-default disabled:opacity-40">
+                        <ChevronRight className="size-4" aria-hidden />
+                      </button>
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            }
+          />
         </div>
       </div>
     </section>,

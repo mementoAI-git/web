@@ -116,9 +116,14 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 }
 
 /* A page laid over the frame (a recording) hides the page beneath without unmounting it, so the
-   back button returns to it as it was. The dock and floating windows stay. */
-.swift-shell:has(> .swift-page-layer) > [data-swift-under-layer] {
+   back button returns to it as it was. */
+[data-swift-main]:has(> .swift-page-layer) > :not(.swift-page-layer) {
   visibility: hidden;
+}
+
+/* Without the dock, pages need only a little room at their foot. */
+.swift-no-dock {
+  --swift-dock-clearance: 32px;
 }
 
 /* Content fades a little as it passes under the dock, and the veil there blurs it lightly. */

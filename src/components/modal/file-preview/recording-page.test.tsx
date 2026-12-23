@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test";
 import FilePreview from ".";
+import { useSwiftBack } from "@/components/swift/swift-back";
+import { SwiftBackChip } from "@/components/swift/swift-top-bar";
 
 const close = vi.hoisted(() => vi.fn());
 vi.mock("@/hooks/use-modal", async (original) => ({
@@ -39,22 +41,26 @@ describe("FilePreview recordings", () => {
     expect(close).toHaveBeenCalledWith("file-preview");
   });
 
-  it("opens as a page inside the Swift frame, with a back button to the page it came from", async () => {
-    const shell = document.createElement("div");
-    shell.className = "swift-shell";
-    document.body.appendChild(shell);
+  it("opens as a page inside the Swift frame, with a back button in the top bar to the page it came from", async () => {
+    const main = document.createElement("main");
+    main.setAttribute("data-swift-main", "");
+    document.body.appendChild(main);
+    function TopBarBack() {
+      const back = useSwiftBack();
+      return back ? <SwiftBackChip label={back.label} onBack={back.onBack} /> : null;
+    }
     try {
-      renderWithProviders(<FilePreview swift data={{ files: [call], title: "Sunday at Mum’s", storyId: "story-1" }} />, { route: "/stories", auth: true });
+      renderWithProviders(<><TopBarBack /><FilePreview swift data={{ files: [call], title: "Sunday at Mum’s", storyId: "story-1" }} /></>, { route: "/stories", auth: true });
       const page = await screen.findByRole("region", { name: "Sunday at Mum’s" });
-      expect(shell).toContainElement(page);
+      expect(main).toContainElement(page);
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
       expect(within(page).getByText("Voice conversation")).toBeInTheDocument();
       expect(within(page).getByText(/with your Memento/)).toBeInTheDocument();
       expect(within(page).getByRole("button", { name: "Download" })).toHaveClass("swift-chip");
-      await userEvent.click(within(page).getByRole("button", { name: "Stories" }));
+      await userEvent.click(screen.getByRole("button", { name: "Stories" }));
       expect(close).toHaveBeenCalledWith("file-preview");
     } finally {
-      shell.remove();
+      main.remove();
     }
   });
 

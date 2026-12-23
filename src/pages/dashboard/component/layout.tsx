@@ -146,6 +146,8 @@ export default function DashboardLayout() {
               // Home sets the streak and profile beside its greeting.
               hideTopBar={!headerShown || location.pathname === "/overview" || location.pathname === "/" || swiftOwnChat}
               pageScrollsItself={isChatRoute || isPeopleRoute || isSettingsRoute || isInsightsRoute}
+              // Settings is a place to change things, not to go from; it has no dock.
+              hideDock={isSettingsRoute}
               fillsFrame={swiftHomeB && (location.pathname === "/overview" || location.pathname === "/")}
               chatDock={isChatWorkspace(location.pathname)}
               // Chat and replies keep the dock small while you write; it grows back under the pointer.

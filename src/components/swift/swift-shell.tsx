@@ -10,6 +10,8 @@ import { SwiftTopBar } from "./swift-top-bar";
 import { SwiftDock } from "./swift-dock";
 import { useSwiftRecorder } from "./use-swift-recorder";
 import { useDockYield } from "./use-dock-yield";
+import { useSwiftBack } from "./swift-back";
+import { SwiftBackChip } from "./swift-top-bar";
 
 /**
  * The Swift frame: the sky behind, the streak and profile top right, the page, and the pop-out dock
@@ -36,6 +38,8 @@ export function SwiftShell({
    * the whole time and only grows back while the pointer is over it or focus is inside it.
    */
   dockRests = false,
+  /** Pages without the dock (Settings). A page laid over the frame (a recording) hides it too. */
+  hideDock = false,
 }: {
   banners?: ReactNode;
   children: ReactNode;
@@ -47,7 +51,12 @@ export function SwiftShell({
   topBarTitle?: { text: string; heading: boolean };
   chatDock?: boolean;
   dockRests?: boolean;
+  hideDock?: boolean;
 }) {
+  // A recording laid over the page: back in the top bar, and no dock.
+  const back = useSwiftBack();
+  const noDock = hideDock || Boolean(back);
+  const showTopBar = !hideTopBar || Boolean(back);
   const { open } = useModal();
   const { user } = useStore();
   const voice = useVoiceSession();
@@ -73,17 +82,26 @@ export function SwiftShell({
       data-dock-min={dockSmall ? "" : undefined}
       className="swift-shell relative flex min-h-0 w-full flex-1 flex-col overflow-hidden"
     >
-      {banners ? <div data-swift-under-layer="" className="contents">{banners}</div> : null}
-      {hideTopBar ? null : <SwiftTopBar data-swift-under-layer="" className="relative z-[45] shrink-0" title={topBarTitle?.text} heading={topBarTitle?.heading} />}
-      <div data-swift-under-layer="" className="flex min-h-0 w-full flex-1 overflow-hidden">
+      {banners}
+      {showTopBar ? (
+        <SwiftTopBar
+          className="relative z-[45] shrink-0"
+          title={topBarTitle?.text}
+          heading={topBarTitle?.heading}
+          lead={back ? <SwiftBackChip label={back.label} onBack={back.onBack} /> : undefined}
+        />
+      ) : null}
+      <div className="flex min-h-0 w-full flex-1 overflow-hidden">
         <main
+          data-swift-main=""
           className={cn(
             "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
             // Pages scroll softly out under the top bar instead of being cut off at its edge.
-            !hideTopBar && "swift-under-bar-fade",
+            showTopBar && "swift-under-bar-fade",
             // Content passes under the dock, fading a little on the way.
-            !pageScrollsItself && !fillsFrame && "swift-under-dock-fade",
-            pageScrollsItself && !fillsFrame && "pb-[var(--swift-dock-clearance)]",
+            !noDock && !pageScrollsItself && !fillsFrame && "swift-under-dock-fade",
+            !noDock && pageScrollsItself && !fillsFrame && "pb-[var(--swift-dock-clearance)]",
+            noDock && "swift-no-dock",
           )}
         >
           <div
@@ -97,6 +115,7 @@ export function SwiftShell({
         </main>
         {aside}
       </div>
+      {noDock ? null : <>
       <div aria-hidden className="swift-dock-veil pointer-events-none fixed inset-x-0 bottom-0 z-[45]" />
       <div
         className="swift-dock-slot pointer-events-none fixed inset-x-0 bottom-[var(--swift-dock-offset)] z-[46] flex justify-center px-2"
@@ -115,6 +134,7 @@ export function SwiftShell({
           hideTalk={chatDock}
         />
       </div>
+      </>}
       {recorder.recorder}
     </div>
   );

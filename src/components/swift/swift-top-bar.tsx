@@ -6,6 +6,21 @@ import { OverviewDesignIcon } from "@/components/overview-design-icon";
 import { cn } from "@/utility";
 import { useModal } from "@/hooks/use-modal";
 import { SearchIcon } from "@/components/icons";
+import { ChevronLeft } from "lucide-react";
+
+/** Back to the page underneath, named after it, where the page's title would be. */
+export function SwiftBackChip({ label, onBack }: { label: string; onBack: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onBack}
+      className="swift-chip flex h-12 max-w-full cursor-pointer items-center gap-1 rounded-full pl-3 pr-5 font-rounded text-[17px] font-semibold text-[var(--swift-text)] transition-transform duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+    >
+      <ChevronLeft aria-hidden className="size-5 shrink-0" strokeWidth={2.2} />
+      <span className="truncate">{label}</span>
+    </button>
+  );
+}
 
 /**
  * Swift's top right: a search button that opens memory search, the streak chip (flame and count), then
@@ -46,9 +61,8 @@ export function SwiftAccountControls({ className }: { className?: string }) {
  * The bar at the top of every Swift page: the page's title on the left, then any control of the
  * page's own, the streak and the profile on the right. Same place and margins on every page.
  */
-export function SwiftTopBar({ className, title, heading = false, lead, children, ...rest }: {
+export function SwiftTopBar({ className, title, heading = false, lead, children }: {
   className?: string;
-  "data-swift-under-layer"?: string;
   /** Sits where the title would, such as a page's back button. */
   lead?: ReactNode;
   /** The page's name, or Home's greeting. */
@@ -60,7 +74,7 @@ export function SwiftTopBar({ className, title, heading = false, lead, children,
 }) {
   const Title = heading ? "h1" : "p";
   return (
-    <div {...rest} className={cn("flex w-full items-center justify-between gap-3 px-4 pb-4 pt-4 sm:px-6 sm:pt-5", className)}>
+    <div className={cn("flex w-full items-center justify-between gap-3 px-4 pb-4 pt-4 sm:px-6 sm:pt-5", className)}>
       {lead ? <div className="min-w-0">{lead}</div> : title ? (
         <Title className="min-w-0 truncate font-garamond text-[30px] font-medium leading-[48px] text-[var(--swift-text)] sm:text-[36px]">
           {title}

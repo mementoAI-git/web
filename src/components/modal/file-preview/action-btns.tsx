@@ -90,7 +90,7 @@ export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewI
     // Swift: its frosted chips, as on the rest of the layout.
     const swift = variant === "swift";
     const surface = swift
-      ? "swift-chip h-11 gap-2 rounded-full border-0 px-5 font-rounded text-[15px] font-semibold hover:bg-[var(--swift-soft-hover)]"
+      ? "swift-chip h-9 gap-1.5 rounded-full border-0 px-3.5 font-rounded text-[14px] font-semibold"
       : "transcript-quiet-fill h-11 gap-2 rounded-full border-transparent bg-fill-neutral-weak px-5 font-geist text-sm font-semibold";
     return (
       <div className="flex flex-wrap items-center gap-3">
@@ -110,7 +110,7 @@ export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewI
             type="button"
             variant={swift ? "ghost" : "outline"}
             onClick={() => setShowDeleteConfirmation(true)}
-            className={cn(surface, "!text-text-error-strong", !swift && "hover:bg-fill-error-weak")}
+            className={cn(surface, swift ? "!text-[var(--swift-accent-text)]" : "text-text-error-strong hover:bg-fill-error-weak")}
           >
             <Trash2 className="size-4" aria-hidden />
             Delete
