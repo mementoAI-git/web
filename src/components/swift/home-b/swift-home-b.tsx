@@ -83,7 +83,7 @@ export function SwiftHomeB() {
         </div>
         <SwiftAccountControls className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6" />
 
-        <div className="swift-home-b-scroll hide-scrollbar min-h-0 flex-1 overflow-y-auto">
+        <div className="swift-home-b-scroll hide-scrollbar mt-[72px] min-h-0 flex-1 overflow-y-auto sm:mt-20">
           <div className="swift-home-b-feed swift-feed mx-auto flex w-full max-w-[808px] flex-col gap-12 px-4 pb-[var(--swift-dock-clearance)] sm:px-6">
             <WelcomeSection
               variant="swift"

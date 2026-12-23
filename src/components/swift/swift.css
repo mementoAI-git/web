@@ -106,8 +106,8 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 }
 
 .swift-under-bar-fade {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 32px);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 32px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
 }
 
 /* ---------- Pop-out dock ---------- */

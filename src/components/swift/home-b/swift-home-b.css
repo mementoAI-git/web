@@ -87,14 +87,16 @@
   container-type: inline-size;
 }
 
+/* The feed scrolls in the space below the search, streak and profile buttons, so it never runs
+   behind them; the greeting keeps its old place 100px from the top. */
 .swift-home-b-feed {
-  padding-top: 100px;
+  padding-top: 20px;
 }
 
-/* The feed fades out before it reaches the streak and profile buttons, which stay put on top. */
+/* A short, soft edge where the feed scrolls out. */
 .swift-home-b-scroll {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 24px, #000 84px);
-  mask-image: linear-gradient(to bottom, transparent 24px, #000 84px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
 }
 
 @media (max-width: 767px) {
