@@ -59,7 +59,8 @@ export default function CategoryPromptCard({
             {title}
           </Link>
         </h3>
-        <Badge
+        {/* Swift drops the tag for starter questions, which is nearly every card here. */}
+        {swift && source === "starter" ? null : <Badge
           variant="outline"
           className="h-auto gap-1.5 rounded-full border-stroke-neutral-strong bg-transparent px-2 py-0.5 font-geist text-xs font-medium sm:py-1 sm:text-sm text-text-neutral-strong"
         >
@@ -68,7 +69,7 @@ export default function CategoryPromptCard({
             className="size-2 rounded-full bg-fill-info-strong sm:size-2.5"
           />
           {sourceLabel}
-        </Badge>
+        </Badge>}
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
