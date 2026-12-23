@@ -136,7 +136,7 @@ const loading = (theme: ThemePreference, what: "chat" | "list"): Story => ({
   render: () => (
     <Frame theme={theme} route={what === "chat" ? "/chat" : "/insights"}>
       {what === "chat" ? (
-        <SwiftShell hideTopBar pageScrollsItself chatDock>
+        <SwiftShell hideTopBar pageScrollsItself chatDock dockRests>
           <SwiftChatSkeleton topBar />
         </SwiftShell>
       ) : (
@@ -158,7 +158,7 @@ export const LoadingListLightSky = loading("light-sky", "list");
 const chatSettings = (theme: ThemePreference): Story => ({
   render: () => (
     <Frame theme={theme} route="/chat">
-      <SwiftShell hideTopBar pageScrollsItself chatDock>
+      <SwiftShell hideTopBar pageScrollsItself chatDock dockRests>
         <SwiftChatSkeleton topBar />
         <SwiftChatSettings isOpen onClose={() => undefined} place={{ width: 380, top: 84, right: 24 }} enrichmentScore={62} conversationFileCount={14} />
       </SwiftShell>

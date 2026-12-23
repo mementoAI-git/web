@@ -1,5 +1,5 @@
 import "./swift.css";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import useSWR from "swr";
 import endpoint from "@/api/endpoint";
 import { useModal } from "@/hooks/use-modal";
@@ -31,6 +31,11 @@ export function SwiftShell({
    * under it, and shrinks out of the way while the conversation is being scrolled.
    */
   chatDock = false,
+  /**
+   * Pages where you're writing (Chat, and replies to a reflection or a topic): the dock stays small
+   * the whole time and only grows back while the pointer is over it or focus is inside it.
+   */
+  dockRests = false,
 }: {
   banners?: ReactNode;
   children: ReactNode;
@@ -41,6 +46,7 @@ export function SwiftShell({
   /** The page's name in the top bar, and whether it is the page's main heading. */
   topBarTitle?: { text: string; heading: boolean };
   chatDock?: boolean;
+  dockRests?: boolean;
 }) {
   const { open } = useModal();
   const { user } = useStore();
@@ -49,6 +55,8 @@ export function SwiftShell({
   const recorder = useSwiftRecorder();
   const shellRef = useRef<HTMLDivElement>(null);
   const dockYielding = useDockYield(shellRef, chatDock);
+  const [dockReached, setDockReached] = useState(false);
+  const dockSmall = (dockYielding || dockRests) && !dockReached;
 
   const talk = () => {
     // One call at a time; while one is on, its window is already showing.
@@ -62,7 +70,7 @@ export function SwiftShell({
     <div
       ref={shellRef}
       data-chat-dock={chatDock ? "" : undefined}
-      data-dock-min={dockYielding ? "" : undefined}
+      data-dock-min={dockSmall ? "" : undefined}
       className="swift-shell relative flex min-h-0 w-full flex-1 flex-col overflow-hidden"
     >
       {banners}
@@ -88,7 +96,15 @@ export function SwiftShell({
         {aside}
       </div>
       <div aria-hidden className="swift-dock-veil pointer-events-none fixed inset-x-0 bottom-0 z-[45]" />
-      <div className="swift-dock-slot pointer-events-none fixed inset-x-0 bottom-[var(--swift-dock-offset)] z-[46] flex justify-center px-2">
+      <div
+        className="swift-dock-slot pointer-events-none fixed inset-x-0 bottom-[var(--swift-dock-offset)] z-[46] flex justify-center px-2"
+        onPointerEnter={(event) => event.pointerType === "mouse" && setDockReached(true)}
+        onPointerLeave={() => setDockReached(false)}
+        onFocus={() => setDockReached(true)}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDockReached(false);
+        }}
+      >
         <SwiftDock
           onWrite={() => open("create-memory")}
           onRecord={recorder.start}

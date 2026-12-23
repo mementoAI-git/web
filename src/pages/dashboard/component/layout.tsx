@@ -146,6 +146,8 @@ export default function DashboardLayout() {
               pageScrollsItself={isChatRoute || isPeopleRoute || isSettingsRoute || isInsightsRoute}
               fillsFrame={swiftHomeB && (location.pathname === "/overview" || location.pathname === "/")}
               chatDock={isChatWorkspace(location.pathname)}
+              // Chat and replies keep the dock small while you write; it grows back under the pointer.
+              dockRests={location.pathname.startsWith("/chat")}
               topBarTitle={swiftPageTitle(location.pathname)}
               banners={
                 !isSettingsRoute && !isMobileStoryRoute ? (
