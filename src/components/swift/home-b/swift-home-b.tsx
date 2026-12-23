@@ -21,7 +21,8 @@ const chip =
 function PanelUpgrade({ className }: { className?: string }) {
   const { summary } = useSubscriptionSummary();
   if (summary?.tier !== "free") return null;
-  return <PlanSummaryCard upgradeLabel="Upgrade to Pro" className={cn("swift-plan-card", className)} />;
+  // Just the plan and the button; Billing stays in Settings.
+  return <PlanSummaryCard canUseBilling={false} upgradeLabel="Upgrade to Pro" className={cn("swift-plan-card", className)} />;
 }
 
 function PanelWidgets({ row = false }: { row?: boolean }) {
