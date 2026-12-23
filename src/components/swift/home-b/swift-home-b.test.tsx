@@ -18,6 +18,14 @@ vi.mock("./panel-widgets", () => ({
   PanelOnThisDay: () => null,
 }));
 
+const plan = vi.hoisted(() => ({ tier: "free" as string | undefined }));
+vi.mock("@/features/pricing/use-subscription-summary", () => ({
+  useSubscriptionSummary: () => ({ summary: plan.tier ? { tier: plan.tier, status: "active", features: [] } : undefined }),
+}));
+vi.mock("@/features/insights/plan-summary-card", () => ({
+  PlanSummaryCard: ({ upgradeLabel }: { upgradeLabel?: string }) => <button type="button">{upgradeLabel}</button>,
+}));
+
 function setWidth(width: number) {
   Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
 }
@@ -54,5 +62,21 @@ describe("Swift Home B's widget panel", () => {
     render(<SwiftHomeB />);
     expect(panel()).not.toHaveAttribute("data-open");
     expect(screen.getByRole("button", { name: "Widgets" })).toBeInTheDocument();
+  });
+
+  it("offers Memento Pro above the insight to accounts not on Pro", () => {
+    plan.tier = "free";
+    const { unmount } = render(<SwiftHomeB />);
+    expect(screen.getAllByRole("button", { name: "Upgrade to Pro" }).length).toBeGreaterThan(0);
+    unmount();
+    plan.tier = "pro";
+    render(<SwiftHomeB />);
+    expect(screen.queryByRole("button", { name: "Upgrade to Pro" })).not.toBeInTheDocument();
+  });
+
+  it("marks Edit widgets as coming soon", () => {
+    render(<SwiftHomeB />);
+    expect(screen.getByRole("button", { name: /Edit widgets/ })).toBeDisabled();
+    expect(screen.getByText("Coming soon")).toBeInTheDocument();
   });
 });

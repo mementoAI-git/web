@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { SWRConfig, unstable_serialize } from "swr";
 import dayjs from "dayjs";
+import endpoint from "@/api/endpoint";
 import { ModalProvider } from "@/hooks/use-modal";
 import { initialStates, StoreValueProvider } from "@/hooks/use-store";
 import { SubscriptionProvider } from "@/contexts/subscription";
@@ -75,13 +76,33 @@ function sample(url: string) {
   return ok(null);
 }
 
-function Frame({ theme, route = "/overview", layout = "swift", children }: { theme: ThemePreference; route?: string; layout?: LayoutMode; children: ReactNode }) {
+function Frame({ theme, route = "/overview", layout = "swift", freePlan = false, children }: {
+  theme: ThemePreference;
+  route?: string;
+  layout?: LayoutMode;
+  /** Signed in on the free plan, for widgets that show only then (the Pro upgrade). */
+  freePlan?: boolean;
+  children: ReactNode;
+}) {
   setLayoutMode(layout);
   return (
     <ThemeProvider>
       <ApplyTheme theme={theme} />
-      <SWRConfig value={{ provider: () => new Map(), fetcher: sample, shouldRetryOnError: false }}>
-        <StoreValueProvider value={{ ...initialStates, user: { ...createMockUser(), first_name: "Groot", streak: 12 } }}>
+      <SWRConfig
+        value={{
+          provider: () => new Map(),
+          fetcher: sample,
+          shouldRetryOnError: false,
+          fallback: freePlan ? { [endpoint.billingSubscription]: { tier: "free", status: "active", features: [] } } : {},
+        }}
+      >
+        <StoreValueProvider
+          value={{
+            ...initialStates,
+            user: { ...createMockUser(), first_name: "Groot", streak: 12 },
+            ...(freePlan ? { auth: { access_token: "story" } as never, hydrated: true } : {}),
+          }}
+        >
           <ModalProvider>
             <SubscriptionProvider>
               <BackgroundMusicProvider>
@@ -129,7 +150,7 @@ export const Light = home("light");
 /** Home B: the widget panel beside a feed, tried alongside the board above. */
 const homeB = (theme: ThemePreference): Story => ({
   render: () => (
-    <Frame theme={theme}>
+    <Frame theme={theme} freePlan>
       <SwiftShell hideTopBar fillsFrame>
         <SwiftHomeB />
       </SwiftShell>

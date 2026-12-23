@@ -1,4 +1,6 @@
 import "./swift-home-b.css";
+import { useSubscriptionSummary } from "@/features/pricing/use-subscription-summary";
+import { PlanSummaryCard } from "@/features/insights/plan-summary-card";
 import { ChevronsLeft, LayoutGrid, SlidersHorizontal } from "lucide-react";
 import { Wordmark } from "@/components/wordmark";
 import WelcomeSection from "@/pages/dashboard/overview/sections/welcome-section";
@@ -15,12 +17,20 @@ const chip =
   "swift-chip flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full font-rounded text-base font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
 
 /** The panel's widgets, top to bottom. On phones the same cards sit in one sideways row under the greeting. */
+/** Memento Pro, as on the Settings page, for accounts not on Pro. */
+function PanelUpgrade({ className }: { className?: string }) {
+  const { summary } = useSubscriptionSummary();
+  if (summary?.tier !== "free") return null;
+  return <PlanSummaryCard upgradeLabel="Upgrade to Pro" className={cn("swift-plan-card", className)} />;
+}
+
 function PanelWidgets({ row = false }: { row?: boolean }) {
   const size = row ? "w-[300px] shrink-0 snap-start" : undefined;
   return (
     <>
       <PanelCalendar className={size} />
       <PanelWeather className={size} />
+      <PanelUpgrade className={size} />
       <PanelInsight className={size} />
       <PanelAmbience className={size} />
       <PanelOnThisDay className={size} />
@@ -54,12 +64,15 @@ export function SwiftHomeB() {
           </div>
           <div className="swift-home-b-panel-scroll hide-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [&>*]:shrink-0 px-6 pt-7 pb-[calc(var(--swift-dock-clearance)+8px)]">
             <PanelWidgets />
+            {/* Not built yet, so it says so instead of doing nothing. */}
             <button
               type="button"
-              className="mx-auto mt-1 flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-4 font-rounded text-[15px] font-medium text-[var(--swift-text-muted)] transition-[background-color,color,transform] hover:bg-[var(--swift-soft)] hover:text-[var(--swift-text)] active:scale-[0.97]"
+              disabled
+              className="mx-auto mt-1 flex h-10 shrink-0 cursor-default items-center gap-2 rounded-full px-4 font-rounded text-[15px] font-medium text-[var(--swift-text-muted)] opacity-70"
             >
               <SlidersHorizontal className="size-4" strokeWidth={2} aria-hidden />
               Edit widgets
+              <span className="rounded-full bg-[var(--swift-soft)] px-2 py-0.5 text-[12px] font-semibold">Coming soon</span>
             </button>
           </div>
         </div>

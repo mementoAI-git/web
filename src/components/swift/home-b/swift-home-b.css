@@ -261,3 +261,11 @@
   -webkit-mask: var(--greeting-icon) center / contain no-repeat;
   mask: var(--greeting-icon) center / contain no-repeat;
 }
+
+/* The Settings plan card, on the panel's frosted card so it sits with the other widgets. */
+.swift-plan-card {
+  border-radius: 22px;
+  background: var(--swift-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
