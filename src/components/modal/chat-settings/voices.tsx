@@ -5,7 +5,7 @@ import { mutate } from "swr";
 import useSWR from "swr";
 import { CheckCircle2, ChevronDown, ChevronsUpDown, Loader2 } from "lucide-react";
 import { cn } from "@/utility";
-import { swiftRowTitle } from "./swift-styles";
+import { swiftRowTitle, swiftRowValue } from "./swift-styles";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -242,7 +242,7 @@ export default function Voices({ swift = false }: { swift?: boolean } = {}) {
                 <span className={cn(swiftRowTitle, "min-w-0 flex-1")}>Voice</span>
                 {previewingVoice === current.voiceName ? <Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
                 <VoiceAvatar artwork={current.artwork} title={current.title} className="size-6" />
-                <span className="truncate font-rounded text-[15px] leading-5 text-[var(--swift-text-body)]">{current.title}</span>
+                <span className={cn(swiftRowValue, "truncate")}>{current.title}</span>
                 <ChevronsUpDown className="size-4 shrink-0 text-[var(--swift-text-muted)]" aria-hidden />
               </>
             ) : (

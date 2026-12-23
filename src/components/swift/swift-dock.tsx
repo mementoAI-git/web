@@ -70,7 +70,7 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, placesOn
               <span
                 className={cn(
                   "swift-dock-label mt-0.5 font-rounded text-[11px] leading-[13px] tracking-[-0.005em]",
-                  active ? "font-semibold text-[#0a0a0a]" : "font-medium text-[#383838]",
+                  active ? "font-semibold text-[#0a0a0a]" : "font-normal text-[#1a1a1a]",
                 )}
               >
                 {title}

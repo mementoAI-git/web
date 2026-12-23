@@ -19,6 +19,8 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   --swift-text-muted: var(--text-neutral-weak);
   --swift-on-text: var(--bg-neutral-solid, #0a0a0a);
   --swift-soft: var(--fill-neutral-weak);
+  /* iOS's secondary label: #EBEBF5 at 70% on dark, #3C3C43 at 60% on light. */
+  --swift-text-secondary: rgba(235, 235, 245, 0.7);
   --swift-soft-hover: var(--fill-neutral-weaker);
   --swift-accent-text: #f08a4b;
   --swift-card: var(--fill-neutral-weak);
@@ -35,8 +37,9 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 
 @media (min-width: 640px) {
   .swift-shell {
-    --swift-dock-offset: 32px;
-    --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 32px);
+    /* iOS floats its tab bar 21pt above the foot of the screen. */
+    --swift-dock-offset: 21px;
+    --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 28px);
   }
 }
 
@@ -47,6 +50,7 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   --swift-text-muted: #424242;
   --swift-on-text: #ffffff;
   --swift-soft: rgba(10, 10, 10, 0.08);
+  --swift-text-secondary: rgba(60, 60, 67, 0.6);
   --swift-soft-hover: rgba(10, 10, 10, 0.13);
   --swift-accent-text: #b44a0c;
 }
@@ -317,7 +321,7 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   border-radius: 20px;
   padding: 12px 16px;
   font-family: var(--font-rounded);
-  font-size: 15px;
+  font-size: 17px;
   line-height: 22px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
@@ -326,7 +330,7 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   border-radius: 22px;
   padding: 12px 17px;
   font-family: var(--font-rounded);
-  font-size: 15px;
+  font-size: 17px;
   line-height: 22px;
 }
 
@@ -475,4 +479,11 @@ html[data-layout="swift"] .people-dialog [data-slot="dialog-title"] {
   font-weight: 500;
   line-height: 34px;
   letter-spacing: -0.01em;
+}
+
+/* What you type is iOS body text, 17 regular, like the messages above it. */
+.swift-chat-composer .chat-composer-surface textarea {
+  font-family: var(--font-rounded);
+  font-size: 17px !important;
+  line-height: 22px;
 }

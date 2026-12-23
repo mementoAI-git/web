@@ -49,11 +49,11 @@ export function EnrichmentSummary({
         <button
           type="button"
           onClick={() => onOpenFiles?.({ tab: "media" })}
-          className="swift-card flex w-full cursor-pointer items-center gap-3 !py-[25px] text-left font-rounded text-[var(--swift-text)] transition-transform active:scale-[0.99]"
+          className="swift-card flex w-full cursor-pointer items-center gap-3 !px-4 !py-[15px] text-left font-rounded text-[var(--swift-text)] transition-transform active:scale-[0.99]"
         >
           <Image className="size-[18px] shrink-0" strokeWidth={1.75} aria-hidden />
-          <span className="min-w-0 flex-1 text-[15px] font-semibold">Shared media and links</span>
-          {fileCount === undefined ? null : <span className="text-[15px] text-[var(--swift-text-body)] tabular-nums">{fileCount}</span>}
+          <span className="min-w-0 flex-1 text-[17px] leading-[22px]">Shared media and links</span>
+          {fileCount === undefined ? null : <span className="text-[17px] text-[var(--swift-text-secondary)] tabular-nums">{fileCount}</span>}
           <ChevronRight className="size-4 shrink-0 text-[var(--swift-text-muted)]" aria-hidden />
         </button>
       </div>
