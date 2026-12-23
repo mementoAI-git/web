@@ -70,8 +70,10 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   --swift-card: rgba(255, 255, 255, 0.06);
 }
 
+/* Deep sky: cards are translucent glass, so the night sky shows through instead of sitting behind solid panels. */
 .deep-sky .swift-shell {
-  --swift-card: var(--sky-surface);
+  --swift-card: rgba(255, 255, 255, 0.07);
+  --swift-card-line: rgba(255, 255, 255, 0.08);
 }
 
 .swift-card {

@@ -28,7 +28,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 
-function SearchModalContent({ onClose }: { onClose?: () => void }) {
+function SearchModalContent() {
   const { user } = useStore();
   const [recentMemories, setRecentMemories] = useState([]);
   const [search, setSearch] = useState("");
@@ -135,16 +135,6 @@ function SearchModalContent({ onClose }: { onClose?: () => void }) {
             />
           ) : null}
         </div>
-        {onClose ? (
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full text-v3-text-weak transition-colors hover:bg-[color-mix(in_srgb,var(--text-neutral-strong)_7%,transparent)] hover:text-v3-text-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-brand-strong active:scale-[0.97]"
-          >
-            <X size={18} strokeWidth={1.75} />
-          </button>
-        ) : null}
       </div>
 
       {!showRecent ? (
@@ -329,7 +319,7 @@ export function SearchMemoriesV2({
             Search your saved memories, stories and chats, or choose a recent
             memory.
           </DialogDescription>
-          <SearchModalContent onClose={() => close?.("search-memory")} />
+          <SearchModalContent />
         </DialogContent>
       </Dialog>
     );
