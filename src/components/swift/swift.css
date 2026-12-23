@@ -885,3 +885,12 @@ html[data-layout="swift"] .people-dialog [data-slot="dialog-title"] {
   border-right: 1px solid var(--sheet-line);
   font-size: 17px;
 }
+
+/* Plain light has a white page, where frosted white chips vanish: tint them grey instead. */
+.daylight .swift-chip {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.daylight .swift-chip:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+}

@@ -137,6 +137,7 @@ const homeB = (theme: ThemePreference): Story => ({
 export const LightSkyB = homeB("light-sky");
 export const DeepSkyB = homeB("deep-sky");
 export const DarkB = homeB("dark");
+export const LightB = homeB("light");
 
 /** What Swift shows while a chat or a list is still loading. */
 const loading = (theme: ThemePreference, what: "chat" | "list"): Story => ({
@@ -160,6 +161,8 @@ const loading = (theme: ThemePreference, what: "chat" | "list"): Story => ({
 export const LoadingChatLightSky = loading("light-sky", "chat");
 export const LoadingChatDark = loading("dark", "chat");
 export const LoadingListLightSky = loading("light-sky", "list");
+export const LoadingListDark = loading("dark", "list");
+export const LoadingChatLight = loading("light", "chat");
 
 /** Chat settings open beside the chat. */
 const chatSettings = (theme: ThemePreference): Story => ({
@@ -175,6 +178,8 @@ const chatSettings = (theme: ThemePreference): Story => ({
 
 export const ChatSettingsLightSky = chatSettings("light-sky");
 export const ChatSettingsDark = chatSettings("dark");
+export const ChatSettingsLight = chatSettings("light");
+export const ChatSettingsDeepSky = chatSettings("deep-sky");
 
 /** Profile in Swift: grouped rows that edit one value at a time. */
 const profile = (theme: ThemePreference): Story => ({
@@ -193,3 +198,5 @@ const profile = (theme: ThemePreference): Story => ({
 
 export const ProfileLightSky = profile("light-sky");
 export const ProfileDark = profile("dark");
+export const ProfileLight = profile("light");
+export const ProfileDeepSky = profile("deep-sky");
