@@ -64,13 +64,14 @@ describe("conversation files", () => {
     const second = { ...image, _id: "f2", name: "second.jpg", url: "/second.jpg" };
     render(<ConversationFiles data={{ conversationId: "conversation-1", messages: [{ ...messages[0], attatchments: [image, second] }] }} />);
     await userEvent.click(screen.getByRole("button", { name: /open second.jpg in viewer/i }));
+    // The member's own files open with Delete.
     expect(push).toHaveBeenCalledWith("file-preview", {
       files: [
-        { ...image, sharedAt: "2026-07-13T13:34:00.000Z" },
-        { ...second, sharedAt: "2026-07-13T13:34:00.000Z" },
+        { ...image, sharedAt: "2026-07-13T13:34:00.000Z", readOnly: false },
+        { ...second, sharedAt: "2026-07-13T13:34:00.000Z", readOnly: false },
       ],
       startIndex: 1,
-      readOnly: true,
+      onDeleteFile: expect.any(Function),
     });
   });
 

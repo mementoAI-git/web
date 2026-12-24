@@ -1,4 +1,4 @@
-import { deleteMessageFile, mergeSavedMessages, saveMessageReaction, toggleReaction, withoutFile } from "@/features/chat/message-reactions";
+import { CHAT_FILE_DELETED, deleteMessageFile, mergeSavedMessages, saveMessageReaction, toggleReaction, withoutFile, type ChatFileDeleted } from "@/features/chat/message-reactions";
 import { fetcher } from "@/api/fetcher";
 import { plainTextFromQuickCaptureNote } from "@/lib/quick-capture-drafts";
 import { Button } from "@/components/ui/button";
@@ -190,19 +190,22 @@ export default function History({
     [setMessages],
   );
 
-  const deleteFile = useCallback(
-    async (message: Partial<IMessage>, fileId: string) => {
-      const id = message._id;
-      if (!id) return;
-      const { deleted } = await deleteMessageFile(id, fileId);
+  const deleteFile = useCallback(async (message: Partial<IMessage>, fileId: string) => {
+    if (message._id) await deleteMessageFile(message._id, fileId);
+  }, []);
+  // Deleted here or from the chat's Files: either way the file leaves the chat.
+  useEffect(() => {
+    const onDeleted = (event: Event) => {
+      const { messageId, fileId, deleted } = (event as CustomEvent<ChatFileDeleted>).detail;
       setMessages((prev) => prev.flatMap((row) => {
-        if (row._id !== id) return [row];
+        if (row._id !== messageId) return [row];
         const next = withoutFile(row, fileId, deleted);
         return next ? [next] : [];
       }));
-    },
-    [setMessages],
-  );
+    };
+    window.addEventListener(CHAT_FILE_DELETED, onDeleted);
+    return () => window.removeEventListener(CHAT_FILE_DELETED, onDeleted);
+  }, [setMessages]);
 
   // This effect now handles both the initial and subsequent infinite scroll fetches
   useEffect(() => {

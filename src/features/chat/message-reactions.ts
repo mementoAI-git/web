@@ -26,13 +26,19 @@ export async function saveMessageReaction(messageId: string, emoji: string | nul
   await putFetcher(endpoint.messageReaction.replace(":id", messageId), { arg: { emoji } });
 }
 
+/** Sent on window when a chat file is deleted, so an open chat drops it wherever the delete started. */
+export const CHAT_FILE_DELETED = "memento:chat-file-deleted";
+export type ChatFileDeleted = { messageId: string; fileId: string; deleted: boolean };
+
 /** Deletes a file the member sent. `deleted`: the message had nothing else in it and is gone too. */
 export async function deleteMessageFile(messageId: string, fileId: string): Promise<{ deleted: boolean }> {
   const result = await deleteFetcher(
     endpoint.messageAttachment.replace(":id", messageId).replace(":fileId", fileId),
     { arg: {} },
   );
-  return { deleted: Boolean((result?.data as { deleted?: boolean } | undefined)?.deleted) };
+  const deleted = Boolean((result?.data as { deleted?: boolean } | undefined)?.deleted);
+  window.dispatchEvent(new CustomEvent<ChatFileDeleted>(CHAT_FILE_DELETED, { detail: { messageId, fileId, deleted } }));
+  return { deleted };
 }
 
 /** The message without that file, or null when nothing is left of it. */

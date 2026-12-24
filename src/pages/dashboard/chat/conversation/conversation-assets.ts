@@ -13,7 +13,8 @@ export type ConversationFilesRequest = {
   mediaFilter?: Exclude<ConversationMediaFilter, "all">;
 };
 
-export type ConversationPreviewFile = IFile & { sharedAt?: string };
+/** `readOnly`: this one file can't be deleted, such as one in Memento's reply. */
+export type ConversationPreviewFile = IFile & { sharedAt?: string; readOnly?: boolean };
 
 export function normalizeChatAttachment(attachment: ChatAttachment): IFile {
   return {

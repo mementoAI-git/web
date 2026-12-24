@@ -165,7 +165,7 @@ export default function FilePreview({ data, swift = false }: FilePreviewProps & 
       }}>
         <header data-viewer-content className="absolute inset-x-0 top-0 z-30 flex h-16 items-center gap-3 border-b border-stroke-neutral-weak bg-bg-neutral-solid px-4 text-text-neutral-strong sm:px-6">
           <ViewerOwner when={sharedOn} />
-          <ActionBtn {...active} onDelete={handleDelete} readOnly={data.readOnly} remove={data.onDeleteFile} />
+          <ActionBtn {...active} onDelete={handleDelete} readOnly={data.readOnly || active.readOnly} remove={data.onDeleteFile} />
         </header>
 
         <div className={`absolute inset-x-0 top-16 flex items-center justify-center px-16 py-6 sm:px-24 sm:py-10 ${strip ? "bottom-[84px]" : "bottom-0"}`}>
