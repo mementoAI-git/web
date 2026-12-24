@@ -135,6 +135,12 @@ export default {
   // activities
   activities: "/activities",
 
+  // notifications
+  /** The server's public key for browser notifications. */
+  pushWebKey: "/push-devices/web-key",
+  pushDevice: "/push-devices/:installationId",
+  notificationPreferences: "/notification-preferences",
+
   // feedback
   feedback: "/feedback",
 

@@ -7,6 +7,7 @@ import endpoint from "@/api/endpoint";
 import dayjs from "dayjs";
 import { extractSession } from "@/api/contract-adapter";
 import { getMementoClientHeaders } from "@/api/client-metadata";
+import { forgetBrowserPush } from "@/features/notifications/web-push-installation";
 
 const baseURL = import.meta.env.VITE_API_BASE_URL;
 
@@ -158,6 +159,12 @@ class AuthService {
 
       if (auth) {
         const authData: IAuth = JSON.parse(auth);
+
+        // Before the session ends, so this browser stops getting this account's notifications.
+        await forgetBrowserPush(baseURL, {
+          Authorization: `Bearer ${authData.access_token}`,
+          ...getMementoClientHeaders(),
+        });
 
         await Axios.delete(`${baseURL}${endpoint.logout}`, {
           headers: {

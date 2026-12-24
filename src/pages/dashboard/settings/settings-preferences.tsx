@@ -4,6 +4,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { setEmojiSidebarIcons, useEmojiSidebarIcons } from "@/hooks/use-sidebar-icons";
 import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { NotificationRows } from "./notification-preferences";
 
 const rowClass = "settings-tray-row font-inter text-[15px] font-medium text-text-neutral-strong";
 
@@ -38,6 +39,7 @@ export function SettingsPreferences() {
   const emojiIcons = useEmojiSidebarIcons();
   const swift = useIsSwiftLayout();
   return (
+    <>
     <div className="page-rise settings-tray">
       <LanguageRow />
       {/* Swift has no sidebar, so the icon choice doesn't apply there. */}
@@ -52,5 +54,12 @@ export function SettingsPreferences() {
         </label>
       )}
     </div>
+    <section aria-labelledby="preferences-notifications" className="page-rise flex flex-col gap-2">
+      <h2 id="preferences-notifications" className="px-5 font-inter text-xs font-medium text-text-neutral-weaker">Notifications</h2>
+      <div className="settings-tray">
+        <NotificationRows />
+      </div>
+    </section>
+    </>
   );
 }

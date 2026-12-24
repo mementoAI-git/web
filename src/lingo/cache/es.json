@@ -1747,6 +1747,19 @@
     "516bcb312fcc": "Iniciar sesión",
     "a14b7efc3589": "Exportar tu archivo",
     "c217687c8292": "Memento cifra tu información en tránsito y en reposo, la borra cuando se lo pides y nunca la vende. Lee la <a0>Política de privacidad</a0> y los <a1>Términos</a1>.",
-    "e169a09b18f9": "Cuenta"
+    "e169a09b18f9": "Cuenta",
+    "2fe73d7c2828": "En este navegador, incluso con Memento cerrado.",
+    "33848635ff7e": "Activa antes las notificaciones del navegador.",
+    "41b8e6b75cf1": "No se pudieron cambiar las notificaciones. Inténtalo de nuevo.",
+    "5e9909fdbd80": "Recordatorio de reflexión diaria",
+    "8bae2a574369": "Notificaciones del navegador",
+    "9d956541f0db": "Hora del recordatorio",
+    "a473dd0e176c": "Cerrar sesión en otros dispositivos",
+    "bd7a59896d0d": "Un empujoncito para guardar algo de tu día.",
+    "e3e5867e6a09": "Bloqueadas para este sitio. Permítelas en los ajustes del sitio de tu navegador.",
+    "eb06738f60be": "En iPhone y iPad, añade primero Memento a tu pantalla de inicio.",
+    "eb6fad9988af": "No se pudo guardar tu recordatorio. Inténtalo de nuevo.",
+    "f2923a37937c": "Notificaciones",
+    "f7940ecec146": "Este navegador no puede mostrar notificaciones."
   }
 }
