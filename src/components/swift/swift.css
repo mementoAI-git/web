@@ -154,10 +154,10 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   --dock-ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* Growing, the dock springs open and settles with a small overshoot, like something pulled up. */
   --dock-spring: linear(0, 0.055, 0.183, 0.341, 0.502, 0.648, 0.77, 0.866, 0.936, 0.984, 1.015, 1.031, 1.038, 1.038, 1.034, 1.028, 1.022, 1.016, 1.011, 1.007, 1.004, 1.001, 1);
-  --dock-grow: 560ms;
+  --dock-grow: 380ms;
   /* Shrinking, it tucks away quickly and lands without a bounce. */
   --dock-settle: cubic-bezier(0.32, 0.72, 0, 1);
-  --dock-shrink: 300ms;
+  --dock-shrink: 220ms;
   height: var(--swift-dock-height);
   transition: height var(--dock-grow) var(--dock-spring);
   background: var(--swift-dock-bg);
@@ -647,13 +647,13 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   transition:
     max-height var(--dock-grow) var(--dock-spring),
     margin var(--dock-grow) var(--dock-spring),
-    opacity 220ms ease-out 160ms;
+    opacity 160ms ease-out 70ms;
 }
 
 /* Opening, the places rise one after another from left to right. */
-.swift-dock-link:nth-child(2) { --dock-stagger: 30ms; }
-.swift-dock-link:nth-child(3) { --dock-stagger: 60ms; }
-.swift-dock-link:nth-child(4) { --dock-stagger: 90ms; }
+.swift-dock-link:nth-child(2) { --dock-stagger: 12ms; }
+.swift-dock-link:nth-child(3) { --dock-stagger: 24ms; }
+.swift-dock-link:nth-child(4) { --dock-stagger: 36ms; }
 
 .swift-dock-link,
 .swift-dock-divider {
