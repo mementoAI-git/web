@@ -133,14 +133,14 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   --swift-dock-clearance: 32px;
 }
 
-/* Content fades a little as it passes under the dock, and the veil there blurs it lightly. */
+/* Content fades out as it passes under the dock, the same way it fades under the top bar. */
 .swift-under-dock-fade {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
 }
 .swift-under-bar-fade.swift-under-dock-fade {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
 }
 
 .swift-under-bar-fade {
@@ -392,15 +392,6 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   background-color: #ffffff;
 }
 
-/* Under the dock, pages blur as they scroll past it, fading out upwards. */
-.swift-dock-veil {
-  height: calc(var(--swift-dock-clearance) + 8px);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
-}
-
 /* ---------- Chat ---------- */
 
 /* Messages soften only in the last few pixels under the avatar and above the composer. */
@@ -634,13 +625,9 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 
 /* ---------- The dock on Chat ---------- */
 
-/* Chat tucks its composer just above the dock, and nothing scrolls beneath the dock to blur. */
+/* Chat tucks its composer just above the dock. */
 .swift-shell[data-chat-dock] {
   --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 14px);
-}
-
-.swift-shell[data-chat-dock] .swift-dock-veil {
-  display: none;
 }
 
 /*
