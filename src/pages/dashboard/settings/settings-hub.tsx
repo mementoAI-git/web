@@ -1,78 +1,106 @@
-import type { CSSProperties } from "react";
-import { ChevronRight, CreditCard, LockKeyhole, LogOut, ShieldCheck, UserRound, UsersRound } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, type CSSProperties } from "react";
+import { pageTitleProps } from "@/pages/dashboard/component/page-title";
+import { ChevronRight, LockKeyhole, LogOut, MessageSquareText, ShieldCheck, SlidersHorizontal, UserRound, UsersRound } from "lucide-react";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import { useFeatureFlags } from "@/contexts/feature-flags";
 import { PlanSummaryCard } from "@/features/insights/plan-summary-card";
 import { OnboardingReminderCard } from "@/features/onboarding-groot/components/OnboardingReminderCard";
-import { useLogout } from "@/hooks/use-logout";
-import { PageHeading } from "@/pages/dashboard/component/page-heading";
+import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
+import { useModal } from "@/hooks/use-modal";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { cn } from "@/utility";
 import { SettingsProfileHeader } from "./settings-profile-header";
+import { usePhrase } from "@/i18n/phrases";
+import { webVersionDetails } from "./settings-version";
 
+// Billing is reached from the plan card above these.
 const sections = [
-  { to: "/settings/general", label: "Personal info", Icon: UserRound },
+  { to: "/settings/general", label: "Profile", Icon: UserRound },
   { to: "/settings/security", label: "Security", Icon: LockKeyhole },
   { to: "/settings/beneficiary", label: "People & Groups", Icon: UsersRound },
   { to: "/settings/privacy", label: "Privacy & Account", Icon: ShieldCheck },
-  { to: "/settings/billing", label: "Billing", Icon: CreditCard },
+  { to: "/settings/preferences", label: "Preferences", Icon: SlidersHorizontal },
 ];
 
-const rowClass = "settings-card settings-row h-[60px] w-full px-5 text-left text-sm font-medium text-text-neutral-strong";
+const rowClass = "settings-tray-row font-inter text-[15px] font-medium text-text-neutral-strong";
+const chevron = <ChevronRight className="size-5 shrink-0 text-icon-neutral-weak" strokeWidth={1.75} aria-hidden />;
 
 export function SettingsHub() {
-  const navigate = useNavigate();
   const { canUse } = useFeatureFlags();
-  const { logout, loading } = useLogout();
-  const canUseBilling = canUse("settings.billing_tab", true);
-  const signOut = async () => {
+  const { open } = useModal();
+  const swift = useIsSwiftLayout();
+  const phrase = usePhrase();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const version = webVersionDetails();
+  const copyVersion = async () => {
     try {
-      await logout();
+      await navigator.clipboard.writeText(version.details);
+      toast.success("Version details copied");
     } catch {
-      toast.error("Couldn’t log you out. Please try again.");
+      toast.error("Couldn’t copy the version details.");
     }
   };
+  const canUseBilling = canUse("settings.billing_tab", true);
 
   return (
     <div className="flex flex-col gap-10">
-      <PageHeading className="page-rise page-rise--heading">
-        Settings & <em>profile</em>
-      </PageHeading>
-      <div className="page-stagger flex flex-col gap-4" style={{ "--page-stagger-start": 1 } as CSSProperties}>
+      {/* The page names itself; the top bar shows Settings once this scrolls away. Swift names it in the bar instead. */}
+      {swift ? null : (
+        <h1
+          {...pageTitleProps()}
+          className="page-rise page-rise--heading min-w-0 font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px]"
+        >
+          Settings
+        </h1>
+      )}
+      <div className="page-stagger flex flex-col gap-6" style={{ "--page-stagger-start": 1 } as CSSProperties}>
         <SettingsProfileHeader />
-        <PlanSummaryCard onNavigate={(href) => navigate(href)} />
+        <PlanSummaryCard canUseBilling={canUseBilling} />
         <OnboardingReminderCard />
       </div>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-6">
         <nav
           aria-label="Settings sections"
-          className="page-rise page-stagger settings-grouped-list"
+          className="page-rise page-stagger settings-tray"
           style={{ "--page-rise-index": 3, "--page-stagger-start": 4 } as CSSProperties}
         >
-          {sections
-            .filter((section) => canUseBilling || section.label !== "Billing")
-            .map(({ to, label, Icon }) => (
-              <Link key={to} to={to} className={rowClass}>
-                <span className="flex min-w-0 items-center gap-4">
-                  <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-                  <span className="truncate">{label}</span>
-                </span>
-                <ChevronRight className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-              </Link>
-            ))}
+          {sections.map(({ to, label, Icon }) => (
+            <Link key={to} to={to} className={rowClass}>
+              <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+              <span className="min-w-0 flex-1 truncate">{phrase(label)}</span>
+              {chevron}
+            </Link>
+          ))}
         </nav>
-        <div className="page-rise settings-grouped-list" style={{ "--page-rise-index": 9 } as CSSProperties}>
+        <div className="page-rise settings-tray" style={{ "--page-rise-index": 9 } as CSSProperties}>
           <button
             type="button"
             className={rowClass}
-            disabled={loading}
-            onClick={() => void signOut()}
+            onClick={() => open?.("create-feedback")}
           >
-            <span className="flex min-w-0 items-center gap-4">
-              <LogOut className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-              {loading ? "Logging out…" : "Logout"}
-            </span>
+            <MessageSquareText className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+            <span className="min-w-0 flex-1 truncate">Send Feedback</span>
+            {chevron}
+          </button>
+          <button
+            type="button"
+            className={cn(rowClass, "!text-text-error-strong")}
+            onClick={() => setConfirmingLogout(true)}
+          >
+            <LogOut className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+            <span className="min-w-0 flex-1 truncate">Logout</span>
           </button>
         </div>
+        <button
+          type="button"
+          onClick={() => void copyVersion()}
+          className="mx-auto mt-3 min-h-11 rounded-md px-2 py-1 font-inter text-xs text-text-neutral-weak transition-colors hover:text-text-neutral-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+          aria-label={`${version.label}. Copy version details`}
+        >
+          {version.label}
+        </button>
+        <LogoutConfirmDialog open={confirmingLogout} onOpenChange={setConfirmingLogout} />
       </div>
     </div>
   );

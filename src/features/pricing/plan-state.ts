@@ -26,6 +26,29 @@ interface PlanStateInput {
   upgradeLabel: string;
 }
 
+/**
+ * Where a member paying through an app store manages their plan. Polar can't
+ * change these subscriptions, so the web only points the way.
+ */
+export function storeBillingNote(summary: Pick<SubscriptionSummary, "provider"> | null | undefined): string | null {
+  if (summary?.provider === "apple")
+    return "You subscribed through the App Store. To change or cancel your plan, open Settings on your iPhone, tap your name, then Subscriptions.";
+  if (summary?.provider === "google")
+    return "You subscribed through Google Play. To change or cancel your plan, open the Play Store app, then Payments & subscriptions.";
+  return null;
+}
+
+/** The line under a paid plan's title on the billing and settings cards. */
+export function paidPlanBody(summary: Pick<SubscriptionSummary, "provider" | "status">): string {
+  if (summary.status === "past_due")
+    return "Your last payment didn’t go through. Update your payment method to keep Pro.";
+  const store = storeBillingNote(summary);
+  if (store) return store;
+  if (summary.status === "active" || summary.status === "trialing")
+    return "You have full access to Pro features, expanded storage, and richer memory context.";
+  return "Manage your subscription to review your plan and payment status.";
+}
+
 const NO_BILLING_PERIOD = "No monthly or annual billing period is attached to this account.";
 
 /**
@@ -131,13 +154,14 @@ function resolvePlanState({
       free: downgrade(false),
       cancelRow: null,
       note:
-        summary.status === "cancelled"
+        storeBillingNote(summary) ??
+        (summary.status === "cancelled"
           ? `Your subscription is cancelled. You’ll keep Pro features until ${until}.`
           : summary.status === "paused"
             ? "Your subscription is paused."
             : subscribed
               ? "Your Pro access has no recurring web subscription to manage."
-              : `Current plan: Pro access. ${NO_BILLING_PERIOD}`,
+              : `Current plan: Pro access. ${NO_BILLING_PERIOD}`),
     };
   }
 

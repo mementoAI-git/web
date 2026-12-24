@@ -66,7 +66,7 @@ it("records, pauses, resumes, releases the microphone and returns a transcript",
   act(() => result.current.stop());
   await waitFor(() => expect(append).toHaveBeenCalledWith("A warm memory."));
   expect(stopTrack).toHaveBeenCalled();
-  expect(transcribeAudio).toHaveBeenCalledWith(expect.any(File), expect.any(AbortSignal));
+  expect(transcribeAudio).toHaveBeenCalledWith(expect.any(File), expect.any(AbortSignal), { cleanup: true });
   expect(fileUploadFetcher).not.toHaveBeenCalled();
   expect(result.current.phase).toBe("idle");
 });
@@ -148,23 +148,38 @@ class Speech {
     this.onresult?.({ results: [{ isFinal, 0: { transcript: text } }] });
   }
 }
-it("uses installed on-device dictation and returns live text without an API request", async () => {
+it("replaces the browser's guess with the server transcript of the full recording", async () => {
   vi.stubGlobal("SpeechRecognition", Speech);
   Speech.available.mockResolvedValue("available");
   const append = vi.fn();
   const { result } = renderHook(() => useVoiceCapture({ mode: "text", onTranscript: append }));
   await act(() => result.current.start());
   expect(Speech.latest.processLocally).toBe(true);
-  Speech.latest.emit("A warm", false);
-  Speech.latest.emit("A warm memory.");
+  Speech.latest.emit("A form", false);
+  Speech.latest.emit("A form memoir.");
   act(() => result.current.stop());
   await waitFor(() => expect(append).toHaveBeenCalledWith("A warm memory."));
   expect(append).toHaveBeenCalledOnce();
-  expect(transcribeAudio).not.toHaveBeenCalled();
+  expect(transcribeAudio).toHaveBeenCalledOnce();
+  // Dictation asks the server to tidy fillers and self-corrections.
+  expect(vi.mocked(transcribeAudio).mock.calls[0][2]).toEqual({ cleanup: true });
   expect(result.current.phase).toBe("idle");
+});
+it("uses what the browser heard when the server finds no speech", async () => {
+  vi.stubGlobal("SpeechRecognition", Speech);
+  vi.mocked(transcribeAudio).mockResolvedValueOnce({ full_text: "" });
+  const append = vi.fn();
+  const { result } = renderHook(() => useVoiceCapture({ mode: "text", onTranscript: append }));
+  await act(() => result.current.start());
+  Speech.latest.emit("Quiet words.");
+  act(() => result.current.stop());
+  await waitFor(() => expect(append).toHaveBeenCalledWith("Quiet words."));
+  expect(result.current.error).toBe("");
 });
 it("keeps every speech segment through pauses and recognition restarts", async () => {
   vi.stubGlobal("SpeechRecognition", Speech);
+  // The server is down, so the browser's own text is what comes back.
+  vi.mocked(transcribeAudio).mockRejectedValueOnce(new Error("Unavailable"));
   const append = vi.fn();
   const { result } = renderHook(() => useVoiceCapture({ mode: "text", onTranscript: append }));
   await act(() => result.current.start());
@@ -180,7 +195,7 @@ it("keeps every speech segment through pauses and recognition restarts", async (
       "First memory. Second memory. Third memory.",
     ),
   );
-  expect(transcribeAudio).not.toHaveBeenCalled();
+  expect(transcribeAudio).toHaveBeenCalledOnce();
 });
 it("falls back to the full audio if browser recognition fails after partial speech", async () => {
   vi.stubGlobal("SpeechRecognition", Speech);
@@ -236,6 +251,7 @@ it("falls back without hanging when recognition does not finish", async () => {
 });
 it("does not release a new recording or append stale text after cancelling finalization", async () => {
   vi.stubGlobal("SpeechRecognition", Speech);
+  vi.mocked(transcribeAudio).mockRejectedValueOnce(new Error("Unavailable"));
   const append = vi.fn();
   const { result } = renderHook(() => useVoiceCapture({ mode: "text", onTranscript: append }));
   await act(() => result.current.start());
@@ -251,7 +267,7 @@ it("does not release a new recording or append stale text after cancelling final
   act(() => result.current.stop());
   await waitFor(() => expect(append).toHaveBeenCalledWith("New memory."));
   expect(append).toHaveBeenCalledOnce();
-  expect(transcribeAudio).not.toHaveBeenCalled();
+  expect(transcribeAudio).toHaveBeenCalledOnce();
 });
 
 it("times out stalled transcription, retains audio for retry and ignores the late response", async () => {

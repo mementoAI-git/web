@@ -8,12 +8,24 @@ import { isEmpty } from "@/utility";
 import AddBeneficiaries from "../components/add-beneficiaries";
 import BeneficiaryItem from "../components/beneficiary-item";
 import { useSkipOnboarding } from "../use-skip-onboarding";
+import { useTrackOnboardingStep } from "../onboarding-analytics";
+import { useStore } from "@/hooks/use-store";
+import { isOnboardingComplete } from "@/features/onboarding-groot/onboarding-status";
 
 export default function BeneficiaryPage() {
   const { data } = useSWR(endpoint.beneficiaries);
   const navigate = useNavigate();
   const { skip, busy } = useSkipOnboarding();
+  const { user } = useStore();
+  useTrackOnboardingStep("people");
   const invites = data?.data?.docs ?? [];
+  // The summary saves the answers, then opens this last step. Here Continue
+  // and Skip for now only leave the step; neither marks onboarding skipped.
+  const finished = isOnboardingComplete(user);
+  const skipStep = () => (finished ? navigate("/overview") : void skip());
+  // Opened directly before finishing: the summary saves the answers first.
+  const continueOn = () =>
+    navigate(finished ? "/overview" : "/onboarding/summary");
 
   return (
     <div className="flex flex-1 flex-col gap-8 p-4 sm:p-6 lg:gap-10 lg:p-10">
@@ -44,7 +56,7 @@ export default function BeneficiaryPage() {
       <div className="w-full border-t border-stroke-neutral-weaker" />
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
         <button
-          onClick={() => navigate(-1)}
+          onClick={() => navigate("/onboarding/summary")}
           className="w-full cursor-pointer rounded-full bg-bg-neutral-weak px-8 py-[18px] text-sm font-semibold leading-[20px] text-text-neutral-strong transition-[transform,background-color] duration-150 ease-out hover:bg-bg-neutral-strong active:scale-[0.98] sm:w-auto"
         >
           Prev
@@ -54,7 +66,7 @@ export default function BeneficiaryPage() {
             type="button"
             variant="outline"
             disabled={busy}
-            onClick={() => void skip()}
+            onClick={skipStep}
             className="h-12 cursor-pointer rounded-full bg-fill-neutral-weak px-8 py-[18px] text-center text-sm font-semibold leading-[20px] text-text-neutral-strong transition-[transform,opacity] duration-150 ease-out hover:opacity-90 active:scale-[0.98]"
           >
             Skip for now
@@ -62,7 +74,7 @@ export default function BeneficiaryPage() {
           <Button
             type="button"
             disabled={busy}
-            onClick={() => void skip()}
+            onClick={continueOn}
             className="h-12 rounded-full !bg-fill-brand-strong px-8 py-[18px] text-sm font-semibold leading-[20px] text-text-inverse-strong transition-[transform,opacity] duration-150 ease-out hover:!opacity-90 active:scale-[0.98]"
           >
             Continue

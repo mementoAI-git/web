@@ -13,6 +13,7 @@ import {
 } from "@/features/pricing/subscription-errors";
 import endpoint from "./endpoint";
 import { getMementoClientHeaders } from "./client-metadata";
+import { currentDigitalMindHeaders } from "@/features/chat/digital-mind";
 import {
   extractSession,
   normalizeApiError,
@@ -31,6 +32,26 @@ const axios = Axios.create({
 
 if (import.meta.env.DEV) {
   (await import("@/dev/preview-transport")).installPreviewAxios(axios);
+}
+
+/**
+ * The error text a member sees. Server faults and transport errors carry
+ * wording like "Internal server error" or "Request failed with status code
+ * 500"; those become plain copy. Messages the API wrote for members stay.
+ */
+export function memberFacingError(error: AxiosError<IResponse>): string {
+  const serverMessage = error.response?.data?.message;
+  if (!error.response) {
+    return "Couldn’t reach Memento. Check your connection and try again.";
+  }
+  if (
+    typeof serverMessage !== "string" ||
+    !serverMessage.trim() ||
+    /internal server error|status code \d+/i.test(serverMessage)
+  ) {
+    return "Something went wrong on our side. Please try again.";
+  }
+  return serverMessage;
 }
 
 function readAuthFromStorage(): { access_token?: string } | null {
@@ -56,6 +77,10 @@ axios.interceptors.request.use((config) => {
   if (auth?.access_token) {
     const { access_token } = auth;
     config.headers.Authorization = `Bearer ${access_token}`;
+  }
+  // Chat and voice requests carry your Memento's chosen name, as in the app.
+  if ((config.url ?? "").startsWith("/ai/")) {
+    for (const [name, value] of Object.entries(currentDigitalMindHeaders())) config.headers.set(name, value);
   }
 
   return config;
@@ -119,8 +144,8 @@ export const deleteFetcher: MutationFetcher = async (url, body = { arg: {} }) =>
   return handleRequest("delete", url, body);
 };
 
-export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<string, unknown> & { file?: File; onProgress?: (p: number) => void } }) => {
-  const { file, onProgress, ...payload } = arg;
+export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<string, unknown> & { file?: File; onProgress?: (p: number) => void; signal?: AbortSignal; /** The caller reports failures itself. */ quiet?: boolean; timeout?: number } }) => {
+  const { file, onProgress, signal, quiet, timeout, ...payload } = arg;
   const formData = new FormData();
   if (file) {
     formData.append("file", file, file.name);
@@ -153,6 +178,11 @@ export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<stri
         },
       ],
     };
+
+    if (timeout !== undefined) config.timeout = timeout;
+    if (signal) {
+      config.signal = signal;
+    }
 
     if (onProgress) {
       config.onUploadProgress = (event: AxiosProgressEvent) => {
@@ -199,9 +229,9 @@ export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<stri
         }
       }
 
-      message = axiosError.response?.data?.message || axiosError.message;
+      message = memberFacingError(axiosError);
 
-      toast.error(message);
+      if (!quiet) toast.error(message);
 
       return {
         success: false,
@@ -209,7 +239,7 @@ export const fileUploadFetcher = async (url: string, { arg }: { arg: Record<stri
         message,
       };
     }
-    toast.error(message);
+    if (!quiet) toast.error(message);
 
     return { success: false, data: null, message };
   }
@@ -225,6 +255,7 @@ export const streamlineFetcher = async (url: string, { arg }: { arg: Record<stri
       "Content-Type": "application/json",
       ...getMementoClientHeaders(),
       ...CHAT_FEATURES_HEADER,
+      ...currentDigitalMindHeaders(),
       Authorization: `Bearer ${auth?.access_token}`,
     },
     signal,
@@ -279,11 +310,22 @@ export async function postJsonQuiet(url: string, body: unknown): Promise<boolean
   }
 }
 
-/** Transcribe transient audio or an existing file, retaining errors for inline recovery. */
-export async function transcribeAudio(recording: string | File, signal?: AbortSignal): Promise<{ full_text?: string }> {
+/**
+ * Transcribe transient audio or an existing file, retaining errors for inline recovery.
+ * `cleanup` is for dictation into a text box: fillers go, and self-corrections keep only
+ * the final version. Recordings kept as memories stay word-for-word.
+ */
+export async function transcribeAudio(
+  recording: string | File,
+  signal?: AbortSignal,
+  { cleanup = false }: { cleanup?: boolean } = {},
+): Promise<{ full_text?: string }> {
   try {
     const body = typeof recording === "string" ? { file_id: recording } : new FormData();
-    if (body instanceof FormData) body.append("file", recording as File, (recording as File).name);
+    if (body instanceof FormData) {
+      body.append("file", recording as File, (recording as File).name);
+      if (cleanup) body.append("cleanup", "true");
+    }
     const res = await axios.post(endpoint.transcription, body, {
       signal,
       headers: { "Content-Type": body instanceof FormData ? undefined : "application/json" },
@@ -331,7 +373,7 @@ const handleRequest = async <T = unknown>(
 
     if (Axios.isAxiosError(error)) {
       const axiosError = error as AxiosError<IResponse>;
-      message = axiosError.response?.data?.message || axiosError.message;
+      message = memberFacingError(axiosError);
 
       if (method !== "get") {
         toast.error(message);

@@ -18,7 +18,9 @@ import favouritesCardBg from "@/assets/icon/favourites-card.svg";
 import storageCardBg from "@/assets/icon/storage-card.svg";
 
 import { storageKeys } from "@/utility/constant";
-import StoriesHeader, { StoriesFilters } from "./components/header";
+import { StoriesFilters, StoriesViewToggle } from "./components/header";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { cn } from "@/lib/utils";
 import StoriesGrid from "./components/grid";
 import { StoriesList } from "./components/list";
 import { StoriesLoadMore } from "./components/load-more";
@@ -27,7 +29,6 @@ import {
   TypographyH1,
   TypographyLead,
 } from "@/components/ui/typography";
-import { useDashboardHeaderActions } from "@/contexts/dashboard-header-actions";
 import { StoriesActionButtons } from "./components/stories-action-buttons";
 import { paginatedResponseFetcher } from "@/api/domain-fetchers";
 import { Button } from "@/components/ui/button";
@@ -48,7 +49,7 @@ const StoriesEmptyState = ({ filter, onViewAll }: { filter: string; onViewAll: (
       <EmptyHeader>
         <EmptyMedia>{isAll ? <span aria-hidden="true" className="text-4xl">🍄</span> : isBookmarked ? <Bookmark aria-hidden="true" className="size-8" /> : <Trash2 aria-hidden="true" className="size-8" />}</EmptyMedia>
         <EmptyTitle>{isAll ? "No stories yet" : isBookmarked ? "No bookmarked stories" : "No deleted stories"}</EmptyTitle>
-        <EmptyDescription>{isAll ? "Start creating your first story to see it here." : isBookmarked ? "Bookmark stories to keep your favourites here." : "Deleted stories stay here for 30 days. Restore them before they are permanently removed."}</EmptyDescription>
+        <EmptyDescription>{isAll ? "Start creating your first story to see it here." : isBookmarked ? "Bookmark stories to keep your favourites here." : "Deleted stories stay here for 14 days. Restore them before they are permanently removed."}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button size="lg" onClick={() => isAll ? open("create-memory") : onViewAll()}>
@@ -76,12 +77,11 @@ export default function StoriesPage() {
     if (new URLSearchParams(location.search).get("filter") !== "bookmarked") return;
     setFilter("bookmarked");
   }, [location.key, location.search]);
-  const [canPromoteActionsToNav, setCanPromoteActionsToNav] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 1280 : true,
-  );
   const { open } = useModal();
   const { summary, usage, isProOrAbove } = useSubscription();
-  const { setShowStoriesActions } = useDashboardHeaderActions();
+  // Search lives in the top bar, the view switch sits beside the tabs, and the page is one centred
+  // column. Swift only swaps in its own surfaces.
+  const swift = useIsSwiftLayout();
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -165,33 +165,6 @@ export default function StoriesPage() {
   }, [storiesError, setStoryPageCount]);
   const { data: stats } = useSWR(endpoint.memoriesStats);
 
-  useEffect(() => {
-    if (
-      typeof window === "undefined" ||
-      typeof window.matchMedia !== "function"
-    ) {
-      return;
-    }
-
-    const mediaQuery = window.matchMedia("(min-width: 1280px)");
-    const sync = () => setCanPromoteActionsToNav(mediaQuery.matches);
-    sync();
-    mediaQuery.addEventListener("change", sync);
-
-    return () => {
-      mediaQuery.removeEventListener("change", sync);
-    };
-  }, []);
-
-  useEffect(() => {
-    setShowStoriesActions(canPromoteActionsToNav);
-
-    return () => {
-      setShowStoriesActions(false);
-    };
-  }, [canPromoteActionsToNav, setShowStoriesActions]);
-
-  useEffect(() => () => setShowStoriesActions(false), [setShowStoriesActions]);
 
   const resultsRef = useRef<HTMLDivElement>(null);
   const requestFailed = Boolean(storiesError);
@@ -219,8 +192,14 @@ export default function StoriesPage() {
         data-slot="stories-workspace"
         className="hide-scrollbar size-full min-h-0 w-full overflow-y-auto px-4"
       >
-        <div className="flex min-h-full w-full max-w-none flex-col gap-6 py-4 lg:gap-8">
-          <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between xl:hidden">
+        <div
+          className={cn(
+            "mx-auto flex min-h-full w-full flex-col gap-6 py-4 lg:gap-8",
+            // One width for grid and list, so switching views doesn't move the switch from under the pointer.
+            "max-w-[960px]",
+          )}
+        >
+          <div className={cn("flex flex-col gap-2 md:flex-row md:items-end md:justify-between xl:hidden", swift && "hidden")}>
             <MotionHeading>
               <TypographyH1 className="t-stagger-line font-garamond font-normal text-[32px] leading-tight text-v3-text-strong sm:leading-snug md:text-4xl md:leading-[48px] lg:text-[40px]">
                 My stories
@@ -237,11 +216,6 @@ export default function StoriesPage() {
               />
             </div>
           </div>
-
-          <StoriesHeader
-            mode={mode}
-            onChangeMode={setMode}
-          />
 
           <div data-slot="stories-catalog" className="flex flex-1 flex-col">
             <section
@@ -285,7 +259,7 @@ export default function StoriesPage() {
               </div>
             </section>
 
-            <div data-slot="stories-filter-region">
+            <div data-slot="stories-filter-region" className="flex items-center justify-between gap-3">
               <StoriesFilters
                 filter={filter}
                 onChangeFilter={changeFilter}
@@ -293,6 +267,7 @@ export default function StoriesPage() {
                 bookmarkedCount={stats?.data?.stories_bookmarked_count || 0}
                 deletedCount={stats?.data?.stories_deleted_count || 0}
               />
+              <StoriesViewToggle mode={mode} onChangeMode={setMode} swift={swift} />
             </div>
 
             <div ref={resultsRef} data-slot="stories-results" data-loading={resultsLoading} aria-busy={resultsLoading} className="stories-results-reveal mt-4 flex flex-1 flex-col">

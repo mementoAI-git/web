@@ -14,6 +14,6 @@ describe("RecordingCard", () => {
     const { container } = render(<RecordingCard duration={16} />);
     expect(screen.getByText("00:00:16")).toBeTruthy();
     expect(container.querySelectorAll("rect")).toHaveLength(11);
-    expect(container.querySelectorAll("circle")).toHaveLength(2);
+    expect(container.querySelectorAll("circle")).toHaveLength(0);
   });
 });

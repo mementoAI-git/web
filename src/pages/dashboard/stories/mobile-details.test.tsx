@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { fireEvent, within, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -41,7 +41,7 @@ describe("mobile story view", () => {
     expect(screen.queryByText("family")).not.toBeInTheDocument();
   });
 
-  it("opens the actions sheet and never changes visibility by itself", async () => {
+  it("opens the story options sheet and never changes visibility by itself", async () => {
     const update = vi.fn();
     server.use(http.put(`${API}/memories/story-1`, async ({ request }) => {
       update(await request.json());
@@ -49,28 +49,15 @@ describe("mobile story view", () => {
     }));
     renderStory();
     fireEvent.click(await screen.findByRole("button", { name: "Story actions" }));
-    expect(await screen.findByRole("heading", { name: "Actions" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Share now" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Add bookmark" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Delete story" })).toBeVisible();
+    const sheet = await screen.findByRole("dialog");
+    for (const name of ["Share", "Copy link", "Add bookmark", "Edit details", "Delete story"]) {
+      expect(within(sheet).getByRole("button", { name })).toBeVisible();
+    }
     fireEvent.click(screen.getByRole("button", { name: "Delete story" }));
     expect(await screen.findByRole("button", { name: "Yes, delete" })).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Go back" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Close actions" }));
-    await waitFor(() => expect(screen.queryByRole("heading", { name: "Actions" })).not.toBeInTheDocument());
+    fireEvent.click(await screen.findByRole("button", { name: "Close story options" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Copy link" })).not.toBeInTheDocument());
     expect(update).not.toHaveBeenCalled();
-  });
-
-  it("saves only tags when they change", async () => {
-    const update = vi.fn();
-    server.use(http.put(`${API}/memories/story-1`, async ({ request }) => {
-      update(await request.json());
-      return HttpResponse.json({ success: true, data: {} });
-    }));
-    renderStory();
-    fireEvent.click(await screen.findByRole("button", { name: "Story actions" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Remove family" }));
-    fireEvent.click(screen.getByRole("button", { name: "Close actions" }));
-    await waitFor(() => expect(update).toHaveBeenCalledExactlyOnceWith({ tags: [] }));
   });
 });

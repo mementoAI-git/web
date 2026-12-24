@@ -48,13 +48,13 @@ describe("CategoryCard", () => {
   });
 
   it.each(["default", "overview"] as const)(
-    "rounds the %s card image by 8px",
+    "rounds the %s card image by 24px, like the reflection cards",
     (variant) => {
       const { container } = renderWithProviders(
         <CategoryCard variant={variant} subtitle="A prompt" />,
         { route: "/overview", auth: true },
       );
-      expect(container.querySelector("a > div")).toHaveClass("rounded-[8px]");
+      expect(container.querySelector("a > div")).toHaveClass("rounded-3xl");
     },
   );
 });

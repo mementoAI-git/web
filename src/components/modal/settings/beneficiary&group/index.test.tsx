@@ -84,8 +84,7 @@ it("shows a group's summary and members on its own page", async () => {
   expect(await screen.findByRole("heading", { name: "Family", level: 2 })).toBeInTheDocument();
   expect(screen.getByRole("region", { name: "Group summary" })).toHaveTextContent("Created Mar 8, 2025");
   expect(screen.getByRole("heading", { name: "Ada Lovelace" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Group settings" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Add new person" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Group options" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Back to groups" })).toHaveAttribute(
     "href",
     "/settings/beneficiary?view=groups",
@@ -105,4 +104,15 @@ it("removes a member from the group through its menu", async () => {
   await user.click(await screen.findByRole("button", { name: "Options for Ada Lovelace" }));
   await user.click(await screen.findByRole("menuitem", { name: "Remove from group" }));
   await vi.waitFor(() => expect(removed).toHaveBeenCalledOnce());
+});
+
+it("offers Add people on an empty group, not only in the options menu", async () => {
+  setup("/settings/beneficiary?group=family");
+  server.use(
+    http.get(`${base}/groups/family`, () =>
+      HttpResponse.json({ success: true, data: { ...group, members: [] } }),
+    ),
+  );
+  expect(await screen.findByText("No members yet")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Add people" })).toBeInTheDocument();
 });

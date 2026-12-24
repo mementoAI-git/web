@@ -24,6 +24,7 @@ import type {
 import { setExploreQuestionFeedback } from "@/features/explore/explore-api";
 import { toast } from "sonner";
 import ExploreCategoryImage from "@/features/explore/explore-category-image";
+import { pageTitleProps } from "@/pages/dashboard/component/page-title";
 
 interface CategoryDetailsProps {
   category: ExploreCategory;
@@ -116,7 +117,7 @@ export default function CategoryDetails({ category }: CategoryDetailsProps) {
 
   return (
     <div className="page-viewport hide-scrollbar px-4 sm:px-6">
-      <div className="mx-auto flex w-full max-w-[900px] flex-col gap-10 py-6 sm:gap-16 sm:py-12">
+      <div className="mx-auto flex w-full max-w-[600px] flex-col gap-10 py-6 sm:gap-16 sm:py-12">
         <div className="flex flex-col gap-6">
           <Button
             asChild
@@ -128,8 +129,8 @@ export default function CategoryDetails({ category }: CategoryDetailsProps) {
               Back
             </Link>
           </Button>
-          <header className="sky-card flex w-full flex-col gap-3 rounded-[12px] border border-stroke-neutral-weak bg-fill-neutral-weak p-3 sm:gap-6 sm:rounded-[32px] sm:px-6 sm:py-5 md:flex-row">
-            <div className="aspect-[2/1] w-full shrink-0 overflow-hidden rounded-[8px] sm:aspect-[336/266] sm:rounded-[20px] md:w-[40%] md:max-w-[336px]">
+          <header className={"sky-card flex w-full flex-col gap-3 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weak p-3 sm:gap-6 sm:px-6 sm:py-5 md:flex-row"}>
+            <div className={"aspect-[2/1] w-full shrink-0 overflow-hidden rounded-2xl sm:aspect-[336/266] md:w-[36%] md:max-w-[302px]"}>
               <ExploreCategoryImage
                 slug={category.slug}
                 alt=""
@@ -140,10 +141,10 @@ export default function CategoryDetails({ category }: CategoryDetailsProps) {
             </div>
             <div className="flex min-w-0 flex-1 flex-col items-start justify-between gap-3 sm:gap-6">
               <div className="flex flex-col gap-1 sm:gap-4">
-                <h1 className="font-garamond text-2xl font-medium leading-tight text-text-neutral-strong sm:text-[40px] sm:leading-[48px]">
+                <h1 {...pageTitleProps("detail")} className={"font-garamond text-2xl font-medium leading-tight text-text-neutral-strong sm:text-[32px] sm:leading-[40px]"}>
                   {category.title}
                 </h1>
-                <p className="font-garamond text-lg font-normal leading-snug text-text-neutral-strong sm:text-[24px] sm:leading-[34px]">
+                <p className={"font-garamond text-lg font-normal leading-snug text-text-neutral-strong sm:text-[20px] sm:leading-[28px]"}>
                   {category.description}
                 </p>
               </div>

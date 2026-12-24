@@ -74,7 +74,8 @@ export default function OnboardingSummaryPage() {
       resetOnboardingTracking();
       finishOnboarding("completed");
       clearOnboardingDraft(userId);
-      navigate("/overview");
+      // Answers are saved; the last step invites their people (mobile's order too).
+      navigate("/onboarding/beneficiary");
     } catch (error) {
       reportFetcherError(error, "We couldn’t save your onboarding. Please try again.");
     } finally {
@@ -97,8 +98,9 @@ export default function OnboardingSummaryPage() {
           </OnboardingTitle>
         </div>
         <p className="text-xl leading-7">
-          We now have a starting point for getting to know you. Memento AI will
-          use what you’ve shared to shape your prompts &amp; conversations.
+          We now have a starting point for getting to know you. Your Memento
+          will use what you’ve shared to shape your prompts &amp;
+          conversations.
         </p>
         <div className="flex flex-col gap-3">
           <section

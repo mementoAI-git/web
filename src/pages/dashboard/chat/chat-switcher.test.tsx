@@ -53,12 +53,41 @@ describe("Memento switcher", () => {
       ),
     );
   });
+  it("shows the name chosen in the app, without a way to change it here", async () => {
+    localStorage.setItem(
+      "memento.digital-mind",
+      JSON.stringify({ [mockUser._id]: { name: "Sage", style: "diamond", colour: "orange" } }),
+    );
+    renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
+    await userEvent.click(screen.getByRole("button", { name: "Change Memento" }));
+    await userEvent.click(screen.getByRole("button", { name: "Sage options" }));
+    expect(await screen.findByRole("menuitem", { name: "Memento access" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitem", { name: "Customize" })).not.toBeInTheDocument();
+    localStorage.removeItem("memento.digital-mind");
+  });
+  it("opens the switcher from the avatar as well as the name", async () => {
+    renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
+    const avatar = screen.getByRole("button", { name: "Change Memento" }).previousElementSibling as HTMLElement;
+    await userEvent.click(avatar);
+    expect(await screen.findByRole("dialog", { name: "Chat spaces" })).toBeInTheDocument();
+  });
+  it("shows the profile photo even when the app has a shape saved", () => {
+    localStorage.setItem(
+      "memento.digital-mind",
+      JSON.stringify({ [mockUser._id]: { name: "Sage", style: "star", colour: "green" } }),
+    );
+    const { container } = renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
+    expect(screen.getByRole("button", { name: "Change Memento" })).toHaveTextContent("Sage");
+    expect(container.querySelector(".user-avatar")).toBeInTheDocument();
+    expect(container.querySelector("svg[viewBox='0 0 128 128']")).not.toBeInTheDocument();
+    localStorage.removeItem("memento.digital-mind");
+  });
   it("switches contexts in Chat and restores the personal conversation route", async () => {
     const user = userEvent.setup();
     renderWithProviders(<Harness />, { route: "/chat/my-thread", auth: true });
     expect(
-      screen.getByRole("button", { name: "My Memento" }),
-    ).toHaveTextContent("Test User");
+      screen.getByRole("button", { name: "Change Memento" }),
+    ).toHaveTextContent("My Memento");
     await user.click(screen.getByRole("button", { name: "Change Memento" }));
     expect(screen.getByRole("dialog")).toHaveAccessibleName("Chat spaces");
     expect(
@@ -70,8 +99,9 @@ describe("Memento switcher", () => {
     expect(screen.getByTestId("location")).toHaveTextContent(
       "/chat/my-thread?person=sarah",
     );
+    expect(screen.getByRole("button", { name: "About Sarah Mitchell" })).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "About Sarah Mitchell" }),
+      screen.getByRole("button", { name: "Change Memento" }),
     ).toHaveTextContent("Sarah Mitchell");
     await user.click(screen.getByRole("button", { name: "Change Memento" }));
     expect(
@@ -95,6 +125,22 @@ describe("Memento switcher", () => {
       "aria-selected",
       "true",
     );
+  });
+  it("says a relationship once when it matches the person's name", async () => {
+    server.use(
+      http.get("*/people", () => HttpResponse.json({ success: true, data: {
+        connections: [{ user_id: "sarah", name: "Dad", relationship: "Dad", memento_state: "active", avatar_url: null }],
+        pending: [],
+      } })),
+    );
+    renderWithProviders(<Harness />, { route: "/chat/thread?people=1", auth: true });
+    expect(await screen.findByText("14 memories")).toBeInTheDocument();
+    expect(screen.getAllByText("Dad")).toHaveLength(1);
+  });
+  it("closes from a visible close button", async () => {
+    renderWithProviders(<Harness />, { route: "/chat/thread?people=1", auth: true });
+    await userEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
   it("opens saved connection settings from the row menu without switching context", async () => {
     renderWithProviders(<Harness />, { route: "/chat/thread", auth: true });

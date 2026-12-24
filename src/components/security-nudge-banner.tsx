@@ -56,7 +56,7 @@ export function SecurityNudgeBanner() {
       onActivate={openSecuritySettings}
       className={cn(
         // Phones: one compact row with a pill, like the onboarding banner.
-        "flex items-center justify-between gap-3 py-2 pr-2 pl-4 md:px-4 md:py-3",
+        "flex items-center justify-between gap-3 py-2 pr-2 pl-4 md:py-2.5 md:pr-4 md:pl-6",
         "font-inter text-sm",
         "motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-2 motion-safe:duration-300",
       )}
@@ -64,7 +64,7 @@ export function SecurityNudgeBanner() {
       <div className="flex min-w-0 items-center gap-2.5">
         <Shield
           size={15}
-          className="shrink-0 text-icon-neutral-weak"
+          className="shrink-0 text-icon-warning-strong"
           strokeWidth={1.5}
         />
         <span className="max-md:font-medium">

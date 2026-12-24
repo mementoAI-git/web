@@ -22,17 +22,12 @@ describe("ErrorPage", () => {
   it("renders illustration, copy, and actions", () => {
     renderWithProviders(<ErrorPage />, { route: "/error", auth: false });
 
-    expect(screen.getByRole("img", { name: /^error$/i })).toBeInTheDocument();
-    expect(screen.getByText("Error 505")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: /sorry, we seem to be having an issue/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/we have been automatically notified of this issue/i),
-    ).toHaveClass("font-rounded");
-    expect(screen.getByTestId("error-state-panel")).toHaveClass("backdrop-blur-xl");
+    expect(screen.getByTestId("error-state").querySelector("svg")).toBeInTheDocument();
+    expect(screen.queryByText(/505/)).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Something went wrong" })).toBeInTheDocument();
+    expect(screen.getByText(/we’ve been told about it/i)).toHaveClass("font-rounded");
 
-    expect(screen.getByRole("button", { name: /go back/i })).toHaveAttribute("data-variant", "outline");
+    expect(screen.getByRole("button", { name: /go back/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^overview$/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /homepage/i })).not.toBeInTheDocument();
   });

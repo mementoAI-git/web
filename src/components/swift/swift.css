@@ -1,0 +1,935 @@
+/*
+ * Swift layout: an iPad-like frame with a widget Home, a pop-out dock and calm single-column pages.
+ * Only the frame and the pieces it adds live here; pages keep their own styles.
+ */
+
+/* Light sky gets Swift's own, calmer sky. Deep sky, Dark and System keep the app's theme values. */
+html[data-layout="swift"].light-sky {
+  --swift-backdrop: linear-gradient(180deg, #a9bbda 0%, #9bb0d4 38%, #b3c0d7 72%, #cdced3 100%);
+}
+
+html[data-layout="swift"].light-sky .deep-sky-backdrop {
+  background: var(--swift-backdrop);
+}
+
+/* Cards: frosted white over the sky; the app's raised surface in the other themes. Settings and
+   Feedback wear the same palette in the New layout too. */
+.swift-shell,
+.settings-page,
+.feedback-page {
+  --swift-text: var(--text-neutral-strong);
+  --swift-text-body: var(--text-neutral-strong);
+  --swift-text-muted: var(--text-neutral-weak);
+  --swift-on-text: var(--bg-neutral-solid, #0a0a0a);
+  --swift-soft: var(--fill-neutral-weak);
+  /* iOS's secondary label: #EBEBF5 at 70% on dark, #3C3C43 at 60% on light. */
+  --swift-text-secondary: rgba(235, 235, 245, 0.7);
+  --swift-soft-hover: var(--fill-neutral-weaker);
+  --swift-accent-text: var(--text-brand-strong);
+  --swift-card: var(--fill-neutral-weak);
+  --swift-card-line: var(--stroke-neutral-weaker);
+  /* The dock: light glass with dark ink; dark and deep-sky swap in smoked glass below. */
+  --swift-dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(246, 247, 250, 0.84));
+  --swift-dock-edge: rgba(255, 255, 255, 0.9);
+  --swift-dock-ink: #0a0a0a;
+  --swift-dock-label: #1a1a1a;
+  --swift-dock-round: rgba(10, 10, 10, 0.07);
+  --swift-dock-round-hover: rgba(10, 10, 10, 0.11);
+  --swift-dock-divider: rgba(10, 10, 10, 0.1);
+  --swift-dock-shadow: 0 12px 32px rgba(28, 39, 72, 0.18), 0 2px 6px rgba(26, 38, 64, 0.08);
+  --swift-dock-height: 64px;
+  /* The dock at rest, out of the way until it's reached for. */
+  --swift-dock-rest-height: 48px;
+  /* Where the dock sits, and the room it needs at the foot of every page: its offset, its height
+     and a clear gap above it, so the last card never touches the dock. */
+  --swift-dock-offset: max(12px, env(safe-area-inset-bottom));
+  --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-room, var(--swift-dock-height)) + 24px);
+}
+
+@media (min-width: 640px) {
+  .swift-shell,
+  .settings-page,
+  .feedback-page {
+    /* iOS floats its tab bar 21pt above the foot of the screen. */
+    --swift-dock-offset: 21px;
+    --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-room, var(--swift-dock-height)) + 28px);
+  }
+}
+
+/* Light themes use the design's exact inks. */
+:is(.light-sky, .daylight) :is(.swift-shell, .settings-page, .feedback-page) {
+  --swift-text: #0a0a0a;
+  --swift-text-body: #383838;
+  --swift-text-muted: #424242;
+  --swift-on-text: #ffffff;
+  --swift-soft: rgba(10, 10, 10, 0.08);
+  --swift-text-secondary: rgba(60, 60, 67, 0.6);
+  --swift-soft-hover: rgba(10, 10, 10, 0.13);
+  --swift-accent-text: #b44a0c;
+}
+
+.light-sky :is(.swift-shell, .settings-page, .feedback-page) {
+  --swift-card: rgba(255, 255, 255, 0.66);
+  --swift-card-line: rgba(10, 10, 10, 0.12);
+}
+
+.dark :is(.swift-shell, .settings-page, .feedback-page) {
+  --swift-card: rgba(255, 255, 255, 0.06);
+}
+
+/* Deep sky: cards are translucent glass, so the night sky shows through instead of sitting behind solid panels. */
+.deep-sky :is(.swift-shell, .settings-page, .feedback-page) {
+  --swift-card: rgba(255, 255, 255, 0.07);
+  --swift-card-line: rgba(255, 255, 255, 0.08);
+}
+
+.swift-card {
+  background-color: var(--swift-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border-radius: 20px;
+  padding: 20px;
+}
+
+/* The insight card is warm paper and the ambience card a dark record sleeve, in every theme. */
+.swift-insight {
+  background: linear-gradient(160deg, #fff8de 0%, #fdefc0 50%, #fbe3a0 100%);
+}
+
+.swift-ambience {
+  background:
+    radial-gradient(120% 110% at 100% 0%, rgba(132, 72, 44, 0.78) 0%, rgba(92, 52, 40, 0.38) 38%, rgba(38, 45, 63, 0) 68%),
+    linear-gradient(155deg, #262d3f 0%, #171b27 50%, #10131b 100%);
+}
+
+/* Grouped rows inside a card are split by a hairline. */
+.swift-card-rows > * + * {
+  border-top: 1px solid var(--swift-card-line);
+}
+
+/* Pages scroll under the dock, so their last row clears it. */
+.swift-page-scroll {
+  padding-bottom: var(--swift-dock-clearance);
+}
+
+/* Pages that scroll inside their own viewport (Stories, Topics) run down to the foot of the frame,
+   under the dock, and keep the dock's room at the end of their own scroll instead. */
+.swift-page-scroll:has(.page-viewport) {
+  padding-bottom: 0;
+}
+.swift-page-scroll .page-viewport:not(.overflow-hidden),
+.swift-page-scroll .page-viewport.overflow-hidden > .overflow-y-auto {
+  padding-bottom: var(--swift-dock-clearance);
+}
+
+/* A page laid over the frame (a recording) hides the page beneath without unmounting it, so the
+   back button returns to it as it was. */
+[data-swift-main]:has(> .swift-page-layer) > :not(.swift-page-layer) {
+  visibility: hidden;
+}
+
+/* Without the dock, pages need only a little room at their foot. */
+.swift-no-dock {
+  --swift-dock-clearance: 32px;
+}
+
+/* Content fades a little as it passes under the dock, and the veil there blurs it lightly. */
+.swift-under-dock-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+}
+.swift-under-bar-fade.swift-under-dock-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+}
+
+.swift-under-bar-fade {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
+}
+
+/* ---------- Pop-out dock ---------- */
+
+.swift-dock {
+  --dock-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  height: var(--swift-dock-height);
+  transition: height 350ms var(--dock-ease);
+  background: var(--swift-dock-bg);
+  border: 1px solid var(--swift-dock-edge);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  box-shadow: var(--swift-dock-shadow);
+}
+
+/* In the dark themes the dock turns to smoked glass; its illustrations keep their own colours. */
+:is(.dark, .deep-sky) .swift-shell {
+  --swift-dock-bg: linear-gradient(180deg, rgba(48, 50, 58, 0.94), rgba(30, 32, 39, 0.92));
+  --swift-dock-edge: rgba(255, 255, 255, 0.1);
+  --swift-dock-ink: #ffffff;
+  --swift-dock-label: rgba(255, 255, 255, 0.78);
+  --swift-dock-round: rgba(255, 255, 255, 0.1);
+  --swift-dock-round-hover: rgba(255, 255, 255, 0.16);
+  --swift-dock-divider: rgba(255, 255, 255, 0.14);
+  --swift-dock-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* The places sit on the bar's floor, so each illustration rises about a third above it. */
+.swift-dock > :first-child {
+  align-self: flex-end;
+  padding-bottom: 7px;
+}
+
+.swift-dock-art {
+  width: 46px;
+  height: 46px;
+  transition:
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    width 350ms var(--dock-ease),
+    height 350ms var(--dock-ease);
+  filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.14));
+}
+
+/* Hovered, the tile lifts and tilts a little, and stays that way until the pointer moves on. */
+.swift-dock-link:hover .swift-dock-art,
+.swift-dock-link:focus-visible .swift-dock-art {
+  transform: translateY(-4px) scale(1.05) rotate(-5deg);
+}
+
+.swift-dock-link:active .swift-dock-art {
+  transform: translateY(-1px) scale(0.97);
+}
+
+/*
+ * On hover each drawing moves into a new pose and holds it while the pointer stays; it eases back
+ * only once the pointer leaves. Overview's top-right and bottom-left tiles trade places; Chat's
+ * orange bubble comes to the front while the dots keep rippling; Stories' back photo fans out and
+ * comes forward; Topics' needle spins round and rests a little past north.
+ */
+.swift-dock-art [data-part] {
+  transform-box: view-box;
+  transition:
+    transform 420ms var(--dock-ease),
+    opacity 300ms var(--dock-ease);
+}
+
+.swift-dock-art [data-part="ch-back-top"],
+.swift-dock-art [data-part="ph-back-top"] {
+  opacity: 0;
+}
+
+/* Overview: the sun note (top right) and the record (bottom left) cross over. */
+.swift-dock-art [data-part="ov-top-right"] {
+  transform-origin: 34.5px 14.5px;
+}
+
+.swift-dock-art [data-part="ov-left"] {
+  transform-origin: 15.5px 32px;
+}
+
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ov-top-right"] {
+  transform: translate(-19px, 17.5px) scale(1.05);
+}
+
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ov-left"] {
+  transform: translate(19px, -17.5px) scale(0.8);
+}
+
+/* Chat: the dots ripple for as long as you hover; the orange bubble comes forward and stays. */
+.swift-dock-link:hover .swift-dock-art [data-part="ch-dot"] {
+  animation: swift-ch-dot 1100ms ease-in-out infinite;
+}
+
+.swift-dock-link:hover .swift-dock-art [data-dot="19"] {
+  animation-delay: 120ms;
+}
+
+.swift-dock-link:hover .swift-dock-art [data-dot="26"] {
+  animation-delay: 240ms;
+}
+
+@keyframes swift-ch-dot {
+  0%, 50%, 100% { transform: translateY(0); }
+  22% { transform: translateY(-3px); }
+}
+
+.swift-dock-art [data-part="ch-front"],
+.swift-dock-art [data-part="ch-back-top"] {
+  transform-origin: 24px 26px;
+}
+
+.swift-dock-art [data-part="ch-back-top"] {
+  transform: translate(0, 2px) scale(0.96);
+}
+
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ch-front"] {
+  transform: translate(-2px, 3px) scale(0.92);
+}
+
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ch-back-top"] {
+  opacity: 1;
+  transform: translate(0, -1px) scale(1.05);
+}
+
+/* Stories: the photos fan apart and the back one comes forward. */
+.swift-dock-art [data-part^="ph-"] {
+  transform-origin: 24px 42px;
+}
+
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ph-back"] {
+  transform: translate(-3px, -1px) rotate(-8deg);
+}
+
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ph-back-top"] {
+  opacity: 1;
+  transform: translate(-1px, -2px) rotate(-4deg) scale(1.04);
+}
+
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="ph-front"] {
+  transform: translate(4px, 2px) rotate(9deg) scale(0.95);
+}
+
+/* Topics: the compass barely moves; its needle spins once and settles just past north, then
+   unwinds when you move on. */
+.swift-dock-art [data-part="tp-needle"] {
+  transform-origin: 24px 24.5px;
+}
+
+.swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part="tp-needle"] {
+  transform: rotate(385deg);
+  transition: transform 1100ms cubic-bezier(0.3, 1.35, 0.45, 1);
+}
+
+/* A pressed place jumps once and lands with a small squash, like an app opening from the Dock. */
+.swift-dock .swift-dock-link[data-place][data-pressed] .swift-dock-art {
+  transform-origin: 50% 100%;
+  animation: swift-dock-bounce 520ms var(--dock-ease);
+}
+
+@keyframes swift-dock-bounce {
+  0% { transform: translateY(0) scale(1); }
+  18% { transform: translateY(1px) scale(1.06, 0.92); }
+  45% { transform: translateY(-11px) scale(0.97, 1.05); }
+  72% { transform: translateY(0) scale(1.04, 0.96); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 639px) {
+  .swift-dock-art {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swift-dock-art {
+    transition: none;
+  }
+
+  .swift-dock-link:hover .swift-dock-art,
+  .swift-dock-link:focus-visible .swift-dock-art,
+  .swift-dock-link:active .swift-dock-art {
+    transform: none;
+  }
+
+  .swift-dock .swift-dock-link[data-place] .swift-dock-art,
+  .swift-dock-art [data-part] {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* With reduced motion the drawings stay as they are. */
+  .swift-dock-link:is(:hover, :focus-visible) .swift-dock-art [data-part] {
+    transform: none !important;
+  }
+
+  .swift-dock-link:is(:hover, :focus-visible) .swift-dock-art :is([data-part="ch-back-top"], [data-part="ph-back-top"]) {
+    opacity: 0 !important;
+  }
+
+  .swift-dock,
+  .swift-dock-art,
+  .swift-dock-label,
+  .swift-dock-round {
+    transition: none !important;
+  }
+}
+
+/* The streak chip: frosted white, as in the design, in every theme. */
+/*
+ * The round glass buttons in the top bar (streak, chat settings, the widget toggle). On a light sky
+ * they're frosted white with dark ink; on dark and deep-sky a smoked glass with white ink and a
+ * hairline edge, as iOS draws its controls over dark material.
+ */
+.swift-chip {
+  color: #0a0a0a;
+  background-color: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.swift-chip:hover {
+  background-color: rgba(255, 255, 255, 0.75);
+}
+
+:is(.dark, .deep-sky) .swift-chip {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+:is(.dark, .deep-sky) .swift-chip:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* A chip that's switched on (chat settings open): solid ink, flipped for dark. */
+.swift-chip-on {
+  color: #ffffff;
+  background-color: #0a0a0a;
+}
+
+:is(.dark, .deep-sky) .swift-chip-on {
+  color: #0a0a0a;
+  background-color: #ffffff;
+}
+
+/* Under the dock, pages blur as they scroll past it, fading out upwards. */
+.swift-dock-veil {
+  height: calc(var(--swift-dock-clearance) + 8px);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
+}
+
+/* ---------- Chat ---------- */
+
+/* Messages soften only in the last few pixels under the avatar and above the composer. */
+.swift-chat-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 10px, #000 calc(100% - 20px), transparent 100%);
+}
+
+/* The settings column softens only where it scrolls under the top bar; its foot is left whole. */
+.swift-chat-settings-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12px);
+}
+
+/*
+ * Chat settings glide in from the right: the transitions.dev panel reveal, turned onto the X axis.
+ * A short slide, a fade and a 2px cross-blur on one ease, a touch quicker on the way out.
+ */
+.swift-chat-panel {
+  --panel-open-dur: 400ms;
+  --panel-close-dur: 350ms;
+  --panel-translate-x: 40px;
+  --panel-blur: 2px;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateX(var(--panel-translate-x));
+  opacity: 0;
+  filter: blur(var(--panel-blur));
+  pointer-events: none;
+  transition:
+    transform var(--panel-close-dur) var(--panel-ease),
+    opacity var(--panel-close-dur) var(--panel-ease),
+    filter var(--panel-close-dur) var(--panel-ease);
+  will-change: transform, opacity, filter;
+}
+
+.swift-chat-panel[data-open="true"] {
+  transform: translateX(0);
+  opacity: 1;
+  filter: blur(0);
+  pointer-events: auto;
+  transition:
+    transform var(--panel-open-dur) var(--panel-ease),
+    opacity var(--panel-open-dur) var(--panel-ease),
+    filter var(--panel-open-dur) var(--panel-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swift-chat-panel {
+    transition: none !important;
+  }
+}
+
+/*
+ * Inside, the cards follow the panel in one after another, 45ms apart: the same short slide, fade
+ * and blur, so the column settles from the top down instead of landing as one block. On the way
+ * out they leave together with the panel.
+ */
+.swift-chat-panel [data-stagger] {
+  opacity: 0;
+  transform: translateX(18px);
+  filter: blur(2px);
+  transition:
+    opacity 200ms var(--panel-ease),
+    transform 200ms var(--panel-ease),
+    filter 200ms var(--panel-ease);
+}
+
+.swift-chat-panel[data-open="true"] [data-stagger] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-duration: 420ms;
+  transition-delay: calc(60ms + var(--i, 0) * 45ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swift-chat-panel [data-stagger] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none !important;
+  }
+}
+
+/* The ambience volume: a quiet bar and a matte handle, not a bright white control. */
+.swift-shell {
+  --swift-slider-track: rgba(255, 255, 255, 0.1);
+  --swift-slider-fill: rgba(255, 255, 255, 0.34);
+  --swift-slider-thumb: #8e9099;
+}
+
+:is(.light-sky, .daylight) .swift-shell {
+  --swift-slider-track: rgba(10, 10, 10, 0.08);
+  --swift-slider-fill: rgba(10, 10, 10, 0.3);
+  --swift-slider-thumb: #f3f4f7;
+}
+
+/* The chosen ambience tile: lifted and outlined. */
+.swift-tile-on {
+  background-color: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+}
+
+:is(.light-sky, .daylight) .swift-tile-on {
+  background-color: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 0 0 1.5px rgba(10, 10, 10, 0.45);
+}
+
+.swift-tile-on > span:last-child {
+  font-weight: 600;
+}
+
+/* Day lines: a hairline either side of a small centred date. */
+.swift-chat-scroll [data-chat-day] {
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+}
+
+.swift-chat-scroll [data-chat-day]::before,
+.swift-chat-scroll [data-chat-day]::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--swift-card-line);
+}
+
+.swift-chat-scroll [data-chat-day] > span {
+  padding: 0;
+  font-family: var(--font-rounded);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--swift-text-muted);
+}
+
+/* Your Memento speaks on near-white paper; you, on frosted glass. */
+.swift-chat-scroll [data-chat-surface="ai"] {
+  max-width: min(512px, 100%);
+  border-radius: 20px;
+  padding: 12px 16px;
+  font-family: var(--font-rounded);
+  font-size: 17px;
+  line-height: 22px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.swift-chat-scroll [data-chat-surface="user"] {
+  border-radius: 22px;
+  padding: 12px 17px;
+  font-family: var(--font-rounded);
+  font-size: 17px;
+  line-height: 22px;
+}
+
+:is(.light-sky, .daylight) .swift-chat-scroll [data-chat-surface="ai"] {
+  background-color: rgba(255, 255, 255, 0.94);
+  color: #0a0a0a;
+}
+
+:is(.light-sky, .daylight) .swift-chat-scroll [data-chat-surface="user"] {
+  background-color: rgba(236, 239, 245, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #0a0a0a;
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+/* A story saved from the chat. */
+.swift-chat-scroll [data-chat-done] {
+  min-height: 64px;
+  max-width: 310px;
+  gap: 12px;
+  border-radius: 16px;
+  padding: 16px;
+  font-family: var(--font-rounded);
+}
+
+:is(.light-sky, .daylight) .swift-chat-scroll [data-chat-done] {
+  background-color: rgba(236, 239, 245, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+/* The composer: one frosted pill with a white attach button and a green call button. */
+.swift-chat-composer .chat-composer-surface {
+  min-height: 58px;
+  padding: 7px;
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+:is(.light-sky, .daylight) .swift-chat-composer .chat-composer-surface {
+  background-color: rgba(255, 255, 255, 0.72);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.swift-chat-composer .chat-composer-surface button:is([aria-label="Attach file"], [aria-label="Voice call"]),
+.swift-chat-composer .chat-composer-surface label[aria-label="Attach file"] {
+  width: 44px;
+  height: 44px;
+}
+
+:is(.light-sky, .daylight) .swift-chat-composer .chat-composer-surface :is(button, label)[aria-label="Attach file"] {
+  background-color: #ffffff;
+  border-color: rgba(10, 10, 10, 0.12);
+}
+
+.swift-chat-composer .chat-composer-surface button[aria-label="Voice call"] {
+  background-color: #20c660;
+}
+
+.swift-chat-scroll [data-chat-done] > svg:first-child {
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 8px;
+  border-radius: 10px;
+  background-color: var(--swift-card);
+  color: var(--swift-text);
+}
+
+:is(.light-sky, .daylight) .swift-chat-scroll [data-chat-done] > svg:first-child {
+  background-color: #ffffff;
+}
+
+.swift-chat-scroll [data-chat-done] > p {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+/* ---------- The dock on Chat ---------- */
+
+/* Chat tucks its composer just above the dock, and nothing scrolls beneath the dock to blur. */
+.swift-shell[data-chat-dock] {
+  --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 14px);
+}
+
+.swift-shell[data-chat-dock] .swift-dock-veil {
+  display: none;
+}
+
+/*
+ * While the conversation is being scrolled the dock shrinks out of the way, as the tab bar does on
+ * iPhone, and grows back when the scrolling stops. Only the dock changes; the page keeps its room.
+ */
+.swift-dock-label {
+  max-height: 13px;
+  overflow: hidden;
+  transition:
+    max-height 350ms var(--dock-ease),
+    margin 350ms var(--dock-ease),
+    opacity 200ms ease-out;
+}
+
+.swift-dock-round {
+  transition-property: transform, background-color, height, width;
+  transition-duration: 150ms, 150ms, 350ms, 350ms;
+  transition-timing-function: ease, ease, var(--dock-ease), var(--dock-ease);
+}
+
+.swift-shell[data-dock-min] .swift-dock {
+  height: var(--swift-dock-rest-height);
+}
+
+/* Where the dock rests small, pages keep room for the small dock; reached for, it grows over that gap. */
+.swift-shell[data-dock-rests] {
+  --swift-dock-room: var(--swift-dock-rest-height);
+}
+
+.swift-shell[data-dock-min] .swift-dock > :first-child {
+  padding-bottom: 4px;
+}
+
+.swift-shell[data-dock-min] .swift-dock-art {
+  width: 34px;
+  height: 34px;
+}
+
+/* Still read out, and shown as a tooltip; only the drawn label goes. */
+.swift-shell[data-dock-min] .swift-dock-label {
+  max-height: 0;
+  margin-top: 0;
+  opacity: 0;
+}
+
+.swift-shell[data-dock-min] .swift-dock-round {
+  height: 36px;
+}
+
+.swift-shell[data-dock-min] .swift-dock-round:not(.swift-dock-talk) {
+  width: 36px;
+}
+
+/* ---------- Dialogs opened from Swift ---------- */
+
+/* Chat spaces, where you pick whose Memento to talk with: Swift's rounder corners and serif title. */
+/* Every dialog's corner comes from --radius-modal (with !important), so set the variable, not the radius. */
+html[data-layout="swift"] .people-dialog[data-slot="dialog-content"] {
+  --radius-modal: 24px;
+}
+
+html[data-layout="swift"] .people-dialog [data-slot="dialog-title"] {
+  font-family: var(--font-garamond);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -0.01em;
+}
+
+/* What you type is iOS body text, 17 regular, like the messages above it. */
+.swift-chat-composer .chat-composer-surface textarea {
+  font-family: var(--font-rounded);
+  font-size: 17px !important;
+  line-height: 22px;
+}
+
+/* Talk: mobile's call green with its soft top highlight (white at 34% fading to clear). */
+.swift-dock-talk {
+  background-color: #20c660;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0));
+}
+
+.swift-dock-talk:hover {
+  background-color: #1db856;
+}
+
+/* Date wheels: no scrollbar, and rows fade out towards the top and bottom edges, as on iOS. */
+.swift-wheel {
+  scrollbar-width: none;
+  mask-image: linear-gradient(180deg, transparent 0, #000 36%, #000 64%, transparent 100%);
+}
+
+.swift-wheel::-webkit-scrollbar {
+  display: none;
+}
+
+/* A thin, quiet scrollbar for text that scrolls inside a sheet: a slim rounded thumb, no track. */
+.swift-thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, currentColor 22%, transparent) transparent;
+}
+
+.swift-thin-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+
+.swift-thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.swift-thin-scroll::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 22%, transparent) padding-box;
+}
+
+/* Sheets are grouped like iOS: a grey sheet with white cells in light, raised cells in the dark themes. */
+.swift-sheet {
+  --sheet-bg: #f2f2f7;
+  --sheet-cell: #ffffff;
+  --sheet-line: rgba(60, 60, 67, 0.14);
+  --sheet-band: rgba(118, 118, 128, 0.12);
+}
+
+:is(.dark, .deep-sky) .swift-sheet {
+  --sheet-bg: var(--bg-raised);
+  --sheet-cell: var(--fill-neutral-weak);
+  --sheet-line: var(--stroke-neutral-weak);
+  --sheet-band: var(--fill-neutral-weak);
+}
+
+/* The app paints every dialog with its raised surface; Swift's sheets use the grouped grey instead. */
+.swift-sheet[role="dialog"] {
+  background: var(--sheet-bg);
+}
+
+/* The phone row in a Swift sheet: flag and dialling code, then the number, on one line. */
+.swift-phone .settings-phone-country {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  z-index: 2;
+  width: calc(var(--phone-prefix) + 16px);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.swift-phone input[data-phone] {
+  height: 48px !important;
+  width: 100%;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 16px 0 calc(var(--phone-prefix) + 34px) !important;
+  font-size: 17px;
+  color: var(--text-neutral-strong);
+  outline: none;
+}
+
+.swift-phone input[data-phone]::placeholder {
+  color: var(--text-neutral-weak);
+}
+
+.swift-phone > span[aria-hidden="true"] {
+  left: 16px;
+  height: 24px;
+  padding-right: 12px;
+  border-right: 1px solid var(--sheet-line);
+  font-size: 17px;
+}
+
+/* Plain light has a white page, where frosted white chips vanish: tint them grey instead. */
+.daylight .swift-chip {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.daylight .swift-chip:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- Recording in the dock ---------- */
+
+/* The recording bar is the dock itself: its children centre, unlike the places that sit low. */
+.swift-dock.swift-dock-recording > :first-child {
+  align-self: center;
+  padding-bottom: 0;
+}
+.swift-dock-recording {
+  animation: swift-dock-recording-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes swift-dock-recording-in {
+  from {
+    opacity: 0.4;
+    transform: scaleX(0.92);
+  }
+}
+.swift-dock-wave > span {
+  background-color: currentColor;
+  opacity: 0.5;
+}
+.swift-dock-recording-dot {
+  animation: swift-dock-recording-pulse 1.6s ease-in-out infinite;
+}
+@keyframes swift-dock-recording-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swift-dock-recording,
+  .swift-dock-recording-dot {
+    animation: none;
+  }
+}
+
+/* The people, group and invite dialogs (both the form dialogs and the older modal box) wear the
+   Profile sheet's grouped grey, with white cells for fields, quiet labels and no outlines. */
+:is(.form-dialog, .modal-container) {
+  --sheet-bg: #f2f2f7;
+  --sheet-cell: #ffffff;
+  border: 0;
+  border-radius: 24px !important;
+  background: var(--sheet-bg) !important;
+  font-family: var(--font-rounded);
+}
+:is(.dark, .deep-sky) :is(.form-dialog, .modal-container) {
+  --sheet-bg: var(--bg-raised);
+  --sheet-cell: var(--fill-neutral-weak);
+}
+:is(.form-dialog, .modal-container) :is(h2, [data-slot="dialog-title"]) {
+  font-family: var(--font-rounded);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+}
+:is(.form-dialog, .modal-container) label {
+  padding-left: 4px;
+  color: var(--text-neutral-weak);
+  font-family: var(--font-rounded);
+  font-size: 13px;
+  font-weight: 400;
+}
+:is(.form-dialog, .modal-container) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), textarea, [data-slot="select-trigger"]) {
+  min-height: 48px;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--sheet-cell) !important;
+  box-shadow: none !important;
+  color: var(--text-neutral-strong);
+  font-family: var(--font-rounded);
+  font-size: 17px !important;
+}
+:is(.form-dialog, .modal-container) :is(input, textarea, [data-slot="select-trigger"]):focus-visible {
+  outline: 2px solid var(--stroke-neutral-strong);
+  outline-offset: 0;
+}
+:is(.form-dialog, .modal-container) textarea {
+  min-height: 96px !important;
+}
+/* The secondary button (Dismiss, Cancel, Discard) is a plain white cell beside the main one. */
+:is(.form-dialog, .modal-container) form button:not([type="submit"]):is([data-variant="outline"], [data-variant="secondary"]) {
+  border: 0 !important;
+  background: var(--sheet-cell) !important;
+  box-shadow: none !important;
+}
+/* No divider over the buttons. */
+.modal-container .border-t {
+  border-top-width: 0;
+}
+/* Fields with a button inside (passwords and their eye): the wrapper is the cell, the input sits in it. */
+:is(.form-dialog, .modal-container) .input-base {
+  min-height: 48px;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--sheet-cell) !important;
+  box-shadow: none !important;
+  padding: 0 6px 0 16px !important;
+}
+:is(.form-dialog, .modal-container) .input-base:focus-within {
+  outline: 2px solid var(--stroke-neutral-strong);
+}
+:is(.form-dialog, .modal-container) .input-base input {
+  min-height: 0;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+:is(.form-dialog, .modal-container) .input-base input:focus-visible {
+  outline: none !important;
+}

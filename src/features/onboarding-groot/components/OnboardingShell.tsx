@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import Logo from "@/components/logo";
+import { Wordmark } from "@/components/wordmark";
 import { cn } from "@/lib/utils";
 
 const FOCUSABLE_SELECTOR =
@@ -81,7 +81,7 @@ export function OnboardingShell({
       {/* Topbar */}
       <header className="flex shrink-0 items-center justify-between px-4 py-6 sm:px-6">
         <Link to="/" className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-v3-brand-strong focus-visible:ring-offset-2 rounded">
-          <Logo />
+          <Wordmark />
         </Link>
         {showSkip && (
           <button

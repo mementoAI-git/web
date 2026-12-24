@@ -1,7 +1,17 @@
 // Updated: 2026-02-26
-import globeIcon from "@/assets/icon/sidebar/globe.svg";
-import cardFileBoxIcon from "@/assets/icon/sidebar/card-file-box.svg";
-import gearIcon from "@/assets/icon/sidebar/gear.svg";
+import { Compass, House, Lightbulb, ScrollText, Settings, type LucideIcon } from "lucide-react";
+import {
+  CompassFilled,
+  HouseFilled,
+  LightbulbFilled,
+  MessageCircleText,
+  MessageCircleTextFilled,
+  ScrollTextFilled,
+  SettingsFilled,
+  type NavIcon,
+} from "./filled-icons";
+
+export type NavigationLink = { Icon: LucideIcon; /** Shown on the page you are on. */ ActiveIcon: NavIcon; title: string; link: string };
 
 /** Sub-routes under /settings/:tab (full-page settings). */
 export const settingNavigations = [
@@ -11,13 +21,29 @@ export const settingNavigations = [
   { title: "privacy", link: "/settings/privacy" },
 ];
 
-export const topNavigations = [
-  { icon: globeIcon, title: "Overview", link: "/overview" },
-  { emoji: "💬", title: "Chat", link: "/chat" },
-  { icon: cardFileBoxIcon, title: "My Stories", link: "/stories" },
-  { emoji: "🧭", title: "Topics", link: "/explore" },
+/** Everyday places. */
+const everydayLinks: NavigationLink[] = [
+  { Icon: House, ActiveIcon: HouseFilled, title: "Overview", link: "/overview" },
+  { Icon: MessageCircleText, ActiveIcon: MessageCircleTextFilled, title: "Chat", link: "/chat" },
 ];
 
-export const bottomNavigations = [
-  { icon: gearIcon, title: "Settings", link: "/settings", deepenOnSky: true },
+/** What you have saved and what to write about. The book icon is reserved for Albums, which belongs here. */
+const memoryLinks: NavigationLink[] = [
+  { Icon: ScrollText, ActiveIcon: ScrollTextFilled, title: "My Stories", link: "/stories" },
+  { Icon: Compass, ActiveIcon: CompassFilled, title: "Topics", link: "/explore" },
 ];
+
+/** The sections of the sidebar, open or collapsed. Settings sits in its Account section, at the foot. */
+export const navigationSections: { label?: string; links: NavigationLink[] }[] = [
+  { links: everydayLinks },
+  { label: "Memories", links: [...memoryLinks, { Icon: Lightbulb, ActiveIcon: LightbulbFilled, title: "Insights", link: "/insights" }] },
+];
+
+export const settingsLink: NavigationLink = { Icon: Settings, ActiveIcon: SettingsFilled, title: "Settings", link: "/settings" };
+
+export function isActiveLink(pathname: string, link: string) {
+  // Topic conversations live under /chat but belong to Topics.
+  if (pathname.startsWith("/chat/reply/")) return link === "/explore";
+  if (link === "/overview" && pathname === "/") return true;
+  return pathname === link || pathname.startsWith(`${link}/`);
+}

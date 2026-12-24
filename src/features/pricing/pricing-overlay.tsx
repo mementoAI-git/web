@@ -31,6 +31,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { CancelPlanContent } from "./cancel-plan-content";
+import { FounderNote } from "./founder-note";
 import { openCustomerPortal } from "./open-customer-portal";
 import { resumeSubscription } from "./subscription-actions";
 import { Spinner } from "@/components/ui/spinner";
@@ -72,8 +73,8 @@ const FEATURE_ICONS: Record<string, LucideIcon> = {
   "Core chat and memories": MessageCircle,
   "Memory insights": Lightbulb,
   "Standard uploads and storage (200 MB)": HardDrive,
-  "Voice mode (90 minutes a month)": AudioLines,
-  "Unlimited voice mode conversations": AudioLines,
+  "Voice mode (60 minutes a month)": AudioLines,
+  "More voice mode time": AudioLines,
   "Supermemory integration": Brain,
   "Bigger storage (10 GB)": HardDrive,
 };
@@ -122,6 +123,7 @@ export function PricingOverlay({
   const { canUse } = useFeatureFlags();
   const {
     summary,
+    isProOrAbove,
     refresh,
     isLoading: subscriptionLoading,
     error: subscriptionError,
@@ -262,23 +264,27 @@ export function PricingOverlay({
           />
         ) : (
           <TooltipProvider>
-            <DashboardOverlayFrame>
-              <DashboardHeader
-                overlay={{
-                  title: (
-                    <p className={overlayTitleClass}>
-                      My <em>plan</em>
-                    </p>
-                  ),
-                  searchLabel: "Search memories",
-                  closeLabel: "Close",
-                  onSearch: () => {
-                    // Search opens beneath this page, so leave it first.
-                    if (requestClose()) openModal?.("search-memory");
-                  },
-                  onClose: requestClose,
-                }}
-              />
+            <DashboardOverlayFrame
+              current="plan"
+              header={
+                <DashboardHeader
+                  overlay={{
+                    title: (
+                      <p className={overlayTitleClass}>
+                        My <em>plan</em>
+                      </p>
+                    ),
+                    searchLabel: "Search memories",
+                    closeLabel: "Close",
+                    onSearch: () => {
+                      // Search opens beneath this page, so leave it first.
+                      if (requestClose()) openModal?.("search-memory");
+                    },
+                    onClose: requestClose,
+                  }}
+                />
+              }
+            >
               <div className="insights-scroll">
                 <main className="page-motion insights-main">
                   <DialogHeader className="page-rise page-rise--heading items-center gap-3 text-center">
@@ -455,6 +461,10 @@ export function PricingOverlay({
                           >
                             {dismissLabel}
                           </Button>
+                        )}
+                        {/* Waits for the plan, so members are never thanked for only considering it. */}
+                        {!subscriptionLoading && !subscriptionError && (
+                          <FounderNote member={isProOrAbove} />
                         )}
                       </div>
                     </>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EditorContent, useEditorState } from "@tiptap/react";
-import { Link as LinkIcon, ListFilter, ListTree, X } from "lucide-react";
+import { Link as LinkIcon, ListFilter, ListTree, Pencil, X } from "lucide-react";
 import useSWR, { mutate } from "swr";
 import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
@@ -43,6 +43,7 @@ import {
   createStoryEditDraft,
   type StoryEditDraft,
 } from "./story-edit-state";
+import { useModalClosing } from "../modal-presence";
 import { StoryJournalShell } from "./story-journal-shell";
 import { StoryMediaControls } from "./story-media-controls";
 import { AudioAttachmentRecorder } from "@/components/recorder/voice-recorder";
@@ -54,6 +55,7 @@ import {
   StoryReaderMeta,
 } from "./story-reader";
 import { useStoryMobileViewport } from "./story-reader-utils";
+import { storyRecording } from "@/features/recording/story-recording";
 
 interface ViewMemoryProps {
   data: { memoryId?: string; memory?: IMemory };
@@ -61,7 +63,7 @@ interface ViewMemoryProps {
 }
 
 type StoryViewerMode = "view" | "edit";
-type PendingExit = "cancel" | "close" | null;
+type PendingExit = "close" | null;
 
 export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
   const { close, push, registerCloseGuard } = useModal();
@@ -80,6 +82,8 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
     data.memory,
   );
   const [draft, setDraft] = useState<StoryEditDraft | null>(null);
+  // The saved body as the editor writes it, so reformatting alone never counts as a change.
+  const [savedBodyHtml, setSavedBodyHtml] = useState<string | undefined>(undefined);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [pendingExit, setPendingExit] = useState<PendingExit>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -116,6 +120,23 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
     close?.("view-memory", { force: true });
     navigate(`/stories/${memoryId}`);
   }, [close, memoryId, navigate, showsMobilePage]);
+
+  // A recording, or a recorded voice-mode call, opens straight to its player, as on mobile.
+  const recording =
+    memory && !isEditing && memory.status !== "deleted"
+      ? storyRecording(memory)
+      : undefined;
+  const memoryTitle = memory?.title;
+  const storyId = memory?._id;
+  // The story stays mounted for its exit animation, and must not open the player again.
+  const closing = useModalClosing();
+  const playerOpened = useRef(false);
+  useEffect(() => {
+    if (!recording || showsMobilePage || closing || playerOpened.current) return;
+    playerOpened.current = true;
+    close?.("view-memory", { force: true });
+    push?.("file-preview", { files: [recording], title: memoryTitle, storyId });
+  }, [close, push, recording, memoryTitle, storyId, showsMobilePage, closing]);
 
   useEffect(() => {
     if (remoteMemory && mode === "view" && !hasLocalSaveRef.current) {
@@ -179,9 +200,10 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
             addedFiles.flatMap((file) =>
               file.uploadedFile?._id ? [file.uploadedFile._id] : [],
             ),
+            savedBodyHtml,
           )
         : {},
-    [draft, memory, addedFiles],
+    [draft, memory, addedFiles, savedBodyHtml],
   );
   const uploadsPending = addedFiles.some((file) => !file.uploadedFile?._id);
   const isDirty =
@@ -244,40 +266,23 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
     if (!memory) return;
     setShowLinkInput(false);
     const nextDraft = createStoryEditDraft(memory);
-    setDraft(nextDraft);
-    setRemovedAttachmentIds([]);
-    setFiles([]);
     editor?.commands.setContent(nextDraft.body, { emitUpdate: false });
-    setMode("edit");
-  };
-
-  const finishCancel = () => {
-    setFiles([]);
-    setDraft(null);
+    // Entering edit mode makes the editor report its HTML, which can differ from the
+    // saved text (plain text, other spacing or tags) with no real edit.
+    const baseline = editor ? editor.getHTML() : nextDraft.body;
+    setSavedBodyHtml(baseline);
+    setDraft({ ...nextDraft, body: baseline });
     setRemovedAttachmentIds([]);
-    setMode("view");
-    setShowLinkInput(false);
-    requestAnimationFrame(() => editButtonRef.current?.focus());
-  };
-
-  const cancelEditing = () => {
-    if (isDirty) {
-      setPendingExit("cancel");
-      return;
-    }
-    finishCancel();
+    setFiles([]);
+    setMode("edit");
   };
 
   const handleClose = () => close?.("view-memory");
 
+  // Closing with unsaved edits asks first (the close guard); confirming leaves without them.
   const discardChanges = () => {
-    const exit = pendingExit;
     setPendingExit(null);
-    if (exit === "close") {
-      close?.("view-memory", { force: true });
-      return;
-    }
-    finishCancel();
+    close?.("view-memory", { force: true });
   };
 
   const saveChanges = async () => {
@@ -390,45 +395,39 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
     ...addedFiles,
   ];
 
-  if (isMobile || showsMobilePage) return null;
+  if (isMobile || showsMobilePage || recording) return null;
 
   const loading = !memory && isLoading;
+  const discussStory = () => {
+    if (!memory || !editor) return;
+    const text = [memory.title?.trim(), editor.getText().trim()]
+      .filter(Boolean)
+      .join("\n\n");
+    handleClose();
+    navigate("/chat", { state: { overviewDiscussion: text } });
+  };
+
+  // As in the app: an Edit pill with a pencil; Discuss in chat and Edit details live in the menu.
   const readerActions = (
-    <div className="flex flex-wrap items-center gap-3">
-      <Button
-        ref={editButtonRef}
-        type="button"
-        variant="secondary"
-        size="lg"
-        className="bg-fill-neutral-weak text-text-neutral-strong hover:bg-fill-neutral-weak/80"
-        onClick={beginEditing}
-        disabled={!memory}
-      >
-        Edit story
-      </Button>
-      <Button
-        type="button"
-        size="lg"
-        disabled={!memory || !editor}
-        onClick={() => {
-          if (!memory || !editor) return;
-          const text = [memory.title?.trim(), editor.getText().trim()]
-            .filter(Boolean)
-            .join("\n\n");
-          handleClose();
-          navigate("/chat", { state: { overviewDiscussion: text } });
-        }}
-      >
-        Discuss
-      </Button>
-    </div>
+    <Button
+      ref={editButtonRef}
+      type="button"
+      // The same high-contrast fill as Save on the writing page, so it reads on the paper in every theme.
+      variant="pebble"
+      size="lg"
+      aria-label="Edit story"
+      className="gap-2 rounded-full"
+      onClick={beginEditing}
+      disabled={!memory}
+    >
+      <Pencil aria-hidden />
+      Edit
+    </Button>
   );
 
+  // Editing shows only Save (off until something changes) and close.
   const headerActions = isEditing ? (
     <>
-      <Button type="button" variant="ghost" onClick={cancelEditing}>
-        Cancel editing
-      </Button>
       <Button
         type="button"
         size="lg"
@@ -455,13 +454,9 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
           memory={memory}
           trigger="horizontal"
           triggerRef={optionsButtonRef}
-          onEdit={beginEditing}
+          onDiscuss={editor ? discussStory : undefined}
           onShare={() => push?.("share-memory", { memory })}
           onDelete={() => push?.("delete-memory", { memory })}
-          onViewDetails={() => {
-            detailsReturnFocusRef.current = optionsButtonRef.current;
-            setDetailsOpen(true);
-          }}
         />
       ) : null}
       <Button
@@ -684,7 +679,8 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
   const mediaContent = (
     <StoryReaderMedia
       files={!isEditing && memory ? memory.attachments : undefined}
-      action={detailsButton}
+      // Reading, Details is in the ••• menu; editing, this is where who-can-see-it and tags change.
+      action={isEditing ? detailsButton : undefined}
     />
   );
 
@@ -780,7 +776,7 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
           <DialogHeader>
             <DialogTitle>Discard story changes?</DialogTitle>
             <DialogDescription>
-              Your unsaved changes will be lost.
+              You have unsaved changes. Leaving now will discard them.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

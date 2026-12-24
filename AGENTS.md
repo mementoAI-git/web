@@ -2,6 +2,10 @@
 
 Read the project conventions and applicable rules in `.cursor/rules/` before implementation. Global skills live in `/Users/admin/.codex/skills`.
 
+## Check component libraries before building UI
+
+Before building a new component from scratch, check whether a clean version exists in shadcn/ui or one of the libraries in `docs/ui-component-libraries.md`. Run the `find-ui-component` skill for the steps.
+
 ## Keep components theme adaptive
 
 When a component is built or reused, ensure it is visible across all themes (light sky, light, dark, deep sky, and system). See `.cursor/rules/theme-adaptive-components.mdc`.

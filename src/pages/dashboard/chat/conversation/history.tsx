@@ -1,11 +1,11 @@
+import { mergeSavedMessages, saveMessageReaction, toggleReaction } from "@/features/chat/message-reactions";
+import { fetcher } from "@/api/fetcher";
 import { plainTextFromQuickCaptureNote } from "@/lib/quick-capture-drafts";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { mergeVoiceTimeline } from "@/features/voice/timeline";
 import type { VoiceTimelineEntry } from "@/features/voice/types";
-import { VoiceSessionDivider, type VoiceSessionEvent } from "./voice-session-divider";
+import type { VoiceSessionEvent } from "./voice-session-divider";
 import {
-  Fragment,
   type Dispatch,
   type PropsWithChildren,
   type SetStateAction,
@@ -15,14 +15,12 @@ import {
   useRef,
   useState,
 } from "react";
-import dayjs from "dayjs";
 import Bubble from "./bubble";
-import { dayDividerLabel } from "@/features/host-chat/month-navigation";
+import { ConversationMessages } from "./conversation-messages";
 import ConversationHeader from "./header";
 import TopicHeader from "./topic-header";
 import type { ChatReplyQuote } from "@/utility/chat-reply-prompt";
 import { type IMemory, type IMessage } from "@/utility/interface";
-import { replyQuoteBodyFromMessage } from "./reply-quote-body";
 import useFetcher from "@/hooks/use-fetcher";
 import endpoint from "@/api/endpoint";
 import Spinner from "@/components/spinner";
@@ -154,6 +152,44 @@ export default function History({
     }
   }, [getMessages, setMessages, containerRef, memory?._id, toastId]);
 
+  // After each reply: pick up the saved copies, so messages sent here get ids
+  // (needed to react) and show the reaction your Memento may leave a moment later.
+  const lastMessage = messages[messages.length - 1];
+  const replyKey = lastMessage && lastMessage.role !== "user" ? `${messages.length}:${lastMessage.text?.length ?? 0}` : null;
+  useEffect(() => {
+    if (!replyKey || !memory?._id || memory._id === "new") return;
+    let cancelled = false;
+    const refresh = async () => {
+      try {
+        const { data } = await fetcher<{ messages?: Partial<IMessage>[] }>(
+          `${endpoint.aiPromptMessage}/${memory._id}?limit=12`,
+        );
+        if (!cancelled && data?.messages) setMessages((prev) => mergeSavedMessages(prev, data.messages ?? []));
+      } catch {
+        // Quiet: the next reply or a reload brings them in.
+      }
+    };
+    const timers = [2500, 9000].map((delay) => setTimeout(() => void refresh(), delay));
+    return () => {
+      cancelled = true;
+      timers.forEach(clearTimeout);
+    };
+  }, [replyKey, memory?._id, setMessages]);
+
+  const react = useCallback(
+    (message: Partial<IMessage>, emoji: string) => {
+      const id = message._id;
+      if (!id) return;
+      const before = message.reactions;
+      const member = toggleReaction(before?.member, emoji);
+      const apply = (reactions: IMessage["reactions"]) =>
+        setMessages((prev) => prev.map((row) => (row._id === id ? { ...row, reactions } : row)));
+      apply({ ...before, member: member ?? undefined });
+      saveMessageReaction(id, member).catch(() => apply(before));
+    },
+    [setMessages],
+  );
+
   // This effect now handles both the initial and subsequent infinite scroll fetches
   useEffect(() => {
     // We only fetch if the element is intersecting, there's a 'next' page, and we are not already loading
@@ -195,81 +231,16 @@ export default function History({
         )}
         {loadFailed && <div className="flex justify-center py-3"><Button variant="outline" disabled={isLoadingMore} onClick={() => { void fetchMessage(); }}>Retry loading messages</Button></div>}
         <div ref={loadMoreRef} className="w-full h-1" />
-        {voiceEvents.filter(event => !event.afterMessage).map(event => <VoiceSessionDivider key={event.id} active={event.active} />)}
-        {messages &&
-          (() => {
-            let lastDayKey: string | null = null;
-            let lastMonthKey: string | null = null;
-            const dayLabel = (iso: string) => (
-                    <div
-                      className={isTopic ? "flex justify-center" : "flex justify-center py-2"}
-                      role="separator"
-                      aria-label={dayDividerLabel(iso)}
-                    >
-                      <span className={isTopic ? "font-geist text-xs leading-4 text-text-neutral-weaker opacity-70" : "px-3 py-1 font-inter text-xs font-normal text-text-neutral-weaker"}>
-                        {isTopic ? dayjs(iso).format("MMMM D, YYYY") : dayDividerLabel(iso)}
-                      </span>
-                    </div>
-            );
-            return mergeVoiceTimeline(messages, liveTimeline).map((row, i) => {
-              if (row.kind !== "message") {
-                const dividerDay = dayjs(row.created_at);
-                const opensDay = dividerDay.isValid() && dividerDay.format("YYYY-MM-DD") !== lastDayKey;
-                if (opensDay) lastDayKey = dividerDay.format("YYYY-MM-DD");
-                return (
-                  <Fragment key={row.id}>
-                    {opensDay ? dayLabel(row.created_at) : null}
-                    <VoiceSessionDivider active={row.kind === "started"} />
-                  </Fragment>
-                );
-              }
-              const m = row.message;
-              const failed = Boolean((m as { sendFailed?: boolean }).sendFailed);
-              const attachments = m.attachments ?? m.attatchments;
-              const storedReply = (m as { replyTo?: ChatReplyQuote }).replyTo;
-              const replyBody = replyQuoteBodyFromMessage(m.text, attachments);
-              const iso = m.created_at;
-              const validIso = Boolean(iso && dayjs(iso).isValid());
-              const dayK = validIso && iso ? dayjs(iso).format("YYYY-MM-DD") : null;
-              const monthK = validIso && iso ? dayjs(iso).format("YYYY-MM") : null;
-              const showDayDivider = Boolean(dayK && dayK !== lastDayKey);
-              if (showDayDivider && dayK) lastDayKey = dayK;
-              const showMonthAnchor = Boolean(monthK && monthK !== lastMonthKey);
-              if (monthK) lastMonthKey = monthK;
-              const isAi = m.role !== "user";
-
-              return (
-                <Fragment key={`${m._id ?? "msg"}-${i}`}>
-                  {showDayDivider && validIso && iso ? dayLabel(iso) : null}
-                  <div id={showMonthAnchor && monthK ? `host-chat-anchor-${monthK}` : undefined}>
-                    <Bubble
-                      topic={isTopic}
-                      role={m.role}
-                      text={m.text ?? ""}
-                      createdAt={m.created_at}
-                      modelLabel={(m as { ai_model?: string }).ai_model}
-                      attatchments={attachments}
-                      linkMetadata={m.link_metadata}
-                      sendFailed={failed}
-                      onRetry={failed ? onRetryFailedMessage : undefined}
-                      replyQuote={storedReply}
-                      hostChatDeepDive={hostChatDeepDive && isAi}
-                      onReply={
-                        onReplyToMessage && replyBody
-                          ? () =>
-                              onReplyToMessage({
-                                role: m.role === "user" ? "user" : "ai",
-                                text: replyBody,
-                              })
-                          : undefined
-                      }
-                    />
-                  </div>
-                  {voiceEvents.filter(event => event.afterMessage === m).map(event => <VoiceSessionDivider key={event.id} active={event.active} />)}
-                </Fragment>
-              );
-            });
-          })()}
+        <ConversationMessages
+          messages={messages}
+          voiceEvents={voiceEvents}
+          liveTimeline={liveTimeline}
+          topic={isTopic}
+          hostChatDeepDive={hostChatDeepDive}
+          onRetry={onRetryFailedMessage}
+          onReact={react}
+          onReply={onReplyToMessage ? (_, quote) => onReplyToMessage(quote) : undefined}
+        />
         {children}
         <div className="w-full h-5" />
       </div>

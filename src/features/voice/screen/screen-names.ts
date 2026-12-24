@@ -1,6 +1,6 @@
 /** What the host would call the page they are on, for voice results ("Now on a story."). */
 const SETTINGS_TABS: Record<string, string> = {
-  general: "Settings: Personal info",
+  general: "Settings: Profile",
   security: "Settings: Security",
   beneficiary: "Settings: People & Groups",
   privacy: "Settings: Privacy",

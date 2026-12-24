@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { screen, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { toast } from "sonner";
@@ -67,7 +67,7 @@ describe("Billing", () => {
     pro();
     renderWithProviders(<Billing />, { auth: true });
     expect(
-      await screen.findByText("You’re on Memento Pro"),
+      await screen.findByRole("heading", { name: "memento pro" }),
     ).toBeInTheDocument();
     expect(await screen.findByText("billing@example.com")).toBeInTheDocument();
     expect(screen.getByText("•••• 1312")).toBeInTheDocument();
@@ -77,10 +77,42 @@ describe("Billing", () => {
       screen.getByRole("progressbar", { name: "Storage used" }),
     ).toHaveAttribute("aria-valuenow", "35");
   });
+  it("shows a free member's voice minutes and connections beside storage", async () => {
+    server.use(
+      http.get(`${base}/subscription`, () =>
+        HttpResponse.json({
+          success: true,
+          data: {
+            tier: "free",
+            status: "active",
+            usage: {
+              storage_used_bytes: 0,
+              storage_limit_bytes: 200 * 1024 ** 2,
+              beneficiary_count: 1,
+              voice_seconds_limit: 3600,
+              voice_seconds_used: 900,
+              voice_seconds_left: 2700,
+            },
+          },
+        }),
+      ),
+    );
+    renderWithProviders(<Billing />, { auth: true });
+    expect(await screen.findByText("15 / 60 min Used")).toBeInTheDocument();
+    expect(screen.getByText("45 min left")).toBeInTheDocument();
+    expect(screen.getByText("1 / 2 connections Used")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "People used" })).toHaveAttribute("aria-valuenow", "50");
+  });
+  it("shows Pro voice mode and connections without limits", async () => {
+    pro();
+    renderWithProviders(<Billing />, { auth: true });
+    expect(await screen.findByText("Unlimited")).toBeInTheDocument();
+    expect(screen.getByText("No limit")).toBeInTheDocument();
+  });
   it("uses actual past due status instead of displaying Active", async () => {
     pro("past_due");
     renderWithProviders(<Billing />, { auth: true });
-    expect(await screen.findByText("Past due")).toBeInTheDocument();
+    expect(await screen.findByText(/^Past due/)).toBeInTheDocument();
     expect(screen.queryByText("Active")).not.toBeInTheDocument();
   });
   it("opens plan selection from the banner and retains portal controls", async () => {
@@ -92,9 +124,9 @@ describe("Billing", () => {
     const user = userEvent.setup();
     renderWithProviders(<Billing />, { auth: true });
     await screen.findByText("billing@example.com");
-    await user.click(screen.getByRole("button", { name: "Manage plan" }));
+    await user.click(screen.getByRole("button", { name: "See plans" }));
     expect(
-      screen.getByRole("dialog", { name: "Manage plan" }),
+      screen.getByRole("dialog", { name: "Plans" }),
     ).toBeInTheDocument();
     expect(openCustomerPortal).not.toHaveBeenCalled();
     await user.keyboard("{Escape}");
@@ -220,11 +252,15 @@ it("keeps checking after checkout until the payment unlocks Pro", async () => {
       });
     }),
   );
-  const success = vi.spyOn(toast, "success");
   renderWithProviders(<Billing />, { auth: true, route: "/settings/billing?checkout=success" });
 
-  await waitFor(() => expect(success).toHaveBeenCalledWith("Payment confirmed. Welcome to Pro."), { timeout: 8000 });
+  // As in the mobile app, a confirmed Pro upgrade is celebrated.
+  const welcome = await screen.findByRole("dialog", { name: "Welcome to Memento Pro" }, { timeout: 8000 });
+  expect(within(welcome).getByText("More voice mode time")).toBeInTheDocument();
+  expect(within(welcome).getByText("Bigger storage (10 GB)")).toBeInTheDocument();
   expect(calls).toBeGreaterThanOrEqual(3);
+  fireEvent.click(within(welcome).getByRole("button", { name: "Continue" }));
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Welcome to Memento Pro" })).not.toBeInTheDocument());
 }, 15000);
 
 it("reports cancelled checkout without claiming plan changes", async () => {

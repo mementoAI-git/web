@@ -24,17 +24,12 @@ import { mutate } from "swr";
 import { useStore } from "@/hooks/use-store";
 import * as yup from "yup";
 import useFetcher from "@/hooks/use-fetcher";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { Check, Paperclip, X } from "lucide-react";
+import { Check, Paperclip, Undo2, X } from "lucide-react";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import {
-  FormDialogField,
   FormDialogFooter,
-  FormDialogInput,
-  FormDialogSelectContent,
-  FormDialogSelectTrigger,
-  FormDialogTextarea,
 } from "@/components/modal/form-dialog";
 import {
   Dialog,
@@ -51,8 +46,9 @@ import "@/components/motion/page-motion.css";
 import "@/components/modal/memory-insights/insights.css";
 import {
   Select,
-  SelectGroup,
+  SelectContent,
   SelectItem,
+  SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import {
@@ -101,7 +97,6 @@ const Content = forwardRef<
   const emailFieldId = `${fieldId}-email`;
   const screenshotsFieldId = `${fieldId}-screenshots`;
   const { payload } = data;
-  const isMobile = useIsMobile();
   const { user } = useStore();
   const { close } = useModal();
 
@@ -317,134 +312,7 @@ const Content = forwardRef<
     [handleDeleteAllFiles, files.length, isMutating],
   );
 
-  return (
-    <FeedbackPage onClose={onClose} busy={isMutating}>
-      <form
-        onSubmit={handleSubmit}
-        className="page-rise flex flex-col gap-10"
-        style={{ "--page-rise-index": 1 } as CSSProperties}
-        noValidate
-      >
-        <fieldset disabled={isMutating} className="flex min-w-0 flex-col gap-10">
-          {isMobile ? (
-            <FormDialogField label="Feedback type" htmlFor={typeFieldId} error={errors.type}>
-              <Select
-                name="type"
-                value={values.type}
-                onValueChange={(value) => handleValue("type", value)}
-              >
-                <FormDialogSelectTrigger
-                  id={typeFieldId}
-                  aria-invalid={Boolean(errors.type)}
-                  aria-describedby={errors.type ? `${typeFieldId}-error` : undefined}
-                >
-                  <SelectValue />
-                </FormDialogSelectTrigger>
-                <FormDialogSelectContent>
-                  <SelectGroup>
-                    {FEEDBACK_OPTIONS.map((option) => (
-                      <SelectItem key={option.value} value={option.value}>
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                </FormDialogSelectContent>
-              </Select>
-            </FormDialogField>
-          ) : (
-            // Wider screens pick the type from pills, like the Insights tabs.
-            <fieldset className="flex min-w-0 flex-col gap-2">
-              <legend className="sr-only">
-                Feedback type
-              </legend>
-              <div className="flex flex-wrap gap-3">
-                {FEEDBACK_OPTIONS.map((option) => {
-                  const checked = values.type === option.value;
-                  return (
-                    <label
-                      key={option.value}
-                      data-active={checked ? "" : undefined}
-                      className="insights-tab inline-flex cursor-pointer items-center text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-stroke-neutral-strong has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50"
-                    >
-                      <input
-                        type="radio"
-                        name="type"
-                        value={option.value}
-                        checked={checked}
-                        onChange={() => handleValue("type", option.value)}
-                        className="sr-only"
-                      />
-                      {option.label}
-                    </label>
-                  );
-                })}
-              </div>
-              {errors.type ? (
-                <span role="alert" className="text-xs text-text-error-strong">
-                  {errors.type}
-                </span>
-              ) : null}
-            </fieldset>
-          )}
-          <FormDialogField label="Message" htmlFor={messageFieldId} error={errors.message}>
-            <FormDialogTextarea
-              id={messageFieldId}
-              name="message"
-              value={values.message}
-              onChange={handleChange}
-              placeholder="What happened, or what would you like to see?"
-              className="min-h-32 max-h-64 rounded-2xl"
-              aria-invalid={Boolean(errors.message)}
-              aria-describedby={errors.message ? `${messageFieldId}-error` : undefined}
-              required
-            />
-          </FormDialogField>
-          {!user && (
-            <FormDialogField label="Email (optional)" htmlFor={emailFieldId} error={errors.email}>
-              <FormDialogInput
-                id={emailFieldId}
-                type="email"
-                name="email"
-                autoComplete="email"
-                value={values.email}
-                onChange={handleChange}
-                placeholder="you@example.com"
-                aria-invalid={Boolean(errors.email)}
-                aria-describedby={errors.email ? `${emailFieldId}-error` : undefined}
-              />
-            </FormDialogField>
-          )}
-          <div className="flex flex-col gap-3">
-            <input
-              id={screenshotsFieldId}
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleScreenshots}
-              className="sr-only"
-              tabIndex={-1}
-            />
-            <button
-              type="button"
-              aria-describedby={`${screenshotsFieldId}-hint`}
-              className="flex w-full flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-stroke-neutral-weak bg-[color-mix(in_srgb,var(--insights-card)_50%,transparent)] px-6 py-4 text-center transition-colors hover:bg-[var(--insights-card)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong disabled:cursor-not-allowed disabled:opacity-50"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <span className="flex items-center gap-2 text-base font-semibold text-text-neutral-strong">
-                <Paperclip className="size-4" aria-hidden />
-                Add screenshots
-              </span>
-              {/* Read as the button's description, not part of its name. */}
-              <span
-                id={`${screenshotsFieldId}-hint`}
-                aria-hidden
-                className="text-sm text-text-neutral-weaker"
-              >
-                Or paste an image from your clipboard.
-              </span>
-            </button>
-            {files.length > 0 && (
+  const thumbnails = files.length > 0 ? (
               <div className="mt-1 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {files.map((file) => (
                   <div key={file.id} className="flex min-w-0 flex-col gap-1.5">
@@ -497,8 +365,99 @@ const Content = forwardRef<
                   </div>
                 ))}
               </div>
-            )}
+            
+  ) : null;
+
+  // The Profile page's grouped rows: type and message share one card, screenshots get a row.
+  const swiftFields = (
+    <>
+      <div className="flex flex-col gap-2">
+        <div className="swift-card swift-card-rows overflow-hidden !p-0">
+          <div className="flex min-h-[52px] items-center gap-3 py-1.5 pl-4 pr-2 font-rounded">
+            <span id={typeFieldId} className="flex-1 text-[17px] leading-[22px] text-[var(--swift-text)]">Type</span>
+            <Select name="type" value={values.type} onValueChange={(value) => handleValue("type", value)}>
+              <SelectTrigger aria-labelledby={typeFieldId} className="h-9 min-w-40 rounded-full border-0 bg-[var(--swift-soft)] font-rounded !text-[15px] text-[var(--swift-text)] shadow-none">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end" className="z-[120]">
+                {FEEDBACK_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
+          <textarea
+            id={messageFieldId}
+            name="message"
+            aria-label="Message"
+            value={values.message}
+            onChange={handleChange}
+            placeholder="What happened, or what would you like to see?"
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={errors.message ? `${messageFieldId}-error` : undefined}
+            required
+            className="block min-h-40 w-full resize-none bg-transparent px-4 py-3 font-rounded text-[17px] leading-[22px] text-[var(--swift-text)] outline-none placeholder:text-[var(--swift-text-muted)]"
+          />
+          {!user && (
+            <input
+              id={emailFieldId}
+              type="email"
+              name="email"
+              autoComplete="email"
+              aria-label="Email (optional)"
+              value={values.email}
+              onChange={handleChange}
+              placeholder="Email (optional)"
+              className="block min-h-[52px] w-full bg-transparent px-4 font-rounded text-[17px] text-[var(--swift-text)] outline-none placeholder:text-[var(--swift-text-muted)]"
+            />
+          )}
+        </div>
+        {errors.message || errors.email ? (
+          <p id={`${messageFieldId}-error`} role="alert" className="px-4 font-rounded text-[13px] text-text-error-strong">
+            {errors.message || errors.email}
+          </p>
+        ) : null}
+      </div>
+      <div className="flex flex-col gap-2">
+        <div className="swift-card overflow-hidden !p-0">
+          <button
+            type="button"
+            aria-describedby={`${screenshotsFieldId}-hint`}
+            onClick={() => fileInputRef.current?.click()}
+            className="flex min-h-[52px] w-full cursor-pointer items-center gap-3 px-4 py-3 text-left font-rounded text-[17px] leading-[22px] text-[var(--swift-text)] transition-colors hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)] focus-visible:outline-none"
+          >
+            <Paperclip className="size-[18px] shrink-0 text-[var(--swift-text-muted)]" aria-hidden />
+            Add screenshots
+          </button>
+        </div>
+        <p id={`${screenshotsFieldId}-hint`} className="px-4 font-rounded text-[13px] leading-[18px] text-[var(--swift-text-secondary)]">
+          Or paste an image from your clipboard.
+        </p>
+      </div>
+    </>
+  );
+
+  return (
+    <FeedbackPage onClose={onClose} busy={isMutating}>
+      <form
+        onSubmit={handleSubmit}
+        className="page-rise flex flex-col gap-10"
+        style={{ "--page-rise-index": 1 } as CSSProperties}
+        noValidate
+      >
+        <fieldset disabled={isMutating} className="flex min-w-0 flex-col gap-6">
+          <input
+            id={screenshotsFieldId}
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleScreenshots}
+            className="sr-only"
+            tabIndex={-1}
+          />
+          {swiftFields}
+          {thumbnails}
         </fieldset>
         <FormDialogFooter
           submitLabel="Send feedback"
@@ -506,6 +465,8 @@ const Content = forwardRef<
           busy={isMutating}
           disabled={files.some((f) => !f.uploadedFile)}
           onDismiss={onClose}
+          // The page's own back or close button dismisses it, so Send stands alone.
+          dismissLabel={null}
         />
       </form>
     </FeedbackPage>
@@ -530,6 +491,7 @@ function FeedbackPage({
 }) {
   const { pathname, key: locationKey } = useLocation();
   const { open: openModal } = useModal();
+  const swift = useIsSwiftLayout();
   const returnFocusRef = useRef(document.activeElement as HTMLElement | null);
 
   // The frame's sidebar can navigate, and the new page would stay hidden behind this.
@@ -554,35 +516,52 @@ function FeedbackPage({
         overlayClassName="insights-overlay-backdrop z-[100]"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
+          // My plan, opened from the sidebar here, already holds focus.
+          if (document.activeElement?.closest('[role="dialog"]')) return;
           if (returnFocusRef.current?.isConnected) returnFocusRef.current.focus();
         }}
       >
         <TooltipProvider>
-          <DashboardOverlayFrame>
-            <DashboardHeader
-              overlay={{
-                // The Overview header's title style.
-                title: (
-                  <p className="min-w-0 truncate font-inter text-base font-semibold text-foreground">
-                    Feedback
-                  </p>
-                ),
-                searchLabel: "Search memories",
-                closeLabel: "Close",
-                onSearch: () => {
-                  // Search opens beneath this page, so leave it first.
-                  if (onClose()) openModal?.("search-memory");
-                },
-                onClose,
-              }}
-            />
-            <div className="insights-scroll">
+          <DashboardOverlayFrame
+            current="feedback"
+            header={swift ? null : (
+              <DashboardHeader
+                overlay={{
+                  // The Overview header's title style.
+                  title: (
+                    <p className="min-w-0 truncate font-inter text-base font-semibold text-foreground">
+                      Feedback
+                    </p>
+                  ),
+                  searchLabel: "Search memories",
+                  onSearch: () => {
+                    // Search opens beneath this page, so leave it first.
+                    if (onClose()) openModal?.("search-memory");
+                  },
+                  // The heading's back button leaves the page.
+                }}
+              />
+            )}
+          >
+            <div className="feedback-page insights-scroll">
               <main className="page-motion insights-main">
-                <div className="page-rise page-rise--heading flex flex-col gap-2">
+                {/* As a Settings page: the back button, then the title. */}
+                <div className="insights-page-heading page-rise page-rise--heading">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-lg"
+                    // Swift: the top bar's frosted chip; New: the Settings pages' round button.
+                    className={swift ? "swift-chip flex-none rounded-full" : "insights-round-button"}
+                    aria-label="Back"
+                    onClick={() => onClose()}
+                  >
+                    <Undo2 aria-hidden />
+                  </Button>
                   <DialogTitle className={pageHeadingClass}>
                     Send <em>feedback</em>
                   </DialogTitle>
-                  <DialogDescription className="text-base text-text-neutral-weak">
+                  <DialogDescription className="sr-only">
                     Share a bug, an idea, or something we could improve.
                   </DialogDescription>
                 </div>

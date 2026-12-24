@@ -184,8 +184,9 @@ export function AccessField({
             Who can see this story?
           </Label>
           <p className="mt-1.5 font-inter text-xs leading-relaxed text-text-neutral-weaker">
-            Stories are visible to all connections by default. Choose{" "}
-            <span className="font-semibold text-text-error-strong">Private</span> to hide them.
+            Stories are <span className="font-semibold text-text-neutral-strong">private by default</span>
+            —only you can see them. Choose{" "}
+            <span className="font-semibold text-text-neutral-strong">Everyone</span> or specific people to share.
           </p>
         </div>
 

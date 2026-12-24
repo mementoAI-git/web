@@ -1,6 +1,8 @@
 import { DictationRecorder } from "@/components/recorder/voice-recorder";
 import { ChatDesignIcon } from "@/components/chat-design-icon";
 import { useVoiceSession } from "@/contexts/voice-session";
+import { useStore } from "@/hooks/use-store";
+import { ensureAiConsent, hasAiConsentNow } from "@/features/chat/ai-consent";
 import { buildPromptWithReplyQuote } from "@/utility/chat-reply-prompt";
 import { TimesIcon } from "@/components/icons";
 import { cn, toBase64 } from "@/utility";
@@ -58,6 +60,8 @@ export interface IChatinputProps {
   /** Message being replied to; shown above the field until send or clear. */
   replyQuote?: ChatReplyQuote | null;
   onClearReplyQuote?: () => void;
+  /** Starts as one row (attach, text, actions) and grows into the full box once the text wraps. */
+  singleLine?: boolean;
 }
 
 type ChatinputImplProps = IChatinputProps & {
@@ -84,9 +88,11 @@ function ChatinputImpl({
   draftStorageKey = null,
   replyQuote = null,
   onClearReplyQuote,
+  singleLine = false,
 }: ChatinputImplProps) {
   const location = useLocation();
   const voice = useVoiceSession();
+  const { user } = useStore();
   const [voiceSending, setVoiceSending] = useState(false);
   const navigate = useNavigate();
   const voiceRouteMatch = location.pathname.match(/^\/chat\/([^/]+)\/voice\/?$/);
@@ -304,7 +310,11 @@ function ChatinputImpl({
       } finally {
         setVoiceSending(false);
       }
-    } else onSend?.(payload);
+    } else {
+      // First message: ask for AI consent first. Not now keeps the draft unsent.
+      if (!hasAiConsentNow(user?._id) && !(await ensureAiConsent(user?._id))) return;
+      onSend?.(payload);
+    }
     if (draftStorageKey) {
       try {
         localStorage.removeItem(draftStorageKey);
@@ -346,9 +356,26 @@ function ChatinputImpl({
     }
   }, [files, handleDeleteFile]);
 
+  // One row until the text needs a second line; back to one row once it is cleared.
+  const [expanded, setExpanded] = useState(false);
+  const rowMode =
+    singleLine && !expanded && files.length === 0 && !replyQuote?.text?.trim() && !isQuickRecording;
+  // Recording takes over the composer; anything already written or attached stays above it.
+  const recordingOnly =
+    isQuickRecording && !text.trim() && files.length === 0 && !replyQuote?.text?.trim();
+
   useLayoutEffect(() => {
     adjustHeight();
-  }, [text, adjustHeight]);
+    if (!singleLine) return;
+    if (!text) {
+      setExpanded(false);
+      return;
+    }
+    const textarea = textareaRef.current;
+    if (!rowMode || !textarea) return;
+    const lineHeight = Number.parseFloat(getComputedStyle(textarea).lineHeight) || 24;
+    if (text.includes("\n") || textarea.scrollHeight > lineHeight * 1.5) setExpanded(true);
+  }, [text, adjustHeight, singleLine, rowMode]);
 
   const uploadsPending =
     files.some((file) => !file.uploadedFile?._id);
@@ -396,7 +423,14 @@ function ChatinputImpl({
           }}
           className={
             cn(
-              "sky-card chat-composer-surface flex min-h-[140px] w-full min-w-0 cursor-text flex-col gap-4 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 transition-[border-color,box-shadow] duration-150 focus-within:border-stroke-neutral-strong focus-within:shadow-sm sm:p-5",
+              "sky-card chat-composer-surface flex w-full min-w-0 cursor-text border border-stroke-neutral-weak bg-fill-neutral-weak transition-[border-color,box-shadow,border-radius] duration-150 focus-within:shadow-sm",
+              rowMode
+                ? "min-h-0 flex-row items-center gap-2 rounded-full p-2 sm:p-2"
+                : recordingOnly
+                  ? "min-h-0 flex-col rounded-[28px] p-2 sm:p-2"
+                  : isQuickRecording
+                    ? "min-h-0 flex-col gap-4 rounded-3xl p-4 sm:p-5"
+                    : "min-h-[140px] flex-col gap-4 rounded-3xl p-4 sm:p-5",
               className
             )
           }
@@ -405,11 +439,11 @@ function ChatinputImpl({
             <ImagePreview {...{ files, handleRemoveFile }} />
           )}
           {replyQuote?.text?.trim() ? (
-            <div className="flex w-full min-w-0 items-start gap-2 rounded-xl border-l-[3px] border-stroke-brand-strong bg-fill-neutral-weaker px-3 py-2">
+            <div className="flex w-full min-w-0 items-start gap-2 rounded-l-[2px] rounded-r-xl border-l-[3px] border-stroke-brand-strong bg-fill-neutral-weaker px-3 py-2">
               <div className="min-w-0 flex-1">
                 <p className="font-inter text-[11px] font-semibold uppercase tracking-wide text-text-neutral-weak">
                   Replying to{" "}
-                  {replyQuote.role === "user" ? "your message" : "Memento"}
+                  {replyQuote.from ?? (replyQuote.role === "user" ? "your message" : "Memento")}
                 </p>
                 <p className="mt-0.5 line-clamp-3 font-inter text-sm text-text-neutral-strong">
                   {snippetReplyText(replyQuote.text)}
@@ -434,7 +468,13 @@ function ChatinputImpl({
             placeholder={placeholder}
             aria-label={connectionPersonId ? placeholder : undefined}
             className={cn(
-              "min-h-12 w-full shrink-0 resize-none overflow-hidden bg-transparent font-geist text-sm leading-5 text-text-neutral-strong outline-none placeholder:text-text-neutral-weaker sm:text-base sm:leading-6",
+              "w-full resize-none overflow-hidden bg-transparent font-geist text-sm leading-5 text-text-neutral-strong outline-none placeholder:text-text-neutral-weaker sm:text-base sm:leading-6",
+              rowMode
+                ? "order-2 min-h-0 min-w-0 flex-1 px-1"
+                : isQuickRecording
+                  ? "min-h-0 shrink-0"
+                  : "min-h-12 shrink-0",
+              isQuickRecording && !text.trim() && "hidden",
               {
                 [inputClassName]: !isEmpty(inputClassName),
               },
@@ -446,7 +486,6 @@ function ChatinputImpl({
           {isQuickRecording ? (
             // Chat can't read a recording right now, so speech goes in as text to send.
             <DictationRecorder
-              className="mb-0"
               onTranscript={(spoken) => {
                 setText((current) =>
                   current.trim()
@@ -458,8 +497,8 @@ function ChatinputImpl({
               onClose={() => setIsQuickRecording(false)}
             />
           ) : null}
-          <div className="mt-auto flex justify-between gap-3">
-            <div className="flex items-center gap-2">
+          <div className={rowMode ? "contents" : isQuickRecording ? "hidden" : "mt-auto flex justify-between gap-3"}>
+            <div className={cn("flex items-center gap-2", rowMode && "order-1")}>
               {/* File Upload Button */}
               <label
                 htmlFor="chat-file-trigger"
@@ -480,15 +519,14 @@ function ChatinputImpl({
 
             </div>
 
-            <div className={cn("flex shrink-0 items-center", topic ? "gap-1" : "gap-2")}>
+            <div className={cn("flex shrink-0 items-center", topic ? "gap-1" : "gap-2", rowMode && "order-3")}>
               {!typing && (!showSendControl || topic) ? (
                 <button
                   type="button"
                   disabled={isQuickRecording}
                   onClick={() => setIsQuickRecording(true)}
                   className={cn(
-                    "flex size-9 md:size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stroke-neutral-weak bg-fill-neutral-weak text-icon-neutral-strong transition-[transform,background-color,color] duration-150 hover:bg-fill-neutral-weak hover:text-text-neutral-strong active:scale-[0.97]",
-                    topic && "bg-transparent",
+                    "flex size-9 md:size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-transparent text-icon-neutral-strong transition-[transform,background-color,color] duration-150 hover:bg-fill-neutral-weak hover:text-text-neutral-strong active:scale-[0.97]",
                   )}
                   aria-label="Dictate a message"
                 >
@@ -506,7 +544,7 @@ function ChatinputImpl({
                     else if (voiceCallTo) navigate(voiceCallTo);
                     else setInlineVoiceOpen(true);
                   }}
-                  className="flex size-9 md:size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stroke-neutral-weak bg-white text-overview-voice dark:border-transparent transition-[transform,opacity] hover:opacity-90 active:scale-[0.97] disabled:cursor-default disabled:opacity-50"
+                  className="flex size-9 md:size-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-fill-overview-voice text-white transition-[transform,opacity] hover:opacity-90 active:scale-[0.97] disabled:cursor-default disabled:opacity-50"
                 >
                   <ChatDesignIcon name="phone" />
                 </button>
@@ -562,6 +600,7 @@ export function ConversationChatinput(props: IChatinputProps) {
     <ChatinputImpl
       shellTestId="chat-input-conversation-shell"
       wrapperClassName="w-full min-w-0"
+      singleLine
       {...props}
     />
   );

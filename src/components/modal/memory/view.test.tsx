@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { Editor } from "@tiptap/core";
 import userEvent from "@testing-library/user-event";
 import { useLocation } from "react-router-dom";
@@ -93,6 +93,12 @@ const story = {
 
 const createRange = document.createRange.bind(document);
 
+/** Discuss and Story details live in the reader's ••• menu. */
+async function chooseStoryAction(user: ReturnType<typeof userEvent.setup>, name: string) {
+  await user.click(screen.getByRole("button", { name: "Story actions" }));
+  await user.click(await screen.findByRole("menuitem", { name }));
+}
+
 function renderStory() {
   return renderWithProviders(
     <ViewMemory
@@ -128,6 +134,65 @@ function DiscussionRouteProbe() {
 }
 
 describe("ViewMemory", () => {
+  it("opens a recorded voice-mode call straight to its player instead of the story page", async () => {
+    const call = {
+      ...story,
+      title: "Testing the new voice mode",
+      body: "<p><strong>You</strong> Hi, can you hear me</p><p><strong>Memento</strong> I can hear you well.</p>",
+      capture_source: "voice_call" as const,
+      attachments: [{ _id: "call-audio", name: "voice-call-abc123.wav", type: "audio/wav", url: "/call.wav", size: 10 }],
+    };
+    server.use(
+      http.get("http://localhost:3000/api/memories/memory-1", () =>
+        HttpResponse.json({ success: true, data: call }),
+      ),
+    );
+    function Stack() {
+      const { state, open } = useModal();
+      return (
+        <>
+          <button type="button" onClick={() => open?.("view-memory", { memory: call })}>Open call</button>
+          <output data-testid="modal-stack">{state.map((entry) => entry.name).join(",")}</output>
+          {state[0]?.name === "view-memory" ? <ViewMemory data={{ memory: call }} isMobile={false} /> : null}
+        </>
+      );
+    }
+    renderWithProviders(<Stack />, { auth: true });
+
+    fireEvent.click(screen.getByRole("button", { name: "Open call" }));
+
+    await waitFor(() => expect(screen.getByTestId("modal-stack")).toHaveTextContent(/^file-preview$/));
+    expect(screen.queryByRole("button", { name: "Edit story" })).not.toBeInTheDocument();
+  });
+
+  it("doesn't open the player again while the story closes behind it", async () => {
+    const call = {
+      ...story,
+      capture_source: "voice_call" as const,
+      attachments: [{ _id: "call-audio", name: "voice-call-abc123.wav", type: "audio/wav", url: "/call.wav", size: 10 }],
+    };
+    server.use(
+      http.get("http://localhost:3000/api/memories/memory-1", () =>
+        HttpResponse.json({ success: true, data: call }),
+      ),
+    );
+    function Host() {
+      const { state, open } = useModal();
+      return (
+        <>
+          <button type="button" onClick={() => open?.("view-memory", { memory: call })}>Open call</button>
+          <output data-testid="modal-stack">{state.map((entry) => entry.name).join(",")}</output>
+          <Modal />
+        </>
+      );
+    }
+    renderWithProviders(<Host />, { auth: true });
+    fireEvent.click(screen.getByRole("button", { name: "Open call" }));
+    await waitFor(() => expect(screen.getByTestId("modal-stack")).toHaveTextContent("file-preview"));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 300)); });
+    expect(screen.getByTestId("modal-stack")).toHaveTextContent(/^file-preview$/);
+  });
+
   it("preserves saved story links in reading and editing modes", async () => {
     const user = userEvent.setup();
     const linkedStory = {
@@ -151,7 +216,7 @@ describe("ViewMemory", () => {
     expect(editorLink).toHaveAttribute("href", "https://example.com/story");
   });
 
-  it("makes Edit story secondary and discusses the story in chat after closing the viewer", async () => {
+  it("shows Edit as the app's pencil pill and discusses the story from the menu", async () => {
     const user = userEvent.setup();
     renderWithProviders(
       <>
@@ -161,11 +226,11 @@ describe("ViewMemory", () => {
       { auth: true },
     );
     await user.click(screen.getByRole("button", { name: "Open story" }));
-    expect(screen.getByRole("button", { name: "Edit story" })).toHaveAttribute(
-      "data-variant",
-      "secondary",
-    );
-    await user.click(screen.getByRole("button", { name: "Discuss" }));
+    const edit = screen.getByRole("button", { name: "Edit story" });
+    expect(edit).toHaveAttribute("data-variant", "pebble");
+    expect(edit).toHaveTextContent(/^Edit$/);
+    expect(edit.querySelector(".lucide-pencil")).toBeInTheDocument();
+    await chooseStoryAction(user, "Discuss in chat");
     expect(screen.getByTestId("discussion-route")).toHaveTextContent(
       JSON.stringify({
         pathname: "/chat",
@@ -332,23 +397,29 @@ describe("ViewMemory", () => {
       }),
     );
     const user = userEvent.setup();
-    renderStory();
-    await user.click(screen.getByRole("button", { name: "Edit story" }));
+    renderWithProviders(<StoryModalHarness />, { auth: true });
+    await user.click(screen.getByRole("button", { name: "Open story" }));
+    await user.click(await screen.findByRole("button", { name: "Edit story" }));
     await user.upload(
       screen.getByLabelText("Upload photos"),
       new File(["image"], "photo.png", { type: "image/png" }),
     );
     expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: "Cancel editing" }));
+    await user.click(screen.getByRole("button", { name: "Close story" }));
     await user.click(screen.getByRole("button", { name: "Discard changes" }));
-    await user.click(screen.getByRole("button", { name: "Edit story" }));
-    finishUpload();
     await waitFor(() =>
       expect(
-        screen.queryByRole("button", { name: "Remove photo.png" }),
+        screen.queryByTestId("desktop-journal-shell"),
       ).not.toBeInTheDocument(),
     );
-    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    // The upload finishing after the story closed must not reopen or break anything.
+    finishUpload();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Open story" })).toBeVisible(),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "View Story" }),
+    ).not.toBeInTheDocument();
   });
 
   it("closes the recorder with Escape and preserves the edit draft", async () => {
@@ -410,9 +481,13 @@ describe("ViewMemory", () => {
         });
       }),
     );
-    renderWithProviders(<ViewMemory data={{ memoryId: story._id }} />, {
-      auth: true,
-    });
+    renderWithProviders(
+      <>
+        <ViewMemory data={{ memoryId: story._id }} />
+        <Modal />
+      </>,
+      { auth: true },
+    );
     expect(
       await screen.findByRole("heading", { name: "Thought" }),
     ).toBeInTheDocument();
@@ -424,10 +499,12 @@ describe("ViewMemory", () => {
         { timeout: 6000 },
       ),
     ).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Details" }));
-    expect(screen.getByText("#family")).toBeInTheDocument();
+    await chooseStoryAction(userEvent.setup(), "Edit details");
+    expect(
+      await screen.findByRole("dialog", { name: "Story details" }),
+    ).toHaveTextContent("#family");
     expect(reads).toBeGreaterThan(1);
-  });
+  }, 15000);
 
   it("opens a story in the centered overlay in read-only mode", async () => {
     renderStory();
@@ -458,53 +535,42 @@ describe("ViewMemory", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("opens Details as a dialog and restores focus without closing the story", async () => {
+  it("opens one Story details window from the menu without closing the story", async () => {
     const user = userEvent.setup();
-    renderStory();
-    const details = screen.getByRole("button", { name: "Details" });
-    await user.click(details);
-    expect(
-      screen.getByRole("dialog", { name: "Story Details" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Private — only you")).toBeInTheDocument();
-    expect(screen.getByText("Story Overview")).toBeInTheDocument();
-    await user.keyboard("{Escape}");
-    expect(
-      screen.queryByRole("dialog", { name: "Story Details" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("dialog", { name: "View Story" }),
-    ).toBeInTheDocument();
-    expect(details).toHaveFocus();
+    renderWithProviders(<StoryModalHarness />, { auth: true });
+    await user.click(screen.getByRole("button", { name: "Open story" }));
+    expect(screen.queryByRole("button", { name: "Details" })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Story actions" }));
+    expect(screen.queryByRole("menuitem", { name: "Story details" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: "Edit details" }));
+    const details = await screen.findByRole("dialog", { name: "Story details" });
+    expect(within(details).getByText("Who can see this story?")).toBeInTheDocument();
+    expect(within(details).getByPlaceholderText("Manually add tags or click to autogenerate")).toBeInTheDocument();
+    await user.click(within(details).getByRole("button", { name: "Dismiss" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Story details" })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole("dialog", { name: "View Story" })).toBeInTheDocument();
   });
 
-  it("keeps the header simple and opens share, bookmark, and Details from options", async () => {
+  it("keeps the header simple and offers the mobile app's story options", async () => {
     const user = userEvent.setup();
     renderStory();
     const header = screen.getByLabelText("Story navigation");
     expect(header).not.toHaveTextContent("#family");
     expect(header).toHaveTextContent("1 min read");
-    expect(header).toHaveTextContent("Edit story");
-    expect(header).toHaveTextContent("Discuss");
+    expect(header).toHaveTextContent("Edit");
+    expect(header).not.toHaveTextContent("Discuss");
     expect(
       screen.queryByRole("button", { name: "Share story" }),
     ).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Story actions" }));
     expect(
-      screen.getByRole("menuitem", { name: "Share story" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("menuitem", { name: "Add bookmark" }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("menuitem", { name: "Details" }));
-    expect(
-      screen.getByRole("dialog", { name: "Story Details" }),
-    ).toBeInTheDocument();
-    await user.keyboard("{Escape}");
-    expect(screen.getByRole("button", { name: "Story actions" })).toHaveFocus();
+      screen.getAllByRole("menuitem").map((item) => item.textContent),
+    ).toEqual(["Discuss in chat", "Share", "Copy link", "Add bookmark", "Edit details", "Delete story"]);
   });
 
-  it("keeps media in the right column and shows the attachment count only in Details", async () => {
+  it("keeps media in the right column without an attachment count", async () => {
     const memory = {
       ...story,
       attachments: [
@@ -529,8 +595,6 @@ describe("ViewMemory", () => {
     expect(
       screen.getByRole("button", { name: "Open attachment 1: dinner.jpg" }),
     ).toBeInTheDocument();
-    await userEvent.setup().click(screen.getByRole("button", { name: "Details" }));
-    expect(screen.getByRole("dialog", { name: "Story Details" })).toHaveTextContent("1 attachment");
   });
 
   it("preserves metadata edits after closing the details dialog", async () => {
@@ -567,31 +631,48 @@ describe("ViewMemory", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("switches the same journal into editing mode and discards changes", async () => {
+  it("switches the same journal into editing mode with only Save and close", async () => {
     const user = userEvent.setup();
-    renderStory();
-    const shell = screen.getByTestId("desktop-journal-shell");
+    renderWithProviders(<StoryModalHarness />, { auth: true });
+    await user.click(screen.getByRole("button", { name: "Open story" }));
+    const shell = await screen.findByTestId("desktop-journal-shell");
 
     await user.click(await screen.findByRole("button", { name: "Edit story" }));
     expect(screen.getByTestId("desktop-journal-shell")).toBe(shell);
+    expect(
+      screen.queryByRole("button", { name: "Cancel editing" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
 
     const title = screen.getByRole("textbox", { name: "Story title" });
     await user.clear(title);
     await user.type(title, "Changed locally");
-    await user.click(screen.getByRole("button", { name: "Cancel editing" }));
-    expect(
-      screen.getByRole("dialog", { name: "Discard story changes?" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Close story" }));
     expect(
       screen.getByRole("dialog", { name: "Discard story changes?" }),
     ).toHaveClass("z-[310]");
     await user.click(screen.getByRole("button", { name: "Discard changes" }));
 
     expect(
-      screen.getByRole("heading", { name: "Sunday dinner" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("dialog", { name: "View Story" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByDisplayValue("Changed locally"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("closes an unchanged edit straight away", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<StoryModalHarness />, { auth: true });
+    await user.click(screen.getByRole("button", { name: "Open story" }));
+    await user.click(await screen.findByRole("button", { name: "Edit story" }));
+    await user.click(screen.getByRole("button", { name: "Close story" }));
+    expect(
+      screen.queryByRole("dialog", { name: "Discard story changes?" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: "View Story" }),
     ).not.toBeInTheDocument();
   });
 
@@ -650,12 +731,7 @@ describe("ViewMemory", () => {
     ).toBeInTheDocument();
     expect(
       await screen.findByRole("button", { name: "Save changes" }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Cancel editing" }));
-    await user.click(screen.getByRole("button", { name: "Discard changes" }));
-    expect(
-      screen.getByRole("button", { name: "Edit story" }),
-    ).toBeInTheDocument();
+    ).toBeEnabled();
   });
 
   it("protects unsaved edits before closing the story", async () => {
@@ -698,13 +774,28 @@ describe("ViewMemory", () => {
         screen.getByRole("button", { name: "Save changes" }),
       ).toBeDisabled(),
     );
-    await user.click(screen.getByRole("button", { name: "Cancel editing" }));
-    expect(
-      screen.queryByRole("dialog", { name: "Discard story changes?" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Edit story" }),
-    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["multi-line plain text", "At home with everyone.\nWe stayed late."],
+    ["loosely formatted HTML", "<p>At home with everyone.</p>\n<p>We stayed <b>late</b>.</p>"],
+  ])("does not mark an unchanged %s story as edited", async (_kind, body) => {
+    // The story reloads from the server, so serve the same body there.
+    server.use(
+      http.get("http://localhost:3000/api/memories/memory-1", () =>
+        HttpResponse.json({ success: true, data: { ...story, body } }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<ViewMemory data={{ memory: { ...story, body } }} />, {
+      auth: true,
+    });
+    await user.click(screen.getByRole("button", { name: "Edit story" }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Save changes" }),
+      ).toBeDisabled(),
+    );
   });
 
   it("keeps a wrapped edit title visible after resizing", async () => {

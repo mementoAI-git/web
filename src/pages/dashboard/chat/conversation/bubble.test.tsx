@@ -88,7 +88,7 @@ describe("Bubble", () => {
     const body = screen
       .getByText("Assistant reply")
       .closest("div.rounded-\\[16px\\]");
-    expect(body?.parentElement).toHaveClass("w-fit", "max-w-[75%]");
+    expect(body?.parentElement?.parentElement).toHaveClass("w-fit", "max-w-[75%]");
   });
 
   it("keeps AI replies left-aligned", () => {
@@ -125,8 +125,18 @@ describe("Bubble", () => {
     const body = screen
       .getByText("User said this")
       .closest("div.rounded-\\[16px\\]");
-    expect(body?.parentElement).toHaveClass("max-w-[min(380px,85%)]");
+    expect(body?.parentElement?.parentElement).toHaveClass("max-w-[min(380px,85%)]");
     expect(body).not.toHaveClass("max-w-[min(380px,85%)]");
+  });
+
+  it("anchors reactions to the message's top corner, not to the wider row of actions below", () => {
+    render(<Bubble role="ai" text="Mm" createdAt="2026-09-24T20:40:00.000Z" onReply={vi.fn()} reactions={{ memento: "💛" }} />);
+    const badges = screen.getByRole("img", { name: /reacted 💛/ }).parentElement;
+    const anchor = badges?.parentElement;
+    expect(badges).toHaveClass("absolute", "-top-4", "-right-2.5");
+    expect(anchor).toHaveClass("relative", "w-fit");
+    expect(anchor).toContainElement(screen.getByText("Mm"));
+    expect(anchor).not.toContainElement(screen.getByRole("button", { name: "Reply to message" }));
   });
 
   it("aligns the user bubble and Reply row to the same right edge", () => {

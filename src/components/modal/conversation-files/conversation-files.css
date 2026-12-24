@@ -3,3 +3,40 @@
   --color-fill-neutral-weak: color-mix(in srgb, var(--fill-neutral-strong) 8%, transparent);
   --color-fill-neutral-weaker: color-mix(in srgb, var(--fill-neutral-strong) 4%, transparent);
 }
+
+/* ---------- Swift: laid out the way iOS does it ---------- */
+
+/* Same corners and title as the other Swift dialogs. */
+html[data-layout="swift"] .swift-files-dialog[data-slot="dialog-content"] {
+  --radius-modal: 24px;
+}
+
+html[data-layout="swift"] .swift-files-dialog [data-slot="dialog-title"] {
+  font-family: var(--font-garamond);
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 34px;
+  letter-spacing: -0.01em;
+}
+
+/* The search field's own cancel cross is replaced by the round clear button. */
+.swift-files-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Audio and documents: one inset grouped list, rows split by hairlines that start under the text. */
+.swift-files-list {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--color-fill-neutral-weaker);
+}
+
+.swift-files-row + .swift-files-row .swift-files-row-text {
+  box-shadow: inset 0 0.5px 0 var(--color-stroke-neutral-weak);
+}
+
+/* In dark themes iOS raises the chosen segment in a lighter grey, not a darker one. */
+.dark .swift-files-segments [data-state="on"] {
+  background-color: rgba(255, 255, 255, 0.16);
+}

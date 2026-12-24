@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { SwiftCardRowsSkeleton } from "@/components/swift/swift-skeleton";
 import { Link } from "react-router-dom";
 import useSWR from "swr";
 import endpoint from "@/api/endpoint";
@@ -35,6 +36,7 @@ export function MilestonesPanel() {
         </Button>
       </div>
     );
+  if (stats.isLoading && !stats.data) return <SwiftCardRowsSkeleton label="Loading your milestones" rows={3} />;
   if (stats.isLoading && !stats.data)
     return (
       <div className="insights-empty" role="status">
@@ -62,7 +64,8 @@ export function MilestonesPanel() {
   );
 
   return (
-    <div className="insights-list">
+    // A plain column, not a list: the voice cards stay apart from the milestones card below them.
+    <div className="flex flex-col gap-4">
       {/* Voice mode minutes: this month (resets on the 1st) and all time. */}
       <VoiceMinutesCards />
     <ul className="insights-list" aria-label="Milestones">

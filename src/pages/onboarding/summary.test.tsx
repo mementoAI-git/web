@@ -42,7 +42,7 @@ describe("onboarding summary", () => {
       }),
     );
   });
-  it("reviews the actual answers and saves the supported API payload on Continue", async () => {
+  it("reviews the actual answers, saves the supported API payload on Continue, then opens the people step", async () => {
     const user = userEvent.setup();
     renderWithProviders(<SummaryPage />, { auth: true });
     expect(
@@ -53,7 +53,7 @@ describe("onboarding summary", () => {
     expect(screen.getByText("I care about family.")).toBeInTheDocument();
     expect(screen.getByText("Identity and self")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/overview"));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/onboarding/beneficiary"));
     expect(trigger).toHaveBeenCalledWith(
       expect.objectContaining({
         self_description: "I care about family.",
@@ -88,7 +88,7 @@ describe("onboarding summary", () => {
     ).not.toBeNull();
     trigger.mockResolvedValue({ success: true });
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/overview"));
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith("/onboarding/beneficiary"));
   });
   it("returns to the life area step for editing", async () => {
     const user = userEvent.setup();

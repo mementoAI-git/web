@@ -38,6 +38,8 @@ describe("voiceNoteLabel", () => {
     expect(voiceNoteLabel(`voice_call_${timestamp}.m4a`)).toMatch(/^Voice conversation · /);
     expect(voiceNoteLabel(`voice_call_${timestamp}_261106143012.webm`)).toMatch(/^Voice conversation · /);
     expect(isVoiceConversationName(`voice_call_${timestamp}.m4a`)).toBe(true);
+    expect(isVoiceConversationName("voice-call-6f1c2a9e-3b7d.wav")).toBe(true);
+    expect(voiceNoteLabel("voice-call-6f1c2a9e-3b7d_261106143012.wav")).toBe("Voice conversation");
     expect(isVoiceConversationName(`voice_${timestamp}.m4a`)).toBe(false);
     expect(voiceNoteLabel("voice_note.m4a")).toBe("Voice note");
   });

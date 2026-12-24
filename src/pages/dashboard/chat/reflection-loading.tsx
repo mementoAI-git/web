@@ -19,7 +19,7 @@ export default function ReflectionLoading({
   } as IMemory;
   return (
     <div className="flex min-h-0 min-w-0 flex-1 justify-center overflow-y-auto">
-      <div className="w-full min-w-0 max-w-[810px] px-3 pt-3 sm:px-0">
+      <div className="w-full min-w-0 max-w-[632px] px-3 pt-3 sm:px-4">
         <TopicHeader memory={memory} />
         {children || (
           <div

@@ -1,12 +1,12 @@
-import { useMemo } from "react";
-import dayjs from "dayjs";
-import { Share2 } from "lucide-react";
+import { Camera, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import Spinner from "@/components/spinner";
-import { cn, isEmpty } from "@/utility";
+import { isEmpty } from "@/utility";
 import endpoint from "@/api/endpoint";
 import useFetcher from "@/hooks/use-fetcher";
 import { useStore } from "@/hooks/use-store";
+import { SearchIcon } from "@/components/icons";
+import { useModal } from "@/hooks/use-modal";
 import { UserAvatar } from "@/components/user-avatar";
 import { useProfileAvatarUpload } from "./use-profile-avatar-upload";
 
@@ -16,6 +16,7 @@ const actionClass =
 
 export function SettingsProfileHeader() {
   const { user } = useStore();
+  const { open } = useModal();
   const { trigger: publishProfile, isMutating: sharing } = useFetcher(
     endpoint.shareProfile,
   );
@@ -25,10 +26,6 @@ export function SettingsProfileHeader() {
     .join(" ")
     .trim();
   const displayName = rawDisplayName || user?.nickname?.trim() || "Your name";
-  const memberSince = useMemo(
-    () => (user?.created_at ? dayjs(user.created_at).format("MMM YYYY") : null),
-    [user?.created_at],
-  );
 
   const shareProfile = async () => {
     try {
@@ -68,17 +65,15 @@ export function SettingsProfileHeader() {
   };
 
   return (
-    <header className="settings-card flex w-full flex-wrap items-center gap-4 p-4">
-      <div className="flex min-w-0 flex-1 basis-full items-center gap-3 sm:basis-auto sm:gap-4">
-        <label
-          htmlFor={AVATAR_INPUT_ID}
-          className={cn(
-            // 40px on phones, 64px from sm up.
-            "relative block size-10 shrink-0 cursor-pointer overflow-hidden rounded-full sm:size-16",
-            "focus-within:ring-2 focus-within:ring-stroke-neutral-strong focus-within:ring-offset-2",
-          )}
-          title="Change profile photo"
-        >
+    // Photo, name and email in one row, with search at the end. Click the photo
+    // to change it; Profile has its own row below.
+    <header className="flex w-full items-center gap-4">
+      <label
+        htmlFor={AVATAR_INPUT_ID}
+        className="group/photo relative block size-14 shrink-0 cursor-pointer rounded-full focus-within:ring-2 focus-within:ring-stroke-neutral-strong focus-within:ring-offset-2"
+        title="Change profile photo"
+      >
+        <span className="block size-full overflow-hidden rounded-full">
           <UserAvatar
             alt="Profile"
             src={!isEmpty(previewImage) ? previewImage : undefined}
@@ -88,46 +83,45 @@ export function SettingsProfileHeader() {
             size="lg"
             className="!size-full !rounded-full"
           />
-          <span className="sr-only">Change profile photo</span>
-          <input
-            id={AVATAR_INPUT_ID}
-            type="file"
-            accept="image/*"
-            name="file"
-            className="sr-only"
-            disabled={isMutating}
-            aria-busy={isMutating}
-            onChange={handleUpload}
-          />
-          {isMutating && (
-            <div className="absolute inset-0 flex items-center justify-center rounded-full bg-fill-neutral-strong/25">
-              <Spinner
-                loading
-                className="!mr-0 !size-5 text-text-neutral-strong"
-              />
-            </div>
-          )}
-        </label>
-        <div className="min-w-0 flex-1 space-y-1 text-left">
-          <h2 className="break-words text-xl font-bold text-text-neutral-strong sm:text-2xl">
-            {displayName}
-          </h2>
-          <p className="flex flex-wrap items-center justify-start gap-y-1 text-left text-sm text-text-neutral-weak">
-            {user?.email && <span className="max-w-full truncate" title={user.email}>{user.email}</span>}
-            {memberSince && (
-              <span className="inline-flex items-center">
-                {user?.email && (
-                  <span
-                    className="mx-2 size-1 shrink-0 rounded-full bg-current"
-                    aria-hidden
-                  />
-                )}
-                <span>Joined {memberSince}</span>
-              </span>
-            )}
-          </p>
-        </div>
+        </span>
+        {/* Touch screens have no hover, so the camera always shows there. */}
+        <span className="absolute -right-1 -bottom-1 flex size-6 items-center justify-center rounded-full border-2 border-bg-neutral-solid bg-fill-neutral-strong text-text-inverse-strong transition-opacity group-focus-within/photo:opacity-100 group-hover/photo:opacity-100 motion-reduce:transition-none [@media(hover:hover)]:opacity-0">
+          <Camera className="size-3" strokeWidth={2} aria-hidden />
+        </span>
+        <span className="sr-only">Change profile photo</span>
+        <input
+          id={AVATAR_INPUT_ID}
+          type="file"
+          accept="image/*"
+          name="file"
+          className="sr-only"
+          disabled={isMutating}
+          aria-busy={isMutating}
+          onChange={handleUpload}
+        />
+        {isMutating ? (
+          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-fill-neutral-strong/25">
+            <Spinner loading className="!mr-0 !size-5 text-text-neutral-strong" />
+          </span>
+        ) : null}
+      </label>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-inter text-2xl font-normal leading-8 text-text-neutral-strong">
+          {displayName}
+        </span>
+        {user?.email ? (
+          <span className="truncate font-inter text-sm text-text-neutral-weak">{user.email}</span>
+        ) : null}
       </div>
+      <button
+        type="button"
+        aria-label="Search"
+        title="Search"
+        onClick={() => open?.("search-memory")}
+        className="settings-round-button"
+      >
+        <SearchIcon className="size-5" aria-hidden />
+      </button>
       <div className="hidden">
         <button
           type="button"

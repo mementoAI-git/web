@@ -2,14 +2,16 @@ import { FolderPlus, UserPlus } from "lucide-react";
 import { useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { pillTabClassName, pillTabsListClassName } from "@/components/ui/pill-tabs";
 import { useModal } from "@/hooks/use-modal";
+import { cn } from "@/utility";
 import { SettingsSubpage } from "@/pages/dashboard/settings/settings-subpage";
 import Beneficiary from "./beneficiary";
 import GroupManagement from "./group";
 import { GroupDetailPage } from "./group/group-detail-page";
 
 const actionClass =
-  "h-11 rounded-full bg-fill-neutral-weak px-4 text-xs font-semibold text-text-neutral-strong [&_svg]:size-5";
+  "settings-action h-11 rounded-full bg-fill-neutral-weak px-4 text-xs font-semibold text-text-neutral-strong [&_svg]:size-5";
 
 export default function PeopleAndGroups() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -27,11 +29,11 @@ export default function PeopleAndGroups() {
         className="page-stagger min-w-0 flex-col gap-7"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList aria-label="People and groups" className="insights-tabs">
-            <TabsTrigger value="people" className="insights-tab">
+          <TabsList aria-label="People and groups" className={cn(pillTabsListClassName, "w-auto")}>
+            <TabsTrigger value="people" className={pillTabClassName}>
               People
             </TabsTrigger>
-            <TabsTrigger value="groups" className="insights-tab">
+            <TabsTrigger value="groups" className={pillTabClassName}>
               Groups
             </TabsTrigger>
           </TabsList>

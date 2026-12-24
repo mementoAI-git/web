@@ -12,12 +12,13 @@ vi.mock("@/hooks/use-store", async (importOriginal) => {
   return { ...actual, useStore: () => ({ ...actual.useStore(), ...(profile.user ? { user: profile.user } : {}) }) };
 });
 
+const openModal = vi.hoisted(() => vi.fn());
 vi.mock("@/hooks/use-modal", () => ({
   initialStates: { state: [] },
   ModalProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
   useModal: () => ({
     state: [],
-    open: vi.fn(),
+    open: openModal,
     close: vi.fn(),
     push: vi.fn(),
   }),
@@ -34,18 +35,25 @@ beforeEach(() => {
 });
 
 describe("SettingsProfileHeader", () => {
-  it("shows the full name and uses weak neutral text for membership details", () => {
+  it("shows the full name with the email under it", () => {
     profile.user = { _id: "u1", nickname: "  Wisdom  ", first_name: "Wisdom", last_name: "Augustine", email: "test@example.com", created_at: "2025-06-01T00:00:00Z" } as import("@/utility/interface").IUser;
     renderWithProviders(<SettingsProfileHeader />, { route: "/settings/general", auth: true });
-    expect(screen.getByRole("heading", { name: "Wisdom Augustine" })).toBeInTheDocument();
-    expect(screen.getByText("test@example.com").closest("p")).toHaveClass("text-text-neutral-weak");
-    expect(screen.getByText("Joined Jun 2025")).toBeInTheDocument();
+    expect(screen.getByText("Wisdom Augustine")).toBeInTheDocument();
+    expect(screen.getByText("test@example.com")).toHaveClass("text-text-neutral-weak");
+    expect(screen.queryByText(/^Joined/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("opens search from the profile row", () => {
+    renderWithProviders(<SettingsProfileHeader />, { auth: true });
+    fireEvent.click(screen.getByRole("button", { name: "Search" }));
+    expect(openModal).toHaveBeenCalledWith("search-memory");
   });
 
   it("falls back to the nickname when no name is set", () => {
     profile.user = { _id: "u1", nickname: "  Wisdom  " } as import("@/utility/interface").IUser;
     renderWithProviders(<SettingsProfileHeader />, { auth: true });
-    expect(screen.getByRole("heading", { name: "Wisdom" })).toBeInTheDocument();
+    expect(screen.getByText("Wisdom")).toBeInTheDocument();
   });
 
   it("renders the profile actions without duplicating the bio", () => {
@@ -147,39 +155,12 @@ describe("SettingsProfileHeader", () => {
     expect(screen.queryByText("Top dimension")).not.toBeInTheDocument();
   });
 
-  it("exposes change photo control linked to file input", () => {
-    renderWithProviders(<SettingsProfileHeader />, {
-      route: "/settings/general",
-      auth: true,
-    });
-    const fileInput = screen.getByLabelText(/change profile photo/i);
-    expect(fileInput).toHaveAttribute("type", "file");
-  });
-
-  it("hides the banner and its editing controls while retaining avatar upload", () => {
+  it("changes the photo from the header", () => {
     renderWithProviders(<SettingsProfileHeader />, {
       route: "/settings/general",
       auth: true,
     });
     expect(screen.queryByAltText("Profile banner")).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Change banner" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByLabelText(/change profile photo/i)).toHaveAttribute(
-      "type",
-      "file",
-    );
-  });
-
-  it("lays out email and member-since metadata with flex alignment", () => {
-    const { container } = renderWithProviders(<SettingsProfileHeader />, {
-      route: "/settings/general",
-      auth: true,
-    });
-    const metaRow = container.querySelector(
-      "p.text-sm.text-text-neutral-weak",
-    );
-    expect(metaRow).toBeTruthy();
-    expect(metaRow).toHaveClass("flex", "items-center", "justify-start");
+    expect(screen.getByLabelText(/change profile photo/i)).toHaveAttribute("type", "file");
   });
 });

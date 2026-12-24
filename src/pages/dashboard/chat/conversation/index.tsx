@@ -45,6 +45,13 @@ import { VoiceModePaywall } from "@/features/pricing/voice-mode-paywall";
 import { ChatEmptyState } from "./chat-empty-state";
 import type { ConversationFilesRequest } from "./conversation-assets";
 import posthog from "@/lib/posthog";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { isChatWorkspace } from "@/pages/dashboard/component/chat-workspace";
+import { SwiftChatSettingsButton } from "@/components/swift/chat/swift-chat-header";
+import { ChatSwitcher } from "../chat-switcher";
+import { SwiftChatSettings } from "@/components/swift/chat/swift-chat-settings";
+import { useSwiftChatPanelPlace } from "@/components/swift/chat/swift-chat-layout";
+import { SwiftTopBar } from "@/components/swift/swift-top-bar";
 
 type StreamlinePayload = {
   text: string;
@@ -81,6 +88,10 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
   const { open, push } = useModal();
   const navigate = useNavigate();
   const location = useLocation();
+  const swiftLayout = useIsSwiftLayout();
+  // Swift gives your own chat its own head and a settings column; topics and replies keep theirs.
+  const swiftChat = swiftLayout && !isTopic && isChatWorkspace(location.pathname);
+  const swiftPageRef = useRef<HTMLDivElement>(null);
   const discussionHandled = useRef<string | null>(null);
   const voiceRouteMatch = useMatch({ path: "/chat/:id/voice", end: true });
   const isVoiceRoute = Boolean(voiceRouteMatch);
@@ -123,6 +134,8 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
       `${endpoint.memoryPrompt}/${id}` :
       null
   );
+  // Measured once the page is up, so the settings panel takes only the room beside the chat.
+  const swiftPanelPlace = useSwiftChatPanelPlace(swiftPageRef, swiftChat && !loadingMemory && !loadingPrompt);
 
   const detailError = type === "prompt" ? promptError : memoryError;
   const retryDetail = useRequestRecovery(`conversation:${type}:${id}`, detailError, type === "prompt" ? refreshPrompt : refreshMemory, "This conversation couldn’t be loaded. Try again.");
@@ -527,6 +540,130 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
   }
   const isTyping = isSending || startingConversation;
 
+  const historyNode = (
+    <>
+  {isNew && messages.length === 0 && voiceEvents.length === 0 && liveTimeline.length === 0 && !isTyping ? (
+    <ChatEmptyState
+      onPrompt={(text) => handleSend({ text, attachments: [] })}
+    />
+  ) : (
+  <History
+    key={memory?._id ?? id}
+    {...{
+      memory,
+      messages,
+      voiceEvents,
+      liveTimeline,
+      setMessages,
+      scrollContainerRef,
+      onViewDetails: handleToggleSettingsDrawer,
+      onRetryFailedMessage: handleRetryFailedMessage,
+      onReplyToMessage: handleReplyToMessage,
+    }}
+  >
+    {(isTyping && isEmpty(aiMessage)) ?
+      <Typing status={replyStatus} /> :
+      aiMessage.trim() ?
+        <TypingBubble
+          topic={isTopic}
+          text={aiMessage}
+          streamDone={streamDone}
+          onFinish={handleOnFinishTyping}
+          modelLabel={streamModelLabel}
+        /> :
+        <Bubble
+          topic={isTopic}
+          role="ai"
+          text={aiMessage}
+          modelLabel={streamModelLabel}
+          onReply={
+            aiMessage.trim() ?
+              () =>
+                handleReplyToMessage({
+                  role: "ai",
+                  text: aiMessage.trim(),
+                }) :
+              undefined
+          }
+        />
+    }
+  </History>
+  )}
+    </>
+  );
+  const chatInput = (
+    <ConversationChatinput
+      key={`chat-draft-${memory?._id ?? id}`}
+      onVoiceSessionChange={handleVoiceSessionChange}
+      loading={isTyping}
+      onStop={handleStop}
+      onSend={handleSend}
+      history={messages.slice(-20).map(({ role, text }) => ({ role, text }))}
+      inputClassName="!text-sm sm:!text-base"
+      memoryId={
+        memory?._id ??
+        (id && id !== "new" ? id : null)
+      }
+      draftStorageKey={`memento-chat-draft:${memory?._id ?? id}`}
+      replyQuote={replyQuote}
+      onClearReplyQuote={() => setReplyQuote(null)}
+    />
+  );
+  const settingsDrawer = (
+    // A new chat has no conversation yet, but its preferences still apply.
+    <SidebarDetails
+      memory={memory?._id ? memory : undefined}
+      onClose={handleCloseSidebar}
+      isOpen={isSidebarOpen}
+      desktopLayout="inline"
+      source={type === "prompt" ? "prompt" : "conversation"}
+      quickActions={memory?._id ? {
+        onViewFullDetails: () => push("view-memory-details", { memory }),
+        onEditMemory: () => push("edit-memory", { memory }),
+        onExportConversation: handleExportConversation,
+        onDelete: () => push("delete-memory", { memory }),
+      } : undefined}
+      includeChatPreferences
+      enrichmentScore={enrichmentStats?.enrichment_score}
+      deltaToday={deltaToday}
+      categoryScores={enrichmentStats?.category_scores}
+      onOpenConversationFiles={handleOpenConversationFiles}
+      conversationFileCount={conversationFileCount}
+    />
+  );
+
+  if (swiftChat) {
+    return (
+      <div ref={swiftPageRef} className="relative flex h-full min-h-0 min-w-0 flex-1 justify-center overflow-hidden px-4 sm:px-6">
+        {/* The same bar as every page, with settings beside the streak. None of it moves. */}
+        <SwiftTopBar heading title="Chat" className="pointer-events-none absolute inset-x-0 top-0 z-10 [&>*]:pointer-events-auto">
+          <SwiftChatSettingsButton open={isSidebarOpen} onToggle={handleToggleSettingsDrawer} />
+        </SwiftTopBar>
+        <div className="flex min-h-0 w-full min-w-0 max-w-[600px] flex-col">
+          {/* Whose Memento this is: the avatar with the name tucked under it. On phones it sits under the title row. */}
+          <div className="relative z-[11] flex shrink-0 justify-center pt-[72px] sm:pt-5">
+            <ChatSwitcher />
+          </div>
+          <div className={cn(CHAT_SCROLL_LAYOUT, "swift-chat-scroll")} ref={scrollContainerRef} onScroll={handleScroll}>
+            <div className="flex w-full min-w-0 flex-1 flex-col pb-4 pt-6">{historyNode}</div>
+          </div>
+          {/* Outside the scroller, so messages end above the composer instead of passing behind it. */}
+          <div className="swift-chat-composer shrink-0 pb-3 pt-1">{chatInput}</div>
+        </div>
+        {swiftPanelPlace ? (
+          <SwiftChatSettings
+            isOpen={isSidebarOpen}
+            onClose={handleCloseSidebar}
+            place={swiftPanelPlace}
+            enrichmentScore={enrichmentStats?.enrichment_score}
+            onOpenConversationFiles={handleOpenConversationFiles}
+            conversationFileCount={conversationFileCount}
+          />
+        ) : settingsDrawer}
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-1 items-stretch overflow-hidden">
       <div className="flex min-h-0 min-w-0 flex-1 justify-center overflow-hidden">
@@ -535,100 +672,17 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
           ref={scrollContainerRef}
           onScroll={handleScroll}
         >
-          <div className={cn(CHAT_CONTENT_LAYOUT, isSidebarOpen && CHAT_WIDTH_WITH_SETTINGS_OPEN, isTopic ? "px-3 pt-3 sm:px-0" : CHAT_CONTENT_INSET)}>
-          {isNew && messages.length === 0 && voiceEvents.length === 0 && liveTimeline.length === 0 && !isTyping ? (
-            <ChatEmptyState
-              onPrompt={(text) => handleSend({ text, attachments: [] })}
-            />
-          ) : (
-          <History
-            key={memory?._id ?? id}
-            {...{
-              memory,
-              messages,
-              voiceEvents,
-              liveTimeline,
-              setMessages,
-              scrollContainerRef,
-              onViewDetails: handleToggleSettingsDrawer,
-              onRetryFailedMessage: handleRetryFailedMessage,
-              onReplyToMessage: handleReplyToMessage,
-            }}
-          >
-            {(isTyping && isEmpty(aiMessage)) ?
-              <Typing status={replyStatus} /> :
-              aiMessage.trim() ?
-                <TypingBubble
-                  topic={isTopic}
-                  text={aiMessage}
-                  streamDone={streamDone}
-                  onFinish={handleOnFinishTyping}
-                  modelLabel={streamModelLabel}
-                /> :
-                <Bubble
-                  topic={isTopic}
-                  role="ai"
-                  text={aiMessage}
-                  modelLabel={streamModelLabel}
-                  onReply={
-                    aiMessage.trim() ?
-                      () =>
-                        handleReplyToMessage({
-                          role: "ai",
-                          text: aiMessage.trim(),
-                        }) :
-                      undefined
-                  }
-                />
-            }
-          </History>
-          )}
+          <div className={cn(CHAT_CONTENT_LAYOUT, isSidebarOpen && CHAT_WIDTH_WITH_SETTINGS_OPEN, isTopic ? "px-3 pt-3 sm:px-4" : CHAT_CONTENT_INSET)}>
+          {historyNode}
           </div>
           <div className={cn(CHAT_COMPOSER_FOOTER, isTopic ? "pt-2" : "pt-1")}>
-            <div className={cn(CHAT_COMPOSER_LAYOUT, isSidebarOpen && CHAT_WIDTH_WITH_SETTINGS_OPEN, isTopic ? "px-7" : "px-3")}>
-              <ConversationChatinput
-                key={`chat-draft-${memory?._id ?? id}`}
-                onVoiceSessionChange={handleVoiceSessionChange}
-                loading={isTyping}
-                onStop={handleStop}
-                onSend={handleSend}
-                history={messages.slice(-20).map(({ role, text }) => ({ role, text }))}
-                inputClassName="!text-sm sm:!text-base"
-                memoryId={
-                  memory?._id ??
-                  (id && id !== "new" ? id : null)
-                }
-                draftStorageKey={`memento-chat-draft:${memory?._id ?? id}`}
-                replyQuote={replyQuote}
-                onClearReplyQuote={() => setReplyQuote(null)}
-              />
+            <div className={cn(CHAT_COMPOSER_LAYOUT, isSidebarOpen && CHAT_WIDTH_WITH_SETTINGS_OPEN, "px-3")}>
+              {chatInput}
             </div>
           </div>
         </div>
       </div>
-      {/* Updated sidebar with slide-in transition */}
-      {
-        // A new chat has no conversation yet, but its preferences still apply.
-        <SidebarDetails
-          memory={memory?._id ? memory : undefined}
-          onClose={handleCloseSidebar}
-          isOpen={isSidebarOpen}
-          desktopLayout="inline"
-          source={type === "prompt" ? "prompt" : "conversation"}
-          quickActions={memory?._id ? {
-            onViewFullDetails: () => push("view-memory-details", { memory }),
-            onEditMemory: () => push("edit-memory", { memory }),
-            onExportConversation: handleExportConversation,
-            onDelete: () => push("delete-memory", { memory }),
-          } : undefined}
-          includeChatPreferences
-          enrichmentScore={enrichmentStats?.enrichment_score}
-          deltaToday={deltaToday}
-          categoryScores={enrichmentStats?.category_scores}
-          onOpenConversationFiles={handleOpenConversationFiles}
-          conversationFileCount={conversationFileCount}
-        />
-      }
+      {settingsDrawer}
     </div>
   );
 }

@@ -25,9 +25,10 @@ export function MemoryStatistics() {
         memoriesStatsData?.stories_count ??
         stats?.stories_count ??
         0,
-      label: "Memories saved",
+      label: "Memories",
+      // Only room for the first word on a phone; still read out in full.
+      labelEnd: " saved",
     },
-    { value: stats?.reflections_count ?? 0, label: "Reflections replied" },
     {
       value: Number(user?.streak) || Number(stats?.streak_count) || 0,
       label: "Current streak",
@@ -47,20 +48,23 @@ export function MemoryStatistics() {
   return (
     <section
       aria-label="Memory statistics"
-      className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4"
+      className="grid grid-cols-[auto_auto_auto] gap-2 sm:grid-cols-3 sm:gap-3"
     >
       {metrics.map((metric) => (
         <div key={metric.label} className="insights-stat">
-          <span className="font-inter text-xl font-medium text-text-neutral-strong tabular-nums">
+          <span className="font-inter text-sm font-medium text-text-neutral-strong tabular-nums sm:text-xl">
             {error ? "—" : isLoading && !stats ? "…" : metric.value}
           </span>
           <span className="font-inter text-xs text-text-neutral-weak sm:text-sm">
             {metric.label}
+            {metric.labelEnd && (
+              <span className="max-sm:sr-only">{metric.labelEnd}</span>
+            )}
           </span>
         </div>
       ))}
       {error && (
-        <Button variant="outline" onClick={() => void mutate()}>
+        <Button className="col-span-full" variant="outline" onClick={() => void mutate()}>
           Retry statistics
         </Button>
       )}

@@ -11,6 +11,8 @@ export function snippetReplyText(text: string, max = DEFAULT_SNIPPET): string {
 export type ChatReplyQuote = {
   role: string;
   text: string;
+  /** Whose words these are, when not yours or your Memento's: "Sarah’s message". */
+  from?: string;
 };
 
 /**
@@ -26,7 +28,8 @@ export function buildPromptWithReplyQuote(
   if (!replyTo?.text?.trim()) return body;
 
   const label =
-    replyTo.role === "user" ? "the user's earlier message" : "Memento's earlier reply";
+    replyTo.from ??
+    (replyTo.role === "user" ? "the user's earlier message" : "Memento's earlier reply");
   let quoted = replyTo.text.trim();
   if (quoted.length > maxQuotedLength) {
     quoted = `${quoted.slice(0, maxQuotedLength).trimEnd()}…`;
@@ -37,4 +40,16 @@ export function buildPromptWithReplyQuote(
     `---\n${quoted}\n---]\n\n` +
     body
   );
+}
+
+const REPLY_PREFIX = /^\[The user is replying to ([^\n]*):\n---\n([\s\S]*?)\n---\]\n\n/;
+
+/** Reads back the quote `buildPromptWithReplyQuote` put before a saved message. */
+export function readReplyQuote(text = ""): ChatReplyQuote | undefined {
+  const match = REPLY_PREFIX.exec(text);
+  if (!match) return undefined;
+  const [, label, quoted] = match;
+  if (label === "the user's earlier message") return { role: "user", text: quoted };
+  if (label === "Memento's earlier reply") return { role: "ai", text: quoted };
+  return { role: "ai", text: quoted, from: label };
 }

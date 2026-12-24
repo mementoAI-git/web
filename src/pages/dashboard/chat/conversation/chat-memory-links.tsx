@@ -59,12 +59,19 @@ function thumbnailOf(memory?: Partial<IMemory>) {
 }
 
 /** A story or conversation a reply pointed to, as a card that opens it. */
-export function ChatStoryCard({ source }: { source: { kind: "story" | "conversation"; id: string; to: string; label: string } }) {
-  const { data } = useSWR<IResponse<IMemory>>(source.kind === "story" ? `${endpoint.memories}/${source.id}` : null);
+export function ChatStoryCard({
+  source,
+  preview,
+}: {
+  source: { kind: "story" | "conversation"; id: string; to: string; label: string };
+  /** What the chat already knows about it, instead of loading the story. */
+  preview?: { thumbnail?: string | null; detail?: string };
+}) {
+  const { data } = useSWR<IResponse<IMemory>>(source.kind === "story" && !preview ? `${endpoint.memories}/${source.id}` : null);
   const memory = data?.data;
   const fallback = source.kind === "story" ? storyFallbackArt(source.id) : null;
   const [thumbFailed, setThumbFailed] = useState(false);
-  const thumbnail = (!thumbFailed && thumbnailOf(memory)) || fallback;
+  const thumbnail = (!thumbFailed && (preview?.thumbnail || thumbnailOf(memory))) || fallback;
   const title = memory?.title?.trim() || source.label;
   const date = memory?.created_at && dayjs(memory.created_at).isValid() ? dayjs(memory.created_at).format("MMM D, YYYY") : null;
   const kind = source.kind === "story" ? "Story" : "Conversation";
@@ -99,7 +106,7 @@ export function ChatStoryCard({ source }: { source: { kind: "story" | "conversat
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-sm font-medium leading-5">{title}</span>
-        <span className="truncate text-xs leading-4 text-text-neutral-weak">{date ? `${kind} · ${date}` : kind}</span>
+        <span className="truncate text-xs leading-4 text-text-neutral-weak">{preview?.detail ?? (date ? `${kind} · ${date}` : kind)}</span>
       </span>
       <OpenIcon />
     </Link>

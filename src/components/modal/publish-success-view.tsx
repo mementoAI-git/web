@@ -33,12 +33,14 @@ export function PublishSuccessBackdrop() {
 }
 
 /** Port of mobile's PublishSuccessView, using its original illustration assets. */
-export function PublishSuccessView({ publishedUrl, memoryId, sheet = false, onDismiss, onAddAnother }: {
+export function PublishSuccessView({ publishedUrl, memoryId, sheet = false, firstStory = false, onDismiss, onAddAnother }: {
   publishedUrl: string;
   /** The story behind the link. Sharing a private one asks to make it public first. */
   memoryId?: string;
   /** Inside a bottom sheet, which owns the backdrop: the actions are pinned so they're never cut off. */
   sheet?: boolean;
+  /** The member's very first story: celebrated as in the mobile app. */
+  firstStory?: boolean;
   onDismiss: () => void;
   onAddAnother: () => void;
 }) {
@@ -70,7 +72,14 @@ export function PublishSuccessView({ publishedUrl, memoryId, sheet = false, onDi
         <img src={bigCloud} alt="" className="absolute left-[59.21%] top-[8.18%] w-[21.33%]" />
         <img src={surfer} alt="" className="absolute left-[24.93%] top-[30.60%] w-[50.14%]" />
       </div>
-      <h2 className="mx-auto my-4 max-w-[250px] text-center text-2xl font-semibold leading-8">Story published <br />successfully</h2>
+      {firstStory ? (
+        <div className="mx-auto my-4 flex max-w-[280px] flex-col gap-2 text-center">
+          <h2 className="text-2xl font-semibold leading-8">Your first story is saved</h2>
+          <p className="text-sm text-text-neutral-weak">Share it with someone who would love to read it.</p>
+        </div>
+      ) : (
+        <h2 className="mx-auto my-4 max-w-[250px] text-center text-2xl font-semibold leading-8">Story published <br />successfully</h2>
+      )}
       <div className="space-y-4 rounded-[20px] bg-fill-neutral-weak p-4">
         <p className="text-sm">Share this story with friends</p>
         <div className="flex min-w-0 items-stretch overflow-hidden rounded-lg border border-stroke-neutral-weak bg-fill-neutral-weaker">

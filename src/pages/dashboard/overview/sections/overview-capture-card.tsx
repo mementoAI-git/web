@@ -1,8 +1,9 @@
+import "@/components/modal/memory-insights/insights.css";
 import { reportFetcherError } from "@/api/report-fetcher-error";
 import "../overview-motion.css";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { SquarePen } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Maximize2, PhoneCall } from "lucide-react";
+import { cn } from "@/utility";
 import { toast } from "sonner";
 import useSWRMutation from "swr/mutation";
 import { mutate } from "swr";
@@ -19,20 +20,20 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from "@/components/ui/alert-dialog";
-import { OverviewDesignIcon } from "@/components/overview-design-icon";
 import { useTheme } from "@/contexts/theme";
 import { useModal } from "@/hooks/use-modal";
 import useFileUpload from "@/hooks/use-file-upload";
 import { useVoiceCapture } from "@/hooks/use-voice-capture";
+import { recoveredTakeMessage } from "@/features/recording/use-recovered-recording";
 import { useFeatureFlags } from "@/contexts/feature-flags";
 import { QuickCaptureMediaStack } from "@/components/modal/memory/quick-capture/media-stack";
 import type { IFile, IOnUploadPayload } from "@/utility/interface";
 import { VoiceRecorderIcon as RecordingIcon } from "@/components/recorder/voice-recorder";
 import { FloatingVoiceRecorder } from "@/components/recorder/floating-voice-recorder";
+import { useSwiftRecord } from "@/components/swift/swift-record";
 import microphoneLight from "@/assets/icon/overview-recording/microphone-light.svg";
 import microphoneDark from "@/assets/icon/overview-recording/microphone-dark.svg";
 import trash from "@/assets/icon/overview-recording/trash.svg";
-import transcriptMicrophone from "@/assets/icon/overview-recording/microphone-transcript.svg";
 
 const MAX_VOICE_BYTES = 15 * 1024 * 1024;
 
@@ -99,13 +100,16 @@ function storyBodyFromText(text: string) {
 export function OverviewCaptureCard({
   userId,
   onVoiceConversation,
+  inline = false,
 }: {
   userId?: string;
-  onVoiceConversation: () => void;
+  /** Swift Home B: while empty, the card is one row like a chat input; it grows into the full card once there's a draft. */
+  inline?: boolean;
+  /** Starts a voice conversation from the Talk button. Without it there's no Talk here (Swift's lives in the dock). */
+  onVoiceConversation?: () => void;
 }) {
   const { resolvedTheme } = useTheme();
   const { open } = useModal();
-  const navigate = useNavigate();
   const { trigger: saveThought, isMutating: saving } = useSWRMutation(
     endpoint.memoriesQuickCapture,
     postFetcher,
@@ -141,6 +145,7 @@ export function OverviewCaptureCard({
   }
 
   const { canUse } = useFeatureFlags();
+  const swiftRecord = useSwiftRecord();
   const { files: allFiles, handleUpload, retryUpload, handleDeleteFile, setFiles } = useFileUpload({ retainFailures: true });
   // Recordings save themselves; they only join the card if their upload or save fails.
   const [autoSaving, setAutoSaving] = useState<string[]>([]);
@@ -207,6 +212,7 @@ export function OverviewCaptureCard({
       }
       void saveRecording(file, duration);
     },
+    recoveryKey: userId ? `overview:${userId}` : undefined,
   });
   /** Saves a finished recording as a private story the AI names from its transcript, like mobile. */
   async function saveRecording(file: File, duration: number) {
@@ -335,7 +341,7 @@ export function OverviewCaptureCard({
       input.style.height = "0px";
       const contentHeight = input.scrollHeight;
       // One line minimum, nine lines before it scrolls; the line height is smaller on phones.
-      const line = parseFloat(getComputedStyle(input).lineHeight) || 34;
+      const line = parseFloat(getComputedStyle(input).lineHeight) || 28;
       input.style.height = `${Math.min(9 * line, Math.max(line, contentHeight))}px`;
       input.style.overflowY = contentHeight > 9 * line ? "auto" : "hidden";
     };
@@ -364,13 +370,56 @@ export function OverviewCaptureCard({
     return () => observer.disconnect();
   }, [text, showRecording, files.length, recording.phase]);
   const canEdit = !showRecording && !busy && !saving;
+  const oneLine = inline && !hasDraft && !showRecording && !recording.recovered;
   const cardState = hasDraft ? "draft" : "default";
   const dark = resolvedTheme === "dark";
   const roundButton =
-    "size-10 shrink-0 rounded-full border-stroke-neutral-strong bg-transparent p-[9px] text-icon-neutral-weak max-[374px]:size-9 max-[374px]:p-2";
+    "size-10 shrink-0 rounded-full border-stroke-neutral-strong bg-transparent p-[9px] md:border-stroke-neutral-weak text-icon-neutral-weak max-[374px]:size-9 max-[374px]:p-2";
   // Under 375px wide the buttons and the microphone stop fitting on one row,
   // so everything gets a little tighter instead of the microphone dropping a line.
   const compactPill = "max-[374px]:gap-1.5 max-[374px]:px-3";
+  // Opens the full story editor, carrying any draft text and recordings with it.
+  const continueAsStory = () =>
+    open?.("create-memory", {
+      payload: hasText ? { body: storyBodyFromText(text) } : {},
+      onHandedOff: (outcome: "published" | "draft") =>
+        letGoOfHandedOffDraft(userId, text, attachmentIds, outcome),
+      ...(files.length
+        ? {
+            attachments: files.flatMap((file) =>
+              file.uploadedFile ? [{ file: file.uploadedFile, duration: file.duration }] : [],
+            ),
+          }
+        : {}),
+    });
+
+  const recordButton = (
+    <Button
+      disabled={busy || saving}
+      variant="outline"
+      size="icon"
+      aria-label={hasDraft ? "Record more" : "Record your thoughts"}
+      // In Swift the shell records, so the take shows in the dock and carries on from page to page.
+      onClick={() => (swiftRecord ? swiftRecord() : void recording.start())}
+      className={roundButton}
+    >
+      <RecordingIcon src={dark ? microphoneDark : microphoneLight} />
+    </Button>
+  );
+
+  const expandButton = (
+    <Button
+      disabled={busy || saving || uploadsPending}
+      variant="outline"
+      size="icon"
+      aria-label={hasDraft ? "Continue as a full story" : "Write a full story"}
+      onClick={() => (hasDraft ? continueAsStory() : open?.("create-memory"))}
+      className={roundButton}
+    >
+      <Maximize2 className="size-[18px] text-icon-neutral-strong" strokeWidth={1.75} aria-hidden />
+    </Button>
+  );
+
   return (
     <div
       className="overview-capture-resize t-resize"
@@ -389,12 +438,17 @@ export function OverviewCaptureCard({
           textareaRef.current?.focus();
         }}
         data-state={cardState}
-        className={`overview-capture-card overview-motion sky-card relative isolate flex min-h-[178px] flex-col justify-between overflow-hidden rounded-3xl border border-stroke-neutral-weaker bg-bg-neutral ${hasDraft ? "p-[23px]" : "p-6 max-[374px]:p-4"} gap-0`}
+        className={cn(
+          "overview-capture-card overview-motion sky-card relative isolate flex overflow-hidden rounded-3xl border border-transparent bg-[var(--insights-card)]",
+          oneLine
+            ? "flex-row items-center gap-3 rounded-full py-3 pl-6 pr-3"
+            : cn("min-h-[178px] flex-col justify-between gap-0", inline && "rounded-[28px]", hasDraft ? "p-[23px]" : "p-6 max-[374px]:p-4"),
+        )}
         data-testid="overview-capture-card"
       >
         <div
           data-testid="capture-writing-area"
-          className={`relative flex-1 ${canEdit ? "cursor-text" : ""} ${hasDraft ? "pb-[45px]" : "pb-8"}`}
+          className={`relative min-w-0 flex-1 ${canEdit ? "cursor-text" : ""} ${oneLine ? "" : hasDraft ? "pb-[45px]" : "pb-8"}`}
         >
           <textarea
                 ref={textareaRef}
@@ -406,7 +460,11 @@ export function OverviewCaptureCard({
                 onChange={(event) => updateText(event.target.value)}
                 rows={1}
                 readOnly={showRecording || busy || saving}
-                className="overview-capture-input relative min-h-[28px] w-full resize-none bg-transparent font-garamond text-[20px] leading-[28px] sm:min-h-[34px] sm:text-[24px] sm:leading-[34px] text-text-neutral-strong outline-none placeholder:text-text-neutral-strong"
+                className={cn(
+                  "overview-capture-input relative min-h-[26px] w-full resize-none bg-transparent font-garamond text-[18px] leading-[26px] sm:min-h-[28px] sm:text-[20px] sm:leading-[28px] text-text-neutral-strong outline-none placeholder:text-text-neutral-weak",
+                  // One row: a block, so no inline gap under it lifts the text above the buttons' centre.
+                  oneLine && "block",
+                )}
               />
         </div>
         {files.length > 0 && (
@@ -423,6 +481,26 @@ export function OverviewCaptureCard({
             />
           </div>
         )}
+        {recording.recovered && !showRecording ? (
+          <div
+            role="status"
+            data-capture-actions
+            className="mb-4 flex flex-col gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 sm:flex-row sm:items-center"
+          >
+            <p className="min-w-0 flex-1 font-inter text-sm text-text-neutral-strong">
+              <span className="block font-semibold">Not saved yet</span>
+              {recoveredTakeMessage(recording.recovered)}
+            </p>
+            <div className="flex shrink-0 gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={recording.discardRecovered}>
+                Discard
+              </Button>
+              <Button type="button" size="sm" onClick={recording.saveRecovered}>
+                Save
+              </Button>
+            </div>
+          </div>
+        ) : null}
         {showRecording ? (
           <FloatingVoiceRecorder
             phase={recording.phase}
@@ -440,128 +518,56 @@ export function OverviewCaptureCard({
             data-open="true"
             className="t-panel-slide relative flex items-start justify-between gap-4 max-[374px]:gap-2"
           >
-            <div className="flex min-w-0 flex-wrap items-center gap-3 max-[374px]:gap-2">
-              {hasDraft ? (
-                <>
-                  <Button
-                    key="save-transcript"
-                    type="button"
-                    size="lg"
-                    disabled={busy || saving || uploadsPending}
-                    onClick={() => void saveNow()}
-                    className="rounded-[64px]"
-                  >
-                    {saving ? "Saving…" : "Save now"}
-                  </Button>
-                  <Button
-                    key="use-as-story"
-                    variant="outline"
-                    size="lg"
-                    disabled={busy || saving || uploadsPending}
-                    onClick={() =>
-                      open?.("create-memory", {
-                        payload: hasText ? { body: storyBodyFromText(text) } : {},
-                        onHandedOff: (outcome: "published" | "draft") =>
-                          letGoOfHandedOffDraft(userId, text, attachmentIds, outcome),
-                        ...(files.length
-                          ? {
-                              attachments: files.flatMap((file) =>
-                                file.uploadedFile
-                                  ? [
-                                      {
-                                        file: file.uploadedFile,
-                                        duration: file.duration,
-                                      },
-                                    ]
-                                  : [],
-                              ),
-                            }
-                          : {}),
-                      })
-                    }
-                    className="rounded-[64px] border-stroke-neutral-weak bg-black/[0.04] text-text-neutral-strong shadow-none hover:bg-black/[0.06] dark:bg-white/[0.08] dark:hover:bg-white/[0.12]"
-                  >
-                    Use as story
-                  </Button>
-                  {hasText && <Button
-                    key="discuss-transcript"
-                    variant="ghost"
-                    size="lg"
-                    disabled={busy || saving}
-                    onClick={() =>
-                      navigate("/chat", { state: { overviewDiscussion: text } })
-                    }
-                    className="rounded-[64px] bg-transparent text-text-neutral-weak shadow-none hover:bg-fill-neutral-weak hover:text-text-neutral-strong dark:hover:bg-fill-neutral-weak"
-                  >
-                    Discuss
-                  </Button>}
-                </>
-              ) : (
-                <>
-                  <Button
-                    key="voice-conversation"
-                    disabled={busy}
-                    onClick={onVoiceConversation}
-                    className={`h-10 gap-2 rounded-[64px] border border-stroke-neutral-weak bg-white px-4 font-geist text-sm font-semibold text-overview-voice [background-image:none] hover:bg-white/90 dark:border-transparent ${compactPill}`}
-                  >
-                    <OverviewDesignIcon name="phone" /> Talk
-                  </Button>
-                  <Button
-                    key="write-story"
-                    type="button"
-                    size="lg"
-                    disabled={busy}
-                    onClick={() => open?.("create-memory")}
-                    className={`rounded-[64px] ${compactPill}`}
-                  >
-                    <SquarePen className="size-5 shrink-0" aria-hidden /> Write
-                  </Button>
-                </>
-              )}
-            </div>
-            <div className="ml-auto flex shrink-0 items-center gap-2">
-              {hasDraft && (
+            {/* As in the app. Empty: Talk leads in the call green, with record and expand
+                as round buttons on the right. With a draft, Save is the one main action on
+                the right and the tools move left. */}
+            {hasDraft ? (
+              <>
+                <div className="flex min-w-0 items-center gap-2.5">
+                  {recordButton}
+                  {expandButton}
+                  {files.length > 0 ? (
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Clear this draft"
+                      disabled={busy || saving}
+                      onClick={() => setClearOpen(true)}
+                      className={cn(roundButton, "border-stroke-error-weak bg-fill-error-weak text-icon-error-strong hover:bg-fill-error-weak/80")}
+                    >
+                      <img src={trash} alt="" aria-hidden width={20} height={20} className="size-5 shrink-0" />
+                    </Button>
+                  ) : null}
+                </div>
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Clear text"
-                  disabled={busy || saving}
-                  onClick={() => setClearOpen(true)}
-                  className="size-[42px] shrink-0 rounded-full border border-stroke-error-weak bg-fill-error-weak p-[10px] text-icon-error-strong backdrop-blur-[1px] hover:bg-fill-error-weak/80"
+                  key="save-transcript"
+                  type="button"
+                  size="lg"
+                  aria-label="Save as a quick note"
+                  disabled={busy || saving || uploadsPending}
+                  onClick={() => void saveNow()}
+                  className="ml-auto rounded-[14px]"
                 >
-                  <img
-                    src={trash}
-                    alt=""
-                    aria-hidden
-                    width={20}
-                    height={20}
-                    className="size-5 shrink-0"
-                  />
+                  {saving ? "Saving…" : "Save"}
                 </Button>
-              )}
-              <Button
-                disabled={busy || saving}
-                variant="outline"
-                size="icon"
-                aria-label={hasDraft ? "Record more" : "Record your thoughts"}
-                onClick={() => void recording.start()}
-                className={
-                  hasDraft
-                    ? "size-[42px] shrink-0 rounded-full border-stroke-neutral-strong bg-transparent p-[10px] text-icon-neutral-weak backdrop-blur-[1px]"
-                    : roundButton
-                }
-              >
-                <RecordingIcon
-                  src={
-                    hasDraft
-                      ? transcriptMicrophone
-                      : dark
-                        ? microphoneDark
-                        : microphoneLight
-                  }
-                />
-              </Button>
-            </div>
+              </>
+            ) : (
+              <>
+                {onVoiceConversation ? <Button
+                  key="voice-conversation"
+                  disabled={busy}
+                  onClick={onVoiceConversation}
+                  aria-label="Talk to Memento"
+                  className={`h-10 gap-2 rounded-[14px] border-0 bg-fill-overview-voice px-4 font-geist text-sm font-semibold text-white [background-image:none] hover:bg-fill-overview-voice/90 ${compactPill}`}
+                >
+                  <PhoneCall className="size-[17px] shrink-0" strokeWidth={2} aria-hidden /> Talk
+                </Button> : null}
+                <div className="ml-auto flex shrink-0 items-center gap-2.5">
+                  {recordButton}
+                  {expandButton}
+                </div>
+              </>
+            )}
           </div>
         <AlertDialog open={clearOpen} onOpenChange={setClearOpen}>
           <AlertDialogContent>

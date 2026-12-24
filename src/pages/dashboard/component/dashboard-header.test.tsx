@@ -1,10 +1,11 @@
 import type { ReactElement } from "react";
 import { useEffect, useState } from "react";
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test";
 import { DashboardOverlayFrame } from "./dashboard-overlay-frame";
+import { SidebarCollapseContext } from "./sidebar-collapse";
 import {
   ConversationChromeProvider,
   useConversationChrome,
@@ -13,6 +14,21 @@ import { ChatSidebarProvider } from "@/contexts/chat-sidebar";
 import { useStore } from "@/hooks/use-store";
 import { DashboardHeader } from "./dashboard-header";
 import type { IMemory } from "@/utility/interface";
+
+vi.mock("@/hooks/use-background-music", () => ({
+  useBackgroundMusic: () => ({
+    stopTrack: vi.fn(), pauseTrack: vi.fn(), resumeTrack: vi.fn(), setVolume: vi.fn(), playTrack: vi.fn(),
+    isPlaying: false, currentTrack: "moonlight", volume: 50,
+    audioFiles: [{ title: "Moonlight", key: "moonlight" }],
+  }),
+}));
+
+// The Quick tools popover measures itself.
+vi.stubGlobal("ResizeObserver", class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+});
 
 const noop = () => {};
 
@@ -77,31 +93,28 @@ describe("DashboardHeader", () => {
     expect(onOpenSettings).toHaveBeenCalledOnce();
   });
 
-  it("exposes theme options in the top navigation", () => {
+  it("keeps the theme in Quick tools and leaves the logo to the sidebar", async () => {
+    const user = userEvent.setup();
     renderDashboardHeader(<DashboardHeader />);
-    expect(
-      screen.getByRole("button", { name: "Choose theme" }),
-    ).toBeVisible();
-    expect(screen.getByRole("button", { name: "Quick tools" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Choose theme" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Memento home" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Quick tools" }));
+    expect(await screen.findByRole("radiogroup", { name: "Theme" })).toBeVisible();
   });
 
   it("renders the original inline SVG icons and switches their colours with the theme", async () => {
     const user = userEvent.setup();
     renderDashboardHeader(<DashboardHeader />);
-    const themeButton = screen.getByRole("button", { name: "Choose theme" });
     const toolsButton = screen.getByRole("button", { name: "Quick tools" });
     const originalToolsFill = toolsButton.querySelector("svg path")?.getAttribute("fill");
-    expect(themeButton.querySelector("svg path")).not.toBeNull();
     expect(toolsButton.querySelector("svg path")).not.toBeNull();
     expect(screen.getByRole("img", { name: "Streak" }).tagName.toLowerCase()).toBe("svg");
     expect(screen.getByRole("img", { name: "Streak" }).querySelector("linearGradient")).not.toBeNull();
-    expect(themeButton.querySelector("img")).toBeNull();
     expect(toolsButton.querySelector("img")).toBeNull();
-    await user.click(themeButton);
+    await user.click(toolsButton);
     // Dark is the default, so switch to a light theme.
-    await user.click(screen.getByRole("menuitemradio", { name: "Light sky", exact: true }));
+    await user.click(await screen.findByRole("radio", { name: "Light sky" }));
     expect(toolsButton.querySelector("svg path")?.getAttribute("fill")).not.toBe(originalToolsFill);
-    expect(themeButton).toHaveClass("size-10", "rounded-full");
   });
 
   it("shows the streak control in the default header", () => {
@@ -135,9 +148,6 @@ describe("DashboardHeader", () => {
       "rounded-full",
       "bg-fill-neutral-weak",
     );
-    expect(
-      screen.getByRole("button", { name: "Choose theme" }),
-    ).toHaveClass("size-10", "rounded-full");
     const streakIcon = screen.getByRole("img", { name: "Streak" });
     expect(streakIcon).toHaveClass("size-5");
     expect(streakIcon.parentElement).toHaveClass(
@@ -164,7 +174,7 @@ describe("DashboardHeader", () => {
     });
 
     expect(screen.getByRole("button", { name: "Change Memento" })).toBeInTheDocument();
-    expect(container.querySelector(".dashboard-header-surface")).toHaveClass("sm:h-[86px]");
+    expect(container.querySelector(".dashboard-header-surface")).toHaveClass("sm:h-[84px]");
     expect(container.querySelector(".dashboard-header-surface")).not.toHaveClass("sm:h-[76px]");
     expect(screen.getByRole("button", { name: "Open search" })).toHaveClass("size-10", "rounded-full");
     expect(
@@ -174,12 +184,10 @@ describe("DashboardHeader", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("removes the navigation search field on the stories page", () => {
+  it("keeps the search button on the stories page, which has no search field of its own", () => {
     renderDashboardHeader(<DashboardHeader />, { route: "/stories" });
 
-    expect(
-      screen.queryByRole("button", { name: "Open search" }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Open search" })).toBeInTheDocument();
   });
 
   it("uses semantic surfaces and foregrounds in the default header", () => {
@@ -190,7 +198,7 @@ describe("DashboardHeader", () => {
     expect(shell?.querySelector(".dashboard-header-blur")).toHaveAttribute("aria-hidden", "true");
     expect(shell).not.toHaveClass("bg-card");
     expect(shell).not.toHaveClass("bg-white");
-    expect(screen.getByText("overview")).toHaveClass("text-foreground");
+    expect(screen.getByText("overview").closest('[data-slot="nav-page-title"]')).toHaveClass("text-foreground");
     expect(screen.getByRole("button", { name: "Open search" })).toHaveClass("bg-fill-neutral-weak");
   });
 
@@ -199,11 +207,26 @@ describe("DashboardHeader", () => {
     renderDashboardHeader(<DashboardHeader onMainSidebarToggle={onMainSidebarToggle} />);
 
     const home = screen.getByRole("button", { name: "Expand sidebar" });
-    expect(home).toHaveClass("sidebar-reopen-button", "md:hidden");
+    expect(home).toHaveClass("sidebar-reopen-button");
     expect(home).not.toHaveClass("hidden");
     expect(screen.queryByRole("button", { name: "Open sidebar" })).not.toBeInTheDocument();
     await userEvent.setup().click(home);
     expect(onMainSidebarToggle).toHaveBeenCalledOnce();
+  });
+
+  it("holds the quiet sidebar toggle on computers, in chats too", async () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
+    try {
+      const onMainSidebarToggle = vi.fn();
+      renderDashboardHeader(<DashboardHeader mainSidebarCollapsed onMainSidebarToggle={onMainSidebarToggle} />, { route: "/chat/m1" });
+      const toggle = screen.getByRole("button", { name: "Expand sidebar" });
+      expect(toggle).not.toHaveClass("sidebar-reopen-button");
+      await userEvent.setup().click(toggle);
+      expect(onMainSidebarToggle).toHaveBeenCalledOnce();
+    } finally {
+      window.matchMedia = matchMedia;
+    }
   });
 
   it("resolves the dashboard title for /capsule like other sections", () => {
@@ -227,8 +250,7 @@ describe("DashboardHeader", () => {
 
     expect(screen.getByRole("button", { name: "Quick tools" })).toHaveClass("size-10", "rounded-full", "bg-fill-neutral-weak");
     expect(screen.getByRole("button", { name: "Quick tools" }).querySelector("svg path")).not.toBeNull();
-    expect(screen.getByRole("button", { name: "Choose theme" })).toHaveClass("size-10", "rounded-full", "bg-fill-neutral-weak");
-    expect(screen.getByRole("button", { name: "Choose theme" }).querySelector("svg path")).not.toBeNull();
+    expect(screen.queryByRole("button", { name: "Choose theme" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Chat settings" })).toHaveClass("size-10", "rounded-full", "bg-fill-neutral-weak");
     expect(screen.queryByRole("img", { name: "Streak" })).not.toBeInTheDocument();
     expect(
@@ -253,7 +275,10 @@ describe("DashboardHeader", () => {
     renderDashboardHeader(<DashboardHeaderWithConversationChrome memory={null} onOpenSettings={onOpenSettings} />, { route: "/chat/new" });
     expect(screen.queryByRole("button", { name: "Read AI replies aloud" })).not.toBeInTheDocument();
     const settings = screen.getByRole("button", { name: "Chat settings" });
-    expect(settings.parentElement?.lastElementChild).toBe(settings);
+    // Chat settings sits last among the page actions, just before the phone's account menu.
+    const account = screen.getByRole("button", { name: "Account menu" });
+    expect(settings.nextElementSibling).toContainElement(account);
+    expect(account.parentElement).toHaveClass("md:hidden");
     await user.click(settings);
     expect(onOpenSettings).toHaveBeenCalledOnce();
   });
@@ -267,7 +292,7 @@ describe("DashboardHeader", () => {
     );
 
     const shell = container.querySelector(".dashboard-header-surface");
-    expect(shell).toHaveClass("sm:h-[86px]");
+    expect(shell).toHaveClass("sm:h-[84px]");
     expect(shell).not.toHaveClass("bg-background");
     expect(shell?.querySelector(".dashboard-header-blur")).toHaveAttribute("aria-hidden", "true");
     expect(shell).not.toHaveClass("bg-card");
@@ -293,30 +318,80 @@ it("uses a menu icon for the collapsed sidebar and preserves its toggle action",
 });
 
 
-it("brings back the sidebar from Home on full-screen pages instead of leaving them", async () => {
-  const user = userEvent.setup();
-  const onClose = vi.fn();
-  renderDashboardHeader(
-    <DashboardOverlayFrame>
-      <DashboardHeader
-        overlay={{
-          title: <h1>Settings</h1>,
-          searchLabel: "Search",
-          closeLabel: "Close",
-          onSearch: vi.fn(),
-          onClose,
-        }}
-      />
-    </DashboardOverlayFrame>,
+describe("full-screen pages", () => {
+  const page = (onClose = vi.fn(), current?: "feedback" | "plan") => (
+    <DashboardOverlayFrame
+      current={current}
+      header={
+        <DashboardHeader
+          overlay={{
+            title: <h1>My plan</h1>,
+            searchLabel: "Search",
+            closeLabel: "Close",
+            onSearch: vi.fn(),
+            onClose,
+          }}
+        />
+      }
+    >
+      <p>Page</p>
+    </DashboardOverlayFrame>
   );
-  const home = screen.getByRole("button", { name: "Expand sidebar" });
-  await user.click(home);
-  expect(home).toHaveAttribute("aria-expanded", "true");
-  expect(onClose).not.toHaveBeenCalled();
-  await user.click(screen.getByRole("button", { name: "Collapse sidebar" }));
-  expect(home).toHaveAttribute("aria-expanded", "false");
-  expect(home).toHaveFocus();
-  expect(onClose).not.toHaveBeenCalled();
+
+  it("sit in the page panel beside the open sidebar, which the top bar collapses", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    renderDashboardHeader(page(onClose));
+    expect(screen.getByText("Page").closest(".dashboard-panel")).not.toBeNull();
+    expect(screen.getByRole("heading", { name: "My plan" }).closest(".dashboard-panel")).toBeNull();
+    const toggle = document.querySelector("header [data-sidebar-toggle]")!;
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("open with the sidebar as the dashboard left it", async () => {
+    const setCollapsed = vi.fn();
+    renderDashboardHeader(
+      <SidebarCollapseContext.Provider value={{ collapsed: true, setCollapsed }}>
+        {page()}
+      </SidebarCollapseContext.Provider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Expand sidebar" }));
+    expect(setCollapsed).toHaveBeenCalledWith(false);
+  });
+
+  it("mark their own sidebar item instead of the page beneath", () => {
+    renderWithProviders(<ChatSidebarProvider>{page(vi.fn(), "feedback")}</ChatSidebarProvider>, {
+      route: "/overview",
+      auth: true,
+    });
+    const active = document.querySelectorAll('[data-slot="sidebar-menu-button"][data-active="true"]');
+    expect([...active].map((item) => item.textContent)).toEqual(["Feedback"]);
+    expect(active[0].querySelector("svg[data-filled]")).not.toBeNull();
+  });
+
+  it("keep the side menu closed on phones until it is asked for", async () => {
+    const originalWidth = window.innerWidth;
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    try {
+      const user = userEvent.setup();
+      renderDashboardHeader(page());
+      const toggle = screen.getByRole("button", { name: "Expand sidebar" });
+      await user.click(toggle);
+      const collapse = document.querySelector<HTMLElement>('.overlay-sidebar [aria-label="Collapse sidebar"]')!;
+      expect(collapse).toHaveFocus();
+      await user.click(collapse);
+      expect(toggle).toHaveAttribute("aria-expanded", "false");
+      expect(toggle).toHaveFocus();
+    } finally {
+      Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
+    }
+  });
 });
 
 it("reuses dashboard controls in a full-screen overlay without page navigation", async () => {
@@ -333,4 +408,86 @@ it("reuses dashboard controls in a full-screen overlay without page navigation",
   expect(onSearch).toHaveBeenCalledTimes(2);
   await user.click(screen.getByRole("button", { name: "Close insights" }));
   expect(onClose).toHaveBeenCalledOnce();
+});
+
+describe("DashboardHeader page title", () => {
+  type Callback = (entries: Array<Partial<IntersectionObserverEntry>>) => void;
+  function stubIntersection() {
+    const callbacks: Callback[] = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: Callback) {
+          callbacks.push(callback);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    return (entry: Partial<IntersectionObserverEntry>) =>
+      act(() => callbacks.at(-1)?.([entry]));
+  }
+  const navTitle = () =>
+    document.querySelector('[data-slot="nav-page-title"]');
+
+  it("hides the bar's title while the page heading is on screen, and shows it once it scrolls away", () => {
+    const scroll = stubIntersection();
+    renderDashboardHeader(
+      <>
+        <DashboardHeader />
+        <h2 data-page-title="page">My insights</h2>
+      </>,
+      { route: "/insights" },
+    );
+
+    expect(navTitle()).toHaveAttribute("data-state", "hidden");
+    expect(navTitle()).toHaveAttribute("aria-hidden", "true");
+
+    scroll({ isIntersecting: false, boundingClientRect: { bottom: -20 } as DOMRectReadOnly });
+    expect(navTitle()).toHaveAttribute("data-state", "shown");
+    expect(navTitle()).toHaveTextContent("insights");
+
+    scroll({ isIntersecting: true, boundingClientRect: { bottom: 200 } as DOMRectReadOnly });
+    expect(navTitle()).toHaveAttribute("data-state", "hidden");
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps the title hidden when the heading is only below the fold", () => {
+    const scroll = stubIntersection();
+    renderDashboardHeader(
+      <>
+        <DashboardHeader />
+        <h2 data-page-title="page">Good morning</h2>
+      </>,
+    );
+
+    scroll({ isIntersecting: false, boundingClientRect: { bottom: 2000 } as DOMRectReadOnly });
+    expect(navTitle()).toHaveAttribute("data-state", "hidden");
+    vi.unstubAllGlobals();
+  });
+
+  it("shows a trail for a detail heading once it scrolls away", () => {
+    const scroll = stubIntersection();
+    renderDashboardHeader(
+      <>
+        <DashboardHeader />
+        <h2 data-page-title="detail">Passions & Interests</h2>
+      </>,
+      { route: "/insights" },
+    );
+
+    expect(navTitle()).toHaveAttribute("data-state", "hidden");
+    scroll({ isIntersecting: false, boundingClientRect: { bottom: -5 } as DOMRectReadOnly });
+    expect(navTitle()).toHaveAttribute("data-state", "shown");
+    expect(navTitle()).toHaveTextContent("insightsPassions & Interests");
+    vi.unstubAllGlobals();
+  });
+
+  it("always names pages without their own heading, such as Stories", () => {
+    stubIntersection();
+    renderDashboardHeader(<DashboardHeader />, { route: "/stories" });
+    expect(navTitle()).toHaveAttribute("data-state", "shown");
+    expect(navTitle()).toHaveTextContent("my stories");
+    vi.unstubAllGlobals();
+  });
 });

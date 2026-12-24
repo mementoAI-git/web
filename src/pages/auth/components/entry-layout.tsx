@@ -4,7 +4,7 @@ import { useTextReveal } from "@/components/motion/use-text-reveal";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import Logo from "@/components/logo";
+import { Wordmark } from "@/components/wordmark";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { useTheme } from "@/contexts/theme";
 import gradientLight from "@/assets/image/auth/gradient-light.svg";
@@ -107,7 +107,7 @@ function EntryIllustration({ recovery }: { recovery: boolean }) {
           <mark>things</mark> disappear.
         </p>
         <p className="mt-4 text-xs text-text-neutral-weak">
-          Get started on Memento AI
+          Get started on Memento
         </p>
         <div
           className="mt-3 flex justify-center [&>img+img]:-ml-2"
@@ -144,7 +144,7 @@ export default function AuthEntryLayout({
   return (
     <div className="auth-entry flex h-dvh flex-col overflow-y-auto bg-bg-neutral font-geist text-text-neutral-strong">
       <header className="auth-entry-header flex items-center justify-between">
-        <Logo className="auth-entry-logo text-text-neutral-strong" />
+        <Wordmark />
         <ThemeSwitcher className="size-10 shrink-0 rounded-full bg-fill-neutral-weak hover:bg-fill-neutral-weaker" />
       </header>
       <main

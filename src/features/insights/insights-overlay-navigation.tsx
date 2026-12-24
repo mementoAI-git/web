@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { pillTabClassName, pillTabsListClassName } from "@/components/ui/pill-tabs";
+import { cn } from "@/lib/utils";
 
 const sections = [
   { value: "observations", label: "Observations" },
@@ -23,19 +25,19 @@ export function InsightsOverlayNavigation({
     <Tabs
       value={value}
       onValueChange={(next) => onValueChange(next as InsightsSection)}
-      className="min-w-0 flex-col gap-6"
+      className="min-w-0 flex-col gap-3"
     >
       <div className="insights-tabs-scroll overflow-x-auto">
         <TabsList
           aria-label="Insights sections"
           aria-orientation="horizontal"
-          className="insights-tabs"
+          className={cn(pillTabsListClassName, "flex-nowrap")}
         >
           {sections.map((section) => (
             <TabsTrigger
               key={section.value}
               value={section.value}
-              className="insights-tab"
+              className={pillTabClassName}
             >
               {section.label}
             </TabsTrigger>

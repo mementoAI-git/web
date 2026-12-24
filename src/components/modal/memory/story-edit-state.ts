@@ -68,11 +68,13 @@ export function buildStoryUpdatePayload(
   memory: IMemory,
   draft: StoryEditDraft,
   addedAttachmentIds: string[] = [],
+  /** The saved body as the editor renders it; reformatting alone is not a change. */
+  savedBody: string = memory.body ?? "",
 ): StoryUpdatePayload {
   const payload: StoryUpdatePayload = {};
 
   if (draft.title !== (memory.title ?? "")) payload.title = draft.title;
-  if (draft.body !== (memory.body ?? "")) payload.body = draft.body;
+  if (draft.body !== savedBody) payload.body = draft.body;
   if (!sameValues(draft.tags, memory.tags ?? [])) payload.tags = draft.tags;
 
   const savedVisibility =

@@ -9,7 +9,11 @@ import { useModal } from "@/hooks/use-modal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TypographyH2, TypographyMuted } from "@/components/ui/typography";
 import { StoryListThumbnail } from "@/pages/dashboard/stories/components/list-thumbnail";
+import { RecordingStrip } from "@/pages/dashboard/stories/components/recording-card";
+import { storyRecording } from "@/features/recording/story-recording";
+import { inferMimeType, uploadMimeBaseType } from "@/utility/constant";
 import type { IMemory } from "@/utility/interface";
+import { isVoiceConversationName } from "@/utility/file-label";
 
 interface StoriesResponse {
   data?: { docs?: IMemory[] };
@@ -24,7 +28,66 @@ function formatStoryDate(date: string) {
   return `${day.format("MMM D")} · ${time}`;
 }
 
-export default function RecentStoriesSection() {
+/** What the story mostly is, for the cards' small line: a voice conversation or note, a photo, a video or text. */
+function storyKind(story: IMemory) {
+  if (story.capture_source === "voice_call" || story.attachments?.some((file) => isVoiceConversationName(file.name)))
+    return "Voice conversation";
+  const types = (story.attachments ?? []).map((file) =>
+    uploadMimeBaseType(file.type || inferMimeType(file.name) || inferMimeType(file.url)),
+  );
+  if (types.some((type) => type.startsWith("audio/"))) return "Voice note";
+  if (types.some((type) => type.startsWith("video/"))) return "Video";
+  if (types.some((type) => type.startsWith("image/"))) return "Photo";
+  return "Text";
+}
+
+function storyDay(date: string) {
+  const day = dayjs(date);
+  if (day.isSame(dayjs(), "day")) return "Today";
+  if (day.isSame(dayjs().subtract(1, "day"), "day")) return "Yesterday";
+  return day.format(day.isSame(dayjs(), "year") ? "MMM D" : "MMM D, YYYY");
+}
+
+function plainText(html?: string) {
+  if (!html) return "";
+  if (typeof DOMParser === "undefined") return html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return (new DOMParser().parseFromString(html, "text/html").body.textContent ?? "").replace(/\s+/g, " ").trim();
+}
+
+function storyTitle(story: IMemory) {
+  return (story.prompt_type && story.prompt_text?.trim()) || story.title || "Untitled story";
+}
+
+/**
+ * Swift Home: three cards in a row. What the story is and when, its title, then its opening lines, or
+ * for a recording the voice memo strip, as on the Stories page (its body is only the transcript).
+ */
+function StoryCard({ story }: { story: IMemory }) {
+  const recording = storyRecording(story);
+  const excerpt = recording ? "" : plainText(story.body);
+  return (
+    <Link
+      to={storyDestination(story)}
+      className="swift-card swift-story-card flex h-full min-w-0 flex-col gap-1 !p-5 outline-none transition-transform active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-stroke-brand-strong"
+    >
+      <p className="font-rounded text-[13px] text-[var(--swift-text-muted)]">
+        {storyKind(story)} · <time dateTime={story.created_at}>{storyDay(story.created_at)}</time>
+      </p>
+      <p className="line-clamp-2 font-rounded text-[17px] font-semibold leading-[22px] text-[var(--swift-text)]">{storyTitle(story)}</p>
+      {excerpt ? (
+        <p className="mt-1 line-clamp-3 font-rounded text-[14px] leading-5 text-[var(--swift-text-body)] opacity-80">{excerpt}</p>
+      ) : null}
+      {recording ? <RecordingStrip duration={recording.duration} className="mt-auto pt-3" /> : null}
+    </Link>
+  );
+}
+
+export default function RecentStoriesSection({
+  layout = "list",
+}: {
+  /** "cards": three cards in a row, for Swift Home B. */
+  layout?: "list" | "cards";
+} = {}) {
   // The memories endpoint returns saved stories newest first, excluding drafts and deleted stories.
   const { data, isLoading, error, mutate } = useSWR<StoriesResponse>(
     `${endpoint.memories}?page=1&limit=3&sort=-created_at`,
@@ -41,7 +104,7 @@ export default function RecentStoriesSection() {
       <header className="flex items-center justify-between gap-3">
         <TypographyH2
           id="recent-stories-heading"
-          className="font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px] lg:text-[32px]"
+          className="font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[30px]"
         >
           Recent <i className="text-text-neutral-weaker">stories</i>
         </TypographyH2>
@@ -57,7 +120,7 @@ export default function RecentStoriesSection() {
           <Button
             variant="link"
             asChild
-            className="min-h-11 px-0 font-inter text-sm font-medium text-text-brand-strong motion-reduce:transform-none motion-reduce:transition-none"
+            className="min-h-11 px-0 font-inter text-sm font-medium text-text-brand-strong md:text-text-neutral-weak md:hover:text-text-neutral-strong motion-reduce:transform-none motion-reduce:transition-none"
           >
             <Link to="/stories">See all</Link>
           </Button>
@@ -70,7 +133,7 @@ export default function RecentStoriesSection() {
           className="flex flex-col gap-3"
         >
           {Array.from({ length: 3 }, (_, i) => (
-            <div key={i} className="sky-card flex items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4">
+            <div key={i} className="sky-card flex items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 md:border-transparent md:bg-[var(--insights-card)]">
               <Skeleton className="size-10 shrink-0 rounded-lg motion-reduce:animate-none" />
               <div className="flex-1 space-y-2">
                 <Skeleton className="h-4 w-3/4 motion-reduce:animate-none" />
@@ -91,6 +154,14 @@ export default function RecentStoriesSection() {
             Try again
           </Button>
         </div>
+      ) : stories.length && layout === "cards" ? (
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {stories.map((story) => (
+            <li key={story._id} className="min-w-0">
+              <StoryCard story={story} />
+            </li>
+          ))}
+        </ul>
       ) : stories.length ? (
         <ul className="flex flex-col gap-3">
           {stories.map((story) => (
@@ -98,14 +169,12 @@ export default function RecentStoriesSection() {
               {/* The same filled card strip as the My Stories list. */}
               <Link
                 to={storyDestination(story)}
-                className="sky-card flex min-h-11 items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 outline-none transition-colors hover:bg-fill-neutral-weaker focus-visible:ring-2 focus-visible:ring-stroke-brand-strong motion-reduce:transition-none"
+                className="sky-card flex min-h-11 items-center gap-3 rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak p-4 md:border-transparent md:bg-[var(--insights-card)] outline-none transition-colors hover:bg-fill-neutral-weaker md:hover:bg-[color-mix(in_srgb,var(--text-neutral-strong)_6%,var(--insights-card))] focus-visible:ring-2 focus-visible:ring-stroke-brand-strong motion-reduce:transition-none"
               >
                 <StoryListThumbnail memory={story} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-inter text-base text-text-neutral-strong">
-                    {(story.prompt_type && story.prompt_text?.trim()) ||
-                      story.title ||
-                      "Untitled story"}
+                    {storyTitle(story)}
                   </p>
                   <time
                     dateTime={story.created_at}

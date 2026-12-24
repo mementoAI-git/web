@@ -9,6 +9,9 @@ import type { VoiceMessage, VoiceRuntime, VoiceTextInput, VoiceTimelineEntry } f
 import { useStore } from "@/hooks/use-store";
 import posthog from "@/lib/posthog";
 import { posthogLogger } from "@/lib/posthog-logger";
+import { ensureAiConsent, hasAiConsentNow } from "@/features/chat/ai-consent";
+import { callBlockedMessage, setCallUsingMicrophone } from "@/features/microphone/microphone-owner";
+import { toast } from "sonner";
 
 type StartVoice = { connectionPersonId?: string; memoryId?: string | null; history?: { role: "user" | "ai"; text: string }[] };
 interface VoiceSessionContextValue {
@@ -77,14 +80,30 @@ export function VoiceSessionProvider({ children }: { children: ReactNode }) {
   const start = useCallback((options: StartVoice) => {
     // One live conversation, regardless of how many entry buttons are clicked.
     if (requestRef.current) return;
-    requestRef.current = { ...options, sessionId: crypto.randomUUID() };
-    setRequest(requestRef.current);
-  }, []);
+    // A recording has the microphone, as in the mobile app.
+    const blocked = callBlockedMessage();
+    if (blocked) {
+      toast.error(blocked);
+      return;
+    }
+    const begin = () => {
+      if (requestRef.current) return;
+      requestRef.current = { ...options, sessionId: crypto.randomUUID() };
+      setRequest(requestRef.current);
+    };
+    // Nothing reaches the AI service until the member has agreed once.
+    if (hasAiConsentNow(user?._id)) begin();
+    else void ensureAiConsent(user?._id).then((agreed) => agreed && begin());
+  }, [user?._id]);
   const registerRuntime = useCallback((value: VoiceRuntime | null) => {
     runtime.current = value;
     setReady(value?.ready ?? false);
   }, []);
   const sessionId = request?.sessionId;
+  const callActive = Boolean(request);
+  useEffect(() => {
+    setCallUsingMicrophone(callActive);
+  }, [callActive]);
   const onMessages = useCallback((messages: VoiceMessage[]) => {
     // Ignore pending saves from a call that ended or belonged to another user.
     if (!sessionId || requestRef.current?.sessionId !== sessionId) return;

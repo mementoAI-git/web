@@ -25,6 +25,8 @@ export interface SharedItem {
   source_type: "story" | "note" | "photo" | "video" | "voice";
   shared_date?: string | null;
   can_remove?: boolean;
+  /** Seen by both people: yours, and theirs. */
+  reactions?: { member?: string; person?: string };
   title: string;
   body: string;
   original_date: string;
@@ -275,6 +277,8 @@ export interface TalkTurn {
   created_at: string;
   is_voice: boolean;
   available: boolean;
+  /** Private to you: your own, and the one their Memento left. */
+  reactions?: { member?: string; memento?: string };
   attachments?: { _id: string; url: string; name?: string }[];
   citations: { source_id: string; title: string }[];
 }
@@ -310,4 +314,19 @@ export async function sendTalk(
   if (r.success === false)
     throw new Error(r.message || "Couldn’t send message");
   return r.data;
+}
+
+/** Reacts to something shared (both people see it) or to a private reply (only you do). Null removes it. */
+export async function saveConnectionReaction(
+  personId: string,
+  target: { kind: "item" | "turn"; id: string },
+  emoji: string | null,
+) {
+  const path = target.kind === "item" ? "items" : "talk";
+  const r = await put(
+    `${PEOPLE_ENDPOINT}/${encodeURIComponent(personId)}/${path}/${encodeURIComponent(target.id)}/reaction`,
+    { emoji },
+    { skipErrorHandling: true },
+  );
+  if (r.success === false) throw new Error("Couldn’t save your reaction");
 }

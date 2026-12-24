@@ -5,6 +5,7 @@ import { useLocation } from "react-router-dom";
 import { renderWithProviders } from "@/test";
 import { useModal } from "@/hooks/use-modal";
 import { QuickTools } from "./quick-tools";
+import { LAYOUT_STORAGE_KEY, setLayoutMode } from "@/hooks/use-layout-mode";
 
 const music = vi.hoisted(() => ({ stopTrack: vi.fn(), pauseTrack: vi.fn(), resumeTrack: vi.fn(), setVolume: vi.fn(), isPlaying: true }));
 vi.mock("@/hooks/use-background-music", () => ({
@@ -32,7 +33,10 @@ beforeEach(() => {
   Object.defineProperty(window, "innerWidth", { configurable: true, value: 1440 });
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setLayoutMode("new");
+});
 
 async function openTools() {
   const user = userEvent.setup();
@@ -68,27 +72,37 @@ describe("QuickTools", () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
     await openTools();
     const button = within(screen.getByRole("region", { name: "Quick actions" })).getByRole("button", { name: "Quick note" });
-    expect(button).toHaveClass("flex-row", "items-center", "p-3");
-    expect(button).not.toHaveClass("h-[85px]");
-    expect(screen.getByRole("button", { name: /^Theme: / })).toBeInTheDocument();
+    expect(button).toHaveClass("w-full", "items-center", "min-h-10");
+    expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeInTheDocument();
   });
 
   it("shows Quick note and Add people without story, voice mode or links", async () => {
     await openTools();
-    expect(screen.queryByRole("button", { name: /^Theme: / })).not.toBeInTheDocument();
-    expect(screen.getByRole("dialog", { name: "Quick tools" })).toHaveClass("w-[315px]");
+    expect(screen.getByRole("dialog", { name: "Quick tools" })).toHaveClass("w-[272px]");
     const player = screen.getByRole("region", { name: "Music player" });
     expect(player).toHaveClass("bg-fill-neutral-weak");
     const actions = screen.getByRole("region", { name: "Quick actions" });
-    for (const label of ["Quick note", "Add people"]) {
-      const button = within(actions).getByRole("button", { name: label });
-      expect(within(button).getByText(label)).toBeVisible();
-      expect(button).toHaveAttribute("title", label);
-    }
+    expect(within(actions).getAllByRole("button").map((button) => button.textContent)).toEqual(["Quick note", "Add people"]);
     expect(screen.queryByRole("region", { name: "Quick links" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Insights" })).not.toBeInTheDocument();
     expect(within(actions).queryByRole("button", { name: "Voice mode" })).not.toBeInTheDocument();
     expect(within(actions).queryByRole("button", { name: "Add story" })).not.toBeInTheDocument();
+  });
+
+  it("picks the theme and layout as pictures, and remembers the layout", async () => {
+    const user = await openTools();
+    const themes = screen.getByRole("radiogroup", { name: "Theme" });
+    await user.click(within(themes).getByRole("radio", { name: "Deep sky" }));
+    expect(within(themes).getByRole("radio", { name: "Deep sky" })).toBeChecked();
+    expect(screen.getByRole("dialog", { name: "Quick tools" })).toBeInTheDocument();
+  });
+
+  it("switches between the Classic and Swift layouts and remembers the choice", async () => {
+    const user = await openTools();
+    const layouts = screen.getByRole("radiogroup", { name: "Layout" });
+    expect(within(layouts).getByRole("radio", { name: "Classic" })).toBeChecked();
+    await user.click(within(layouts).getByRole("radio", { name: "Swift" }));
+    expect(window.localStorage.getItem(LAYOUT_STORAGE_KEY)).toBe("swift");
   });
 
   it("uses a bottom sheet on mobile", async () => {
@@ -139,7 +153,7 @@ describe("QuickTools", () => {
 it("uses a frosted music panel with contrasting volume controls", async () => {
   const user = await openTools();
   const musicPanel = screen.getByRole("region", { name: "Music player" });
-  expect(musicPanel).toHaveClass("music-player-panel", "border-stroke-neutral-weak");
+  expect(musicPanel).toHaveClass("music-player-panel", "border-transparent");
   expect(musicPanel.closest(".quick-tools-panel")).toBeInTheDocument();
   const slider = within(musicPanel).getByRole("slider", { name: "Volume" });
   expect(slider).toHaveClass("bg-[var(--icon-neutral-strong)]");

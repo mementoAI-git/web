@@ -24,11 +24,11 @@ export default function ExplorePage() {
   return (
     <div className="page-viewport hide-scrollbar">
       <div className="container">
-        <div className="mx-auto w-full max-w-[900px] pt-6 md:pt-12">
-          <DailyPromptSection />
+        <div className="mx-auto w-full max-w-[800px] pt-6 md:pt-12">
+          <DailyPromptSection pageTitle />
         </div>
 
-        <div className="space-y-6 py-6 md:py-12">
+        <div className="mx-auto w-full max-w-[800px] space-y-6 py-6 md:py-12">
           <div className="flex w-full items-center justify-between">
             <TypographyH2 className="font-garamond text-[30px] leading-[32px] text-text-neutral-strong sm:text-[40px] sm:leading-[48px]">
               Categories
@@ -48,7 +48,7 @@ export default function ExplorePage() {
               updated.
             </p>
           )}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 md:gap-10">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3 md:gap-x-4">
             {categories.map((category, index) => {
               if (!getExploreCategoryArtwork(category.slug)) return null;
               return (
@@ -59,7 +59,7 @@ export default function ExplorePage() {
                   subtitle={category.description}
                   imageCategory={category.slug}
                   imageLoading={index === 0 ? "eager" : "lazy"}
-                  imageSizes="(min-width: 1280px) 384px, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  imageSizes="(min-width: 768px) 260px, (min-width: 640px) 50vw, 100vw"
                 />
               );
             })}

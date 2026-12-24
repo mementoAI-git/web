@@ -54,4 +54,17 @@ describe("story edit state", () => {
       beneficiaries: [],
     });
   });
+
+  it("compares the body with the editor's version of the saved story", () => {
+    const plain = { ...memory, body: "At home.\nWe stayed late." } as IMemory;
+    const draft = createStoryEditDraft(plain);
+    const editorHtml = "<p>At home.<br>We stayed late.</p>";
+    draft.body = editorHtml;
+
+    expect(buildStoryUpdatePayload(plain, draft, [], editorHtml)).toEqual({});
+    draft.body = "<p>At home.</p>";
+    expect(buildStoryUpdatePayload(plain, draft, [], editorHtml)).toEqual({
+      body: "<p>At home.</p>",
+    });
+  });
 });

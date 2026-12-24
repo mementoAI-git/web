@@ -1,8 +1,19 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test";
 import { ConversationChatinput } from "./index";
+
+const capture = vi.hoisted(() => ({ onTranscript: (_: string) => {} }));
+vi.mock("@/hooks/use-voice-capture", () => ({
+  useVoiceCapture: (options: { onTranscript: (text: string) => void }) => {
+    capture.onTranscript = options.onTranscript;
+    return {
+      phase: "recording", seconds: 67, levels: [5, 32], error: "", canRetry: false, silent: false,
+      start: vi.fn(), stop: vi.fn(), cancel: vi.fn(), retry: vi.fn(),
+    };
+  },
+}));
 import type { ChatReplyQuote } from "@/utility/chat-reply-prompt";
 
 const DRAFT_KEY = "memento-chat-draft:test-m";
@@ -21,6 +32,40 @@ describe("ConversationChatinput", () => {
   afterEach(() => {
     localStorage.removeItem(DRAFT_KEY);
   });
+  it("starts as one row and grows into the full box once the message needs a second line", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ConversationChatinput onSend={() => {}} />, { auth: true });
+    const surface = screen.getByTestId("chat-composer-surface");
+    expect(surface).toHaveClass("flex-row");
+    const input = screen.getByRole("textbox");
+    await user.type(input, "First line{Shift>}{Enter}{/Shift}second line");
+    expect(surface).toHaveClass("flex-col");
+    await user.clear(input);
+    expect(surface).toHaveClass("flex-row");
+  });
+
+  it("gives the whole composer to the recording, then puts the words in the box", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ConversationChatinput onSend={() => {}} />, { auth: true });
+    await user.click(screen.getByRole("button", { name: "Dictate a message" }));
+    expect(screen.getByText("1:07")).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { hidden: true })).toHaveClass("hidden");
+    expect(screen.getByRole("button", { name: "Stop recording and transcribe" })).toHaveFocus();
+    act(() => capture.onTranscript("Hello there."));
+    expect(screen.queryByText("1:07")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveValue("Hello there.");
+  });
+
+  it("keeps an unsent draft in view above the recording", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ConversationChatinput topic onSend={() => {}} />, { auth: true });
+    await user.type(screen.getByRole("textbox"), "Half a thought");
+    await user.click(screen.getByRole("button", { name: "Dictate a message" }));
+    expect(screen.getByRole("textbox")).not.toHaveClass("hidden");
+    await user.click(screen.getByRole("button", { name: "Cancel recording" }));
+    expect(screen.getByRole("textbox")).toHaveValue("Half a thought");
+  });
+
   it("renders the chat textarea", () => {
     renderWithProviders(<ConversationChatinput onSend={() => {}} />, {
       auth: true,
@@ -57,7 +102,8 @@ describe("ConversationChatinput", () => {
       <ConversationChatinput onSend={() => {}} memoryId="m1" />,
       { auth: true, route: "/chat/m1" },
     );
-    expect(screen.getByRole("button", { name: /voice call/i })).toHaveClass("bg-white");
+    expect(screen.getByRole("button", { name: /voice call/i })).toHaveClass("bg-fill-overview-voice");
+    expect(screen.getByRole("button", { name: "Dictate a message" })).not.toHaveClass("border");
     expect(
       screen.getByRole("button", { name: /dictate a message/i }),
     ).toBeInTheDocument();
@@ -84,12 +130,12 @@ describe("ConversationChatinput", () => {
     expect(shell.className).not.toMatch(/mx-auto/);
   });
 
-  it("uses the compact bordered composer surface from the chat design", () => {
+  it("uses a fully round bordered composer while it is one row", () => {
     renderWithProviders(<ConversationChatinput onSend={() => {}} />, {
       auth: true,
     });
     expect(screen.getByTestId("chat-composer-surface")).toHaveClass(
-      "rounded-3xl",
+      "rounded-full",
       "border-stroke-neutral-weak",
     );
   });

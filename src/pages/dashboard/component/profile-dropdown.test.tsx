@@ -3,6 +3,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test";
 import { ProfileDropdown } from "./profile-dropdown";
+import { setLayoutMode } from "@/hooks/use-layout-mode";
 
 const mockNavigate = vi.fn();
 
@@ -46,7 +47,7 @@ describe("ProfileDropdown", () => {
     expect(within(trigger).getByText("User")).toHaveClass("w-full");
   });
 
-  it("opens menu and exposes Contact us, social links, and settings actions", async () => {
+  it("opens the same menu in the New layout: profile card to Settings, Contact us, community panel", async () => {
     const user = userEvent.setup();
     renderWithProviders(<ProfileDropdown />, { auth: true });
 
@@ -56,26 +57,21 @@ describe("ProfileDropdown", () => {
     const menu = await screen.findByRole("menu");
     expect(menu).toBeInTheDocument();
 
-    const tally = menu.querySelector('a[href="https://tally.so/r/kdb0Jj"]');
-    expect(tally).toBeTruthy();
-    expect(tally).toHaveAttribute("target", "_blank");
+    expect(within(menu).getByRole("menuitem", { name: "Contact us" })).toBeInTheDocument();
 
-    expect(
-      menu.querySelector('a[href="https://x.com/MementoAI"]'),
-    ).toBeTruthy();
-    expect(
-      menu.querySelector('a[href="https://discord.gg/RzR7xJSwYg"]'),
-    ).toBeTruthy();
+    expect(within(menu).getByRole("menuitem", { name: "Join the community" })).toBeInTheDocument();
+    expect(within(menu).queryByRole("menuitem", { name: /^settings$/i })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("menuitem", { name: /^settings$/i }));
+    await user.click(within(menu).getByRole("menuitem", { name: /^You/ }));
     expect(mockNavigate).toHaveBeenCalledWith("/settings");
   });
 
-  it("keeps theme selection in the navbar instead of an account submenu", async () => {
+  it("picks the theme as pictures, not through a submenu", async () => {
     const user = userEvent.setup();
     renderWithProviders(<ProfileDropdown />, { auth: true });
     await user.click(screen.getByRole("button", { name: /user/i }));
     expect(screen.queryByRole("menuitem", { name: "Theme" })).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitemradio", { name: "Deep sky" })).toBeInTheDocument();
   });
 
   it("opens the account menu as a bottom sheet on phones and keeps it open on theme change", async () => {
@@ -89,9 +85,17 @@ describe("ProfileDropdown", () => {
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
       await user.click(within(sheet).getByRole("radio", { name: "Deep sky" }));
       expect(within(sheet).getByRole("radio", { name: "Deep sky" })).toHaveAttribute("aria-checked", "true");
-      expect(sheet.querySelector('a[href="https://tally.so/r/kdb0Jj"]')).toBeTruthy();
+      expect(within(sheet).getByRole("button", { name: "Contact us" })).toBeInTheDocument();
+      expect(within(sheet).queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
 
-      await user.click(within(sheet).getByRole("button", { name: "Settings" }));
+      // Discord and X fold out under Join the community.
+      expect(sheet.querySelector('a[href="https://discord.gg/RzR7xJSwYg"]')).toBeNull();
+      await user.click(within(sheet).getByRole("button", { name: "Join the community" }));
+      expect(sheet.querySelector('a[href="https://discord.gg/RzR7xJSwYg"]')).toHaveTextContent("Join us on Discord");
+      expect(sheet.querySelector('a[href="https://x.com/MementoAI"]')).toHaveTextContent("Follow us on X");
+
+      // The profile card opens Settings.
+      await user.click(within(sheet).getByRole("button", { name: /^You/ }));
       expect(mockNavigate).toHaveBeenCalledWith("/settings");
       expect(screen.queryByRole("dialog", { name: "Account" })).not.toBeInTheDocument();
     } finally {
@@ -99,21 +103,37 @@ describe("ProfileDropdown", () => {
     }
   });
 
-  it("uses compact account menu spacing and label typography", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<ProfileDropdown />, { auth: true });
+  it("in Swift, shows who you are, pictures for appearance and layout, and Log out last", async () => {
+    setLayoutMode("swift");
+    try {
+      const user = userEvent.setup();
+      renderWithProviders(<ProfileDropdown variant="avatar" />, { auth: true });
+      await user.click(screen.getByRole("button", { name: "Account menu" }));
+      const menu = await screen.findByRole("menu");
 
-    await user.click(screen.getByRole("button", { name: /user/i }));
-    const menu = await screen.findByRole("menu");
-    expect(menu).toHaveAttribute("aria-label", "Account menu");
+      expect(within(menu).getAllByRole("menuitemradio").map((item) => item.textContent)).toEqual([
+        "Light sky", "Dark", "Deep sky", "System", "Swift", "Classic",
+      ]);
+      expect(within(menu).getByRole("menuitemradio", { name: "Swift" })).toHaveAttribute("aria-checked", "true");
+      // Picking a theme keeps the menu open.
+      await user.click(within(menu).getByRole("menuitemradio", { name: "Dark" }));
+      expect(screen.getByRole("menu")).toBeInTheDocument();
 
-    expect(menu).toHaveClass("gap-0");
+      const items = within(menu).getAllByRole("menuitem");
+      expect(items.at(-1)).toHaveTextContent("Log out");
+      expect(within(menu).getByRole("menuitem", { name: "Invite friends" })).toBeInTheDocument();
+      // The profile card opens Settings, so there is no Settings row.
+      expect(within(menu).queryByRole("menuitem", { name: "Settings" })).not.toBeInTheDocument();
+      expect(within(menu).getByRole("menuitem", { name: "Contact us" })).toBeInTheDocument();
 
-    const settingsItem = screen.getByRole("menuitem", { name: /^settings$/i });
-    expect(settingsItem).toHaveClass("min-h-8", "py-0.5");
-    const label = settingsItem.querySelector("span.flex-1.text-left");
-    expect(label).toBeTruthy();
-    expect(label).toHaveClass("text-[13px]");
-    expect(label).toHaveTextContent("Settings");
+      // Discord and X sit in a side panel under Join the community.
+      expect(menu.querySelector('a[href="https://x.com/MementoAI"]')).toBeNull();
+      await user.click(within(menu).getByRole("menuitem", { name: "Join the community" }));
+      const community = await screen.findByRole("menu", { name: "Join the community" });
+      expect(community.querySelector('a[href="https://discord.gg/RzR7xJSwYg"]')).toHaveTextContent("Join us on Discord");
+      expect(community.querySelector('a[href="https://x.com/MementoAI"]')).toHaveTextContent("Follow us on X");
+    } finally {
+      setLayoutMode("new");
+    }
   });
 });

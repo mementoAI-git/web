@@ -5,12 +5,15 @@ const RECORDING_NAME = /^(?:recording|voice-clip)-(\d+)(?:_\d{12})?(?:\.\w+)?$/i
  * recorded voice conversations (voice_call_<time>), with the server's suffix.
  */
 const VOICE_NAME = /^voice_(call_)?(?:note|(\d+))?(?:_\d{12})?(?:\.\w+)?$/i;
+/** A live voice-mode call's audio, saved as voice-call-<call id>.wav. */
+const LIVE_CALL_NAME = /^voice-call-[\w-]+?(?:_\d{12})?(?:\.\w+)?$/i;
 
 function parseRecordingName(name?: string | null): { call: boolean; time: string | undefined } | null {
   const trimmed = name?.trim();
   if (!trimmed) return null;
   const web = trimmed.match(RECORDING_NAME);
   if (web) return { call: false, time: web[1] };
+  if (LIVE_CALL_NAME.test(trimmed)) return { call: true, time: undefined };
   const voice = trimmed.match(VOICE_NAME);
   return voice ? { call: Boolean(voice[1]), time: voice[2] } : null;
 }

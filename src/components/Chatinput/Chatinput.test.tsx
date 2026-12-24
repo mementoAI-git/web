@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { renderWithProviders } from "@/test";
 import Chatinput from "./index";
+import { ensureAiConsent, hasAiConsentNow } from "@/features/chat/ai-consent";
 
 describe("Chatinput", () => {
   it("renders textarea without formatting instructions", () => {
@@ -155,6 +156,19 @@ describe("Chatinput", () => {
     expect(onSend).toHaveBeenCalledWith(
       expect.objectContaining({ text: "send via shortcut" }),
     );
+  });
+
+  it("keeps the first message in the box when the member says Not now to AI consent", async () => {
+    vi.mocked(hasAiConsentNow).mockReturnValueOnce(false);
+    vi.mocked(ensureAiConsent).mockResolvedValueOnce(false);
+    const onSend = vi.fn();
+    renderWithProviders(<Chatinput onSend={onSend} />, { auth: true });
+    const textarea = screen.getByPlaceholderText("Type text here...");
+    fireEvent.change(textarea, { target: { value: "hello there", selectionStart: 11 } });
+    fireEvent.keyDown(textarea, { key: "Enter", ctrlKey: true });
+    await waitFor(() => expect(ensureAiConsent).toHaveBeenCalled());
+    expect(onSend).not.toHaveBeenCalled();
+    expect(textarea).toHaveValue("hello there");
   });
 
 });

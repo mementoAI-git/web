@@ -4,6 +4,14 @@
 @config "../tailwind.config.ts";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Tailwind 4 leaves buttons on the default arrow; anything you can press shows the hand. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
 /* Use installed SF Pro Rounded faces without bundling platform font files. */
 @font-face {
   font-family: "SF Pro Rounded";
@@ -38,8 +46,11 @@
 }
 
 :root {
+  /* Your Memento's avatar colours without a matching V3 token (same as the app). */
+  --digital-mind-yellow: #f5c800;
+  --digital-mind-pink: #d91daa;
   --color-primary: var(--v3-brand-strong);
-  --color-secondary: rgba(0, 6, 38, 0.9);
+  --color-secondary: var(--secondary);
   --color-surface: #f5f6fa;
   --color-surfaces-100: #067a57;
   --color-success: #067a57;
@@ -104,7 +115,7 @@
   --v3-text-disabled: rgba(23, 11, 0, 0.1);
   --v3-icon-disabled: rgba(23, 11, 0, 0.1);
   /* v3 brand accent (CTAs, links, focus accents) — distinct from --v3-fill-strong (dark UI fill) */
-  --v3-brand-strong: #e98246;
+  --v3-brand-strong: #fd661a;
   /* v3 full-page / sheet background (e.g. host onboarding chat) */
   --v3-bg: #ffffff;
 
@@ -126,10 +137,10 @@
   --brown-dark-25: rgba(255, 255, 255, 0.03);
 
   /* Orange Scale (Brand) */
-  --orange-1000: #e98246;
-  --orange-800: rgba(233, 130, 70, 0.8);
-  --orange-200: rgba(233, 130, 70, 0.2);
-  --orange-50: rgba(233, 130, 70, 0.05);
+  --orange-1000: #fd661a;
+  --orange-800: rgba(253, 102, 26, 0.8);
+  --orange-200: rgba(253, 102, 26, 0.2);
+  --orange-50: rgba(253, 102, 26, 0.05);
 
   /* Overview design surfaces and accents. */
   --fill-lime-weak: rgba(161, 177, 43, 0.11);
@@ -149,21 +160,22 @@
   --group-color-5: #4dd0e1;
   --group-color-6: #eab308;
   --group-on-color: var(--brown-1000);
-  --fill-chat-user: rgba(224, 148, 67, 0.14);
+  --fill-chat-user: rgba(77, 141, 255, 0.2);
   --text-overview-voice: var(--brown-1000);
   --text-overview-greeting: #e5c600;
   --gradient-overview-story: linear-gradient(#f3945c, #e97532);
   --fill-topic-badge: rgba(255, 255, 255, 0.9);
   --text-topic-badge: #414651;
   --bg-overview-sidebar: var(--fill-neutral-weaker);
+  --bg-content-panel: rgba(255, 255, 255, 0.8);
+  /* The current page in the sidebar: the brand orange, deepened on light themes so it stays readable. */
+  --nav-active: #b8500f;
 
   /* Billing plan artwork supplied by Figma. Theme-independent decorative fills. */
   --gradient-billing-free: linear-gradient(to top, #79ddff, #0e8feb 78.786%);
   --gradient-billing-pro: linear-gradient(to top, #ecc68c, #f58c2e 80.173%);
   --fill-billing-upgrade: rgba(255, 255, 255, 0.2);
   --fill-billing-action: rgba(255, 255, 255, 0.24);
-  --fill-billing-badge: #ffffff;
-  --text-billing-badge: rgba(15, 7, 0, 0.9);
 
   /* Brand Button Surface */
   --gradient-brand-button-surface: radial-gradient(
@@ -472,6 +484,8 @@
     rgba(255, 176, 41, 0.12)
   );
   --bg-overview-sidebar: #17181e;
+  --bg-content-panel: #191a22;
+  --nav-active: var(--text-brand-strong);
   --color-secondary: var(--secondary);
   --color-background: #12131a;
 
@@ -520,8 +534,9 @@
   --fill-neutral-disabled: var(--brown-dark-25);
 
   --bg-neutral-solid: #12131a;
-  --bg-raised: #1d1e26;
-  --bg-sheet: #12131a;
+  /* Menus and modals are neutral here; deep sky keeps its own blue-grey. */
+  --bg-raised: #1e1e20;
+  --bg-sheet: #151516;
   /* Denser than the light themes' grey, so raised sheets read as the brightest surface. */
   --overlay-backdrop: rgba(0, 0, 0, 0.72);
   --bg-neutral: var(--bg-neutral-solid);
@@ -555,6 +570,7 @@
   --sky-midpoint: #191d31;
   --sky-horizon: #2c2d3c;
   --sky-surface: #191e2c;
+  --bg-raised: #1d1e26;
   --bg-sheet: var(--sky-surface);
   --bg-neutral-solid: var(--sky-surface);
   --background: transparent;
@@ -562,6 +578,8 @@
   --v3-bg: transparent;
   --bg-neutral: var(--sky-surface);
   --bg-overview-sidebar: rgba(17, 23, 40, 0.72);
+  --bg-content-panel: rgba(255, 255, 255, 0.05);
+  --nav-active: var(--text-brand-strong);
   --card: var(--sky-surface);
   --popover: var(--bg-raised);
   background-color: var(--sky-canvas);
@@ -579,6 +597,8 @@
   --v3-bg: transparent;
   --bg-neutral: var(--sky-surface);
   --bg-overview-sidebar: rgba(255, 255, 255, 0.3);
+  --bg-content-panel: rgba(255, 255, 255, 0.26);
+  --nav-active: #702b04;
   --bg-neutral-weak: rgba(255, 255, 255, 0.55);
   --bg-neutral-weaker: rgba(255, 255, 255, 0.32);
   --fill-neutral-strong: #1b1d23;
@@ -586,7 +606,7 @@
   --fill-neutral-weak: rgba(255, 255, 255, 0.55);
   --fill-neutral-weaker: rgba(255, 255, 255, 0.32);
   --fill-chat-reply: rgba(255, 255, 255, 0.68);
-  --fill-chat-user: rgba(255, 255, 255, 0.42);
+  --fill-chat-user: rgba(37, 99, 235, 0.14);
   --fill-tab-active: var(--fill-neutral-strong);
   --text-tab-active: #ffffff;
   --text-neutral-strong: #1b1d23;
@@ -622,6 +642,11 @@
   color: var(--text-neutral-strong);
 }
 
+/* Typing lifts the outline a little, still well short of the strong stroke. */
+.chat-composer-surface:focus-within {
+  border-color: color-mix(in srgb, var(--stroke-neutral-weak) 70%, var(--stroke-neutral-strong));
+}
+
 .light-sky .chat-composer-surface,
 .light-sky .chat-composer-surface:focus-within {
   background-color: var(--sky-surface);
@@ -636,6 +661,13 @@
 
 .chat-composer-footer {
   isolation: isolate;
+}
+
+/* The avatar and name sit over the top of the chat panel; messages fade out before they reach them. */
+[data-chat-head] .chat-conversation-scroll {
+  padding-top: 52px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 72px, black 112px);
+  mask-image: linear-gradient(to bottom, transparent 72px, black 112px);
 }
 
 /* Fade only the backdrop layer so the composer and its controls stay crisp. */
@@ -707,11 +739,6 @@
   filter: brightness(0) invert(1);
   opacity: 0.75;
   animation-duration: 35s;
-}
-
-/* Pale cyan sidebar icons (gear, link) wash into the light sky; deepen them there. */
-.light-sky .sky-deepen-icon {
-  filter: brightness(0.62) saturate(1.35);
 }
 
 .light-sky .deep-sky-backdrop::after {
@@ -1473,7 +1500,7 @@ body {
     font-family: var(--font-garamond);
     font-size: 32px;
     font-weight: 700;
-    color: var(--color-gray-800);
+    color: var(--text-neutral-strong);
     line-height: 34px;
     margin-bottom: 16px;
   }
@@ -1482,7 +1509,7 @@ body {
     font-family: var(--font-garamond);
     font-size: 24px;
     line-height: 32px;
-    color: var(--color-gray-800);
+    color: var(--text-neutral-strong);
     font-weight: 700;
     margin-bottom: 16px;
   }
@@ -1491,7 +1518,7 @@ body {
     font-family: var(--font-garamond);
     font-size: 22px;
     line-height: 28px;
-    color: var(--color-gray-800);
+    color: var(--text-neutral-strong);
     font-weight: 700;
     margin-bottom: 12px;
   }
@@ -1500,7 +1527,7 @@ body {
     font-family: var(--font-garamond);
     font-size: 20px;
     line-height: 26px;
-    color: var(--color-gray-800);
+    color: var(--text-neutral-strong);
     font-weight: 700;
     margin-bottom: 12px;
   }
@@ -1516,7 +1543,7 @@ body {
   .tiptap-editor--memory-next
     .ProseMirror
     p.is-editor-empty:first-child::before {
-    color: rgba(15, 7, 0, 0.12);
+    color: color-mix(in srgb, var(--text-neutral-strong) 12%, transparent);
   }
 
   .tiptap-editor--memory-next .ProseMirror,
@@ -1545,7 +1572,8 @@ body {
   }
 
   .add-story-journal .tiptap-editor--memory-next .ProseMirror p.is-editor-empty:first-child::before {
-    color: var(--text-neutral-weaker);
+    /* A quiet prompt: the writing, not the hint, should stand out. */
+    color: color-mix(in srgb, var(--text-neutral-weaker) 60%, transparent);
   }
 
   .add-story-journal .tiptap-editor--memory-next .ProseMirror,
@@ -1805,7 +1833,6 @@ body {
 }
 .auth-entry-main-signup { align-items: start; }
 .auth-entry-header { height: 64px; flex-shrink: 0; padding: 12px 32px; }
-.auth-entry-header .auth-entry-logo { font-size: 28px; line-height: 36px; }
 .auth-entry-heading { margin-bottom: 24px; }
 .auth-entry-form { min-width: 0; width: 100%; }
 .auth-entry-illustration {
@@ -2025,6 +2052,35 @@ input:autofill + button { color: rgba(5, 17, 34, 0.6); }
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 20%, rgba(0, 0, 0, 0.96) 35%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.45) 65%, rgba(0, 0, 0, 0.12) 82%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 0%, black 20%, rgba(0, 0, 0, 0.96) 35%, rgba(0, 0, 0, 0.8) 50%, rgba(0, 0, 0, 0.45) 65%, rgba(0, 0, 0, 0.12) 82%, transparent 100%);
 }
+/*
+ * On computers and tablets the page scrolls inside its own panel, clear of the top bar,
+ * so the bar needs no fade and the panel's fill sets the page apart.
+ */
+@media (min-width: 768px) {
+  .dashboard-header-surface::before,
+  .dashboard-header-blur {
+    display: none;
+  }
+  .dashboard-panel {
+    background: var(--bg-content-panel);
+  }
+  /* White on white would leave only the outline, so the page behind takes a slight tint. */
+  .daylight .dashboard-shell {
+    background: rgba(15, 7, 0, 0.035);
+  }
+  /* Dark pages paint their own canvas in places; match it to the panel. */
+  .dark:not(.deep-sky) .dashboard-panel {
+    --background: var(--bg-content-panel);
+    --color-background: var(--bg-content-panel);
+    --v3-bg: var(--bg-content-panel);
+    --color-v3-bg: var(--bg-content-panel);
+  }
+}
+/* Chat keeps more of the conversation in view under a shorter fade. */
+.dashboard-header-surface--short::before,
+.dashboard-header-surface--short .dashboard-header-blur {
+  bottom: -16px;
+}
 .dashboard-header-blur > span {
   position: absolute;
   inset: 0;
@@ -2126,8 +2182,32 @@ input:autofill + button { color: rgba(5, 17, 34, 0.6); }
   background-color: var(--bg-raised);
 }
 
+/* Light sky's fills are white glass for the sky, so they vanish on a solid white dialog. */
+.light-sky .solid-fills {
+  --color-fill-neutral-weak: rgba(27, 29, 35, 0.06);
+  --color-fill-neutral-weaker: rgba(27, 29, 35, 0.03);
+}
+
+/* Sections nested in a dark menu or modal use the neutral sheet fill, not the page's blue-black. */
+.dark:not(.deep-sky) :is(
+  [role="dialog"],
+  [role="alertdialog"],
+  [data-slot="sheet-content"],
+  [data-slot="popover-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="select-content"],
+  .modal-container,
+  .react-modal-sheet-container
+):not(.insights-overlay) {
+  --color-bg-neutral: var(--bg-sheet);
+  --color-bg-neutral-solid: var(--bg-sheet);
+  --color-card: var(--bg-sheet);
+  --color-background: var(--bg-sheet);
+  --color-v3-bg: var(--bg-sheet);
+}
+
 /*
- * Deep sky modals match dark mode. Color utilities resolve their tokens at the root,
+ * Deep sky modals keep the dark canvas for nested sections. Color utilities resolve their tokens at the root,
  * so sections nested in a modal need dark's canvas rebound here. Insights keeps its sky.
  */
 .deep-sky :is(
@@ -2342,6 +2422,26 @@ input:autofill + button { color: rgba(5, 17, 34, 0.6); }
   to {
     transform: translateY(100%);
   }
+}
+
+/* Rich text follows the theme. Typography's defaults are fixed light-theme greys,
+   which turned bold text (such as a transcript's speaker names) near-black in dark themes. */
+.prose {
+  --tw-prose-body: currentColor;
+  --tw-prose-headings: currentColor;
+  --tw-prose-lead: var(--text-neutral-weak);
+  --tw-prose-links: currentColor;
+  --tw-prose-bold: currentColor;
+  --tw-prose-counters: var(--text-neutral-weak);
+  --tw-prose-bullets: var(--text-neutral-weaker);
+  --tw-prose-hr: var(--stroke-neutral-weak);
+  --tw-prose-quotes: currentColor;
+  --tw-prose-quote-borders: var(--stroke-neutral-weak);
+  --tw-prose-captions: var(--text-neutral-weak);
+  --tw-prose-kbd: currentColor;
+  --tw-prose-code: currentColor;
+  --tw-prose-th-borders: var(--stroke-neutral-weak);
+  --tw-prose-td-borders: var(--stroke-neutral-weaker);
 }
 
 /* Story links follow the paper's local text palette, including saved legacy links. */

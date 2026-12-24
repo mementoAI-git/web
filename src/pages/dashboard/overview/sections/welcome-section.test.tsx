@@ -46,23 +46,23 @@ describe("WelcomeSection", () => {
   it("starts voice inside the banner and restores actions when the call ends", async () => {
     const user = userEvent.setup();
     const { container } = renderWithProviders(<WelcomeSection />, { route: "/overview", auth: true });
-    await user.click(screen.getByRole("button", { name: "Talk" }));
+    await user.click(screen.getByRole("button", { name: "Talk to Memento" }));
     const voice = await screen.findByRole("region", { name: "Inline voice" });
     expect(container.contains(voice)).toBe(true);
     expect(screen.queryByPlaceholderText("What’s on your mind today?")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Write" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Write a full story" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "End call" }));
-    expect(screen.getByRole("button", { name: "Talk" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Talk to Memento" })).toBeInTheDocument();
     expect(screen.getByPlaceholderText("What’s on your mind today?")).toBeInTheDocument();
   });
 
   it("replaces the secondary actions with a voice-mode entry link", () => {
     renderWithProviders(<WelcomeSection />, { route: "/overview", auth: true });
     expect(
-      screen.getByRole("button", { name: "Talk" }),
+      screen.getByRole("button", { name: "Talk to Memento" }),
     ).toBeInTheDocument();
-    const talk = screen.getByRole("button", { name: "Talk" });
-    const write = screen.getByRole("button", { name: /^write$/i });
+    const talk = screen.getByRole("button", { name: "Talk to Memento" });
+    const write = screen.getByRole("button", { name: "Write a full story" });
     expect(
       talk.compareDocumentPosition(write) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
@@ -87,7 +87,7 @@ describe("WelcomeSection", () => {
       </>,
       { route: "/overview", auth: true },
     );
-    await user.click(screen.getByRole("button", { name: /^write$/i }));
+    await user.click(screen.getByRole("button", { name: "Write a full story" }));
     expect(screen.getByTestId("modal-state")).toHaveTextContent(
       "create-memory",
     );

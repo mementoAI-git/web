@@ -209,7 +209,7 @@ function DevAdminToolbar({ enabled }: { enabled: boolean }) {
       <button
         type="button"
         onClick={() => setCollapsed(false)}
-        className="dev-admin-trigger fixed bottom-3 left-3 z-[99999] flex size-8 items-center justify-center rounded-full bg-fill-neutral-strong text-[11px] text-text-inverse-strong shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-brand-strong"
+        className="dev-admin-trigger fixed bottom-3 left-3 md:left-[260px] z-[99999] flex size-8 items-center justify-center rounded-full bg-fill-neutral-strong text-[11px] text-text-inverse-strong shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stroke-brand-strong"
         aria-label="Dev Admin Tools"
         title="Dev Admin Tools (Ctrl+Shift+E to toggle new user preview)"
       >
@@ -238,7 +238,7 @@ function DevAdminToolbar({ enabled }: { enabled: boolean }) {
 
   return (
     <div
-      className="dev-admin-toolbar fixed bottom-3 left-3 z-[99999] flex flex-col gap-2 rounded-xl border border-stroke-neutral-weak bg-bg-neutral p-3 shadow-2xl font-inter text-xs select-none"
+      className="dev-admin-toolbar fixed bottom-3 left-3 md:left-[260px] z-[99999] flex flex-col gap-2 rounded-xl border border-stroke-neutral-weak bg-bg-neutral p-3 shadow-2xl font-inter text-xs select-none"
       style={{ minWidth: 200 }}
     >
       <div className="flex items-center justify-between gap-3">

@@ -51,7 +51,7 @@ export default function WelcomePage() {
         />
         <OnboardingTitle className="sm:max-w-[325px]">
           Hey there, <em className="text-text-brand-strong">welcome</em> to
-          Memento AI
+          Memento
         </OnboardingTitle>
         <p className="text-sm leading-5">
           I’m your personal interactive companion for self-reflection, memory
@@ -88,8 +88,9 @@ export default function WelcomePage() {
           MEMENTO IS PRIVATE BY DESIGN
         </p>
         <p className="text-sm leading-5">
-          Your entries on Memento AI are encrypted and only visible to you. You
-          decide what to share, when to share, and with whom.
+          Your entries are private to your account by default and encrypted in
+          transit and at rest. You decide what to share, when to share, and with
+          whom.
         </p>
       </aside>
       <OnboardingActions>

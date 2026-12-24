@@ -97,6 +97,8 @@ jobs:
           VITE_POSTHOG_KEY: ${{ secrets.VITE_POSTHOG_KEY }}
           VITE_POSTHOG_HOST: ${{ secrets.VITE_POSTHOG_HOST }}
           VITE_POSTHOG_ENVIRONMENT: staging
+          # Translates new text into Spanish; without it the build uses src/lingo/cache only.
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 
       - name: Check analytics is built in
         run: |
@@ -112,6 +114,18 @@ jobs:
             exit 1
           fi
           echo "Build output OK — $(find dist -type f | wc -l) files, $(du -sh dist | cut -f1) total"
+
+      # Dev is for the team only: ask search engines not to list or crawl it.
+      # Production builds keep index.html's "index, follow".
+      - name: Keep dev out of search engines
+        run: |
+          find dist -name '*.html' -exec sed -i 's|<meta name="robots" content="[^"]*"|<meta name="robots" content="noindex, nofollow"|' {} +
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          if grep -rl 'content="index, follow"' dist --include='*.html'; then
+            echo "::error::A dev page still asks to be indexed"
+            exit 1
+          fi
+          grep -q 'content="noindex, nofollow"' dist/index.html
 
       # Artifacts count against the account's storage quota; the Actions cache does not.
       - name: Save build bundle

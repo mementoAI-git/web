@@ -2,7 +2,7 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 import type { PropsWithChildren } from "react";
 import authHeroCoastal from "@/assets/image/auth/auth-hero-coastal.png";
 import { Badge } from "@/components/ui/badge";
-import Logo from "@/components/logo";
+import { Wordmark } from "@/components/wordmark";
 import { cn } from "@/lib/utils";
 
 const authCenteredHeroAlt = "Person standing near a scenic coastline";
@@ -34,7 +34,7 @@ export function AuthCenteredSplitShell({ children }: PropsWithChildren) {
   return (
     <div className="flex h-dvh flex-col overflow-y-auto bg-bg-neutral px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10">
       <header className="mx-auto flex w-full shrink-0 items-center justify-between gap-4">
-        <Logo className="text-foreground" />
+        <Wordmark />
         <ThemeSwitcher className="size-10 shrink-0 rounded-full bg-fill-neutral-weak hover:bg-fill-neutral-weaker" />
       </header>
 
@@ -72,7 +72,7 @@ function AuthMarketingPanel({ className }: { className?: string }) {
       />
 
       <div className="relative z-10 flex flex-col gap-6 px-10 py-10 text-text-inverse-strong lg:max-w-md lg:gap-7">
-        <Logo className="text-text-inverse-strong drop-shadow-md" />
+        <Wordmark className="text-text-inverse-strong drop-shadow-md" />
         <Badge
           variant="outline"
           className="h-5 w-fit border-stroke-inverse-strong bg-overlay-backdrop/40 px-2 text-[11px] text-text-inverse-strong backdrop-blur-sm hover:bg-overlay-backdrop/60"
@@ -105,7 +105,7 @@ export function AuthSplitShell({ children }: PropsWithChildren) {
       <div className="flex min-h-dvh flex-col lg:flex-row">
         <div className="order-1 flex flex-1 flex-col lg:order-none lg:min-h-dvh lg:basis-2/5 lg:overflow-y-auto">
           <div className="shrink-0 px-4 pt-5 sm:px-6 lg:hidden">
-            <Logo />
+            <Wordmark />
           </div>
           <div className="flex flex-1 flex-col justify-center px-4 py-6 sm:px-6 sm:py-8 lg:px-10 xl:px-12">
             <div className="mx-auto w-full max-w-[420px]">{children}</div>

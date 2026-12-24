@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { Route, Routes } from "react-router-dom";
@@ -19,7 +19,7 @@ vi.stubGlobal("ResizeObserver", class {
 function show() {
   renderWithProviders(<Routes><Route path="/settings/:tab" element={<SettingsPage />} /><Route path="/login" element={<p>Login destination</p>} /></Routes>, { auth: true, route: "/settings/privacy" });
 }
-it.each(["Log out", "Delete account"])("returns keyboard focus to %s after cancellation", async (name) => {
+it.each(["Log out of other devices", "Delete account"])("returns keyboard focus to %s after cancellation", async (name) => {
   const user = userEvent.setup();
   show();
   const trigger = screen.getByRole("button", { name, exact: true });
@@ -40,23 +40,23 @@ it("keeps a rejected deletion open, guards pending dismissal and clears auth onl
   }));
   show();
   await userEvent.click(screen.getByRole("button", { name: "Delete account", exact: true }));
-  await userEvent.click(await screen.findByRole("button", { name: "Start deletion process" }));
-  const confirmButton = screen.getByRole("button", { name: "Log out and delete account" });
+  await userEvent.click(await screen.findByRole("button", { name: "Continue" }));
+  const confirmButton = screen.getByRole("button", { name: "Delete account" });
   expect(confirmButton).toBeDisabled();
-  await userEvent.type(screen.getByLabelText(/to confirm this action/), "DELETE");
+  await userEvent.type(screen.getByLabelText(/to confirm/), "DELETE");
   await userEvent.dblClick(confirmButton);
   await waitFor(() => expect(calls).toBe(1));
   await userEvent.keyboard("{Escape}");
   expect(screen.getByRole("dialog")).toBeInTheDocument();
   finish();
-  await screen.findByRole("button", { name: "Log out and delete account" });
+  await screen.findByRole("button", { name: "Delete account" });
   expect(authService.getAuthData()).not.toBeNull();
   failed = false;
-  await userEvent.click(screen.getByRole("button", { name: "Log out and delete account" }));
+  await userEvent.click(screen.getByRole("button", { name: "Delete account" }));
   await screen.findByText("Login destination");
   expect(authService.getAuthData()).toBeNull();
 });
-it("logs out other devices before this device and retains the session if revocation fails", async () => {
+it("logs out only the other devices and keeps this one signed in", async () => {
   const paths: string[] = [];
   let failOther = true;
   server.use(
@@ -69,15 +69,15 @@ it("logs out other devices before this device and retains the session if revocat
   const success = vi.spyOn(toast, "success");
   success.mockClear();
   show();
-  await userEvent.click(screen.getByRole("button", { name: "Log out", exact: true }));
-  await userEvent.click(screen.getByRole("button", { name: "Log out of all devices", exact: true }));
-  await waitFor(() => expect(screen.getByRole("button", { name: "Log out of all devices", exact: true })).toBeEnabled());
+  await userEvent.click(screen.getByRole("button", { name: "Log out of other devices" }));
+  const dialog = await screen.findByRole("dialog", { name: "Log out of all other devices?" });
+  await userEvent.click(within(dialog).getByRole("button", { name: "Log out", exact: true }));
+  await waitFor(() => expect(within(dialog).getByRole("button", { name: "Log out", exact: true })).toBeEnabled());
   expect(paths).toEqual(["other"]);
-  expect(authService.getAuthData()).not.toBeNull();
   expect(success).not.toHaveBeenCalled();
   failOther = false;
-  await userEvent.click(screen.getByRole("button", { name: "Log out of all devices", exact: true }));
-  await screen.findByText("Login destination");
-  expect(paths).toEqual(["other", "other", "current"]);
-  expect(authService.getAuthData()).toBeNull();
+  await userEvent.click(within(dialog).getByRole("button", { name: "Log out", exact: true }));
+  await waitFor(() => expect(success).toHaveBeenCalledWith("Logged out of your other devices"));
+  expect(paths).toEqual(["other", "other"]);
+  expect(authService.getAuthData()).not.toBeNull();
 });

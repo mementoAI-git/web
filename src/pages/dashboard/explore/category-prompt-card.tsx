@@ -37,7 +37,7 @@ export default function CategoryPromptCard({
   return (
     <article className="sky-card relative flex w-full items-start gap-3 rounded-[12px] border border-stroke-neutral-weak bg-fill-neutral-weaker p-3 sm:gap-6 sm:rounded-3xl sm:p-4">
       <img
-        className="size-8 shrink-0 rounded-md bg-fill-neutral-weak object-cover sm:h-[113px] sm:w-[135px]"
+        className="size-8 shrink-0 rounded-md bg-fill-neutral-weak object-cover sm:h-[57px] sm:w-[68px] sm:rounded-[10px]"
         alt=""
         src={getQuestionIdenticonUrl(_id)}
         width={135}
@@ -56,7 +56,8 @@ export default function CategoryPromptCard({
             {title}
           </Link>
         </h3>
-        <Badge
+        {/* No tag for starter questions, which is nearly every card here. */}
+        {source === "starter" ? null : <Badge
           variant="outline"
           className="h-auto gap-1.5 rounded-full border-stroke-neutral-strong bg-transparent px-2 py-0.5 font-geist text-xs font-medium sm:py-1 sm:text-sm text-text-neutral-strong"
         >
@@ -65,7 +66,7 @@ export default function CategoryPromptCard({
             className="size-2 rounded-full bg-fill-info-strong sm:size-2.5"
           />
           {sourceLabel}
-        </Badge>
+        </Badge>}
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>

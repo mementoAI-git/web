@@ -7,6 +7,7 @@ import endpoint from "@/api/endpoint";
 import dayjs from "dayjs";
 import { extractSession } from "@/api/contract-adapter";
 import { getMementoClientHeaders } from "@/api/client-metadata";
+import { forgetBrowserPush } from "@/features/notifications/web-push-installation";
 
 const baseURL = import.meta.env.VITE_API_BASE_URL;
 
@@ -141,18 +142,15 @@ class AuthService {
   }
 
   /** Revoke other sessions before the current one; preserve local access if either fails. */
-  async logoutAllDevices(): Promise<void> {
+  /** Signs out every other device; this one stays signed in, as in the mobile app. */
+  async logoutOtherDevices(): Promise<void> {
     const auth = this.getAuthData();
     if (!auth) throw new Error("Your session is unavailable. Please sign in again.");
-    const config = {
+    const response = await Axios.delete(`${baseURL}/auth/logout/other`, {
       headers: { Authorization: `Bearer ${auth.access_token}`, ...getMementoClientHeaders() },
       data: { refresh_token: auth.refresh_token },
-    };
-    for (const path of ["/auth/logout/other", endpoint.logout]) {
-      const response = await Axios.delete(`${baseURL}${path}`, config);
-      if (response.data?.success === false) throw new Error(response.data.message || "Couldn’t log out of all devices.");
-    }
-    this.clearAuth();
+    });
+    if (response.data?.success === false) throw new Error(response.data.message || "Couldn’t log out of your other devices.");
   }
 
   async logout(): Promise<void> {
@@ -161,6 +159,12 @@ class AuthService {
 
       if (auth) {
         const authData: IAuth = JSON.parse(auth);
+
+        // Before the session ends, so this browser stops getting this account's notifications.
+        await forgetBrowserPush(baseURL, {
+          Authorization: `Bearer ${authData.access_token}`,
+          ...getMementoClientHeaders(),
+        });
 
         await Axios.delete(`${baseURL}${endpoint.logout}`, {
           headers: {

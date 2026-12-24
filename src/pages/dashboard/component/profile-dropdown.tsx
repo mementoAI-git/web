@@ -1,3 +1,4 @@
+import { DISCORD_URL, X_URL } from "@/utility/community-links";
 import { getProfileAvatarUrl } from "@/utility/profile-avatar";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -15,52 +16,57 @@ import { UserAvatar } from "@/components/user-avatar";
 import { useSubscription } from "@/contexts/subscription";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useStore } from "@/hooks/use-store";
+import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { isEmpty } from "@/utility";
 import { cn } from "@/utility";
 import { useNavigate } from "react-router-dom";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { AccountMenu } from "@/components/account-menu";
+import { ThemeScreen } from "@/components/theme-screen";
+import { DiscordMark, XMark } from "@/components/brand-marks";
+import { useModal } from "@/hooks/use-modal";
+import { layoutIcons } from "@/components/layout-icons";
+import { layoutOptions, setLayoutMode, useLayoutMode } from "@/hooks/use-layout-mode";
 import {
-  Check,
+  ArrowUpRight,
+  ChevronDown,
   ChevronsUpDown,
   ChevronRight,
-  CircleHelp,
   LogOut,
-  Settings,
-  Twitter,
+  MessageCircleQuestion,
+  UserPlus,
   UsersRound,
   X,
 } from "lucide-react";
-
-const CONTACT_URL = "https://tally.so/r/kdb0Jj";
-const X_URL = "https://x.com/MementoAI";
-const DISCORD_URL = "https://discord.gg/RzR7xJSwYg";
-
-const lucideItemIcon = "shrink-0 text-v3-text-strong";
-
-const itemRowClass =
-  "flex min-h-8 w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-0.5 font-inter text-v3-text-strong outline-none data-[focused]:bg-v3-fill-weaker";
-
-const itemLabelClass = "flex-1 text-left text-[13px]";
 
 export function ProfileDropdown({
   hideName = false,
   subtitle,
   contentClassName,
+  variant = "full",
+  side = variant === "full" ? "right" : "bottom",
+  large = false,
 }: {
+  /** The avatar at 48px, as Swift's top right draws it. */
+  large?: boolean;
   hideName?: boolean;
   subtitle?: string;
   contentClassName?: string;
+  /** "full": the sidebar's foot. "avatar": just the photo, for the slim rail and the phone top bar. */
+  variant?: "full" | "avatar";
+  /** Where the menu opens. Beside the sidebar it floats over the page. */
+  side?: "right" | "bottom";
 }) {
-  const { user, unsetAuth } = useStore();
+  const isAvatar = variant === "avatar";
+  const { user } = useStore();
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
   const { tier, isLoading: subscriptionLoading } = useSubscription();
   const navigate = useNavigate();
+  const { open } = useModal();
   const rawName = [user?.first_name, user?.last_name]
     .filter(Boolean)
     .join(" ")
@@ -75,13 +81,14 @@ export function ProfileDropdown({
 
   const isMobile = useIsMobile();
 
-  const handleLogout = () => {
-    unsetAuth?.();
-    navigate("/login");
-  };
+  // Sign out fully before leaving, so the session is never left behind.
+  const handleLogout = () => setConfirmingLogout(true);
+  const logoutDialog = <LogoutConfirmDialog open={confirmingLogout} onOpenChange={setConfirmingLogout} />;
 
-  const triggerClassName = cn(
-    "flex w-full items-center gap-2 rounded-xl bg-fill-neutral-weak px-2 py-2 outline-none",
+  const triggerClassName = isAvatar
+    ? cn(large ? "size-12" : "size-10", "flex shrink-0 items-center justify-center rounded-full outline-none transition-transform duration-150 active:scale-[0.96] focus-visible:ring-2 focus-visible:ring-v3-brand-strong focus-visible:ring-offset-2")
+    : cn(
+    "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 outline-none",
     "transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-fill-neutral-weak active:scale-[0.98]",
     "focus-visible:ring-2 focus-visible:ring-v3-brand-strong focus-visible:ring-offset-2",
   );
@@ -96,13 +103,13 @@ export function ProfileDropdown({
           email={user?.email}
           userId={user?._id}
           size="lg"
-          className="!rounded-full"
+          className={cn("!rounded-full", isAvatar ? (large ? "!size-12" : "!size-9") : "!size-8")}
         />
       </span>
-      {!hideName && (
+      {!hideName && !isAvatar && (
         <div className="flex w-full min-w-0 flex-1 items-center gap-2">
           <div className="flex min-w-0 flex-1 flex-col items-start gap-0 text-left">
-            <span className="w-full truncate font-inter text-sm font-semibold text-foreground">
+            <span className="w-full truncate font-inter text-sm font-medium text-foreground">
               {user?.first_name ?? "User"}
             </span>
             {(subtitle ?? planLabel) != null ? (
@@ -112,8 +119,8 @@ export function ProfileDropdown({
             ) : null}
           </div>
           <ChevronsUpDown
-            className="shrink-0 text-muted-foreground"
-            strokeWidth={2}
+            className="size-4 shrink-0 text-muted-foreground"
+            strokeWidth={1.75}
             aria-hidden
           />
         </div>
@@ -121,76 +128,63 @@ export function ProfileDropdown({
     </>
   );
 
+  const menuAvatar = (
+    <UserAvatar
+      alt=""
+      src={!isEmpty(photo) ? photo : undefined}
+      name={rawName || undefined}
+      email={user?.email}
+      userId={user?._id}
+      size="lg"
+      className="!size-10 !rounded-full"
+    />
+  );
+  const account = {
+    avatar: menuAvatar,
+    name: rawName || user?.first_name || "You",
+    detail: user?.email,
+    plan: planLabel,
+    onProfile: () => navigate("/settings"),
+    onInvite: () => open("invite-friends"),
+    onContact: () => open("contact-us"),
+    onLogout: handleLogout,
+  };
+
   if (isMobile) {
     return (
-      <AccountSheet
-        triggerClassName={triggerClassName}
-        triggerContent={triggerContent}
-        onSettings={() => navigate("/settings")}
-        onLogout={handleLogout}
-      />
+      <>
+        <AccountSheet
+          triggerClassName={triggerClassName}
+          triggerContent={triggerContent}
+          triggerLabel={isAvatar ? "Account menu" : undefined}
+          {...account}
+        />
+        {logoutDialog}
+      </>
     );
   }
 
   return (
+    <>
     <DropdownMenu>
-      <DropdownMenuTrigger className={triggerClassName}>
+      <DropdownMenuTrigger className={triggerClassName} aria-label={isAvatar ? "Account menu" : undefined}>
         {triggerContent}
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        align="start"
-        sideOffset={8}
+        side={side}
+        align="end"
+        sideOffset={side === "right" ? 20 : 8}
         aria-label="Account menu"
         className={cn(
-          "navigation-menu min-w-[260px] gap-0 rounded-xl border border-border bg-popover p-1",
-          "shadow-xl",
+          "navigation-menu w-[272px] gap-0 rounded-2xl border border-border bg-popover p-1.5 shadow-xl",
           contentClassName,
         )}
       >
-        <DropdownMenuGroup>
-          <DropdownMenuItem
-            onClick={() => navigate("/settings")}
-            className={itemRowClass}
-          >
-            <Settings className={lucideItemIcon} strokeWidth={2} />
-            <span className={itemLabelClass}>Settings</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleLogout} className={itemRowClass}>
-            <LogOut className={lucideItemIcon} strokeWidth={2} />
-            <span className={itemLabelClass}>Log out</span>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator className="my-1 bg-v3-stroke-weak" />
-        <DropdownMenuGroup>
-          <DropdownMenuItem asChild className={itemRowClass}>
-            <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer">
-              <CircleHelp className={lucideItemIcon} strokeWidth={2} />
-              <span className={itemLabelClass}>Contact us</span>
-              <ChevronRight
-                className="shrink-0 text-v3-text-weak"
-                strokeWidth={2}
-                aria-hidden
-              />
-            </a>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
-        <DropdownMenuSeparator className="my-1 bg-v3-stroke-weak" />
-        <DropdownMenuGroup>
-          <DropdownMenuItem asChild className={itemRowClass}>
-            <a href={X_URL} target="_blank" rel="noopener noreferrer">
-              <Twitter className={lucideItemIcon} strokeWidth={2} />
-              <span className={itemLabelClass}>Follow Us</span>
-            </a>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild className={itemRowClass}>
-            <a href={DISCORD_URL} target="_blank" rel="noopener noreferrer">
-              <UsersRound className={lucideItemIcon} strokeWidth={2} />
-              <span className={itemLabelClass}>Join Community</span>
-            </a>
-          </DropdownMenuItem>
-        </DropdownMenuGroup>
+        <AccountMenu {...account} links={{ x: X_URL, discord: DISCORD_URL }} />
       </DropdownMenuContent>
     </DropdownMenu>
+    {logoutDialog}
+    </>
   );
 }
 
@@ -198,24 +192,41 @@ const sheetGroupClass =
   "mb-4 flex flex-col overflow-hidden rounded-2xl bg-fill-neutral-weak";
 
 const sheetRowClass =
-  "flex min-h-[52px] w-full items-center gap-3.5 px-4 py-3.5 text-left font-inter text-[15px] leading-[23px] text-text-neutral-strong transition-colors active:bg-fill-neutral-weaker [&:not(:first-child)]:border-t [&:not(:first-child)]:border-stroke-neutral-weaker";
+  "flex min-h-[52px] w-full items-center gap-3.5 px-4 py-3 text-left font-inter text-[15px] leading-[23px] text-text-neutral-strong transition-colors active:bg-fill-neutral-weaker [&:not(:first-child)]:border-t [&:not(:first-child)]:border-stroke-neutral-weaker";
 
 const sheetIconClass = "size-5 shrink-0 text-text-neutral-weak";
+const sheetOutIcon = <ArrowUpRight className="size-4 shrink-0 text-text-neutral-weaker" strokeWidth={2} aria-hidden />;
 
-/** Phones open the account menu as the standard bottom sheet instead of a popover. */
+/** Phones open the account menu as a bottom sheet: the popover's contents, in the same order. */
 function AccountSheet({
   triggerClassName,
   triggerContent,
-  onSettings,
+  triggerLabel,
+  avatar,
+  name,
+  detail,
+  plan,
+  onProfile,
+  onInvite,
+  onContact,
   onLogout,
 }: {
   triggerClassName: string;
   triggerContent: ReactNode;
-  onSettings: () => void;
+  triggerLabel?: string;
+  avatar: ReactNode;
+  name: string;
+  detail?: string;
+  plan: string | null;
+  onProfile: () => void;
+  onInvite: () => void;
+  onContact: () => void;
   onLogout: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const [communityOpen, setCommunityOpen] = useState(false);
   const { theme, setTheme } = useTheme();
+  const layout = useLayoutMode();
   const run = (action: () => void) => () => {
     setOpen(false);
     action();
@@ -227,6 +238,7 @@ function AccountSheet({
         type="button"
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-label={triggerLabel}
         onClick={() => setOpen(true)}
         className={triggerClassName}
       >
@@ -239,10 +251,10 @@ function AccountSheet({
           className={cn(bottomSheetClass, "px-5 pt-5")}
         >
           <SheetDescription className="sr-only">
-            Settings, appearance, help and community links.
+            Your profile, appearance, community and contact links.
           </SheetDescription>
           <div className="pb-2">
-            <div className="mb-5 flex items-center justify-between px-0.5">
+            <div className="mb-4 flex items-center justify-between px-0.5">
               <SheetTitle className="font-garamond text-[22px] font-normal leading-7 text-text-neutral-strong">
                 Account
               </SheetTitle>
@@ -257,28 +269,33 @@ function AccountSheet({
             </div>
 
             <div className={sheetGroupClass}>
-              <button type="button" onClick={run(onSettings)} className={sheetRowClass}>
-                <Settings className={sheetIconClass} strokeWidth={1.8} aria-hidden />
-                Settings
-              </button>
-              <button type="button" onClick={run(onLogout)} className={sheetRowClass}>
-                <LogOut className={sheetIconClass} strokeWidth={1.8} aria-hidden />
-                Log out
+              <button type="button" onClick={run(onProfile)} className={sheetRowClass}>
+                <span aria-hidden className="inline-flex shrink-0">{avatar}</span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className="truncate font-semibold">{name}</span>
+                    {plan ? (
+                      <span
+                        className={cn(
+                          "shrink-0 rounded-full px-1.5 py-px text-[10px] font-semibold uppercase leading-4 tracking-wide",
+                          plan === "Pro" ? "bg-fill-brand-strong text-white" : "bg-[color-mix(in_srgb,var(--text-neutral-strong)_7%,transparent)] text-text-neutral-weak",
+                        )}
+                      >
+                        {plan}
+                      </span>
+                    ) : null}
+                  </span>
+                  {detail ? <span className="truncate text-[13px] leading-5 text-text-neutral-weak">{detail}</span> : null}
+                </span>
+                <ChevronRight className="size-4 shrink-0 text-text-neutral-weaker" strokeWidth={2} aria-hidden />
               </button>
             </div>
 
-            <p
-              id="account-sheet-appearance"
-              className="mb-2 px-0.5 font-inter text-[13px] leading-5 text-text-neutral-weak"
-            >
+            <p id="account-sheet-appearance" className="mb-2 px-0.5 font-inter text-[13px] leading-5 text-text-neutral-weak">
               Appearance
             </p>
-            <div
-              role="radiogroup"
-              aria-labelledby="account-sheet-appearance"
-              className={sheetGroupClass}
-            >
-              {themeOptions.map(({ value, label, Icon }) => {
+            <div role="radiogroup" aria-labelledby="account-sheet-appearance" className="mb-2 flex gap-1">
+              {themeOptions.map(({ value, label }) => {
                 const selected = theme === value;
                 return (
                   <button
@@ -286,51 +303,93 @@ function AccountSheet({
                     type="button"
                     role="radio"
                     aria-checked={selected}
+                    data-state={selected ? "checked" : "unchecked"}
                     onClick={() => setTheme(value as ThemePreference)}
-                    className={sheetRowClass}
+                    className="group/tile flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-xl p-1"
                   >
-                    <Icon className={sheetIconClass} strokeWidth={1.8} aria-hidden />
-                    <span className="flex-1">{label}</span>
-                    {selected && (
-                      <Check className="size-5 shrink-0 text-text-brand-strong" strokeWidth={2} aria-hidden />
+                    <ThemeScreen theme={value} className="h-12" />
+                    <span className="font-inter text-[12px] leading-4 text-text-neutral-weak group-data-[state=checked]/tile:font-semibold group-data-[state=checked]/tile:text-text-neutral-strong">
+                      {label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            <div role="radiogroup" aria-label="Layout" className="mb-4 flex gap-1 rounded-2xl bg-fill-neutral-weak p-1">
+              {layoutOptions.map(({ value, label }) => {
+                const Icon = layoutIcons[value];
+                const selected = layout === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setLayoutMode(value)}
+                    className={cn(
+                      "flex h-10 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl font-inter text-[15px] font-medium text-text-neutral-weak transition-colors",
+                      selected && "bg-bg-raised text-text-neutral-strong shadow-sm",
                     )}
+                  >
+                    <Icon aria-hidden className="size-4" strokeWidth={1.8} />
+                    {label}
                   </button>
                 );
               })}
             </div>
 
             <div className={sheetGroupClass}>
-              <a
-                href={CONTACT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setOpen(false)}
-                className={sheetRowClass}
-              >
-                <CircleHelp className={sheetIconClass} strokeWidth={1.8} aria-hidden />
-                <span className="flex-1">Contact us</span>
-                <ChevronRight className="size-4 shrink-0 text-text-neutral-weak" strokeWidth={2} aria-hidden />
-              </a>
-              <a
-                href={X_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setOpen(false)}
-                className={sheetRowClass}
-              >
-                <Twitter className={sheetIconClass} strokeWidth={1.8} aria-hidden />
-                Follow Us
-              </a>
-              <a
-                href={DISCORD_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setOpen(false)}
+              <button type="button" onClick={run(onInvite)} className={sheetRowClass}>
+                <UserPlus className={sheetIconClass} strokeWidth={1.8} aria-hidden />
+                <span className="flex-1">Invite friends</span>
+              </button>
+              <button
+                type="button"
+                aria-expanded={communityOpen}
+                aria-controls="account-sheet-community"
+                onClick={() => setCommunityOpen((value) => !value)}
                 className={sheetRowClass}
               >
                 <UsersRound className={sheetIconClass} strokeWidth={1.8} aria-hidden />
-                Join Community
-              </a>
+                <span className="flex-1">Join the community</span>
+                <ChevronDown
+                  className={cn("size-4 shrink-0 text-text-neutral-weaker transition-transform", communityOpen && "rotate-180")}
+                  strokeWidth={2}
+                  aria-hidden
+                />
+              </button>
+              {communityOpen ? (
+                <div id="account-sheet-community" className="flex flex-col border-t border-stroke-neutral-weaker">
+                  {[
+                    { href: DISCORD_URL, label: "Join us on Discord", Mark: DiscordMark },
+                    { href: X_URL, label: "Follow us on X", Mark: XMark },
+                  ].map(({ href, label, Mark }) => (
+                    <a
+                      key={label}
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setOpen(false)}
+                      className={cn(sheetRowClass, "pl-[52px]")}
+                    >
+                      <Mark className="size-[18px] shrink-0 text-text-neutral-weak" />
+                      <span className="flex-1">{label}</span>
+                      {sheetOutIcon}
+                    </a>
+                  ))}
+                </div>
+              ) : null}
+              <button type="button" onClick={run(onContact)} className={sheetRowClass}>
+                <MessageCircleQuestion className={sheetIconClass} strokeWidth={1.8} aria-hidden />
+                <span className="flex-1">Contact us</span>
+              </button>
+            </div>
+
+            <div className={cn(sheetGroupClass, "mb-0")}>
+              <button type="button" onClick={run(onLogout)} className={sheetRowClass}>
+                <LogOut className={sheetIconClass} strokeWidth={1.8} aria-hidden />
+                <span className="flex-1">Log out</span>
+              </button>
             </div>
           </div>
         </SheetContent>

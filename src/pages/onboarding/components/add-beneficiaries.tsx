@@ -39,7 +39,9 @@ export default function AddBeneficiaries() {
             type="email"
             id="beneficiary-email"
             placeholder="example@yahoo.com"
-            className="!mt-0"
+            className="!mt-0 text-text-neutral-strong placeholder:text-text-neutral-weaker"
+            // Theme tokens like the about field; the shared input-base is white in every theme.
+            inputClassName="!border-stroke-neutral-weak !bg-fill-neutral-weaker !shadow-none focus-within:!border-stroke-neutral-strong group-[.error]:!border-stroke-error-strong"
             onChange={handleChange}
             value={values.email}
             error={errors.email}

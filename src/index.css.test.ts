@@ -31,16 +31,20 @@ function sourceFiles(directory: string): string[] {
 }
 
 describe("dark color token compatibility", () => {
-  it("uses the approved brand orange throughout the semantic scale", () => {
-    expect(declaration(":root", "--orange-1000")).toBe("#e98246");
+  it("shows the pointer on every enabled button, which Tailwind 4 no longer does", () => {
+    expect(declaration('button:not(:disabled),\n  [role="button"]:not([aria-disabled="true"])', "cursor")).toBe("pointer");
+  });
+
+  it("uses the brand orange (#FD661A, from the brand book) throughout the semantic scale", () => {
+    expect(declaration(":root", "--orange-1000")).toBe("#fd661a");
     expect(declaration(":root", "--orange-800")).toBe(
-      "rgba(233, 130, 70, 0.8)",
+      "rgba(253, 102, 26, 0.8)",
     );
     expect(declaration(":root", "--orange-200")).toBe(
-      "rgba(233, 130, 70, 0.2)",
+      "rgba(253, 102, 26, 0.2)",
     );
     expect(declaration(":root", "--orange-50")).toBe(
-      "rgba(233, 130, 70, 0.05)",
+      "rgba(253, 102, 26, 0.05)",
     );
   });
 
@@ -92,12 +96,13 @@ describe("dark color token compatibility", () => {
   );
 
   it("gives bottom sheets the Publish post surface in dark themes", () => {
-    expect(declaration(".dark", "--bg-sheet")).toBe("#12131a");
+    expect(declaration(".dark", "--bg-sheet")).toBe("#151516");
     expect(declaration(".deep-sky", "--bg-sheet")).toBe("var(--sky-surface)");
   });
 
-  it("lets deep sky modals inherit the dark surfaces", () => {
-    expect(declaration(".deep-sky", "--bg-raised")).toBeUndefined();
+  it("keeps dark menus and modals neutral, and deep sky's blue-grey", () => {
+    expect(declaration(".dark", "--bg-raised")).toBe("#1e1e20");
+    expect(declaration(".deep-sky", "--bg-raised")).toBe("#1d1e26");
   });
 
   it("dims the page behind dark sheets instead of lifting it", () => {

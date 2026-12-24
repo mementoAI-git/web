@@ -3,12 +3,55 @@ import albumArtwork from "@/assets/image/HD Album story bg memento.webp";
 import darkAlbumArtwork from "@/assets/image/HD Album story bg memento dark.webp";
 import scenicBackground from "@/assets/image/bg/1.webp";
 import paperGrain from "@/assets/image/story-paper-grain.svg";
+import pageArtwork from "@/assets/image/album-page-paper.webp";
+import darkPageArtwork from "@/assets/image/album-page-paper-dark.webp";
+import pageGrain from "@/assets/image/story-paper-grain-page.svg";
+import ringArtwork from "@/assets/image/album-ring.svg";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/utility";
 import { useModal } from "@/hooks/use-modal";
 import { useModalClosing } from "../modal-presence";
 import { useTheme } from "@/contexts/theme";
 import { AlbumCover } from "./album-cover";
+
+/**
+ * Left padding that keeps story text clear of the rings. The full album needed ~246px
+ * for its leather spine; the binder below needs ~106px.
+ */
+export const STORY_PAPER_INSET = "pl-[132px]";
+
+// Each ring is centred on the gap between the pages (56px page + 7px gap).
+const RING_POSITIONS = ["top-[14%]", "top-1/2", "top-[86%]"];
+
+/**
+ * In place of the leather spine: a strip of the page behind, a gap, then the front page,
+ * with three chrome rings arching from one to the other.
+ */
+function Binder({ paper }: { paper: string }) {
+  return (
+    <div data-testid="desktop-binder" aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[63px]">
+      <div data-slot="binder-back-page" className="absolute inset-y-0 left-0 w-14 overflow-hidden">
+        <img src={paper} alt="" className="size-full object-cover object-right" />
+        {/* The page behind sits a little deeper, darkest where the front page overlaps. */}
+        <div className="absolute inset-0 bg-black/[0.04] dark:bg-black/25" />
+        <div className="absolute inset-y-0 right-0 w-1.5 bg-gradient-to-l from-black/15 to-transparent dark:from-black/40" />
+      </div>
+      <div
+        data-slot="binder-gap"
+        className="absolute inset-y-0 left-14 w-[7px] bg-[linear-gradient(90deg,rgba(28,22,16,0.5),rgba(28,22,16,0.72)_55%,rgba(28,22,16,0.4))] dark:bg-[linear-gradient(90deg,rgba(0,0,0,0.55),rgba(0,0,0,0.85)_55%,rgba(0,0,0,0.5))]"
+      />
+      {RING_POSITIONS.map((position) => (
+        <img
+          key={position}
+          data-slot="binder-ring"
+          src={ringArtwork}
+          alt=""
+          className={cn("absolute -left-px w-[120px] max-w-none -translate-y-1/2 drop-shadow-[0_3px_2px_rgba(0,0,0,0.35)] dark:brightness-90", position)}
+        />
+      ))}
+    </div>
+  );
+}
 
 interface StoryJournalShellProps {
   children: ReactNode;
@@ -47,27 +90,31 @@ export function StoryJournalShell({
   const paperTexture = resolvedTheme === "light" ? (
     <img
       data-testid="desktop-paper-grain"
-      src={paperGrain}
+      src={presentation !== "original" ? pageGrain : paperGrain}
       alt=""
       aria-hidden="true"
       className={cn(
         "pointer-events-none absolute inset-0 size-full object-cover object-left-top",
-        presentation !== "original" ? "rounded-3xl" : "rounded-l-none rounded-r-[30px]",
+        presentation === "original" && "rounded-l-none rounded-r-[30px]",
       )}
       style={{ opacity: 0.1 }}
     />
   ) : null;
 
   if (presentation !== "original") {
+    // The album's paper without its leather spine, bound by the rings at its left edge.
+    const paper = resolvedTheme === "dark" ? darkPageArtwork : pageArtwork;
     const page = <>
+      {/* Square, so the panel's own corners clip it: a second radius here can leave gaps. */}
       <img
         data-testid="desktop-album-artwork"
-        src={resolvedTheme === "dark" ? darkAlbumArtwork : albumArtwork}
+        src={paper}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 size-full rounded-3xl object-cover object-left-top"
+        className="pointer-events-none absolute inset-0 size-full object-cover object-left-top"
       />
       {paperTexture}
+      <Binder paper={paper} />
       {children}
     </>;
     // Public story links have no app behind them, so the album is the page.
@@ -89,7 +136,7 @@ export function StoryJournalShell({
           data-story-presentation={presentation}
           showCloseButton={false}
           overlayClassName={cn("story-overlay-backdrop bg-overlay-backdrop", hasStackedModal ? "z-[90]" : "z-[105]")}
-          className={cn("story-overlay-content add-story-journal block p-0", presentation === "overlay-c" ? "album-c-shell" : "h-[min(820px,calc(100dvh-48px))] w-[calc(100vw-48px)] max-w-[1120px] overflow-hidden rounded-3xl border border-stroke-neutral-weak bg-bg-neutral shadow-2xl sm:max-w-[1120px]", hasStackedModal ? "z-[95]" : "z-[110]")}
+          className={cn("story-overlay-content add-story-journal block p-0", presentation === "overlay-c" ? "album-c-shell" : "h-[min(738px,calc((100dvh-48px)*0.9))] w-[calc(100vw-48px)] max-w-[896px] overflow-hidden rounded-3xl border border-stroke-neutral-weak bg-bg-neutral shadow-2xl sm:max-w-[896px]", hasStackedModal ? "z-[95]" : "z-[110]")}
           onClick={(event) => event.stopPropagation()}
           onKeyDown={onKeyDown}
           onInteractOutside={(event) => { if (hasStackedModal) event.preventDefault(); }}

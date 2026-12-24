@@ -8,6 +8,26 @@
   color: var(--text-neutral-strong);
   font-family: var(--font-rounded);
 }
+/* Search, at the end of the profile row. */
+.settings-round-button {
+  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--insights-card);
+  color: var(--text-neutral-strong);
+  transition: background-color 150ms ease-out;
+}
+.settings-round-button:hover {
+  background: color-mix(in srgb, var(--text-neutral-strong) 14%, transparent);
+}
+.settings-round-button:focus-visible {
+  outline: 2px solid var(--stroke-neutral-strong);
+  outline-offset: 2px;
+}
 .settings-card {
   border-radius: 16px;
   background: var(--insights-card);
@@ -43,29 +63,97 @@ button.settings-row:focus-visible {
 .settings-pill:hover {
   background: color-mix(in srgb, var(--text-neutral-strong) 32%, transparent) !important;
 }
+.settings-pill-primary {
+  background: var(--fill-tab-active) !important;
+  color: var(--text-tab-active) !important;
+}
+.settings-pill-primary:hover {
+  background: color-mix(in srgb, var(--fill-tab-active) 88%, transparent) !important;
+}
+/* Fields: a quiet fill inside the card, outlined only on hover and focus. */
 .settings-value-input {
-  height: 36px !important;
-  border: 1px solid var(--stroke-neutral-weak) !important;
-  border-radius: 8px;
-  background: transparent !important;
-  padding: 0 12px !important;
+  width: 100%;
+  height: 44px !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text-neutral-strong) 6%, transparent) !important;
+  padding: 0 14px !important;
   box-shadow: none !important;
   color: var(--text-neutral-strong);
-  font-size: 16px !important;
-  text-align: right;
+  font-size: 15px !important;
+  text-align: left;
   text-overflow: ellipsis;
+  transition: border-color 150ms ease-out, background-color 150ms ease-out;
+}
+.settings-value-input:hover:not(:disabled):not([readonly]) {
+  border-color: var(--stroke-neutral-weak) !important;
 }
 .settings-value-input:focus-visible {
-  outline: 2px solid var(--stroke-neutral-strong);
-  outline-offset: 2px;
+  outline: none;
+  border-color: var(--stroke-neutral-strong) !important;
+  background: transparent !important;
 }
 .settings-value-input::placeholder {
   color: var(--text-neutral-weaker);
 }
-.settings-value-input[readonly] {
-  background: color-mix(in srgb, var(--text-neutral-strong) 8%, transparent) !important;
+/* Room for an action inside the right edge (Paste, the country chevron). */
+.settings-value-input[data-trailing] {
+  padding-right: 44px !important;
+}
+/* Phone: the flag and dialling code sit before the number; an invisible select over them picks the country. */
+.settings-value-input[data-phone] {
+  padding-left: var(--phone-prefix) !important;
+}
+.settings-phone-country {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: var(--phone-prefix);
+  height: 44px;
+  cursor: pointer;
+  opacity: 0;
+}
+.settings-phone-country:disabled {
+  cursor: default;
+}
+.settings-phone-country:focus-visible ~ .settings-value-input {
+  border-color: var(--stroke-neutral-strong) !important;
+}
+select.settings-value-input {
+  appearance: none;
+  cursor: pointer;
+}
+select.settings-value-input[data-empty] {
   color: var(--text-neutral-weaker);
-  cursor: not-allowed;
+}
+.settings-field-action {
+  position: absolute;
+  right: 6px;
+  z-index: 2;
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--text-neutral-weak);
+}
+button.settings-field-action:hover {
+  background: color-mix(in srgb, var(--text-neutral-strong) 10%, transparent);
+  color: var(--text-neutral-strong);
+}
+.settings-field-action:focus-visible {
+  outline: 2px solid var(--stroke-neutral-strong);
+}
+/* A value that can't be edited here reads as plain text, not a disabled box. */
+.settings-value-input[readonly] {
+  height: 24px !important;
+  border: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+  color: var(--text-neutral-strong);
+  cursor: default;
 }
 .settings-value-input[readonly]:focus-visible {
   outline: none;
@@ -77,52 +165,33 @@ button.settings-row:focus-visible {
 .settings-value-link {
   position: absolute;
   top: 50%;
-  right: 13px;
+  left: 15px;
   z-index: 1;
-  max-width: calc(100% - 26px);
+  max-width: calc(100% - 60px);
   overflow: hidden;
   border-radius: 4px;
   color: var(--text-neutral-strong);
-  font-size: 16px;
-  text-decoration: underline;
-  text-decoration-color: var(--text-neutral-weaker);
+  font-size: 15px;
+  text-decoration: none;
   text-overflow: ellipsis;
-  text-underline-offset: 3px;
-  transform: translateY(-50%);
   white-space: nowrap;
+  transform: translateY(-50%);
 }
 .settings-value-link:hover {
-  text-decoration-color: currentColor;
+  text-decoration: underline;
+  text-decoration-color: var(--text-neutral-weaker);
+  text-underline-offset: 3px;
 }
 .settings-value-link:focus-visible {
   outline: 2px solid var(--stroke-neutral-strong);
   outline-offset: 2px;
 }
+/* The whole date field opens the picker, so the browser's own icon isn't needed. */
 .settings-value-input::-webkit-calendar-picker-indicator {
   display: none;
 }
-.settings-value-input::-webkit-date-and-time-value {
-  text-align: right;
-}
-.settings-value-input::-webkit-datetime-edit {
-  display: inline-flex;
-  width: 100%;
-  justify-content: flex-end;
-}
 .settings-value-input[data-empty]::-webkit-datetime-edit {
   color: var(--text-neutral-weaker);
-}
-@media (max-width: 639px) {
-  .settings-value-input {
-    text-align: left;
-  }
-  .settings-value-link {
-    right: auto;
-    left: 13px;
-  }
-  .settings-value-input::-webkit-datetime-edit {
-    justify-content: flex-start;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .settings-row {
@@ -148,4 +217,159 @@ button.settings-row:focus-visible {
 .settings-grouped-list > .settings-card:last-child {
   border-bottom-left-radius: 20px;
   border-bottom-right-radius: 20px;
+}
+
+/* The Settings home's lists, as in the app: one rounded tray per group with
+   rows flush inside it, and hairline dividers that start under the label
+   (past the 20px icon) and stop at the chevrons' right edge. */
+.settings-tray {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--insights-card);
+}
+.settings-tray-row {
+  position: relative;
+  display: flex;
+  min-height: 56px;
+  width: 100%;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  text-align: left;
+  transition: background-color 150ms ease;
+}
+.settings-tray-row:hover {
+  background: var(--fill-neutral-weak);
+}
+.settings-tray-row:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--stroke-neutral-strong);
+}
+.settings-tray-row + .settings-tray-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 56px;
+  right: 20px;
+  height: 1px;
+  transform: scaleY(0.5);
+  background: var(--stroke-neutral-weak);
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-tray-row {
+    transition: none;
+  }
+}
+
+/* Every settings card is the Profile page's glass card. */
+.settings-page .settings-card {
+  background: var(--swift-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border-radius: 20px;
+}
+/* Cards of rows (Security) read as the Profile page's grouped lists: 52px rows split by a
+   hairline, and the action is plain accent text in place of a grey pill. */
+.settings-page .settings-list {
+  gap: 0 !important;
+  overflow: hidden;
+  padding: 0 !important;
+}
+.settings-list > * + *,
+.settings-list > ul > li + li {
+  border-top: 1px solid var(--swift-card-line);
+}
+.settings-list > ul {
+  gap: 0;
+}
+.settings-list .settings-row {
+  min-height: 52px;
+  border-radius: 0;
+  padding: 6px 16px;
+  color: var(--swift-text);
+  font-size: 17px;
+  line-height: 22px;
+}
+.settings-list .settings-row .text-sm {
+  font-size: 17px;
+  line-height: 22px;
+}
+.settings-list .settings-row .text-base {
+  color: var(--swift-text-secondary);
+  font-size: 15px;
+}
+.settings-list > p,
+.settings-list > div:not(.settings-row),
+.settings-list > button {
+  margin: 0;
+  padding: 14px 16px;
+}
+.settings-list > button {
+  height: auto;
+  justify-content: flex-start;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--swift-accent-text) !important;
+  font-size: 17px;
+  font-weight: 400;
+}
+.settings-list .settings-pill {
+  height: auto;
+  padding: 4px 0;
+  background: transparent !important;
+  color: var(--swift-accent-text) !important;
+  font-size: 17px;
+  font-weight: 400;
+}
+.settings-list .settings-pill:hover {
+  background: transparent !important;
+  opacity: 0.7;
+}
+/* Billing's card actions (Edit, Add new, Redeem) are accent text, as on the Profile page. */
+.settings-page .settings-action {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--swift-accent-text);
+  font-size: 17px;
+}
+.settings-page .settings-action:hover:not(:disabled) {
+  background: var(--swift-soft);
+}
+/* Settings scrolls under the dock, so its last card clears it. */
+html[data-layout="swift"] .settings-page .insights-main {
+  padding-bottom: var(--swift-dock-clearance);
+}
+/* People and groups: one glass card of rows split by hairlines, as on the Profile page. */
+.settings-page .settings-grouped-list {
+  gap: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--swift-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+.settings-page .settings-grouped-list > * + * {
+  border-top: 1px solid var(--swift-card-line);
+}
+.settings-page .settings-grouped-list .settings-card {
+  border-radius: 0 !important;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.settings-page .settings-grouped-list a.settings-row:hover {
+  background: var(--swift-soft);
+}
+.settings-page .settings-grouped-list :is(h3, .text-base) {
+  color: var(--swift-text);
+  font-size: 17px;
+  line-height: 22px;
+}
+.settings-page .settings-grouped-list .text-sm {
+  color: var(--swift-text-secondary);
+  font-size: 15px;
 }

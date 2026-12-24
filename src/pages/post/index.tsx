@@ -4,7 +4,8 @@ import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import { isUnavailablePublicLink } from "@/lib/public-link-status";
 import useSWR from "swr";
 import { Link, useParams } from "react-router-dom";
-import Logo from "@/components/logo";
+import { Wordmark } from "@/components/wordmark";
+import { StoryUnavailable } from "@/components/story-unavailable";
 import Modal from "@/components/modal";
 import endpoint from "@/api/endpoint";
 import { useStore } from "@/hooks/use-store";
@@ -73,7 +74,7 @@ export function PostPage() {
       {isMobile ? <StoryMobilePaper /> : null}
       <header className="w-full shrink-0 border-b border-stroke-neutral-weaker">
         <div className="mx-auto flex w-full max-w-[758px] items-center justify-between px-4 py-3 lg:max-w-[1440px] lg:px-20">
-          <Logo className="text-text-neutral-strong" />
+          <Wordmark />
           {!hydrated ? (
             <div className="h-10 min-w-38 rounded-lg bg-fill-neutral-weaker" />
           ) : signedIn ? (
@@ -105,23 +106,19 @@ export function PostPage() {
             <Button variant="outline" onClick={retry}>Retry loading story</Button>
           </div>
         ) : (
-          <div className="mx-auto mt-8 w-full max-w-235 px-4">
-            <div className="rounded-xl border border-stroke-neutral-weak bg-bg-neutral-solid p-8 text-center">
-              <h1 className="font-garamond text-3xl text-text-neutral-strong">
-                This story isn’t available
-              </h1>
-              <p className="mt-2 font-inter text-sm text-text-neutral-weak">
-                {signedIn
-                  ? "It may be private or have been removed. Ask the person who shared it to check who can see it."
-                  : "It may be private or have been removed. If it was shared with you, log in to read it."}
-              </p>
-              {!signedIn && hydrated ? (
-                <Button asChild variant="outline" className="mt-5">
-                  <Link to={loginPath}>Log in</Link>
-                </Button>
-              ) : null}
-            </div>
-          </div>
+          <StoryUnavailable
+            description={
+              signedIn
+                ? "It may be private or have been removed. Ask the person who shared it to check who can see it."
+                : "It may be private or have been removed. If it was shared with you, log in to read it."
+            }
+          >
+            {!signedIn && hydrated ? (
+              <Button asChild variant="outline">
+                <Link to={loginPath}>Log in</Link>
+              </Button>
+            ) : null}
+          </StoryUnavailable>
         )}
       </main>
       {/* Attachment previews open through the modal stack. */}

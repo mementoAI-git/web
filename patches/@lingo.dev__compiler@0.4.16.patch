@@ -1,0 +1,32 @@
+diff --git a/build/plugin/transform/process-file.cjs b/build/plugin/transform/process-file.cjs
+index 3aecd6a0774be41d8432cb9e8db034c7693a94b6..f1c16fa58a390b924e3355361dd08e25549fa2cf 100644
+--- a/build/plugin/transform/process-file.cjs
++++ b/build/plugin/transform/process-file.cjs
+@@ -166,7 +166,10 @@ function serializeJSXChildren(children, state) {
+ 		translateAttributes(child, state);
+ 		if (shouldTranslate) {
+ 			const nested = serializeJSXChildren(child.children, state);
+-			text += `<${tagName}>${nested.text}</${tagName}>`;
++			// Memento patch: nested tags are registered as `${tagName}_${nestedTag}`, so the text must use those names too.
++			let nestedText = nested.text;
++			for (const nestedTag of nested.components.keys()) nestedText = nestedText.split(`<${nestedTag}>`).join(`<${tagName}_${nestedTag}>`).split(`</${nestedTag}>`).join(`</${tagName}_${nestedTag}>`);
++			text += `<${tagName}>${nestedText}</${tagName}>`;
+ 			for (const v of nested.variables) if (!variables.includes(v)) variables.push(v);
+ 			for (const [nestedTag, nestedElement] of nested.components) components.set(`${tagName}_${nestedTag}`, nestedElement);
+ 		} else {
+diff --git a/build/plugin/transform/process-file.mjs b/build/plugin/transform/process-file.mjs
+index e955dcc809db1db34a72273c88440394f11f0ba5..5ccaf046d926f4d0f63201732185df75d9033e4d 100644
+--- a/build/plugin/transform/process-file.mjs
++++ b/build/plugin/transform/process-file.mjs
+@@ -164,7 +164,10 @@ function serializeJSXChildren(children, state) {
+ 		translateAttributes(child, state);
+ 		if (shouldTranslate) {
+ 			const nested = serializeJSXChildren(child.children, state);
+-			text += `<${tagName}>${nested.text}</${tagName}>`;
++			// Memento patch: nested tags are registered as `${tagName}_${nestedTag}`, so the text must use those names too.
++			let nestedText = nested.text;
++			for (const nestedTag of nested.components.keys()) nestedText = nestedText.split(`<${nestedTag}>`).join(`<${tagName}_${nestedTag}>`).split(`</${nestedTag}>`).join(`</${tagName}_${nestedTag}>`);
++			text += `<${tagName}>${nestedText}</${tagName}>`;
+ 			for (const v of nested.variables) if (!variables.includes(v)) variables.push(v);
+ 			for (const [nestedTag, nestedElement] of nested.components) components.set(`${tagName}_${nestedTag}`, nestedElement);
+ 		} else {

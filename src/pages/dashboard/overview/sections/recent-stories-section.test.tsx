@@ -101,6 +101,27 @@ describe("Recent stories", () => {
     );
   });
 
+  it("shows a recording as a voice memo in Swift's cards, not its transcript", async () => {
+    respond([
+      {
+        ...story(0, [{ ...photo, type: "audio/mpeg", name: "voice.mp3", thumbnail: undefined, duration: 65 }]),
+        body: "<p>Memento Hey there, the transcript</p>",
+        capture_source: "voice_call",
+      },
+      { ...story(1), body: "<p>Written words</p>" },
+    ]);
+    renderWithProviders(<RecentStoriesSection layout="cards" />, {
+      route: "/overview",
+      auth: true,
+    });
+    await screen.findByRole("link", { name: /Story 0/ });
+    expect(screen.queryByText(/the transcript/)).not.toBeInTheDocument();
+    expect(document.querySelectorAll('[data-slot="recording-strip"]')).toHaveLength(1);
+    expect(screen.getByText("00:01:05")).toBeInTheDocument();
+    expect(screen.getByText(/Voice conversation/)).toBeInTheDocument();
+    expect(screen.getByText("Written words")).toBeInTheDocument();
+  });
+
   it("keeps prompt story titles consistent with the stories library", async () => {
     respond([
       { ...story(0), prompt_type: "static", prompt_text: "A childhood memory" },

@@ -31,11 +31,11 @@ const schema = yup.object().shape({
   new_password: yup
     .string()
     .required("New Password is required")
-    .min(6, "Password must be at least 6 characters long")
+    .min(8, "Password must be at least 8 characters long")
     .matches(/[A-Z]/, "Password must contain at least one uppercase letter")
     .matches(/[a-z]/, "Password must contain at least one lowercase letter")
     .matches(/[0-9]/, "Password must contain at least one number")
-    .matches(/[!@#$%^&*(),.?":{}|<>]/, "Password must contain at least one special character"),
+    .matches(/[^A-Za-z0-9\s]/, "Password must contain at least one special character"),
   c_password: yup
     .string()
     .oneOf([yup.ref("new_password"), null], "Passwords must match")
@@ -101,7 +101,7 @@ function ChangePasswordForm({ onBusyChange, onSuccess, onDismiss }: { onBusyChan
         error={errors.old_password}
         onChange={handleChange}
         labelClassName={inputLabelClass}
-        inputClassName="!bg-transparent"
+       
       />
       <Passwordinput
         disabled={isMutating}
@@ -112,7 +112,7 @@ function ChangePasswordForm({ onBusyChange, onSuccess, onDismiss }: { onBusyChan
         error={errors.new_password}
         onChange={handleChange}
         labelClassName={inputLabelClass}
-        inputClassName="!bg-transparent"
+       
       />
       <Passwordinput
         disabled={isMutating}
@@ -123,7 +123,7 @@ function ChangePasswordForm({ onBusyChange, onSuccess, onDismiss }: { onBusyChan
         error={errors.c_password}
         onChange={handleChange}
         labelClassName={inputLabelClass}
-        inputClassName="!bg-transparent"
+       
       />
       <FormDialogFooter submitLabel="Save password" busyLabel="Saving…" busy={isMutating} onDismiss={onDismiss} />
     </form>
@@ -223,7 +223,7 @@ function PasskeyManager() {
   }
 
   return (
-    <section aria-label="Passkeys" className="settings-card flex flex-col gap-9 p-4 sm:p-6">
+    <section aria-label="Passkeys" className="settings-card settings-list flex flex-col gap-9 p-4 sm:p-6">
       <div className="settings-row min-h-9 flex-wrap">
         <div className="flex min-w-0 items-center gap-1.5 text-sm text-text-neutral-strong">
           Passkeys
@@ -302,7 +302,7 @@ export default function Security() {
   return (
     <SettingsSubpage title="Security">
       <div className="page-stagger flex w-full flex-col gap-4">
-        <section aria-label="Sign-in" className="settings-card flex flex-col gap-9 p-4 sm:p-6">
+        <section aria-label="Sign-in" className="settings-card settings-list flex flex-col gap-9 p-4 sm:p-6">
           <ChangePasswordDialog />
           <TwoFactorAuthenticator />
         </section>

@@ -7,45 +7,36 @@ import { InlineVoiceSession } from "@/components/Chatinput/inline-voice-session"
 import { useNavigate } from "react-router-dom";
 import { useStore } from "@/hooks/use-store";
 import { useModal } from "@/hooks/use-modal";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import useSWR from "swr";
 import endpoint from "@/api/endpoint";
 import brightButtonIcon from "@/assets/icon/noto_bright-button.svg";
 import moonfaceIcon from "@/assets/icon/moonface.svg";
 import {
+  getGreeting,
   getGreetingPunctuation,
   shouldUseBrightWelcomeIcon,
 } from "./welcome-section-helpers";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { TypographyH1 } from "@/components/ui/typography";
+import { pageTitleProps } from "@/pages/dashboard/component/page-title";
 
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  const greetings =
-    hour >= 4 && hour < 7
-      ? ["Up early today,", "Starting the day early,", "Rise and shine,"]
-      : hour >= 7 && hour < 12
-        ? ["Good morning,", "Back at it,", "Morning,"]
-        : hour >= 12 && hour < 17
-          ? ["Good afternoon,", "Welcome back,", "Afternoon,"]
-          : hour >= 17 && hour < 21
-            ? ["Good evening,", "Evening,", "Ready to reflect,"]
-            : hour >= 21
-              ? [
-                  "Keeping a late night,",
-                  "Night owl mode,",
-                  "Burning the midnight oil,",
-                ]
-              : ["Still going,", "Can't sleep,", "Late night session,"];
-  return greetings[Math.floor(Math.random() * greetings.length)];
-}
-
-export default function WelcomeSection() {
+export default function WelcomeSection({
+  variant = "default",
+  belowGreeting,
+}: {
+  /** "swift": Swift Home B's feed. A greeting sized like the feed titles, and no Talk in the writing box, as it lives in the dock. */
+  variant?: "default" | "swift";
+  /** Shown between the greeting and the writing box, such as Swift's widgets on phones. */
+  belowGreeting?: ReactNode;
+} = {}) {
+  const swift = variant === "swift";
   const { user } = useStore();
   const voice = useVoiceSession();
   const [localVoiceActive, setLocalVoiceActive] = useState(false);
-  const voiceActive = voice?.active ?? localVoiceActive;
+  // Swift's calls open in their own floating window, so the box stays put during one.
+  const voiceActive = swift ? false : (voice?.active ?? localVoiceActive);
   const setVoiceActive = (active: boolean) => {
     if (voice) {
       if (active) voice.start({ memoryId: voiceProfile?.data?.primary_conversation_id ?? user?.primary_conversation_id ?? null });
@@ -90,12 +81,23 @@ export default function WelcomeSection() {
   return (
     <section className="overview-motion flex w-full flex-col gap-6">
       <MotionHeading className="flex min-w-0 items-center gap-3">
-        <img
-          src={useBrightWelcomeIcon ? brightButtonIcon : moonfaceIcon}
-          alt=""
-          className="size-[34px] shrink-0 sm:size-[44px]"
-        />
-        <TypographyH1 className="t-stagger-line min-w-0 font-garamond text-[28px] font-normal leading-[34px] sm:leading-[1.2] tracking-normal text-text-neutral-strong sm:text-[48px] lg:text-[48px]">
+        {swift ? (
+          // Drawn through a mask so Swift can tint it to suit the sky (see swift-home-b.css).
+          <span
+            aria-hidden
+            className="swift-greeting-icon size-8 shrink-0"
+            style={{ "--greeting-icon": `url(${useBrightWelcomeIcon ? brightButtonIcon : moonfaceIcon})` } as CSSProperties}
+          />
+        ) : (
+          <img
+            src={useBrightWelcomeIcon ? brightButtonIcon : moonfaceIcon}
+            alt=""
+            className="size-9 shrink-0 md:size-7"
+          />
+        )}
+        <TypographyH1 {...pageTitleProps()} className={swift
+            ? "t-stagger-line min-w-0 font-garamond text-[32px] font-normal leading-[40px] tracking-[-0.01em] text-[var(--swift-text)]"
+            : "t-stagger-line min-w-0 font-garamond text-[30px] lg:text-[30px] font-normal leading-[38px] tracking-normal text-text-neutral-strong"}>
           {greeting}
           {(user?.nickname || user?.first_name || user?.last_name) && (
             <i className="text-text-neutral-weak">
@@ -106,6 +108,7 @@ export default function WelcomeSection() {
           )}
         </TypographyH1>
       </MotionHeading>
+      {belowGreeting}
       {voiceActive && voice ? <OverviewVoiceSlot /> : voiceActive ? (
           voiceProfile?.data ? <InlineVoiceSession variant="overview" memoryId={voiceProfile.data.primary_conversation_id ?? null} onEnd={() => setVoiceActive(false)} /> : (
             <div className="flex items-center gap-3">
@@ -114,7 +117,12 @@ export default function WelcomeSection() {
             </div>
           )
         ) : (
-      <OverviewCaptureCard key={user?._id ?? "guest"} userId={user?._id} onVoiceConversation={() => setVoiceActive(true)} />
+      <OverviewCaptureCard
+        key={user?._id ?? "guest"}
+        userId={user?._id}
+        onVoiceConversation={swift ? undefined : () => setVoiceActive(true)}
+        inline={swift}
+      />
       )}
 
       {quickPending > 0 ? (

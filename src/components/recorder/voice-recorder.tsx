@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ComponentProps } from "react";
-import { LoaderIcon, Pause, Play } from "lucide-react";
+import { LoaderIcon, Pause, Play, Square, X } from "lucide-react";
 import { toast } from "sonner";
 import cancelIcon from "@/assets/icon/overview-recording/cancel-light.svg";
 import dotIcon from "@/assets/icon/overview-recording/dot-light.svg";
@@ -220,12 +220,93 @@ export function VoiceRecorderControls({
 
 type VoiceCapture = ReturnType<typeof useVoiceCapture>;
 
+/** Enough 2px bars to fill the widest composer; narrower ones show the latest of them. */
+const BAR_COUNT = 260;
+
+/** Everything on one line, as in iMessage: discard, a fine waveform, the time, a red stop. */
+function RecorderBar({
+  recording,
+  onCancel,
+  stopLabel,
+}: {
+  recording: VoiceCapture;
+  onCancel: () => void;
+  stopLabel: string;
+}) {
+  const { phase, seconds, levels, silent } = recording;
+  const capturing = phase === "recording";
+  const stopButton = useRef<HTMLButtonElement>(null);
+
+  // The microphone button that was pressed is gone, so keep the keyboard somewhere useful.
+  useEffect(() => {
+    if (capturing) stopButton.current?.focus({ preventScroll: true });
+  }, [capturing]);
+
+  return (
+    <div className="flex h-9 w-full min-w-0 items-center gap-2 md:h-10">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label="Cancel recording"
+        onClick={onCancel}
+        className="size-9 shrink-0 rounded-full text-icon-neutral-weak md:size-10"
+      >
+        <X aria-hidden className="size-4" />
+      </Button>
+      <span role="status" className={cn("font-inter text-sm text-text-neutral-weak", capturing && "sr-only")}>
+        <span className={capturing ? undefined : "t-shimmer"} data-text={STATUS_LABEL[phase]}>
+          {STATUS_LABEL[phase]}
+        </span>
+      </span>
+      {capturing && silent ? (
+        <p role="status" className="min-w-0 flex-1 font-inter text-xs text-text-neutral-weak">
+          No sound detected. Check your microphone.
+        </p>
+      ) : capturing ? (
+        <div aria-hidden className="flex h-6 min-w-0 flex-1 items-center justify-end gap-0.5 overflow-hidden text-icon-neutral-weak">
+          {levels.map((height, index) => (
+            <span
+              key={index}
+              className="w-0.5 shrink-0 rounded-full bg-current"
+              // Levels run 5 to 32; silence is a 4px tick and speech fills the row.
+              style={{ height: Math.round(4 + ((Math.min(32, height) - 5) / 27) * 20) }}
+            />
+          ))}
+        </div>
+      ) : (
+        <span className="flex-1" />
+      )}
+      {capturing && (
+        <span className="shrink-0 pl-1 font-geist text-sm tabular-nums text-text-neutral-weak">
+          {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+        </span>
+      )}
+      <button
+        ref={stopButton}
+        type="button"
+        aria-label={stopLabel}
+        disabled={!capturing}
+        onClick={recording.stop}
+        className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-danger/25 text-text-error-strong dark:text-danger outline-none transition-[transform,background-color] duration-150 hover:bg-danger/35 focus-visible:ring-2 focus-visible:ring-danger active:scale-[0.97] disabled:cursor-default disabled:bg-fill-neutral-weak disabled:text-icon-neutral-weak md:size-10"
+      >
+        {capturing ? (
+          <Square aria-hidden className="size-3.5" fill="currentColor" />
+        ) : (
+          <LoaderIcon aria-hidden className="size-4 animate-spin" />
+        )}
+      </button>
+    </div>
+  );
+}
+
 /**
  * The recording panel, matching the mobile StoryRecordingPanel: its own panel above a
  * composer's toolbar, never replacing it. Each recorder below owns its capture state so
  * the waveform doesn't re-render the composer on every tick.
  */
 function RecorderPanel({
+  compact = false,
   recording,
   onClose,
   stopLabel,
@@ -233,6 +314,8 @@ function RecorderPanel({
   keepOpenOnRetryableError = false,
   className,
 }: {
+  /** One row that takes the composer's place, instead of a panel inside it. */
+  compact?: boolean;
   recording: VoiceCapture;
   onClose: () => void;
   stopLabel: string;
@@ -278,12 +361,13 @@ function RecorderPanel({
     <div
       data-testid={testId}
       className={cn(
-        "mb-3 flex w-full min-w-0 flex-col gap-3 rounded-[14px] border border-stroke-neutral-weak bg-fill-neutral-weak p-3",
+        "flex w-full min-w-0 flex-col",
+        !compact && "mb-3 gap-3 rounded-[14px] border border-stroke-neutral-weak bg-fill-neutral-weak p-3",
         className,
       )}
     >
       {retryable && recording.phase === "idle" ? (
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className={cn("flex flex-wrap items-center justify-between gap-2", compact && "py-0.5 pl-3")}>
           <p role="alert" className="min-w-0 font-inter text-sm text-text-neutral-strong">
             {recording.error}
           </p>
@@ -296,6 +380,8 @@ function RecorderPanel({
             </Button>
           </div>
         </div>
+      ) : compact ? (
+        <RecorderBar recording={recording} onCancel={discard} stopLabel={stopLabel} />
       ) : (
         <>
           <VoiceRecorderStatus phase={recording.phase} seconds={recording.seconds} className={capturing ? "gap-2.5" : undefined} />
@@ -330,10 +416,13 @@ export function AudioAttachmentRecorder({
   onFinish,
   onClose,
   className,
+  recoveryKey,
 }: {
   onFinish: (file: File, durationSeconds: number) => void;
   onClose: () => void;
   className?: string;
+  /** Keeps the take in this browser until it's handed back (see useVoiceCapture). */
+  recoveryKey?: string;
 }) {
   const recording = useVoiceCapture({
     mode: "audio",
@@ -341,6 +430,7 @@ export function AudioAttachmentRecorder({
       onFinish(file, durationSeconds);
       onClose();
     },
+    recoveryKey,
   });
   return (
     <RecorderPanel
@@ -365,6 +455,7 @@ export function DictationRecorder({
 }) {
   const recording = useVoiceCapture({
     mode: "text",
+    levelCount: BAR_COUNT,
     onTranscript: (text) => {
       onTranscript(text);
       onClose();
@@ -372,6 +463,7 @@ export function DictationRecorder({
   });
   return (
     <RecorderPanel
+      compact
       recording={recording}
       onClose={onClose}
       stopLabel="Stop recording and transcribe"

@@ -2,7 +2,9 @@
   --insights-page-background: var(--bg-neutral-solid);
   --insights-card: var(--fill-neutral-weak);
   --insights-table-head: var(--fill-neutral-weak);
-  --insights-note: color-mix(in srgb, #d99a1c 12%, transparent);
+  /* The AI note sits on a pale yellow, like a sticky note. */
+  --insights-note: #fdf3d0;
+  --insights-note-edge: rgba(201, 150, 20, 0.1);
   --enrichment-memories-experiences: #1f7fd1;
   --enrichment-heritage-roots: #3d8fc9;
   --enrichment-lessons-wisdom: #1f9e6e;
@@ -15,6 +17,8 @@
   --enrichment-identity-self: #c23aa0;
 }
 .dark {
+  --insights-note: color-mix(in srgb, #ffd84a 15%, transparent);
+  --insights-note-edge: color-mix(in srgb, #ffd84a 7%, transparent);
   --enrichment-memories-experiences: #2196f3;
   --enrichment-heritage-roots: #6dbcf5;
   --enrichment-lessons-wisdom: #6fdca6;
@@ -43,7 +47,7 @@
 .light-sky {
   --insights-card: var(--sky-surface);
   --insights-table-head: rgba(255, 255, 255, 0.4);
-  --insights-note: rgba(255, 244, 214, 0.62);
+  --insights-note: #fdf3d0;
 }
 .insights-overlay-backdrop {
   background: var(--insights-page-background);
@@ -107,6 +111,10 @@
 /* Insights, Settings, Pricing and Feedback read as one narrow column. */
 .insights-main:not(.container) {
   width: min(100% - 64px, 700px);
+}
+/* Settings, Insights and Feedback read narrower than Pricing (80% of its 700px). */
+:is(.settings-page, .insights-page, .feedback-page) .insights-main:not(.container) {
+  max-width: 560px;
 }
 .insights-main {
   display: flex;
@@ -368,43 +376,9 @@
   flex: none;
 }
 .insights-plan {
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
   padding: 16px;
-}
-/* Free plans get a bright billing card, with white text over it. Orange is live;
-   swap the class in PlanSummaryCard to `insights-plan-free-blue` for the blue one. */
-.insights-plan.insights-plan-free {
-  /* A step deeper than --gradient-billing-pro (#ecc68c → #f58c2e), which Billing keeps. */
-  background: linear-gradient(to top, #e6ad6a, #ee7a1c 80.173%);
-}
-.insights-plan.insights-plan-free-blue {
-  background: var(--gradient-billing-free);
-}
-:is(.insights-plan-free, .insights-plan-free-blue) :is(.insights-plan-title, .insights-plan-body) {
-  color: var(--text-inverse-strong);
-}
-:is(.insights-plan-free, .insights-plan-free-blue) .insights-plan-body {
-  opacity: 0.85;
-}
-:is(.insights-plan-free, .insights-plan-free-blue) .insights-plan-action {
-  background: rgba(255, 255, 255, 0.2) !important;
-  color: var(--text-inverse-strong) !important;
-}
-/* The whole free card upgrades; see PlanSummaryCard. */
-.insights-plan:is(.insights-plan-free, .insights-plan-free-blue) {
-  cursor: pointer;
-}
-.insights-plan:is(.insights-plan-free, .insights-plan-free-blue):hover .insights-plan-action,
-:is(.insights-plan-free, .insights-plan-free-blue) .insights-plan-action:hover {
-  background: rgba(255, 255, 255, 0.3) !important;
-}
-.insights-plan-action {
-  background: rgba(255, 255, 255, 0.24) !important;
-  color: var(--text-inverse-strong) !important;
-}
-.insights-plan-free .insights-plan-action:hover {
-  background: rgba(255, 255, 255, 0.34) !important;
 }
 .insights-plan-action {
   flex: none;
@@ -414,6 +388,46 @@
 }
 .insights-plan-action:hover {
   background: color-mix(in srgb, var(--text-neutral-strong) 24%, transparent) !important;
+}
+/* Settings plan card: the plan as a wordmark, then a row into Billing. */
+.plan-card {
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--insights-card);
+}
+.plan-card-top {
+  display: flex;
+  min-height: 88px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 20px 20px 24px;
+}
+.plan-card-row {
+  position: relative;
+  display: flex;
+  min-height: 60px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px 0 24px;
+  transition: background-color 150ms ease-out;
+}
+.plan-card-row::before {
+  position: absolute;
+  top: 0;
+  right: 20px;
+  left: 24px;
+  height: 1px;
+  content: "";
+  background: var(--stroke-neutral-weak);
+}
+.plan-card-row:hover {
+  background: color-mix(in srgb, var(--text-neutral-strong) 6%, transparent);
+}
+.plan-card-row:focus-visible {
+  outline: 2px solid var(--stroke-neutral-strong);
+  outline-offset: -2px;
+  border-radius: 0 0 24px 24px;
 }
 /* Onboarding reminder: one compact row, short copy, small button. */
 .insights-onboarding {
@@ -509,7 +523,7 @@
   gap: 16px;
   border-radius: 12px;
   padding: 24px;
-  background: color-mix(in srgb, var(--field) 12%, var(--insights-card));
+  background: var(--insights-card);
 }
 .insights-note {
   display: flex;
@@ -518,6 +532,7 @@
   border-radius: 10px;
   padding: 12px 14px;
   background: var(--insights-note);
+  box-shadow: inset 0 0 0 1px var(--insights-note-edge);
 }
 .insights-empty {
   display: flex;
@@ -541,8 +556,8 @@
     gap: 24px;
   }
   .insights-stat {
-    min-height: 76px;
-    padding: 14px;
+    min-height: 68px;
+    padding: 12px 10px;
   }
   .insights-tabs {
     gap: 8px;
@@ -586,4 +601,98 @@
 .insights-overlay .insights-tab[aria-selected="true"] {
   background: var(--fill-tab-active);
   color: var(--text-tab-active);
+}
+
+/* Swift: Insights cards take the Swift card's surface, glass and 20px corners, in every tab and detail
+   page. New keeps the 12px cards above. */
+html[data-layout="swift"] .insights-page {
+  --insights-card: var(--swift-card);
+  --insights-card-radius: 20px;
+}
+html[data-layout="swift"] .insights-page :is(
+    .insights-stat,
+    .insights-card,
+    .insights-table,
+    .insights-hero,
+    .insights-empty
+  ) {
+  border-radius: var(--insights-card-radius);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+html[data-layout="swift"] .insights-page :is(
+    .insights-observation-open,
+    .insights-milestone-open
+  )::after {
+  border-radius: var(--insights-card-radius);
+}
+html[data-layout="swift"] .insights-page .insights-table {
+  border: 0;
+}
+html[data-layout="swift"] .insights-page .insights-note {
+  border-radius: 16px;
+}
+html[data-layout="swift"] .insights-page .insights-action {
+  border-radius: 999px !important;
+}
+/* Stats are plain Swift cards: no grid texture. */
+html[data-layout="swift"] .insights-page .insights-stat::before {
+  display: none;
+}
+/* Content sits a clear step below the tab row. */
+html[data-layout="swift"] .insights-page [data-slot="tabs-content"] {
+  margin-top: 8px;
+}
+/* Lists are one grouped card with hairline rows, as in iOS, not a stack of separate cards. */
+html[data-layout="swift"] .insights-page .insights-list {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--insights-card-radius);
+  background: var(--insights-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+html[data-layout="swift"] .insights-page .insights-list > * {
+  border-radius: 0;
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-layout="swift"] .insights-page .insights-list > * + * {
+  border-top: 1px solid var(--swift-card-line);
+}
+html[data-layout="swift"] .insights-page .insights-list :is(
+    .insights-observation-open,
+    .insights-milestone-open
+  )::after {
+  border-radius: 0;
+}
+@media (hover: hover) {
+  html[data-layout="swift"] .insights-page .insights-list > :is(
+      .insights-observation,
+      .insights-insight,
+      .insights-milestone:has(.insights-milestone-open)
+    ):hover {
+    background-color: color-mix(in srgb, var(--text-neutral-strong) 5%, transparent);
+  }
+}
+/* The grouped card clips at its edge, so focus rings sit inside each row. */
+html[data-layout="swift"] .insights-page .insights-list > :is(
+    .insights-observation,
+    .insights-insight,
+    .insights-milestone
+  ):has(:focus-visible) {
+  outline-offset: -2px;
+}
+/* The table's header is a quiet caption, not a grey band; rows divide with the Swift hairline. */
+html[data-layout="swift"] .insights-page .insights-table-head {
+  background: transparent;
+  color: var(--text-neutral-weak);
+  font-weight: 500;
+}
+html[data-layout="swift"] .insights-page :is(.insights-fields-row, .insights-sources-row) + :is(.insights-fields-row, .insights-sources-row) {
+  border-top-color: var(--swift-card-line);
+}
+html[data-layout="swift"] .insights-page .insights-empty {
+  min-height: 160px;
 }

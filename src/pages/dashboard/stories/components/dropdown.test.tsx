@@ -7,7 +7,7 @@ import { restoreMemory } from "@/api/memory-lifecycle";
 import { MemoryItemActions } from "./dropdown";
 
 vi.mock("@/hooks/use-modal", () => ({
-  useModal: () => ({ open: vi.fn() }),
+  useModal: () => ({ open: vi.fn(), push: vi.fn() }),
 }));
 
 vi.mock("@/hooks/use-bookmark", () => ({
@@ -45,8 +45,11 @@ describe("MemoryItemActions", () => {
 
     await user.click(trigger);
 
-    const editItem = screen.getByRole("menuitem", { name: "Edit story" });
-    const deleteItem = screen.getByRole("menuitem", { name: "Delete" });
+    expect(
+      screen.getAllByRole("menuitem").map((item) => item.textContent),
+    ).toEqual(["Share", "Copy link", "Add bookmark", "Edit details", "Delete story"]);
+    const editItem = screen.getByRole("menuitem", { name: "Edit details" });
+    const deleteItem = screen.getByRole("menuitem", { name: "Delete story" });
     const content = editItem.closest('[data-slot="dropdown-menu-content"]');
 
     expect(
@@ -77,16 +80,16 @@ describe("MemoryItemActions", () => {
     render(<MemoryItemActions memory={{ ...memory, status: "deleted", delete_after: "2099-01-01T00:00:00Z" }} />);
     await user.click(screen.getByRole("button", { name: "Story actions" }));
     expect(screen.getByRole("menuitem", { name: "Delete permanently" })).toBeInTheDocument();
-    await user.click(screen.getByRole("menuitem", { name: "Restore" }));
+    await user.click(screen.getByRole("menuitem", { name: "Restore story" }));
     expect(restoreMemory).toHaveBeenCalledWith(memory._id);
-    expect(toast.success).toHaveBeenCalledWith("Memory restored");
+    expect(toast.success).toHaveBeenCalledWith("Story restored");
   });
   it("shows restore failures as a toast without a false success", async () => {
     vi.mocked(restoreMemory).mockRejectedValueOnce(new Error("Restore failed"));
     const user = userEvent.setup();
     render(<MemoryItemActions memory={{ ...memory, status: "deleted" }} />);
     await user.click(screen.getByRole("button", { name: "Story actions" }));
-    await user.click(screen.getByRole("menuitem", { name: "Restore" }));
+    await user.click(screen.getByRole("menuitem", { name: "Restore story" }));
     expect(toast.error).toHaveBeenCalledWith("Restore failed");
     expect(toast.success).not.toHaveBeenCalled();
   });
@@ -94,7 +97,7 @@ describe("MemoryItemActions", () => {
     const user = userEvent.setup();
     render(<MemoryItemActions memory={{ ...memory, status: "deleted", delete_after: "2000-01-01T00:00:00Z" }} />);
     await user.click(screen.getByRole("button", { name: "Story actions" }));
-    expect(screen.getByRole("menuitem", { name: "Restore" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("menuitem", { name: "Restore story" })).toHaveAttribute("aria-disabled", "true");
   });
 
 });

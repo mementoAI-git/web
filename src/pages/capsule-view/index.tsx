@@ -3,7 +3,7 @@ import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import { isUnavailablePublicLink } from "@/lib/public-link-status";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import Logo from "@/components/logo";
+import { Wordmark } from "@/components/wordmark";
 import endpoint from "@/api/endpoint";
 import type { IResponse } from "@/api/interface";
 
@@ -95,7 +95,7 @@ function CapsuleSession({ token }: { token: string | null }) {
     <div className="min-h-dvh bg-background px-5 py-8 text-text-neutral-strong sm:px-8">
       <meta name="referrer" content="no-referrer" />
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between border-b border-stroke-neutral-weaker pb-6">
-        <Logo />
+        <Wordmark />
         <span className="rounded-full border border-stroke-neutral-weak bg-fill-neutral-weaker px-3 py-1 font-inter text-xs font-semibold uppercase tracking-widest text-text-neutral-weak">
           Private capsule
         </span>

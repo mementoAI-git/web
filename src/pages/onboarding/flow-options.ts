@@ -160,3 +160,16 @@ export const inspirationOptions = [
   { label: "What life is like right now", prompt: "Right now, life feels " },
   { label: "Something you’re working towards", prompt: "I’m working towards " },
 ];
+
+/**
+ * The about text with an inspiration prompt added as a new sentence, so a
+ * member can click "What you care about" and keep typing after "I care about ".
+ * Clicking the same idea twice in a row doesn't add it twice.
+ */
+export function appendInspiration(about: string, prompt: string): string {
+  const text = about.replace(/\s+$/, "");
+  if (!text) return prompt;
+  if (text.endsWith(prompt.trim())) return about;
+  const joiner = /[.!?…]["”’)]*$/.test(text) ? " " : ". ";
+  return `${text}${joiner}${prompt}`;
+}

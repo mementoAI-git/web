@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { mutate } from "swr";
 import useSWR from "swr";
-import { CheckCircle2, ChevronDown, Loader2 } from "lucide-react";
+import { CheckCircle2, ChevronDown, ChevronsUpDown, Loader2 } from "lucide-react";
+import { cn } from "@/utility";
+import { swiftRowTitle, swiftRowValue } from "./swift-styles";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -73,7 +75,7 @@ function VoiceDetails({ voice, previewing }: {
   );
 }
 
-export default function Voices() {
+export default function Voices({ swift = false }: { swift?: boolean } = {}) {
   const { user, setUser } = useStore();
   const { trigger } = useFetcher(endpoint.profile, "put");
   const { trigger: fetchEphemeralToken } = useFetcher(endpoint.ephemeralToken, "get");
@@ -208,8 +210,8 @@ export default function Voices() {
   const current = dynamicVoices.find((voice) => voice.voiceName === selectedVoice) ?? dynamicVoices[0];
 
   return (
-    <div className="flex flex-col gap-3">
-      <h3 className="font-geist text-sm font-medium leading-5 text-text-neutral-strong">Select voice</h3>
+    <div className={swift ? "flex flex-col" : "flex flex-col gap-3"}>
+      <h3 className={swift ? "sr-only" : "font-geist text-sm font-medium leading-5 text-text-neutral-strong"}>Select voice</h3>
       {catalogLoading ? (
         <p role="status" className="text-sm text-text-neutral-weak">Loading voices…</p>
       ) : null}
@@ -227,18 +229,47 @@ export default function Voices() {
           <DropdownMenuTrigger
             aria-busy={Boolean(previewingVoice)}
             aria-label={`Select voice: ${current.title}, ${current.subtitle}`}
-            className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-stroke-neutral-weak bg-background py-1.5 pl-3 pr-3 text-left text-text-neutral-strong outline-none transition-colors hover:bg-fill-neutral-weaker focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-fill-neutral-weaker motion-reduce:transition-none"
+            className={cn(
+              "flex w-full cursor-pointer items-center text-left outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 motion-reduce:transition-none",
+              swift
+                ? "min-h-11 gap-2 rounded-[10px] text-[var(--swift-text)]"
+                : "gap-3 rounded-xl border border-stroke-neutral-weak bg-background py-1.5 pl-3 pr-3 text-text-neutral-strong hover:bg-fill-neutral-weaker data-[state=open]:bg-fill-neutral-weaker",
+            )}
           >
-            <VoiceDetails voice={current} previewing={previewingVoice === current.voiceName} />
-            <ChevronDown className="size-4 shrink-0 text-icon-neutral-weak" aria-hidden />
+            {swift ? (
+              // As on iPhone: the setting's name on the left, its value and a pop-up mark on the right.
+              <>
+                <span className={cn(swiftRowTitle, "min-w-0 flex-1")}>Voice</span>
+                {previewingVoice === current.voiceName ? <Loader2 className="size-4 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
+                <VoiceAvatar artwork={current.artwork} title={current.title} className="size-6" />
+                <span className={cn(swiftRowValue, "truncate")}>{current.title}</span>
+                <ChevronsUpDown className="size-4 shrink-0 text-[var(--swift-text-muted)]" aria-hidden />
+              </>
+            ) : (
+              <>
+                <VoiceDetails voice={current} previewing={previewingVoice === current.voiceName} />
+                <ChevronDown className="size-4 shrink-0 text-icon-neutral-weak" aria-hidden />
+              </>
+            )}
           </DropdownMenuTrigger>
-          <DropdownMenuContent aria-label="Voices" className="z-[230] font-rounded [--font-geist:var(--font-rounded)] [--font-inter:var(--font-rounded)]">
+          <DropdownMenuContent
+            aria-label="Voices"
+            align={swift ? "end" : undefined}
+            className={cn(
+              "z-[230] font-rounded [--font-geist:var(--font-rounded)] [--font-inter:var(--font-rounded)]",
+              swift && "max-h-[min(420px,var(--radix-dropdown-menu-content-available-height))] min-w-[260px] overflow-y-auto rounded-[16px] p-1.5",
+            )}
+          >
             {dynamicVoices.map((voice) => (
               <DropdownMenuItem
                 key={voice.voiceName}
                 role="menuitemradio"
                 aria-checked={selectedVoice === voice.voiceName}
-                className="cursor-pointer gap-3 py-1.5 focus:bg-fill-neutral-weaker focus:text-text-neutral-strong"
+                className={cn(
+                  "cursor-pointer gap-3 py-1.5 focus:text-text-neutral-strong",
+                  // A clearer highlight in Swift, where the app's faint one is lost on the white menu.
+                  swift ? "rounded-[10px] focus:bg-black/[0.07] dark:focus:bg-white/[0.12]" : "focus:bg-fill-neutral-weaker",
+                )}
                 onSelect={(event) => {
                   // Stays open, so every voice can be tried in turn.
                   event.preventDefault();

@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { SwiftCardRowsSkeleton } from "@/components/swift/swift-skeleton";
 import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -23,6 +24,7 @@ export function InsightsPanel({
         </Button>
       </div>
     );
+  if (isLoading && !list) return <SwiftCardRowsSkeleton label="Loading your insights" />;
   if (isLoading && !list)
     return (
       <div className="insights-empty" role="status">
@@ -60,10 +62,13 @@ export function InsightsPanel({
     );
   }
   return (
-    <div className="insights-list">
-      {insights.map((insight) => (
-        <InsightCard key={insight.id} insight={insight} onOpen={onOpen} />
-      ))}
+    // The refresh note sits under the list, not in it, so Swift's grouped card holds only insights.
+    <div className="flex flex-col gap-4">
+      <div className="insights-list">
+        {insights.map((insight) => (
+          <InsightCard key={insight.id} insight={insight} onOpen={onOpen} />
+        ))}
+      </div>
       {list.next_refresh_at && (
         <p className="pt-2 text-center font-inter text-xs text-text-neutral-weaker">
           {list.generating

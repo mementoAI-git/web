@@ -89,7 +89,7 @@ it("records in a floating window and preserves the draft on cancel", async () =>
   expect(screen.getByTestId("overview-capture-card")).not.toContainElement(recorder);
   expect(screen.getByRole("status")).toHaveTextContent("Preparing microphone…");
   expect(screen.getByRole("textbox")).toHaveValue("My draft");
-  expect(screen.getByRole("button", { name: "Use as story" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Continue as a full story" })).toBeDisabled();
   expect(screen.getByRole("button", { name: "Record more" })).toBeDisabled();
   const stop = screen.getByRole("button", { name: "Done" });
   const pause = screen.getByRole("button", { name: "Pause recording" });
@@ -135,7 +135,7 @@ it("prefills the story with every line, escapes markup and preserves the draft a
   );
   const text = "One <important> memory\n\nWith family & friends.";
   fireEvent.change(screen.getByRole("textbox"), { target: { value: text } });
-  await user.click(screen.getByRole("button", { name: "Use as story" }));
+  await user.click(screen.getByRole("button", { name: "Continue as a full story" }));
   const modal = JSON.parse(screen.getByTestId("modal").textContent!);
   expect(modal[0].name).toBe("create-memory");
   expect(modal[0].props.payload.body).toBe(
@@ -152,51 +152,45 @@ it("keeps users’ drafts separate", () => {
   );
   expect(screen.getByRole("textbox")).toHaveValue("");
 });
-it("passes the full discussion text privately in router state", async () => {
-  const user = userEvent.setup();
-  renderWithProviders(
-    <>
-      <OverviewCaptureCard userId="a" onVoiceConversation={vi.fn()} />
-      <State />
-    </>,
-  );
-  fireEvent.change(screen.getByRole("textbox"), {
-    target: { value: "Let’s reflect on this." },
-  });
-  await user.click(screen.getByRole("button", { name: "Discuss" }));
-  const route = JSON.parse(screen.getByTestId("route").textContent!);
-  expect(route).toEqual({
-    path: "/chat",
-    state: { overviewDiscussion: "Let’s reflect on this." },
-  });
-});
-it("shows exactly the design actions and clears only after confirmation", async () => {
-  const user = userEvent.setup();
+it("shows the app's actions: Talk, record and expand when empty; tools and Save with a draft", () => {
   renderWithProviders(
     <OverviewCaptureCard userId="a" onVoiceConversation={vi.fn()} />,
   );
+  const labels = () =>
+    screen
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label") || button.textContent);
+  expect(labels()).toEqual(["Talk to Memento", "Record your thoughts", "Write a full story"]);
+  // The Pebble shape, still in the call green.
+  expect(screen.getByRole("button", { name: "Talk to Memento" })).toHaveClass("rounded-[14px]", "bg-fill-overview-voice");
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "A draft" },
   });
-  expect(
-    screen
-      .getAllByRole("button")
-      .map((button) => button.getAttribute("aria-label") || button.textContent),
-  ).toEqual([
-    "Save now",
-    "Use as story",
-    "Discuss",
-    "Clear text",
-    "Record more",
-  ]);
+  // As in the app, text alone has no clear button: delete it in the field.
+  expect(labels()).toEqual(["Record more", "Continue as a full story", "Save as a quick note"]);
   expect(
     screen.queryByText(/Draft saved on this device/),
   ).not.toBeInTheDocument();
-  await user.click(screen.getByRole("button", { name: "Clear text" }));
-  expect(screen.getByRole("textbox", { hidden: true })).toHaveValue("A draft");
-  await user.click(screen.getByRole("button", { name: "Clear text" }));
-  expect(screen.getByRole("textbox")).toHaveValue("");
-  expect(localStorage.getItem("memento-overview-draft:a")).toBeNull();
+});
+it("leaves out Talk when there's no voice conversation to start, as on Swift where Talk is in the dock", () => {
+  renderWithProviders(<OverviewCaptureCard userId="a" />);
+  const labels = () =>
+    screen
+      .getAllByRole("button")
+      .map((button) => button.getAttribute("aria-label") || button.textContent);
+  expect(screen.queryByRole("button", { name: /talk/i })).not.toBeInTheDocument();
+  expect(labels()).toEqual(["Record your thoughts", "Write a full story"]);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "A draft" } });
+  expect(labels()).toEqual(["Record more", "Continue as a full story", "Save as a quick note"]);
+});
+it("sits on one row while empty when inline, and grows into the full card with a draft", () => {
+  renderWithProviders(<OverviewCaptureCard userId="a" inline />);
+  const card = screen.getByTestId("overview-capture-card");
+  expect(card).toHaveClass("flex-row");
+  expect(card).not.toHaveClass("min-h-[178px]");
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "A draft" } });
+  expect(card).toHaveClass("flex-col", "min-h-[178px]");
+  expect(screen.getByRole("button", { name: "Save as a quick note" })).toBeInTheDocument();
 });
 it("saves the full text privately using quick capture", async () => {
   const user = userEvent.setup();
@@ -211,7 +205,7 @@ it("saves the full text privately using quick capture", async () => {
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "One <memory>\nTwo & friends." },
   });
-  await user.click(screen.getByRole("button", { name: "Save now" }));
+  await user.click(screen.getByRole("button", { name: "Save as a quick note" }));
   expect(postFetcher).toHaveBeenCalledWith(
     endpoint.memoriesQuickCapture,
     expect.objectContaining({
@@ -233,7 +227,7 @@ it("preserves the text if saving fails", async () => {
   fireEvent.change(screen.getByRole("textbox"), {
     target: { value: "My memory" },
   });
-  await user.click(screen.getByRole("button", { name: "Save now" }));
+  await user.click(screen.getByRole("button", { name: "Save as a quick note" }));
   expect(screen.getByRole("textbox")).toHaveValue("My memory");
 });
 
@@ -250,14 +244,14 @@ it("grows with typed lines up to nine before scrolling", () => {
   contentHeight = 136;
   fireEvent.change(input, { target: { value: "One\nTwo\nThree\nFour" } });
   expect(input).toHaveStyle({ height: "136px", overflowY: "hidden" });
-  contentHeight = 306;
+  contentHeight = 252;
   fireEvent.change(input, { target: { value: "One\nTwo\nThree\nFour\nFive\nSix\nSeven\nEight" } });
-  expect(input).toHaveStyle({ height: "306px", overflowY: "hidden" });
-  contentHeight = 340;
+  expect(input).toHaveStyle({ height: "252px", overflowY: "hidden" });
+  contentHeight = 280;
   fireEvent.change(input, {
     target: { value: Array(10).fill("Line").join("\n") },
   });
-  expect(input).toHaveStyle({ height: "306px", overflowY: "auto" });
+  expect(input).toHaveStyle({ height: "252px", overflowY: "auto" });
   contentHeight = 34;
   fireEvent.change(input, { target: { value: "" } });
   expect(input).toHaveStyle({ height: "34px", overflowY: "hidden" });
@@ -325,7 +319,7 @@ it("focuses the editor from the empty space above the controls", async () => {
   expect(field).toHaveFocus();
   await user.keyboard("A thought worth keeping");
   expect(field).toHaveValue("A thought worth keeping");
-  await user.click(screen.getByRole("button", { name: "Use as story" }));
+  await user.click(screen.getByRole("button", { name: "Continue as a full story" }));
   expect(field).not.toHaveFocus();
 });
 
@@ -346,7 +340,7 @@ async function recordVoiceNote() {
   vi.mocked(postFetcher).mockResolvedValueOnce({ success: false, message: "Offline" });
   act(() => finishRecording(recordedFile(), 12));
   await waitFor(() =>
-    expect(screen.getByRole("button", { name: "Save now" })).toBeEnabled(),
+    expect(screen.getByRole("button", { name: "Save as a quick note" })).toBeEnabled(),
   );
 }
 it("saves a finished recording to stories straight away, for the AI to name, like mobile", async () => {
@@ -391,7 +385,7 @@ it("keeps a recording on the card when saving fails, and still names it when sav
   );
   expect(localStorage.getItem("memento-overview-voice:a")).not.toBeNull();
   vi.mocked(postFetcher).mockResolvedValueOnce({ success: true, data: { _id: "saved" }, message: "Quick note saved" });
-  await user.click(screen.getByRole("button", { name: "Save now" }));
+  await user.click(screen.getByRole("button", { name: "Save as a quick note" }));
   expect(postFetcher).toHaveBeenLastCalledWith(
     endpoint.memoriesQuickCapture,
     expect.objectContaining({
@@ -399,7 +393,7 @@ it("keeps a recording on the card when saving fails, and still names it when sav
     }),
   );
   await waitFor(() =>
-    expect(screen.queryByRole("button", { name: "Save now" })).not.toBeInTheDocument(),
+    expect(screen.queryByRole("button", { name: "Save as a quick note" })).not.toBeInTheDocument(),
   );
   expect(localStorage.getItem("memento-overview-voice:a")).toBeNull();
 });
@@ -408,7 +402,7 @@ it("restores an unsaved recording after remounting", async () => {
   await recordVoiceNote();
   view.unmount();
   renderWithProviders(<OverviewCaptureCard userId="a" onVoiceConversation={vi.fn()} />);
-  expect(await screen.findByRole("button", { name: "Save now" })).toBeEnabled();
+  expect(await screen.findByRole("button", { name: "Save as a quick note" })).toBeEnabled();
   expect(screen.getByRole("button", { name: "Record more" })).toBeEnabled();
 });
 it("carries the recording into the story when using it as a story", async () => {
@@ -420,17 +414,17 @@ it("carries the recording into the story when using it as a story", async () => 
     </>,
   );
   await recordVoiceNote();
-  await user.click(screen.getByRole("button", { name: "Use as story" }));
+  await user.click(screen.getByRole("button", { name: "Continue as a full story" }));
   expect(screen.getByTestId("modal").textContent).toContain('"_id":"voice-1"');
 });
 it("deletes the uploaded recording when the draft is cleared", async () => {
   const user = userEvent.setup();
   renderWithProviders(<OverviewCaptureCard userId="a" onVoiceConversation={vi.fn()} />);
   await recordVoiceNote();
-  await user.click(screen.getByRole("button", { name: "Clear text" }));
+  await user.click(screen.getByRole("button", { name: "Clear this draft" }));
   await user.click(screen.getByRole("button", { name: "Clear text" }));
   expect(deleteFetcher).toHaveBeenCalledOnce();
-  expect(screen.queryByRole("button", { name: "Save now" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Save as a quick note" })).not.toBeInTheDocument();
 });
 function ModalProbe({ onState }: { onState: (state: unknown) => void }) {
   const { state } = useModal();
@@ -447,7 +441,7 @@ async function useAsStory() {
   );
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "My note" } });
   await recordVoiceNote();
-  await userEvent.click(screen.getByRole("button", { name: "Use as story" }));
+  await userEvent.click(screen.getByRole("button", { name: "Continue as a full story" }));
   return modals[0].props.onHandedOff;
 }
 it("clears the card once its draft is published as a story, so it can't be saved twice", async () => {
@@ -455,7 +449,7 @@ it("clears the card once its draft is published as a story, so it can't be saved
   expect(screen.getByRole("textbox")).toHaveValue("My note");
   act(() => handOff("published"));
   await waitFor(() =>
-    expect(screen.queryByRole("button", { name: "Save now" })).not.toBeInTheDocument(),
+    expect(screen.queryByRole("button", { name: "Save as a quick note" })).not.toBeInTheDocument(),
   );
   expect(screen.getByRole("textbox")).toHaveValue("");
   expect(localStorage.getItem("memento-overview-draft:a")).toBeNull();

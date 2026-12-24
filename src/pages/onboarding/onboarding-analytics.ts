@@ -13,6 +13,7 @@ export const ONBOARDING_STEPS = [
   "about",
   "life_areas",
   "summary",
+  "people",
 ] as const;
 export type OnboardingStepName = (typeof ONBOARDING_STEPS)[number];
 

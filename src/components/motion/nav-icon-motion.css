@@ -1,0 +1,104 @@
+/* Sidebar icons answer a press with one small move of their own, then rest.
+   use-nav-icon-motion.ts sets data-nav-motion; loading a page never plays these. */
+[data-nav-motion] {
+  --nav-motion-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation: nav-icon-pop 420ms var(--nav-motion-ease);
+}
+[data-nav-motion] [data-nav-detail] {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+
+/* House: a small hop. */
+[data-nav-motion="overview"] {
+  transform-origin: 50% 90%;
+  animation: nav-icon-hop 480ms ease-out;
+}
+/* Speech bubbles: a nod from the tail, then their lines are written in. */
+[data-nav-motion="chat"],
+[data-nav-motion="feedback"] {
+  transform-origin: 15% 90%;
+  animation: nav-icon-nod 520ms ease-out;
+}
+/* Scroll: unrolls, then its lines are written in. */
+[data-nav-motion="my-stories"] {
+  transform-origin: 50% 10%;
+  animation: nav-icon-unroll 420ms var(--nav-motion-ease);
+}
+[data-nav-motion="my-stories"] [data-nav-detail],
+[data-nav-motion="chat"] [data-nav-detail],
+[data-nav-motion="feedback"] [data-nav-detail] {
+  stroke-dasharray: 10;
+  animation: nav-icon-write 420ms 120ms ease-out backwards;
+}
+/* Compass: only the needle swings, and settles. */
+[data-nav-motion="topics"] [data-nav-detail] {
+  animation: nav-icon-needle 800ms ease-out;
+}
+/* Bulb: flickers on. */
+[data-nav-motion="insights"] {
+  animation:
+    nav-icon-pop 420ms var(--nav-motion-ease),
+    nav-icon-light 420ms linear;
+}
+/* Gear: turns by one tooth or so. */
+[data-nav-motion="settings"] {
+  animation: nav-icon-turn 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Link: pulled taut. */
+[data-nav-motion="invite-friends"] {
+  animation: nav-icon-tug 420ms ease-out;
+}
+/* Arrow: lifts into place. */
+[data-nav-motion="upgrade-plan"] [data-nav-detail] {
+  animation: nav-icon-lift 420ms var(--nav-motion-ease);
+}
+
+@keyframes nav-icon-pop {
+  from { transform: scale(0.8); }
+}
+@keyframes nav-icon-hop {
+  0% { transform: scale(1.08, 0.86); }
+  40% { transform: translateY(-3px) scale(0.97, 1.05); }
+  72% { transform: scale(1.04, 0.95); }
+}
+@keyframes nav-icon-nod {
+  0% { transform: scale(0.85); }
+  35% { transform: scale(1.04) rotate(-10deg); }
+  65% { transform: rotate(6deg); }
+}
+@keyframes nav-icon-unroll {
+  from { transform: scaleY(0.6); }
+}
+@keyframes nav-icon-write {
+  from { stroke-dashoffset: 10; }
+}
+@keyframes nav-icon-needle {
+  0% { transform: rotate(-120deg); }
+  45% { transform: rotate(24deg); }
+  70% { transform: rotate(-10deg); }
+  88% { transform: rotate(4deg); }
+}
+@keyframes nav-icon-light {
+  0% { opacity: 0.35; }
+  25% { opacity: 1; }
+  40% { opacity: 0.5; }
+  60% { opacity: 1; }
+}
+@keyframes nav-icon-turn {
+  from { transform: rotate(-90deg); }
+}
+@keyframes nav-icon-tug {
+  30% { transform: scaleX(1.18) rotate(-8deg); }
+  65% { transform: scaleX(0.95) rotate(3deg); }
+}
+@keyframes nav-icon-lift {
+  from { transform: translateY(5px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-nav-motion],
+  [data-nav-motion] [data-nav-detail] {
+    animation: none !important;
+  }
+}

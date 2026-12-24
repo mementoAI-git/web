@@ -1,30 +1,17 @@
 import { storageKeys } from "@/utility/constant";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { describe, it, expect, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test";
-import StoriesHeader, { StoriesFilters } from "./header";
+import { StoriesFilters, StoriesViewToggle } from "./header";
 
-const openModal = vi.fn();
-
-vi.mock("@/hooks/use-modal", () => ({
-  initialStates: { state: [] },
-  ModalProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
-  useModal: () => ({
-    state: [],
-    open: openModal,
-    close: vi.fn(),
-    push: vi.fn(),
-  }),
-}));
-
-describe("StoriesHeader", () => {
+describe("Stories controls", () => {
   it("keeps keyboard selection and focus while the view marker moves", async () => {
     const user = userEvent.setup();
     function ControlledHeader() {
       const [mode, setMode] = useState("list");
-      return <StoriesHeader mode={mode} onChangeMode={setMode} />;
+      return <StoriesViewToggle mode={mode} onChangeMode={setMode} />;
     }
     renderWithProviders(<ControlledHeader />, { route: "/stories", auth: true });
     const list = screen.getByRole("radio", { name: "List view" });
@@ -37,42 +24,9 @@ describe("StoriesHeader", () => {
     expect(localStorage.getItem(storageKeys.listmode)).toBe("grid");
   });
 
-  it("renders a sticky semantic search trigger with the shared shortcut", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(
-      <StoriesHeader onChangeMode={vi.fn()} />,
-      { route: "/stories", auth: true },
-    );
-
-    const search = screen.getByRole("button", { name: "Search memories" });
-    expect(search).toHaveClass(
-      "border-stroke-neutral-weak",
-      "bg-fill-neutral-weak",
-    );
-    expect(search.closest('[data-slot="stories-sticky-search"]')).toHaveClass(
-      "sticky",
-      "top-4",
-      "z-[46]",
-      "pb-3",
-      "stories-search-surface",
-    );
-    expect(search.closest('[data-slot="stories-sticky-search"]')).not.toHaveClass(
-      "z-20",
-    );
-    const shortcut = search.querySelector(
-      '[data-slot="search-command-shortcut"]',
-    );
-    expect(shortcut).toBeInTheDocument();
-    expect(shortcut?.querySelectorAll("kbd")).toHaveLength(2);
-
-    await user.click(search);
-
-    expect(openModal).toHaveBeenCalledWith("search-memory");
-  });
-
   it("uses pill-shaped mode toggle items (100px radius) so spacing=0 does not square corners", () => {
     renderWithProviders(
-      <StoriesHeader onChangeMode={vi.fn()} />,
+      <StoriesViewToggle onChangeMode={vi.fn()} />,
       { route: "/stories", auth: true },
     );
 

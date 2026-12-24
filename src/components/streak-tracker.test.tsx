@@ -114,7 +114,7 @@ describe("StreakTracker day count", () => {
       state.statsDays = 2;
       await openCardB();
 
-      expect(screen.getByText("2 days")).toBeVisible();
+      expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "2 days")).toBeVisible();
       expect(screen.getAllByRole("img").map((node) => node.getAttribute("aria-label"))).toEqual([
         "November 2: no activity",
         "November 3: no activity",
@@ -129,7 +129,7 @@ describe("StreakTracker day count", () => {
     it("uses the singular for a one-day streak", async () => {
       state.statsDays = 1;
       await openCardB();
-      expect(screen.getByText("1 day")).toBeVisible();
+      expect(screen.getByText((_, el) => el?.tagName === "P" && el.textContent === "1 day")).toBeVisible();
     });
   });
 

@@ -59,7 +59,7 @@ it("uses the standard chat composer on the reply route and sends its restored dr
   );
   expect(input).toHaveValue("A memory of my friends");
   expect(screen.getByTestId("chat-composer-surface")).toHaveClass(
-    "rounded-3xl",
+    "rounded-full",
     "bg-fill-neutral-weak",
   );
   expect(screen.getByRole("button", { name: "Send" })).toBeEnabled();

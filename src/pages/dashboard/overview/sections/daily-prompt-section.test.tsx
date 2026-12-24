@@ -5,7 +5,6 @@ import { http, HttpResponse } from "msw";
 import { renderWithProviders } from "@/test";
 import { server } from "@/test/mocks/server";
 import { useLocation } from "react-router-dom";
-import { reflectionAvatars } from "./reflection-avatars";
 import DailyPromptSection from "./daily-prompt-section";
 
 function CaptureState() {
@@ -178,48 +177,46 @@ describe("DailyPromptSection", () => {
     );
   });
 
-  it("uses different cinematic avatar stacks and replaces every face when shuffled", async () => {
-    const user = userEvent.setup();
+  it("shows reply counts as plain text, without portrait stacks", async () => {
     renderWithProviders(<DailyPromptSection />, {
       route: "/overview",
       auth: true,
     });
-    await screen.findByRole("article", { name: "Just for you" });
-    const labels = ["Prompt 2", "Prompt 3"];
-    const imagesForCard = (label: string) => [
-      ...screen.getByRole("article", { name: label }).querySelectorAll("img"),
-    ];
-    const previous = labels.map((label) =>
-      imagesForCard(label).map((image) => image.getAttribute("src")),
+    const card = await screen.findByRole("article", { name: "Prompt 2" });
+    expect(within(card).getByText(/people replied/)).toBeInTheDocument();
+    expect(card.querySelector("img")).toBeNull();
+  });
+
+  it("names each topic as the Topics page does", async () => {
+    const categories = ["work-purpose", "career", "beliefs-faith", "stories-adventures", "whats-ahead"];
+    server.use(
+      http.get("http://localhost:3000/api/prompts", () =>
+        HttpResponse.json({
+          data: categories.map((category, index) => ({
+            slot_kind: "static",
+            display_label: `Static ${index}`,
+            answered: false,
+            reflection_day_key: "2026-10-06",
+            reply_user_count: 40,
+            prompt: {
+              _id: `topic-prompt-${index}`,
+              title: `Reflect on memory ${index}`,
+              type: "general",
+              category,
+              tags: [],
+              created_at: "",
+              updated_at: "",
+            },
+          })),
+        }),
+      ),
     );
-    expect(new Set(previous.flat()).size).toBe(
-      Math.min(6, reflectionAvatars.length),
-    );
-    for (const label of labels) {
-      for (const image of imagesForCard(label)) {
-        expect(image).toHaveAttribute("loading", "lazy");
-        expect(image).toHaveAttribute("decoding", "async");
-        expect(image).toHaveAttribute("width", "24");
-        expect(image).toHaveAttribute("height", "24");
-      }
+    renderWithProviders(<DailyPromptSection />, { route: "/overview", auth: true });
+    const names = ["Work & Purpose", "Work & Purpose", "Beliefs & Faith", "Stories & Adventures", "What's Ahead"];
+    for (const [index, name] of names.entries()) {
+      const card = await screen.findByRole("article", { name: `Static ${index}` });
+      expect(within(card).getByText(name)).toBeInTheDocument();
     }
-    await user.click(
-      screen.getByRole("button", { name: "Shuffle reflections" }),
-    );
-    await waitFor(() => expect(shufflesUsed).toBe(1));
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: "Shuffle reflections" }),
-      ).toBeEnabled(),
-    );
-    labels.forEach((label, index) => {
-      const next = imagesForCard(label).map((image) =>
-        image.getAttribute("src"),
-      );
-      expect(next).toHaveLength(Math.min(3, reflectionAvatars.length));
-      if (reflectionAvatars.length >= 6)
-        expect(next.every((src) => !previous[index].includes(src))).toBe(true);
-    });
   });
 
   it("shows exact reply-user totals above 30 and stable varied floors for small totals", async () => {
@@ -262,22 +259,24 @@ describe("DailyPromptSection", () => {
     await screen.findByRole("article", { name: "Personal" });
     const countText = (label: string) =>
       within(screen.getByRole("article", { name: label })).getByText(
-        /^[\d,]+ people$/,
+        /^[\d,]+ people/,
       ).textContent!;
     const personal = screen.getByRole("article", { name: "Personal" });
-    expect(within(personal).getByText("For you")).toBeInTheDocument();
-    expect(within(personal).queryByText(/people$/)).not.toBeInTheDocument();
+    // A card written for you is just its badge, with nothing under it.
+    expect(within(personal).queryByText(/stories/)).not.toBeInTheDocument();
+    expect(within(personal).queryByText(/people/)).not.toBeInTheDocument();
     expect(personal.querySelector("img")).toBeNull();
     const staticCount = countText("Static 0");
     expect(Number(staticCount.split(" ")[0])).toBeGreaterThanOrEqual(30);
-    expect(countText("Static 1")).toBe("12,345 people");
+    expect(countText("Static 1")).toBe("12,345 people replied");
     expect(screen.queryByText(/32k/)).not.toBeInTheDocument();
     await user.click(
       screen.getByRole("button", { name: "Shuffle reflections" }),
     );
-    expect(within(personal).getByText("For you")).toBeInTheDocument();
+    // A card written for you is just its badge, with nothing under it.
+    expect(within(personal).queryByText(/stories/)).not.toBeInTheDocument();
     expect(countText("Static 0")).toBe(staticCount);
-    expect(countText("Static 1")).toBe("12,345 people");
+    expect(countText("Static 1")).toBe("12,345 people replied");
   });
 
   it("keeps answered prompts available to reopen their conversation", async () => {
@@ -302,7 +301,7 @@ describe("DailyPromptSection", () => {
     });
     const card = await screen.findByRole("article", { name: "Just for you" });
     expect(
-      within(card).getByText(/already shared a reflection/i),
+      within(card).getByText(/reflected on this today/i),
     ).toBeInTheDocument();
     expect(
       within(card).getByRole("button", { name: "Reflect on Just for you" }),

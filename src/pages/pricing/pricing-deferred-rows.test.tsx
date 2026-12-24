@@ -15,7 +15,7 @@ describe("Mobile pricing parity", () => {
     expect(screen.queryByText(/on the roadmap/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/₦/)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("radio", { name: "Annual" }));
-    expect(screen.getByText("$79.00")).toBeInTheDocument();
+    expect(screen.getByText("$94.99")).toBeInTheDocument();
     vi.restoreAllMocks();
   });
 });

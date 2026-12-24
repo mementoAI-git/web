@@ -15,12 +15,9 @@ import {
   MEMORY_ACCEPT_IMAGES,
   MEMORY_ACCEPT_VIDEOS,
 } from "@/utility/constant";
-import albumArtwork from "@/assets/image/HD Album story bg memento.webp";
+import albumArtwork from "@/assets/image/album-page-paper.webp";
 import referenceAlbum from "@/assets/image/story-overlay-c-tall-album.webp";
-import darkAlbumArtwork from "@/assets/image/HD Album story bg memento dark.webp";
-import privateIcon from "@/assets/icon/mingcute_lock-fill.svg";
-import everyoneIcon from "@/assets/icon/heroicons_users-16-solid.svg";
-import calendarIcon from "@/assets/icon/uim_calendar.svg";
+import darkAlbumArtwork from "@/assets/image/album-page-paper-dark.webp";
 
 const { editorFocusMock } = vi.hoisted(() => ({
   editorFocusMock: vi.fn(),
@@ -62,7 +59,7 @@ describe("publish upload readiness", () => {
     uploadState.files = [{ id: "pending", file: new File(["image"], "photo.png"), progress: 100 }];
     try {
       renderWithProviders(<CreateMemory />);
-      expect(screen.getByRole("button", { name: /publish story/i })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /save story/i })).toBeDisabled();
     } finally { uploadState.files = null; }
   });
   it("keeps a failed attachment visible with a retry action and blocks publishing", () => {
@@ -70,7 +67,7 @@ describe("publish upload readiness", () => {
     try {
       renderWithProviders(<CreateMemory />);
       expect(screen.getByTestId("file-thumbnails-mock")).toHaveAttribute("data-retry-enabled", "true");
-      expect(screen.getByRole("button", { name: /publish story/i })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /save story/i })).toBeDisabled();
     } finally { uploadState.files = null; }
   });
 });
@@ -403,7 +400,7 @@ vi.mock("@tiptap/react", () => {
     getText: editorGetTextMock,
     getAttributes: () => ({}),
     isActive: editorIsActiveMock,
-    commands: { focus: editorFocusMock, setContent: editorSetContentMock },
+    commands: { focus: editorFocusMock, setContent: editorSetContentMock, clearContent: vi.fn() },
     chain: () => chainable(),
     options: {editorProps: {}},
     setOptions: vi.fn(),
@@ -483,8 +480,7 @@ function MobileComposerModal() {
 }
 
 describe("CreateMemory", () => {
-  it("opens overlay C with the leather cover and layered pages while preserving composer controls", async () => {
-    const user = userEvent.setup();
+  it("opens overlay C with the leather cover and layered pages while preserving composer controls", () => {
     renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true, route: "/overview?storyOverlay=C" });
     expect(screen.getByRole("dialog", { name: "Add Story" })).toHaveAttribute("data-story-presentation", "overlay-c");
     expect(screen.getByTestId("desktop-album-artwork")).toHaveAttribute("src", referenceAlbum);
@@ -493,17 +489,45 @@ describe("CreateMemory", () => {
     expect(screen.queryByTestId("desktop-paper-grain")).not.toBeInTheDocument();
     expect(screen.queryByTestId("desktop-story-environment")).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText(/give this story a title/i)).toBeInTheDocument();
-    for (const name of ["Publish Story", "Drafts", "Add attachment", "Insert emoji", "Record audio", "Record video"]) {
+    for (const name of ["Save story", "Add attachment", "Insert emoji", "Record audio"]) {
       expect(screen.getByRole("button", { name })).toBeInTheDocument();
     }
-    await user.click(screen.getByRole("button", { name: "Details" }));
-    const panel = document.getElementById("story-details-panel");
-    expect(document.querySelector(".album-c-content")?.contains(panel)).toBe(false);
-    expect(document.querySelector(".album-c-sidecar")?.contains(panel)).toBe(true);
-    expect(screen.getByRole("button", { name: "Collapse story details" })).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Assistant" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Collapse story details" }));
-    expect(screen.getByRole("button", { name: "Details" })).toHaveFocus();
+    // Video recording isn't ready, so the composer doesn't offer it yet.
+    expect(screen.queryByRole("button", { name: "Record video" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Details" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the desktop composer to close, a round save and one centred toolbar, as in the app", () => {
+    localStorage.setItem(
+      "create-memory-drafts",
+      JSON.stringify([{ id: "old", title: "Kept offline", body: "<p>Hi</p>", tags: [], attachments: [], updatedAt: "2026-12-01T00:00:00.000Z" }]),
+    );
+    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
+
+    // Drafts and Details are gone from the page; a kept draft stays on the device.
+    expect(screen.queryByRole("button", { name: "Drafts" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Details" })).not.toBeInTheDocument();
+    expect(document.getElementById("story-details-panel")).toBeNull();
+    expect(localStorage.getItem("create-memory-drafts")).toContain("Kept offline");
+
+    const save = screen.getByRole("button", { name: "Save story" });
+    expect(save).toHaveClass("rounded-full");
+    expect(save).not.toHaveTextContent(/publish/i);
+    expect(save.querySelector(".lucide-check")).toBeInTheDocument();
+
+    const toolbar = document.querySelector('[data-slot="story-toolbar"]');
+    expect(toolbar).toHaveClass("rounded-full", "backdrop-blur-xl");
+    expect(screen.getByTestId("desktop-formatting-strip")).toHaveClass("items-center");
+    for (const name of ["Add attachment", "Record audio", "Bold", "Bullet list", "Numbered list"]) {
+      expect(toolbar).toContainElement(screen.getByRole("button", { name }));
+    }
+    // One visible divider splits media from formatting.
+    const dividers = toolbar?.querySelectorAll('[data-slot="story-toolbar-divider"]');
+    expect(dividers).toHaveLength(1);
+    expect(dividers?.[0]).toHaveClass("w-px", "h-6");
+    expect(dividers?.[0].previousElementSibling).toContainElement(screen.getByRole("button", { name: "Record audio" }));
+    expect(dividers?.[0].nextElementSibling).toContainElement(screen.getByRole("button", { name: "Bold" }));
+    localStorage.removeItem("create-memory-drafts");
   });
 
   beforeEach(() => {
@@ -531,7 +555,7 @@ describe("CreateMemory", () => {
     expect(screen.getByTestId("desktop-album-artwork")).toHaveAttribute("alt", "");
     expect(screen.getByTestId("desktop-album-artwork")).toHaveAttribute("src", albumArtwork);
     expect(screen.getByPlaceholderText(/give this story a title/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Publish Story" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save story" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Preview" })).not.toBeInTheDocument();
 
     rerender(<CreateMemory data={{}} isMobile />);
@@ -549,7 +573,7 @@ describe("CreateMemory", () => {
     expect(screen.getByTestId("desktop-album-artwork")).toHaveAttribute("src", theme === "dark" ? darkAlbumArtwork : albumArtwork);
     expect(screen.queryByTestId("desktop-story-environment")).not.toBeInTheDocument();
     expect(screen.getByPlaceholderText(/give this story a title/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Publish Story" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save story" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog", { name: "Add Story" })).not.toBeInTheDocument();
   });
@@ -605,7 +629,7 @@ describe("CreateMemory", () => {
       renderWithProviders(<MobileComposerModal />, { auth: true });
       await user.click(screen.getByRole("button", { name: "Open composer" }));
       await user.type(screen.getByRole("textbox", { name: "Title" }), "Keep me");
-      await user.click(screen.getByRole("button", { name: "Cancel editing" }));
+      await user.click(screen.getByRole("button", { name: "Close and save" }));
       expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
       expect(screen.queryByRole("dialog", { name: "Add Story" })).not.toBeInTheDocument();
       expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")[0].title).toBe("Keep me");
@@ -642,8 +666,8 @@ describe("CreateMemory", () => {
         "story-composer-mobile",
       );
       expect(screen.getByRole("textbox", { name: "Title" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Cancel editing" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Drafts" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Close and save" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Drafts" })).not.toBeInTheDocument();
       for (const name of [
         "Add attachment",
         "Record audio",
@@ -720,7 +744,7 @@ describe("CreateMemory", () => {
     renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
 
     const attachmentButton = screen.getByRole("button", { name: "Add attachment" });
-    expect(attachmentButton).toHaveClass("text-text-inverse-strong");
+    expect(attachmentButton).toHaveClass("text-text-tab-active");
     await user.click(attachmentButton);
 
     expect(attachmentButton).toHaveAttribute("data-slot", "dropdown-menu-trigger");
@@ -747,22 +771,6 @@ describe("CreateMemory", () => {
     expect(photoItem?.closest('[data-slot="dropdown-menu-group"]')).not.toBeNull();
   });
 
-  it.each(["Drafts"])("dismisses the desktop %s menu with Escape without closing the composer", async (menuName) => {
-    const user = userEvent.setup();
-    renderWithProviders(<ComposerModal />, { auth: true });
-
-    await user.click(screen.getByRole("button", { name: "Open composer" }));
-    await user.click(screen.getByRole("button", { name: menuName }));
-    expect(screen.getByRole("menu")).toBeInTheDocument();
-
-    await user.keyboard("{Escape}");
-
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-    expect(screen.getByTestId("desktop-journal-shell")).toBeInTheDocument();
-
-    await user.keyboard("{Escape}");
-    expect(screen.queryByTestId("desktop-journal-shell")).not.toBeInTheDocument();
-  });
 
   it("dismisses the desktop attachment dropdown with Escape without closing the composer", async () => {
     const user = userEvent.setup();
@@ -809,61 +817,7 @@ describe("CreateMemory", () => {
     expect(editorCommandMocks[command]).toHaveBeenCalled();
   });
 
-  it("dismisses desktop sharing options with Escape without closing the composer", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<ComposerModal />, { auth: true });
-    await user.click(screen.getByRole("button", { name: "Open composer" }));
-    const sharingTrigger = screen.getByLabelText("Who can see this story?");
-    await user.click(sharingTrigger);
-    await user.click(screen.getByPlaceholderText("Search user or group"));
 
-    await user.keyboard("{Escape}");
-
-    expect(screen.queryByRole("dialog", { name: "Sharing options" })).not.toBeInTheDocument();
-    expect(screen.getByTestId("desktop-journal-shell")).toBeInTheDocument();
-    expect(sharingTrigger).toHaveFocus();
-    await user.keyboard("{Escape}");
-    expect(screen.queryByTestId("desktop-journal-shell")).not.toBeInTheDocument();
-  });
-
-  it("uses the shadcn visibility picker and preserves stored group colours", async () => {
-    server.use(
-      http.get("http://localhost:3000/api/groups", () =>
-        HttpResponse.json({
-          success: true,
-          data: { docs: [{ _id: "group-friends", name: "Friends", color: 1 }] },
-        }),
-      ),
-      http.get("http://localhost:3000/api/beneficiaries", () =>
-        HttpResponse.json({
-          success: true,
-          data: { docs: [{ _id: "person-alex", name: "Alexander Wang" }] },
-        }),
-      ),
-    );
-    const user = userEvent.setup();
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-
-    await user.click(screen.getByRole("button", { name: "Details" }));
-    await user.click(screen.getByLabelText("Who can see this story?"));
-
-    const picker = screen.getByRole("dialog", { name: "Sharing options" });
-    expect(picker).toHaveAttribute("data-slot", "popover-content");
-    expect(picker).toHaveClass("z-[220]");
-    expect(screen.getByRole("group", { name: "Story visibility" })).toHaveAttribute(
-      "data-slot",
-      "toggle-group",
-    );
-    expect(await screen.findByRole("button", { name: "@Friends" })).toHaveClass(
-      "bg-green-50",
-      "text-green-600",
-      "border-green-100",
-    );
-    expect(await screen.findByRole("checkbox", { name: "Alexander Wang" })).toHaveAttribute(
-      "data-slot",
-      "checkbox",
-    );
-  });
 
   it.each(["Link", "Insert emoji"])(
     "dismisses the desktop %s popover with Escape without closing the composer",
@@ -898,70 +852,8 @@ describe("CreateMemory", () => {
     },
   );
 
-  it("starts with Story Details collapsed and restores focus after closing it", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
 
-    const openDetails = screen.getByRole("button", { name: "Details" });
-    expect(openDetails).toHaveAttribute("aria-expanded", "false");
-    expect(openDetails).toHaveAttribute("aria-controls", "story-details-panel");
-    expect(screen.queryByRole("tab", { name: "Story Details" })).not.toBeInTheDocument();
 
-    await user.click(openDetails);
-
-    const detailsTab = screen.getByRole("tab", { name: "Story Details" });
-    expect(screen.getByRole("complementary")).toHaveAttribute("id", "story-details-panel");
-    expect(detailsTab).toHaveFocus();
-
-    await user.click(screen.getByRole("button", { name: "Collapse story details" }));
-
-    const restoredTrigger = screen.getByRole("button", { name: "Details" });
-    expect(restoredTrigger).toHaveAttribute("aria-expanded", "false");
-    expect(restoredTrigger).toHaveFocus();
-  });
-
-  it("uses theme tokens for the desktop property panel and leaves the formatting strip unframed", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-
-    expect(screen.getByTestId("desktop-formatting-strip")).toHaveClass("px-3");
-    expect(screen.getByTestId("desktop-formatting-strip")).not.toHaveClass("bg-fill-neutral-weak", "border", "py-2");
-    expect(screen.getByTestId("desktop-story-date-icon")).toHaveAttribute("src", calendarIcon);
-
-    await user.click(screen.getByRole("button", { name: "Details" }));
-
-    expect(screen.getByText("Who can see this story?")).toHaveClass("text-text-neutral-strong");
-    expect(
-      screen.getByText("Stories are visible to all connections by default. Choose", { exact: false }),
-    ).toHaveTextContent("Stories are visible to all connections by default. Choose Private to hide them.");
-    expect(screen.getByText("Private", { selector: "span" })).toHaveClass("text-text-error-strong");
-    expect(screen.getByTestId("story-visibility-icon")).toHaveAttribute("src", privateIcon);
-    expect(screen.getByLabelText("Who can see this story?")).toHaveClass("bg-fill-neutral-weak");
-    await user.click(screen.getByLabelText("Who can see this story?"));
-    await user.click(screen.getByRole("option", { name: /Everyone/i }));
-    expect(screen.getByTestId("story-visibility-icon")).toHaveAttribute("src", everyoneIcon);
-    expect(screen.getByText("Add Tags")).toHaveClass("text-text-neutral-strong");
-    expect(screen.getByRole("button", { name: "Auto tag" })).toHaveClass(
-      "bg-transparent",
-      "border-0",
-      "text-text-brand-strong",
-    );
-    const autoTagIcon = screen.getByRole("button", { name: "Auto tag" }).querySelector('[aria-hidden="true"]');
-    expect(autoTagIcon).toHaveClass("size-3", "bg-icon-brand-strong");
-    expect(autoTagIcon?.getAttribute("style")).toContain("mask-image: url(");
-    expect(screen.getByPlaceholderText("Manually add tags or click to autogenerate").parentElement)
-      .toHaveClass("bg-fill-neutral-weak");
-    expect(screen.getByText("Story Overview")).toHaveClass("text-text-neutral-strong");
-  });
-
-  it("removes manual draft saving from Story Details", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-
-    await user.click(screen.getByRole("button", { name: "Details" }));
-
-    expect(screen.queryByRole("button", { name: "Save Draft" })).not.toBeInTheDocument();
-  });
 
   it("saves an unsaved desktop story before exiting", async () => {
     const user = userEvent.setup();
@@ -974,22 +866,6 @@ describe("CreateMemory", () => {
     expect(screen.queryByTestId("desktop-journal-shell")).not.toBeInTheDocument();
   });
 
-  it("detaches a restored attachment only from the active draft", async () => {
-    const user = userEvent.setup();
-    const attachment = { _id: "shared-file", name: "photo.png", type: "image/png", url: "https://example.test/photo", size: 5 };
-    localStorage.setItem("create-memory-drafts", JSON.stringify([
-      { id: "active-draft", title: "Attachment draft", body: "", tags: [], attachments: [attachment], updatedAt: new Date().toISOString() },
-      { id: "other-draft", title: "Keep this draft", body: "", tags: [], attachments: [attachment], updatedAt: new Date().toISOString() },
-    ]));
-    renderWithProviders(<ComposerModal />, { auth: true });
-    await user.click(screen.getByRole("button", { name: "Open composer" }));
-    await user.click(screen.getByRole("button", { name: "Drafts" }));
-    await user.click(screen.getByRole("button", { name: /Attachment draft/ }));
-    await user.click(screen.getByRole("button", { name: "Remove test attachment shared-file" }));
-    const saved = JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]");
-    expect(saved.find((draft: { id: string }) => draft.id === "active-draft").attachments).toEqual([]);
-    expect(saved.find((draft: { id: string }) => draft.id === "other-draft").attachments).toEqual([attachment]);
-  });
 
   it("closes an empty desktop story without prompting", async () => {
     const user = userEvent.setup();
@@ -1002,71 +878,8 @@ describe("CreateMemory", () => {
     expect(screen.queryByTestId("desktop-journal-shell")).not.toBeInTheDocument();
   });
 
-  it("shows assistant content when the Assistant tab is selected", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-    await user.click(screen.getByRole("button", { name: "Details" }));
 
-    const detailsTab = screen.getByRole("tab", { name: "Story Details" });
-    const assistantTab = screen.getByRole("tab", { name: "Assistant" });
-    expect(detailsTab).toHaveAttribute("aria-selected", "true");
-    await user.click(assistantTab);
 
-    expect(assistantTab).toHaveAttribute("data-active");
-    expect(assistantTab).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel", { name: "Assistant" })).toHaveAttribute(
-      "aria-labelledby",
-      assistantTab.id,
-    );
-    expect(screen.getByText(/assistant coming soon!/i)).toBeInTheDocument();
-    expect(screen.getByText(/writing your journals and recalling important contexts/i)).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText(/ask anything here\. use @ for context\./i)).not.toBeInTheDocument();
-
-    await user.click(detailsTab);
-    expect(detailsTab).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel", { name: "Story Details" })).toBeVisible();
-  });
-
-  it("stacks the Story Details tabs above their scrollable panel", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-    await user.click(screen.getByRole("button", { name: "Details" }));
-
-    expect(screen.getByRole("tablist").closest('[data-slot="tabs"]')).toHaveClass("flex-col");
-  });
-
-  it("lets the active Assistant panel fill the available vertical space", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-
-    await user.click(screen.getByRole("button", { name: "Details" }));
-    await user.click(screen.getByRole("tab", { name: "Assistant" }));
-    const assistantPanel = screen.getByRole("tabpanel", { name: "Assistant" });
-    expect(assistantPanel).toHaveClass("data-active:flex", "data-active:flex-col");
-    expect(screen.queryByRole("tabpanel", { name: "Story Details" })).not.toBeInTheDocument();
-  });
-
-  it("reports an autosaved local draft only while the saved content matches the composer", async () => {
-    vi.useFakeTimers();
-    try {
-      renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-
-      const titleInput = screen.getByPlaceholderText(/give this story a title/i);
-      expect(screen.getByRole("status")).toHaveTextContent("Not saved");
-
-      fireEvent.change(titleInput, { target: { value: "A day to remember" } });
-      await act(async () => { await vi.advanceTimersByTimeAsync(900); });
-
-      expect(screen.getByRole("status")).toHaveTextContent("Draft saved");
-      expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")[0].title).toBe("A day to remember");
-
-      fireEvent.change(titleInput, { target: { value: "A day to remember together" } });
-
-      expect(screen.getByRole("status")).toHaveTextContent("Not saved");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
 
   it("updates one autosaved draft instead of creating a new draft for every edit", async () => {
     vi.useFakeTimers();
@@ -1092,321 +905,12 @@ describe("CreateMemory", () => {
     }
   });
 
-  it.each([false, true])("moves the Drafts dot from muted to saving to saved as the draft autosaves (isMobile=%s)", async (isMobile) => {
-    vi.useFakeTimers();
-    try {
-      const { container } = renderWithProviders(<CreateMemory data={{}} isMobile={isMobile} />, { auth: true });
-      const dot = () => container.ownerDocument.querySelector('[data-slot="draft-status-dot"]');
 
-      expect(screen.getByRole("button", { name: "Drafts" })).toContainElement(dot() as HTMLElement);
-      expect(dot()).toHaveAttribute("data-status", "empty");
-      expect(screen.getByRole("status")).toHaveClass("sr-only");
 
-      const title = isMobile ? screen.getByLabelText("Title") : screen.getByPlaceholderText(/give this story a title/i);
-      fireEvent.change(title, { target: { value: "A day to remember" } });
-      expect(dot()).toHaveAttribute("data-status", "saving");
 
-      await act(async () => { await vi.advanceTimersByTimeAsync(900); });
-      expect(dot()).toHaveAttribute("data-status", "saved");
-      expect(dot()).toHaveClass("bg-fill-success-strong");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
 
-  it("keeps Clear all in the shared Drafts dropdown header", async () => {
-    vi.useFakeTimers();
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-    fireEvent.change(screen.getByPlaceholderText(/give this story a title/i), {
-      target: { value: "Menu draft" },
-    });
-    await act(async () => { await vi.advanceTimersByTimeAsync(900); });
-    vi.useRealTimers();
 
-    const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Drafts" }));
 
-    const clearAll = screen.getByRole("button", { name: "Clear all" });
-    const header = clearAll.closest('[data-slot="dropdown-menu-label"]');
-    expect(header).toHaveTextContent("Drafts");
-    expect(header).toHaveClass("flex", "justify-between");
-  });
-
-  it.each(["A local story", "  A local story  "])("marks edits saved only after local autosave persists the raw title %j and body", async (title) => {
-    vi.useFakeTimers();
-    try {
-      renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-      const titleInput = screen.getByPlaceholderText(/give this story a title/i);
-      editorGetTextMock.mockReturnValue("An afternoon together");
-      editorGetHTMLMock.mockReturnValue("<p>An afternoon together</p>");
-      fireEvent.change(titleInput, { target: { value: title } });
-
-      expect(screen.getByRole("status")).toHaveTextContent("Not saved");
-      await act(async () => { await vi.advanceTimersByTimeAsync(899); });
-      expect(localStorage.getItem("create-memory-drafts")).toBeNull();
-      expect(screen.getByRole("status")).toHaveTextContent("Not saved");
-
-      await act(async () => { await vi.advanceTimersByTimeAsync(1); });
-      expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")[0]).toMatchObject({
-        title,
-        body: "<p>An afternoon together</p>",
-      });
-      expect(screen.getByRole("status")).toHaveTextContent("Draft saved");
-
-      editorGetTextMock.mockReturnValue("A bright afternoon together");
-      editorGetHTMLMock.mockReturnValue("<p>A bright afternoon together</p>");
-      fireEvent.change(titleInput, { target: { value: "An updated local story" } });
-      expect(screen.getByRole("status")).toHaveTextContent("Not saved");
-
-      await act(async () => { await vi.advanceTimersByTimeAsync(900); });
-      expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")[0]).toMatchObject({
-        title: "An updated local story",
-        body: "<p>A bright afternoon together</p>",
-      });
-      expect(screen.getByRole("status")).toHaveTextContent("Draft saved");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it.each(["Stored story", "  Stored story  "])("recognizes loaded local draft %j as saved without changing its raw title", async (title) => {
-    const user = userEvent.setup();
-    const draft = {
-      id: "stored-draft",
-      title,
-      body: "<p>A saved afternoon</p>",
-      tags: ["Family"],
-      attachments: [],
-      updatedAt: "2026-09-23T00:00:00.000Z",
-    };
-    localStorage.setItem("create-memory-drafts", JSON.stringify([draft]));
-    editorSetContentMock.mockImplementation((html: string) => {
-      editorGetHTMLMock.mockReturnValue(html);
-      editorGetTextMock.mockReturnValue("A saved afternoon");
-    });
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-    expect(screen.getByRole("status")).toHaveTextContent("Not saved");
-
-    await user.click(screen.getByRole("button", { name: "Drafts" }));
-    await user.click(screen.getByRole("button", { name: /^Stored story/ }));
-
-    expect(screen.getByPlaceholderText(/give this story a title/i)).toHaveValue(draft.title);
-    expect(editorSetContentMock).toHaveBeenCalledWith(draft.body);
-    expect(screen.getByRole("status")).toHaveTextContent("Draft saved");
-    expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")[0].title).toBe(title);
-  });
-
-  it("keeps whitespace in a title when its pending autosave completes", async () => {
-    vi.useFakeTimers();
-    try {
-      renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-      const title = "  A day to remember  ";
-      fireEvent.change(screen.getByPlaceholderText(/give this story a title/i), { target: { value: title } });
-      expect(screen.getByRole("status")).toHaveTextContent("Not saved");
-
-      await act(async () => { await vi.advanceTimersByTimeAsync(900); });
-
-      expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")[0].title).toBe(title);
-      expect(screen.getByRole("status")).toHaveTextContent("Draft saved");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("marks a saved draft unsaved when only the body formatting changes", async () => {
-    vi.useFakeTimers();
-    try {
-      editorGetTextMock.mockReturnValue("A warm afternoon");
-      editorGetHTMLMock.mockReturnValue("<p>A warm afternoon</p>");
-      const container = document.createElement("div");
-      document.body.appendChild(container);
-      const { rerender } = renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true, container });
-
-      await act(async () => { await vi.advanceTimersByTimeAsync(900); });
-      expect(screen.getByRole("status")).toHaveTextContent("Draft saved");
-      expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")[0].body).toBe("<p>A warm afternoon</p>");
-
-      editorGetHTMLMock.mockReturnValue("<p>A <strong>warm</strong> afternoon</p>");
-      rerender(<CreateMemory data={{}} isMobile={false} />);
-
-      expect(screen.getByRole("status")).toHaveTextContent("Not saved");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("never reports saved while an upload is pending and compares only persisted attachments", async () => {
-    vi.useFakeTimers();
-    try {
-      const uploadedFile = { _id: "photo-1", url: "/photo.jpg", name: "photo.jpg", size: 1024, type: "image/jpeg" };
-      uploadState.files = [
-        { id: "uploaded-client-id", file: null, progress: 100, uploadedFile },
-        { id: "pending-upload", file: new File(["photo"], "pending.jpg", { type: "image/jpeg" }), progress: 25 },
-      ];
-      const container = document.createElement("div");
-      document.body.appendChild(container);
-      const { rerender } = renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true, container });
-      fireEvent.change(screen.getByPlaceholderText(/give this story a title/i), { target: { value: "Uploading story" } });
-
-      await act(async () => { await vi.advanceTimersByTimeAsync(900); });
-
-      expect(screen.getByRole("status")).toHaveTextContent("Not saved");
-      expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")[0].attachments).toEqual([uploadedFile]);
-
-      uploadState.files = [uploadState.files[0]];
-      rerender(<CreateMemory data={{}} isMobile={false} />);
-
-      expect(screen.getByRole("status")).toHaveTextContent("Draft saved");
-    } finally {
-      vi.useRealTimers();
-    }
-  });
-
-  it("renders the Figma draft rows and deletes only the selected draft", async () => {
-    const user = userEvent.setup();
-    localStorage.setItem("create-memory-drafts", JSON.stringify([
-      { id: "first", title: "First story", body: "<p>Body preview stays in the editor</p>", tags: [], attachments: [{ _id: "image", type: "image/png", url: "https://example.test/draft.png" }], updatedAt: "2026-10-14T13:01:00Z" },
-      { id: "second", title: "Second story", body: "", tags: [], attachments: [], updatedAt: "2026-10-14T13:01:00Z" },
-    ]));
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />);
-    await user.click(screen.getByRole("button", { name: "Drafts" }));
-    const firstRow = screen.getByRole("button", { name: /First story/ }).closest(".drafts-menu-row")!;
-    expect(firstRow.querySelector(".drafts-menu-thumbnail img")).toHaveAttribute("src", "https://api.dicebear.com/10.x/disco/svg?seed=first");
-    expect(firstRow.querySelector(".drafts-menu-date")).not.toHaveTextContent(/:00/);
-    expect(screen.queryByText("Body preview stays in the editor")).not.toBeInTheDocument();
-    // Deleting is an X icon button, not a word.
-    const deleteButton = firstRow.querySelector<HTMLButtonElement>(".drafts-menu-delete")!;
-    expect(deleteButton).toHaveAccessibleName("Delete draft");
-    expect(deleteButton).not.toHaveTextContent("Delete");
-    expect(deleteButton.querySelector("svg.lucide-x")).toBeInTheDocument();
-    await user.click(deleteButton);
-    expect(screen.queryByRole("button", { name: /First story/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Second story/ })).toBeInTheDocument();
-    expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]").map((draft: { id: string }) => draft.id)).toEqual(["second"]);
-  });
-
-  it("uses the topic identicon style for quick captures and drafts without media", async () => {
-    const user = userEvent.setup();
-    const key = "quick-capture-draft:anon:dp:prompt with spaces";
-    localStorage.setItem(key, JSON.stringify({ note: "Quick note" }));
-    localStorage.setItem("create-memory-drafts", JSON.stringify([
-      { id: "draft with spaces", title: "Story draft", body: "", tags: [], attachments: [], updatedAt: "2026-10-14T13:01:00Z" },
-    ]));
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />);
-    await user.click(screen.getByRole("button", { name: "Drafts" }));
-    const quick = screen.getByRole("button", { name: /Quick note/ }).querySelector("img");
-    const story = screen.getByRole("button", { name: /Story draft/ }).querySelector("img");
-    expect(quick).toHaveAttribute("src", `https://api.dicebear.com/10.x/disco/svg?seed=${encodeURIComponent(key)}`);
-    expect(story).toHaveAttribute("src", "https://api.dicebear.com/10.x/disco/svg?seed=draft%20with%20spaces");
-    expect(quick).toHaveAttribute("referrerpolicy", "no-referrer");
-  });
-
-  it.each([0, 1, 3, 4, 5])("keeps %i drafts inside a scrolling region below the fixed header", async (count) => {
-    const user = userEvent.setup();
-    localStorage.setItem("create-memory-drafts", JSON.stringify(Array.from({ length: count }, (_, i) => ({
-      id: `draft-${i}`, title: `Story ${i + 1}`, body: "", tags: [], attachments: [], updatedAt: "2026-10-14T13:01:00Z",
-    }))));
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />);
-    await user.click(screen.getByRole("button", { name: "Drafts" }));
-    const region = screen.getByRole("region", { name: "Saved drafts" });
-    expect(region.querySelectorAll(".drafts-menu-row")).toHaveLength(count);
-    expect(region).toHaveAttribute("tabindex", count > 4 ? "0" : "-1");
-    const clear = screen.queryByRole("button", { name: "Clear all" });
-    if (count > 0) expect(region).not.toContainElement(clear);
-    else expect(region).toContainElement(screen.getByRole("heading", { name: "Draft is empty" }));
-  });
-
-  it("lets keyboard users tab through draft actions", async () => {
-    const user = userEvent.setup();
-    localStorage.setItem("create-memory-drafts", JSON.stringify([
-      { id: "keyboard", title: "Keyboard draft", body: "", tags: [], attachments: [], updatedAt: "2026-10-14T13:01:00Z" },
-    ]));
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />);
-    await user.click(screen.getByRole("button", { name: "Drafts" }));
-    screen.getByRole("button", { name: "Clear all" }).focus();
-    await user.tab();
-    expect(screen.getByRole("button", { name: /Keyboard draft/ })).toHaveFocus();
-    await user.tab();
-    expect(screen.getByRole("button", { name: "Delete draft" })).toHaveFocus();
-  });
-
-  it("opens an empty drafts panel and returns focus on Escape", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-    const trigger = screen.getByRole("button", { name: "Drafts" });
-    await user.click(trigger);
-    expect(screen.getByRole("heading", { name: "Draft is empty" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
-    await user.keyboard("{Escape}");
-    expect(screen.queryByRole("heading", { name: "Draft is empty" })).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
-  });
-
-  it("clears quick capture drafts even when there are no story drafts", async () => {
-    const user = userEvent.setup();
-    localStorage.setItem("quick-capture-draft:anon", JSON.stringify({ note: "Quick note" }));
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />);
-    await user.click(screen.getByRole("button", { name: "Drafts" }));
-    await user.click(screen.getByRole("button", { name: "Clear all" }));
-    expect(localStorage.getItem("quick-capture-draft:anon")).toBeNull();
-    expect(screen.getByRole("heading", { name: "Draft is empty" })).toBeInTheDocument();
-  });
-
-  it("clears all displayed drafts without a pending autosave recreating them", async () => {
-    const user = userEvent.setup();
-    localStorage.setItem("create-memory-drafts", JSON.stringify([
-      { id: "saved", title: "Saved draft", body: "", tags: [], attachments: [], updatedAt: new Date().toISOString() },
-    ]));
-    localStorage.setItem("quick-capture-draft:anon", JSON.stringify({ note: "Quick note" }));
-    localStorage.setItem("quick-capture-draft:anon:dp:prompt", JSON.stringify({ note: "Daily note" }));
-    localStorage.setItem("quick-capture-draft:someone-else", JSON.stringify({ note: "Keep this" }));
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />);
-    fireEvent.change(screen.getByPlaceholderText(/give this story a title/i), { target: { value: "Pending edit" } });
-    await user.click(screen.getByRole("button", { name: "Drafts" }));
-    await user.click(screen.getByRole("button", { name: "Clear all" }));
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 1100)); });
-    expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")).toEqual([]);
-    expect(localStorage.getItem("quick-capture-draft:anon")).toBeNull();
-    expect(localStorage.getItem("quick-capture-draft:anon:dp:prompt")).toBeNull();
-    expect(localStorage.getItem("quick-capture-draft:someone-else")).not.toBeNull();
-    expect(screen.getByRole("heading", { name: "Draft is empty" })).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/give this story a title/i)).toHaveValue("Pending edit");
-    fireEvent.change(screen.getByPlaceholderText(/give this story a title/i), { target: { value: "New edit" } });
-    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 1100)); });
-    expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")[0].title).toBe("New edit");
-  });
-
-  it("invalidates saved status when all local drafts are cleared", async () => {
-    vi.useFakeTimers();
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-    fireEvent.change(screen.getByPlaceholderText(/give this story a title/i), { target: { value: "Saved story" } });
-    await act(async () => { await vi.advanceTimersByTimeAsync(900); });
-    vi.useRealTimers();
-
-    const user = userEvent.setup();
-    expect(screen.getByRole("status")).toHaveTextContent("Draft saved");
-    await user.click(screen.getByRole("button", { name: "Drafts" }));
-    await user.click(screen.getByRole("button", { name: "Clear all" }));
-
-    expect(screen.getByRole("status")).toHaveTextContent("Not saved");
-    expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")).toEqual([]);
-  });
-
-  it("invalidates saved status when the saved draft is deleted", async () => {
-    vi.useFakeTimers();
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-    fireEvent.change(screen.getByPlaceholderText(/give this story a title/i), { target: { value: "Saved story" } });
-    await act(async () => { await vi.advanceTimersByTimeAsync(900); });
-    vi.useRealTimers();
-
-    const user = userEvent.setup();
-    expect(screen.getByRole("status")).toHaveTextContent("Draft saved");
-    await user.click(screen.getByRole("button", { name: "Drafts" }));
-    await user.click(screen.getByRole("button", { name: "Delete draft" }));
-
-    expect(screen.getByRole("status")).toHaveTextContent("Not saved");
-    expect(JSON.parse(localStorage.getItem("create-memory-drafts") ?? "[]")).toEqual([]);
-  });
 
   it.skip("can rewrite the draft from a chat request and update the journal draft", async () => {
     const user = userEvent.setup();
@@ -1454,15 +958,6 @@ describe("CreateMemory", () => {
     expect(mediaSection.className).toContain("mt-auto");
   });
 
-  it("shows story quality as a quiet checklist instead of a percentage chart", () => {
-    renderWithProviders(<CreateMemory data={{}} isMobile={false} />, { auth: true });
-
-    expect(screen.getByText("Story quality")).toBeInTheDocument();
-    expect(screen.getByText("Characters")).toBeInTheDocument();
-    expect(screen.getByText("Sensory details")).toBeInTheDocument();
-    expect(screen.queryByText(/^(?:strong story|good start|keep going)$/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/\d+%/)).not.toBeInTheDocument();
-  });
 
   it.skip("returns sensory guidance from a freeform assistant request", async () => {
     const user = userEvent.setup();
@@ -1688,7 +1183,7 @@ describe("CreateMemory hand-off and double saves", () => {
     localStorage.removeItem(DRAFTS_KEY);
     renderWithProviders(<CreateMemory data={seeded(onHandedOff)} />);
     await waitFor(() => expect(JSON.parse(localStorage.getItem(DRAFTS_KEY) ?? "[]")).toHaveLength(1), { timeout: 3000 });
-    const publish = screen.getByRole("button", { name: "Publish Story" });
+    const publish = screen.getByRole("button", { name: "Save story" });
     fireEvent.click(publish);
     fireEvent.click(publish);
     await waitFor(() => expect(onHandedOff).toHaveBeenCalledWith("published"));
@@ -1704,6 +1199,30 @@ describe("CreateMemory hand-off and double saves", () => {
     await waitFor(() => expect(JSON.parse(localStorage.getItem(DRAFTS_KEY) ?? "[]")).toHaveLength(1), { timeout: 3000 });
     view.unmount();
     expect(onHandedOff).toHaveBeenCalledWith("draft");
+  });
+
+  async function writeAndClose() {
+    editorGetTextMock.mockReturnValue("A day at the lake");
+    editorGetHTMLMock.mockReturnValue("<p>A day at the lake</p>");
+    const user = userEvent.setup();
+    localStorage.removeItem(DRAFTS_KEY);
+    renderWithProviders(<ComposerModal />, { auth: true });
+    await user.click(screen.getByRole("button", { name: "Open composer" }));
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByTestId("desktop-journal-shell")).not.toBeInTheDocument());
+  }
+
+  it("saves a written story to the account when the editor closes, as on mobile", async () => {
+    const calls = publishServer();
+    await writeAndClose();
+    expect(calls()).toBe(1);
+    expect(JSON.parse(localStorage.getItem(DRAFTS_KEY) ?? "[]")).toHaveLength(0);
+  });
+
+  it("keeps the story on this device when saving on close fails", async () => {
+    server.use(http.post("http://localhost:3000/api/memories", () => HttpResponse.json({ message: "Down" }, { status: 503 })));
+    await writeAndClose();
+    expect(JSON.parse(localStorage.getItem(DRAFTS_KEY) ?? "[]")).toHaveLength(1);
   });
 
   it("does not hand off when nothing was saved, so the source keeps its copy", () => {

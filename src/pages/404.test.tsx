@@ -21,17 +21,12 @@ describe("NotFoundPage", () => {
   it("renders illustration, copy, and actions", () => {
     renderWithProviders(<NotFoundPage />, { route: "/missing", auth: false });
 
-    expect(screen.getByRole("img", { name: /not found/i })).toBeInTheDocument();
+    expect(screen.getByTestId("error-state").querySelector("svg")).toBeInTheDocument();
     expect(screen.getByText("Error 404")).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: /sorry, we couldn’t find that page/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/the page you are looking for doesn’t exist or has been moved/i),
-    ).toHaveClass("font-rounded");
-    expect(screen.getByTestId("error-state-panel")).toHaveClass("backdrop-blur-xl");
+    expect(screen.getByRole("heading", { name: "This page wandered off" })).toBeInTheDocument();
+    expect(screen.getByText(/the link may be old/i)).toHaveClass("font-rounded");
 
-    expect(screen.getByRole("button", { name: /go back/i })).toHaveAttribute("data-variant", "outline");
+    expect(screen.getByRole("button", { name: /go back/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /overview/i })).toBeInTheDocument();
   });
 

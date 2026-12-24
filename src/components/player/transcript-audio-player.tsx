@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import useSWR from "swr";
 import { toast } from "sonner";
-import { Captions, CaptionsOff, Mic, Music, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
+import { AlignLeft, Captions, CaptionsOff, Mic, Music, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import endpoint from "@/api/endpoint";
 import { post } from "@/api/mutations";
 import {
@@ -16,6 +16,7 @@ import {
   hasSpeakers,
   isVoiceRecording,
   mergeTranscriptTurns,
+  tidyConversationSegments,
   parseFileTranscription,
   resolveTimelineDuration,
   speakerLabel,
@@ -23,6 +24,7 @@ import {
   type FileTranscription,
   type SpeechSpanSeconds,
   type TranscriptTurn,
+  transcriptLines,
 } from "@/features/audio/transcript-player";
 import { isVoiceConversationName } from "@/utility/file-label";
 import { cn } from "@/utility";
@@ -74,6 +76,7 @@ const TranscriptTurnRow = memo(function TranscriptTurnRow({
   showSpeaker,
   onSeek,
   rowRef,
+  swift = false,
 }: {
   turn: TranscriptTurn;
   state: TurnState;
@@ -82,11 +85,14 @@ const TranscriptTurnRow = memo(function TranscriptTurnRow({
   showSpeaker: boolean;
   onSeek: (seconds: number) => void;
   rowRef: (element: HTMLButtonElement | null) => void;
+  /** Swift: names in plain case beside the words, and the member's name, not words, in the accent. */
+  swift?: boolean;
 }) {
   const label = showSpeaker ? speakerLabel(turn.speaker) : null;
+  const yours = showSpeaker && turn.speaker === "user";
   // The member's words read in the brand colour; Memento's in the strong text colour.
   // (Light sky swaps the orange for a dark ink; see transcript-player.css.)
-  const tone = showSpeaker && turn.speaker === "user" ? "transcript-you text-text-brand-strong" : "text-text-neutral-strong";
+  const tone = yours && !swift ? "transcript-you text-text-brand-strong" : "text-text-neutral-strong";
   const word = state === "active" ? currentWord(turn.text, spoken) : null;
   const upcoming = "opacity-45";
   return (
@@ -99,15 +105,25 @@ const TranscriptTurnRow = memo(function TranscriptTurnRow({
       aria-current={state === "active" ? "true" : undefined}
       data-speaker={turn.speaker ?? undefined}
       className={cn(
-        "grid w-full cursor-pointer gap-x-4 gap-y-1 rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong",
-        label ? "grid-cols-[76px_minmax(0,1fr)]" : "grid-cols-1",
+        "grid w-full cursor-pointer gap-x-3 gap-y-1 rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong",
+        label ? (swift ? "grid-cols-[76px_minmax(0,1fr)] gap-x-3" : "grid-cols-[64px_minmax(0,1fr)]") : "grid-cols-1",
       )}
     >
-      <span className="flex flex-col gap-0.5 pt-1 font-mono text-xs uppercase tracking-[0.08em] text-text-neutral-weak" aria-hidden>
-        {label ? <span>{label}</span> : null}
-        <span className="tabular-nums text-text-neutral-weaker">{formatClock(turn.start)}</span>
-      </span>
-      <span aria-hidden className={cn("font-geist text-lg leading-8", tone)}>
+      {/* The name shares the first text line's height, so the two line up at the top. */}
+      {swift ? (
+        <span className="flex flex-col font-rounded text-[12px] leading-4 text-[var(--swift-text-secondary)]" aria-hidden>
+          {label ? (
+            <span className={cn("text-[14px] font-semibold leading-6", yours ? "text-[var(--swift-accent-text)]" : "text-[var(--swift-text)]")}>{label}</span>
+          ) : null}
+          <span className="tabular-nums">{formatClock(turn.start)}</span>
+        </span>
+      ) : (
+        <span className="flex flex-col font-mono text-xs uppercase tracking-[0.08em] text-text-neutral-weak" aria-hidden>
+          {label ? <span className="leading-7">{label}</span> : null}
+          <span className="tabular-nums text-text-neutral-weaker">{formatClock(turn.start)}</span>
+        </span>
+      )}
+      <span aria-hidden className={cn("font-geist", swift ? "text-[15px] leading-6" : "text-base leading-7", tone)}>
         {state === "active" ? (
           word ? (
             <>
@@ -137,6 +153,7 @@ function TranscriptView({
   currentTime,
   showSpeakers,
   onSeek,
+  swift = false,
 }: {
   turns: TranscriptTurn[];
   /** When someone was audible, so words light up with the voice. */
@@ -144,6 +161,7 @@ function TranscriptView({
   currentTime: number;
   showSpeakers: boolean;
   onSeek: (seconds: number) => void;
+  swift?: boolean;
 }) {
   const scroller = useRef<HTMLDivElement | null>(null);
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
@@ -208,7 +226,7 @@ function TranscriptView({
       }}
       className="transcript-fade hide-scrollbar relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6"
     >
-      <div className="flex flex-col gap-5 pb-[120px] pt-7">
+      <div className={cn("flex flex-col", swift ? "gap-4 pb-12 pt-4" : "gap-5 pb-[120px] pt-7")}>
         {turns.map((turn, index) => (
           <TranscriptTurnRow
             key={turn.id}
@@ -218,6 +236,7 @@ function TranscriptView({
             showSpeaker={showSpeakers}
             onSeek={seekTurn}
             rowRef={(element) => { rows.current[index] = element; }}
+            swift={swift}
           />
         ))}
       </div>
@@ -231,13 +250,13 @@ function AudioVisual({ artwork, identicon, voice, title }: { artwork?: string | 
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4">
       {artwork ? (
-        <img src={artwork} alt="" className="size-[220px] rounded-3xl bg-fill-neutral-weak object-cover" />
+        <img src={artwork} alt="" className="size-[160px] rounded-3xl bg-fill-neutral-weak object-cover" />
       ) : identicon ? (
         // The story's identicon, as on its thumbnail in My Stories.
-        <img data-testid="audio-identicon" src={identicon} alt="" className="size-40 rounded-[32px] object-cover" referrerPolicy="no-referrer" />
+        <img data-testid="audio-identicon" src={identicon} alt="" className="size-28 rounded-[24px] object-cover" referrerPolicy="no-referrer" />
       ) : (
-        <span className="transcript-quiet-fill flex size-40 items-center justify-center rounded-[32px] bg-fill-neutral-weak text-icon-brand-strong">
-          <Icon className="size-11" strokeWidth={1.6} aria-hidden />
+        <span className="transcript-quiet-fill flex size-28 items-center justify-center rounded-[24px] bg-fill-neutral-weak text-icon-brand-strong">
+          <Icon className="size-9" strokeWidth={1.6} aria-hidden />
         </span>
       )}
       {title ? <p className="line-clamp-2 text-center font-geist text-lg text-text-neutral-strong">{title}</p> : null}
@@ -251,7 +270,10 @@ function Timeline({
   currentTime,
   onScrub,
   onSeek,
+  thin = false,
 }: {
+  /** A slimmer track, for Swift's compact player. */
+  thin?: boolean;
   /** Spans where someone was speaking. */
   speech: { start: number; end: number }[];
   duration: number;
@@ -276,7 +298,7 @@ function Timeline({
       aria-valuemax={Math.round(duration)}
       aria-valuenow={Math.round(currentTime)}
       aria-valuetext={`${formatClock(currentTime)} of ${formatClock(duration)}`}
-      className="relative flex h-11 cursor-pointer touch-none select-none items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+      className={cn("relative flex cursor-pointer touch-none", thin ? "h-7" : "h-11", " select-none items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong")}
       onKeyDown={(event) => {
         const step = event.key === "ArrowLeft" ? -SKIP_SECONDS : event.key === "ArrowRight" ? SKIP_SECONDS : null;
         if (step !== null) onSeek(currentTime + step);
@@ -304,7 +326,7 @@ function Timeline({
         onScrub(null);
       }}
     >
-      <span aria-hidden className="transcript-quiet-fill relative h-3.5 w-full overflow-hidden rounded-full bg-fill-neutral-weak">
+      <span aria-hidden className={cn("transcript-quiet-fill relative w-full overflow-hidden rounded-full bg-fill-neutral-weak", thin ? "h-1.5" : "h-3.5")}>
         {speech.length ? (
           // Speech in the theme's strong ink (white on dark, near-black on light sky):
           // full strength where it has played, dimmed where it hasn't yet.
@@ -331,25 +353,30 @@ function Timeline({
       </span>
       <span
         aria-hidden
-        className="transcript-playhead pointer-events-none absolute top-1/2 h-7 w-[3px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-text-neutral-strong"
+        className={cn("transcript-playhead pointer-events-none absolute top-1/2 w-[3px]", thin ? "h-4" : "h-7", " -translate-x-1/2 -translate-y-1/2 rounded-full bg-text-neutral-strong")}
         style={{ left: `${progress * 100}%` }}
       />
     </div>
   );
 }
 
-function SkipButton({ direction, onClick }: { direction: "back" | "forward"; onClick: () => void }) {
+function SkipButton({ direction, onClick, swift = false }: { direction: "back" | "forward"; onClick: () => void; swift?: boolean }) {
   const Icon = direction === "back" ? RotateCcw : RotateCw;
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={direction === "back" ? `Back ${SKIP_SECONDS} seconds` : `Forward ${SKIP_SECONDS} seconds`}
-      className="transcript-quiet-fill relative flex size-12 cursor-pointer items-center justify-center rounded-full bg-fill-neutral-weak sm:size-16 text-icon-neutral-strong outline-none transition-[transform,opacity] duration-150 hover:opacity-80 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-95 motion-reduce:active:scale-100"
+      className={cn(
+        "relative flex cursor-pointer items-center justify-center rounded-full outline-none transition-[transform,opacity,background-color] duration-150 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong active:scale-95 motion-reduce:active:scale-100",
+        swift
+          ? "size-9 text-[var(--swift-text)] hover:bg-[var(--swift-soft)]"
+          : "transcript-quiet-fill size-11 bg-fill-neutral-weak text-icon-neutral-strong hover:opacity-80 sm:size-12",
+      )}
     >
-      <Icon className="size-[26px] sm:size-[30px]" strokeWidth={1.8} aria-hidden />
+      <Icon className={swift ? "size-5" : "size-[22px] sm:size-6"} strokeWidth={1.8} aria-hidden />
       {/* The rotate icons open at the top; this sits the number in the ring. */}
-      <span aria-hidden className="absolute mt-0.5 font-geist text-[10px] font-semibold text-text-neutral-strong">{SKIP_SECONDS}</span>
+      <span aria-hidden className={cn("absolute mt-0.5 font-geist font-semibold", swift ? "text-[8px] text-[var(--swift-text)]" : "text-[9px] text-text-neutral-strong")}>{SKIP_SECONDS}</span>
     </button>
   );
 }
@@ -372,6 +399,11 @@ export type TranscriptAudioPlayerProps = {
   heading?: ReactNode;
   /** The story's identicon, shown when there's no artwork. */
   identicon?: string;
+  /**
+   * "split": the player beside the heading and transcript (a full-screen page).
+   * "swift": one column on Swift's cards: the heading, a wide player, then the transcript.
+   */
+  variant?: "split" | "swift";
 };
 
 export default function TranscriptAudioPlayer({
@@ -386,7 +418,9 @@ export default function TranscriptAudioPlayer({
   onError,
   heading,
   identicon,
+  variant = "split",
 }: TranscriptAudioPlayerProps) {
+  const swift = variant === "swift";
   const media = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [position, setPosition] = useState(0);
@@ -406,7 +440,7 @@ export default function TranscriptAudioPlayer({
   const recordedSpeech = useMemo(() => transcription.data?.speech ?? [], [transcription.data]);
   // Recorded calls note each turn when its text arrived; snap them to the speech actually heard.
   const segments = useMemo(
-    () => alignSegmentsToSpeech(transcription.data?.segments ?? [], recordedSpeech),
+    () => alignSegmentsToSpeech(tidyConversationSegments(transcriptLines(transcription.data)), recordedSpeech),
     [transcription.data, recordedSpeech],
   );
   const turns = useMemo(() => mergeTranscriptTurns(segments), [segments]);
@@ -471,6 +505,21 @@ export default function TranscriptAudioPlayer({
     ? isVoiceConversationName(name) ? "Voice conversation" : "Voice note"
     : name?.replace(/\.[^.]+$/, "").replace(/_\d{12,}$/, "").replace(/_/g, " ") || "Audio";
 
+  const playButton = (
+    <button
+      type="button"
+      onClick={togglePlay}
+      aria-label={playing ? "Pause" : "Play"}
+      className={cn("flex cursor-pointer items-center justify-center rounded-full bg-fill-tab-active text-text-tab-active", swift ? "size-11" : "size-14 sm:size-16", "outline-none transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong focus-visible:ring-offset-2 focus-visible:ring-offset-bg-neutral-solid active:scale-95 motion-reduce:active:scale-100")}
+    >
+      {playing ? (
+        <Pause aria-hidden fill="currentColor" stroke="none" className={swift ? "size-5" : "size-6"} />
+      ) : (
+        <Play aria-hidden fill="currentColor" stroke="none" className={cn(swift ? "size-5" : "size-6", "translate-x-px")} />
+      )}
+    </button>
+  );
+
   let transcriptBody: ReactNode = null;
   if (showTranscript && transcription.isLoading) {
     transcriptBody = (
@@ -480,7 +529,7 @@ export default function TranscriptAudioPlayer({
       </div>
     );
   } else if (showTranscript && turns.length) {
-    transcriptBody = <TranscriptView turns={turns} speech={recordedSpeech} currentTime={currentTime} showSpeakers={multiSpeaker} onSeek={seekTo} />;
+    transcriptBody = <TranscriptView turns={turns} speech={recordedSpeech} currentTime={currentTime} showSpeakers={multiSpeaker} onSeek={seekTo} swift={swift} />;
   } else if (showTranscript && fileId && !transcription.isLoading) {
     transcriptBody = (
       <p className="flex flex-1 items-center justify-center p-6 text-center font-geist text-sm text-text-neutral-weak">
@@ -493,9 +542,14 @@ export default function TranscriptAudioPlayer({
     <div
       data-testid="transcript-audio-player"
       className={cn(
-        "grid w-full gap-5 text-text-neutral-strong lg:gap-x-8",
-        "[grid-template-areas:'heading'_'player'_'transcript'] lg:[grid-template-areas:'player_heading'_'player_transcript']",
-        "lg:h-[min(520px,calc(100dvh-180px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]",
+        "grid w-full text-text-neutral-strong",
+        swift
+          ? "gap-4 [grid-template-areas:'heading'_'player'_'transcript']"
+          : cn(
+              "gap-5 lg:gap-x-6",
+              "[grid-template-areas:'heading'_'player'_'transcript'] lg:[grid-template-areas:'player_heading'_'player_transcript']",
+              "lg:h-[min(520px,calc(100dvh-180px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]",
+            ),
       )}
     >
       <audio
@@ -530,8 +584,50 @@ export default function TranscriptAudioPlayer({
         }}
       />
 
-      {heading ? <div className="min-w-0 [grid-area:heading]">{heading}</div> : null}
+      {heading ? <div className={cn("min-w-0 [grid-area:heading]", swift && "mb-2")}>{heading}</div> : null}
 
+      {swift ? (
+        <section aria-label="Player" className="swift-card flex flex-col gap-2 !px-4 !pb-3 !pt-2 [grid-area:player] sm:!px-5">
+          <div className="flex flex-col">
+            <Timeline thin speech={speech} duration={duration} currentTime={currentTime} onScrub={setScrubTime} onSeek={seekTo} />
+            <div className="-mt-0.5 flex justify-between font-rounded text-[12px] tabular-nums text-[var(--swift-text-secondary)]">
+              <span>{formatClock(currentTime)}</span>
+              <span>{formatRemaining(currentTime, duration)}</span>
+            </div>
+          </div>
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <button
+              type="button"
+              onClick={cycleSpeed}
+              aria-label={`Playback speed ${speed}x`}
+              className="swift-chip flex h-8 min-w-11 cursor-pointer items-center justify-center justify-self-start rounded-full px-3 font-rounded text-[13px] font-semibold tabular-nums text-[var(--swift-text)] outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+            >
+              {speed}x
+            </button>
+            <div className="flex items-center gap-3 sm:gap-5">
+              <SkipButton direction="back" onClick={() => seekTo(currentTime - SKIP_SECONDS)} swift />
+              {playButton}
+              <SkipButton direction="forward" onClick={() => seekTo(currentTime + SKIP_SECONDS)} swift />
+            </div>
+            {fileId ? (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showTranscript}
+                aria-label="Transcript"
+                onClick={() => setShowTranscript((shown) => !shown)}
+                className={cn(
+                  "flex h-8 cursor-pointer items-center justify-center gap-1.5 justify-self-end rounded-full font-rounded text-[13px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong max-sm:w-8 sm:px-3",
+                  showTranscript ? "bg-fill-tab-active text-text-tab-active" : "swift-chip text-[var(--swift-text)]",
+                )}
+              >
+                <AlignLeft className="size-4" strokeWidth={2} aria-hidden />
+                <span className="max-sm:hidden">Transcript</span>
+              </button>
+            ) : <span aria-hidden />}
+          </div>
+        </section>
+      ) : (
       <section
         aria-label="Player"
         className="transcript-quiet-fill flex flex-col gap-5 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker p-5 [grid-area:player] sm:p-6 lg:min-h-0"
@@ -554,23 +650,12 @@ export default function TranscriptAudioPlayer({
           type="button"
           onClick={cycleSpeed}
           aria-label={`Playback speed ${speed}x`}
-          className="flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full font-geist sm:min-w-12 text-sm font-semibold tabular-nums text-text-neutral-strong outline-none transition-colors hover:bg-fill-neutral-weak focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+          className="flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-full font-geist text-sm font-semibold tabular-nums text-text-neutral-strong outline-none transition-colors hover:bg-fill-neutral-weak focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
         >
           {speed}x
         </button>
         <SkipButton direction="back" onClick={() => seekTo(currentTime - SKIP_SECONDS)} />
-        <button
-          type="button"
-          onClick={togglePlay}
-          aria-label={playing ? "Pause" : "Play"}
-          className="flex size-16 cursor-pointer items-center justify-center rounded-full bg-fill-tab-active sm:size-20 text-text-tab-active outline-none transition-transform duration-150 focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong focus-visible:ring-offset-2 focus-visible:ring-offset-bg-neutral-solid active:scale-95 motion-reduce:active:scale-100"
-        >
-          {playing ? (
-            <Pause aria-hidden fill="currentColor" stroke="none" className="size-[30px]" />
-          ) : (
-            <Play aria-hidden fill="currentColor" stroke="none" className="size-[30px] translate-x-px" />
-          )}
-        </button>
+        {playButton}
         <SkipButton direction="forward" onClick={() => seekTo(currentTime + SKIP_SECONDS)} />
         {fileId ? (
           <button
@@ -579,22 +664,33 @@ export default function TranscriptAudioPlayer({
             aria-checked={showTranscript}
             aria-label="Transcript"
             onClick={() => setShowTranscript((shown) => !shown)}
-            className="flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-full outline-none sm:min-w-12 transition-colors hover:bg-fill-neutral-weak focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
+            className="flex h-10 min-w-10 cursor-pointer items-center justify-center rounded-full outline-none transition-colors hover:bg-fill-neutral-weak focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong"
           >
             {showTranscript
-              ? <Captions className="size-6 text-icon-neutral-strong" strokeWidth={1.8} aria-hidden />
-              : <CaptionsOff className="size-6 text-icon-neutral-weak" strokeWidth={1.8} aria-hidden />}
+              ? <Captions className="size-5 text-icon-neutral-strong" strokeWidth={1.8} aria-hidden />
+              : <CaptionsOff className="size-5 text-icon-neutral-weak" strokeWidth={1.8} aria-hidden />}
           </button>
         ) : (
           // Balances the speed button so play stays centred.
-          <span aria-hidden className="h-11 min-w-11 sm:min-w-12" />
+          <span aria-hidden className="h-10 min-w-10" />
         )}
       </div>
       </section>
 
+      )}
+
       {transcriptBody ? (
         // On phones the transcript scrolls in its own box, so following along keeps the turn in view.
-        <div className="flex min-h-[320px] flex-col overflow-hidden rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker [grid-area:transcript] max-lg:max-h-[70dvh] lg:min-h-0">
+        <div
+          className={cn(
+            "flex flex-col overflow-hidden [grid-area:transcript]",
+            swift
+              // Grows with the transcript, then scrolls inside so following along keeps the turn in view.
+              // Fills what's left of the screen on computers, so the whole page fits without scrolling.
+              ? "swift-card min-h-[200px] !p-0 max-h-[65dvh] sm:[&_[role=region]]:px-5 lg:max-h-[max(280px,calc(100dvh-340px))]"
+              : "min-h-[320px] rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weaker max-lg:max-h-[70dvh] lg:min-h-0",
+          )}
+        >
           {transcriptBody}
         </div>
       ) : null}

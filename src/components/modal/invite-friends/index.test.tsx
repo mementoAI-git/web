@@ -32,6 +32,7 @@ describe("Invite friends", () => {
     renderWithProviders(<InviteFriends />, { auth: true });
     const copy = await screen.findByRole("button", { name: "Copy" });
     await waitFor(() => expect(copy).toBeEnabled());
+    expect(copy).toHaveClass("bg-fill-tab-active", "rounded-xl");
     await waitFor(() => expect(copy).toHaveFocus());
     expect(screen.getByLabelText("Your invite link")).not.toHaveFocus();
     expect(screen.queryByText("Your invite link")).not.toBeInTheDocument();

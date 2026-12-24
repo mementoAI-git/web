@@ -5,6 +5,7 @@ import endpoint from "@/api/endpoint";
 import { GoogleIcon } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import useFetcher from "@/hooks/use-fetcher";
+import { usePhrase } from "@/i18n/phrases";
 
 interface Provider {
   title: string;
@@ -18,6 +19,7 @@ const providers: Provider[] = [
 
 /** Individual button — keeps hook call at the top-level of its own component */
 function SocialButton({ title, desc, icon: Icon }: Provider) {
+  const phrase = usePhrase();
   const { trigger, isMutating } = useFetcher(
     `${endpoint.oauth}${title}`,
     "get",
@@ -39,7 +41,7 @@ function SocialButton({ title, desc, icon: Icon }: Provider) {
       className="h-10 w-full gap-2.5 rounded-full border-v3-stroke-weak bg-v3-bg font-inter text-xs font-medium shadow-none sm:text-sm hover:bg-v3-fill-weaker"
     >
       <Icon width={20} height={20} />
-      {desc}
+      {phrase(desc)}
     </Button>
   );
 }

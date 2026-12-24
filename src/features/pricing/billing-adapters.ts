@@ -81,10 +81,9 @@ export function normalizeSubscriptionSummary(
       typeof raw.cancel_at_period_end === "boolean"
         ? raw.cancel_at_period_end
         : undefined,
-    provider:
-      raw.provider === "polar" || raw.payment_provider === "polar"
-        ? "polar"
-        : undefined,
+    provider: (["polar", "apple", "google"] as const).find(
+      (provider) => raw.provider === provider || raw.payment_provider === provider,
+    ),
     external_product_id:
       typeof raw.external_product_id === "string"
         ? raw.external_product_id

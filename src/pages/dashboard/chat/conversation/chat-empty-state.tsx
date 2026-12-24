@@ -1,63 +1,76 @@
+import type { ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { getProfileAvatarUrl } from "@/utility/profile-avatar";
-import { ChatStarterCards } from "./chat-starter-cards";
 import { UserAvatar } from "@/components/user-avatar";
 import { useStore } from "@/hooks/use-store";
-import bookIcon from "@/assets/chat-empty/book.svg";
-import personIcon from "@/assets/chat-empty/person.svg";
-import "./chat-empty-state.css";
+
+/** The mobile app's three suggestions; choosing one sends it as the first message. */
+const CHAT_STARTER_PROMPTS = [
+  "Help me write down a memory as a story.",
+  "What should I write about today?",
+  "What have you learned about me so far?",
+] as const;
 
 export function ChatEmptyState({
   onPrompt,
+  avatar,
+  title = "What shall we talk about?",
+  description,
+  prompts = CHAT_STARTER_PROMPTS,
 }: {
   onPrompt: (prompt: string) => void;
+  /** Whose Memento this is; yours by default. */
+  avatar?: ReactNode;
+  title?: string;
+  description?: string;
+  prompts?: readonly string[];
 }) {
   const { user } = useStore();
-  const completedOnboarding = user?.onboarding_status === "completed";
   const name =
     [user?.first_name, user?.last_name].filter(Boolean).join(" ") ||
     user?.nickname;
-  const prompts = [
-    {
-      label: "Help me share my first memory",
-      prompt:
-        "Help me share my first memory. Ask me one simple question at a time to help me get started.",
-      icon: bookIcon,
-    },
-    completedOnboarding
-      ? {
-          label: "What do you know about me so far?",
-          prompt:
-            "Summarize what I shared during onboarding. Use only information I actually provided, and ask me about anything you don't know yet.",
-          icon: personIcon,
-        }
-      : {
-          label: "Ask me a question to get to know me",
-          prompt:
-            "Ask me one simple question to get to know me. Let's start with what matters to me right now.",
-          icon: personIcon,
-        },
-  ];
 
   return (
-    <section className="mx-auto flex w-full max-w-[490px] flex-1 flex-col items-center justify-center gap-5 px-4 py-8 text-center">
+    <section className="mx-auto flex w-full max-w-[490px] flex-1 flex-col items-center justify-center gap-6 px-4 py-8 text-center">
       <div className="flex w-full flex-col items-center gap-3">
-        <UserAvatar
-          alt="Your avatar"
-          src={getProfileAvatarUrl(user)}
-          name={name}
-          email={user?.email}
-          userId={user?._id}
-          size="lg"
-          className="size-16! rounded-full!"
-        />
-        <h2 className="font-geist text-base leading-6 font-semibold text-text-neutral-strong">
-          Chat with your Memento
+        {avatar ?? (
+          <UserAvatar
+            alt=""
+            size="lg"
+            userId={user?._id}
+            name={name}
+            src={getProfileAvatarUrl(user)}
+            className="!size-16"
+          />
+        )}
+        <h2 className="font-garamond text-[22px] leading-7 text-text-neutral-strong">
+          {title}
         </h2>
-        <p className="max-w-[255px] font-geist text-sm leading-5 text-text-neutral-weak">
-          Share a memory, or let your Memento ask you a question.
-        </p>
+        {description ? (
+          <p className="max-w-[350px] font-geist text-sm leading-5 text-pretty text-text-neutral-weak">{description}</p>
+        ) : null}
       </div>
-      <ChatStarterCards prompts={prompts} onPrompt={onPrompt} />
+      <ul
+        aria-label="Suggestions"
+        className="w-full overflow-hidden rounded-2xl border border-stroke-neutral-weak bg-fill-neutral-weak text-left"
+      >
+        {prompts.map((prompt, index) => (
+          <li key={prompt} className={index > 0 ? "border-t border-stroke-neutral-weak" : undefined}>
+            <button
+              type="button"
+              onClick={() => onPrompt(prompt)}
+              className="group flex min-h-[52px] w-full items-center gap-3 px-4 py-3 text-left font-inter text-[15px] leading-[22px] text-text-neutral-strong transition-colors duration-150 hover:bg-fill-neutral-weaker focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stroke-neutral-strong motion-reduce:transition-none"
+            >
+              <span className="min-w-0 flex-1">{prompt}</span>
+              <ArrowUpRight
+                aria-hidden
+                className="size-[18px] shrink-0 text-text-neutral-weak transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                strokeWidth={1.8}
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -33,7 +33,7 @@ describe("Pricing overlay", () => {
     expect(within(dialog).getByText(/200 MB/)).toBeInTheDocument();
     expect(within(dialog).getAllByText(/10 GB/)[0]).toBeInTheDocument();
     expect(within(dialog).getByText("$9.99")).toBeInTheDocument();
-    expect(within(dialog).queryByText("$79.00")).not.toBeInTheDocument();
+    expect(within(dialog).queryByText("$94.99")).not.toBeInTheDocument();
   });
   it("uses the selected mobile billing interval for Pro checkout", async () => {
     const user = userEvent.setup();

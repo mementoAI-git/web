@@ -118,7 +118,8 @@ it("preserves the code and leaves resend enabled when the server rejects resend"
   renderPage();
   await user.click(screen.getByLabelText("Digit 1 of 6"));
   await user.paste("123456");
-  await user.click(screen.getByRole("button", { name: "Resend code" }));
+  // Slow machines can still be finishing the page's own request, when the button reads "Sending...".
+  await user.click(await screen.findByRole("button", { name: "Resend code" }));
   await waitFor(() => expect(toast.error).toHaveBeenCalledWith("Try later"));
   expect(screen.getByLabelText("Digit 1 of 6")).toHaveValue("1");
   expect(screen.getByRole("button", { name: "Resend code" })).toBeEnabled();

@@ -50,7 +50,8 @@ export default function CategoryCard({
       {/* Image wrapper — category tag positioned absolute top-left */}
       <div
         className={cn(
-          "relative w-full overflow-hidden rounded-[8px]",
+          // The art is rounded like the reflection cards (24px).
+          "relative w-full overflow-hidden rounded-3xl",
           variant === "overview"
             ? "h-[138px]"
             : "h-[132px] sm:h-[152px] md:h-[164px]",

@@ -22,12 +22,14 @@ import {
   BookmarkMinusIcon,
   EllipsisIcon,
   EllipsisVerticalIcon,
-  Info,
-  PencilIcon,
+  Link2Icon,
+  MessageCircleIcon,
   RotateCcwIcon,
   Share2Icon,
+  SlidersHorizontalIcon,
   Trash2Icon,
 } from "lucide-react";
+import { usePublicShareGate } from "@/features/sharing/use-public-share-gate";
 
 const FILTER_LABELS = {
   all: "All",
@@ -35,27 +37,37 @@ const FILTER_LABELS = {
   deleted: "Deleted",
 };
 
+/**
+ * A story's ••• menu, matching the mobile app: Share, Copy link and Bookmark,
+ * then Edit details (who can see it, tags), then Delete story. A story in
+ * Deleted offers Restore story and Delete permanently instead. The story
+ * reader adds Discuss in chat, which it keeps out of its header. Edit details
+ * is the only details window: it shows and changes who can see it and tags.
+ */
 export function MemoryItemActions({
   memory,
   trigger = "vertical",
-  onEdit,
   onShare,
-  onViewDetails,
   onDelete,
   triggerRef,
+  onDiscuss,
 }: {
   memory: IMemory;
   trigger?: "horizontal" | "vertical";
-  onEdit?: () => void;
   onShare?: () => void;
-  onViewDetails?: () => void;
   onDelete?: () => void;
   triggerRef?: Ref<HTMLButtonElement>;
+  /** Talk this story through with your Memento. */
+  onDiscuss?: () => void;
 }) {
   const openingOverlayRef = useRef(false);
-  const { open } = useModal();
+  const { open, push } = useModal();
   const [restoring, setRestoring] = useState(false);
   const restoringRef = useRef(false);
+  // Loads the story fresh once the menu has been opened, so Copy link knows
+  // who can see it now; a list doesn't fetch every story up front.
+  const [menuOpened, setMenuOpened] = useState(false);
+  const shareGate = usePublicShareGate(menuOpened ? memory._id : "", { initial: memory });
   const { toggleBookmark } = useBookmark({
     memoryId: memory._id,
     isBookmarked: memory.bookmarked,
@@ -68,12 +80,12 @@ export function MemoryItemActions({
     try {
       await restoreMemory(memory._id);
       toast.dismiss(`memory-deleted:${memory._id}`);
-      toast.success("Memory restored");
+      toast.success("Story restored");
     } catch (error) {
       toast.error(
         memoryActionError(
           error,
-          "Couldn't restore this memory. Please try again.",
+          "Couldn't restore this story. Please try again.",
         ),
       );
     } finally {
@@ -83,9 +95,15 @@ export function MemoryItemActions({
   };
 
   const isDeleted = memory.status === "deleted";
+  // Opened over the story when it is open, so closing returns to it.
+  const openOverlay = (name: string) => {
+    openingOverlayRef.current = true;
+    (push ?? open)(name, { memory });
+  };
 
   return (
-    <DropdownMenu>
+    <>
+    <DropdownMenu onOpenChange={(next) => next && setMenuOpened(true)}>
       <DropdownMenuTrigger asChild>
         <Button
           ref={triggerRef}
@@ -102,7 +120,7 @@ export function MemoryItemActions({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="navigation-menu z-[250] border border-stroke-neutral-weak bg-popover text-text-neutral-strong"
+        className="navigation-menu z-[250] bg-popover text-text-neutral-strong"
         onCloseAutoFocus={(event) => {
           if (openingOverlayRef.current) {
             event.preventDefault();
@@ -117,40 +135,33 @@ export function MemoryItemActions({
               onSelect={() => void handleRestore()}
             >
               <RotateCcwIcon />
-              {restoring ? "Restoring…" : "Restore"}
+              {restoring ? "Restoring…" : "Restore story"}
             </DropdownMenuItem>
           ) : (
             <>
-              <DropdownMenuItem
-                onSelect={() =>
-                  onEdit ? onEdit() : open("edit-memory", { memory })
-                }
-              >
-                <PencilIcon />
-                Edit story
-              </DropdownMenuItem>
+              {onDiscuss ? (
+                <DropdownMenuItem onSelect={onDiscuss}>
+                  <MessageCircleIcon />
+                  Discuss in chat
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem
                 onSelect={() => {
                   if (onShare) {
                     openingOverlayRef.current = true;
                     onShare();
-                  } else open("share-memory", { memory });
+                  } else openOverlay("share-memory");
                 }}
               >
                 <Share2Icon />
-                Share story
+                Share
               </DropdownMenuItem>
-              {onViewDetails ? (
-                <DropdownMenuItem
-                  onSelect={() => {
-                    openingOverlayRef.current = true;
-                    onViewDetails();
-                  }}
-                >
-                  <Info />
-                  Details
-                </DropdownMenuItem>
-              ) : null}
+              <DropdownMenuItem
+                onSelect={() => shareGate.copy(`${window.location.origin}/post/${memory._id}`, "Link copied")}
+              >
+                <Link2Icon />
+                Copy link
+              </DropdownMenuItem>
               <DropdownMenuItem onSelect={toggleBookmark}>
                 {memory.bookmarked ? <BookmarkMinusIcon /> : <BookmarkIcon />}
                 {memory.bookmarked ? "Remove bookmark" : "Add bookmark"}
@@ -158,6 +169,17 @@ export function MemoryItemActions({
             </>
           )}
         </DropdownMenuGroup>
+        {isDeleted ? null : (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              <DropdownMenuItem onSelect={() => openOverlay("story-details")}>
+                <SlidersHorizontalIcon />
+                Edit details
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </>
+        )}
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           <DropdownMenuItem
@@ -166,15 +188,17 @@ export function MemoryItemActions({
               if (onDelete) {
                 openingOverlayRef.current = true;
                 onDelete();
-              } else open("delete-memory", { memory });
+              } else openOverlay("delete-memory");
             }}
           >
             <Trash2Icon />
-            {isDeleted ? "Delete permanently" : "Delete"}
+            {isDeleted ? "Delete permanently" : "Delete story"}
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>
+    {shareGate.dialog}
+    </>
   );
 }
 

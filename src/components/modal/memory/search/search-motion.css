@@ -28,10 +28,6 @@
   .memory-search-dialog .animate-spin { animation: none !important; }
 }
 
-/* Reserve the right edge for the dialog's accessible Close button. */
-.memory-search-dialog [data-slot="command-input"] { padding-right: 5rem; }
-.memory-search-dialog button[aria-label="Clear search"],
-.memory-search-dialog .memory-search-spinner { right: 3.5rem; }
 
 /* Measured search-bar-to-dialog morph: transform only, no layout tween. */
 .memory-search-dialog[data-morph="true"] {

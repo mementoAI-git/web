@@ -19,7 +19,7 @@ it("opens cancellation from live Billing and retains feedback with one toast on 
   );
   const error = vi.spyOn(toast, "error");
   renderWithProviders(<Routes><Route path="/settings/:tab" element={<SettingsPage />} /></Routes>, { auth: true, route: "/settings/billing" });
-  await userEvent.click(await screen.findByRole("button", { name: "Manage plan" }));
+  await userEvent.click(await screen.findByRole("button", { name: "See plans" }));
   await userEvent.click(screen.getByRole("button", { name: "Cancel plan", exact: true }));
   await userEvent.click(screen.getByRole("button", { name: "Yes, cancel" }));
   await userEvent.click(screen.getByRole("radio", { name: "I’m taking a break" }));

@@ -7,9 +7,11 @@ import {
   formatRemaining,
   fractionFromX,
   hasSpeakers,
+  transcriptLines,
   isVoiceRecording,
   alignSegmentsToSpeech,
   mergeTranscriptTurns,
+  tidyConversationSegments,
   parseFileTranscription,
   resolveTimelineDuration,
   speakerLabel,
@@ -237,5 +239,60 @@ describe('alignSegmentsToSpeech', () => {
     expect(alignSegmentsToSpeech(segments, [])).toEqual(segments);
     const far = alignSegmentsToSpeech(segments, [{ start: 40, end: 45 }]);
     expect(far.map((segment) => segment.start)).toEqual([1, 2]);
+  });
+});
+
+describe('tidyConversationSegments', () => {
+  const seg = (start: number, speaker: 'user' | 'ai', text: string) => ({ start, end: start + 1, speaker, text });
+
+  it('drops scraps and rejoins a sentence cut by a backchannel', () => {
+    const tidy = tidyConversationSegments([
+      seg(90, 'user', 'I was the one who'),
+      seg(96, 'user', ', but'),
+      seg(96, 'ai', '.'),
+      seg(97, 'user', 'you know, whenever I was called upon, I always stood up there and did what I needed to'),
+      seg(102, 'ai', 'Mhm'),
+      seg(102.5, 'user', 'do'),
+      seg(102.8, 'ai', '. Yeah, I think that says a lot about you.'),
+    ]);
+    expect(tidy.map((s) => [s.speaker, s.text])).toEqual([
+      ['user', 'I was the one who but you know, whenever I was called upon, I always stood up there and did what I needed to do'],
+      ['ai', 'Yeah, I think that says a lot about you.'],
+    ]);
+    expect(tidy[0].start).toBe(90);
+    expect(tidy[0].end).toBe(103.5);
+  });
+
+  it('keeps a backchannel that follows a finished sentence', () => {
+    const tidy = tidyConversationSegments([
+      seg(0, 'user', 'I went home.'),
+      seg(2, 'ai', 'Mhm.'),
+      seg(3, 'user', 'It was lovely.'),
+    ]);
+    expect(tidy.map((s) => s.text)).toEqual(['I went home.', 'Mhm.', 'It was lovely.']);
+  });
+
+  it("drops Memento's own trailing backchannel", () => {
+    const tidy = tidyConversationSegments([seg(0, 'ai', 'Take a break from the year.'), seg(4, 'ai', 'Mhm.')]);
+    expect(tidy.map((s) => s.text)).toEqual(['Take a break from the year.']);
+  });
+
+  it('leaves voice notes without speakers alone', () => {
+    const notes = [{ start: 0, end: 1, text: ', and' }, { start: 1, end: 2, text: 'then' }];
+    expect(tidyConversationSegments(notes)).toEqual(notes);
+  });
+});
+
+describe('transcriptLines', () => {
+  it('shows a plain-text transcript as one block', () => {
+    expect(transcriptLines({ fullText: 'We went to the lake.', segments: [], speech: [] })).toEqual([
+      { start: 0, end: 0, text: 'We went to the lake.' },
+    ]);
+  });
+
+  it('keeps timed lines when there are some', () => {
+    const segments = [{ start: 1, end: 2, text: 'Hi.' }];
+    expect(transcriptLines({ fullText: 'Hi.', segments, speech: [] })).toBe(segments);
+    expect(transcriptLines(undefined)).toEqual([]);
   });
 });

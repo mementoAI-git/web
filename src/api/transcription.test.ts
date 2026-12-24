@@ -77,3 +77,15 @@ it("sends a recording directly as multipart audio, without file storage", async 
     vi.unstubAllGlobals();
   }
 });
+it("asks the server to tidy dictation", async () => {
+  let cleanup: FormDataEntryValue | null = null;
+  server.use(
+    http.post("http://localhost:3000/api/ai/transcribe-audio", async ({ request }) => {
+      cleanup = (await request.formData()).get("cleanup");
+      return HttpResponse.json({ status: 200, data: { full_text: "Meet Wednesday." } });
+    }),
+  );
+  const file = new File(["audio"], "dictation.webm", { type: "audio/webm" });
+  await transcribeAudio(file, undefined, { cleanup: true });
+  expect(cleanup).toBe("true");
+});

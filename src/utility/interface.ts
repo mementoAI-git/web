@@ -60,6 +60,8 @@ export interface IPersona {
   goals_and_aspirations?: string[];
   self_description?: string;
   social_accounts?: import("@/features/profile/social-accounts").SocialAccounts;
+  /** Links beyond the known platforms: a website, a portfolio, a newsletter. */
+  profile_links?: { label: string; url: string }[];
   current_priority?: string[];
   join_reasons?: string[];
   audience?: string[];
@@ -83,6 +85,8 @@ export interface IUser {
   dob: string;
   country: string;
   password: string;
+  /** Sent by the API; the password itself never is. */
+  has_password?: boolean;
   onboarded: boolean;
   onboarding_status: "never" | "skipped" | "completed";
   providers: string[];
@@ -112,6 +116,10 @@ export interface IUser {
   bg_music?: string;
   chat_voice?: string | null;
   chat_voice_provider?: "gemini" | "elevenlabs" | null;
+  /** Your Memento's name and look, shared with the app; null until customised. */
+  digital_mind?: { name: string; style: string; colour: string } | null;
+  /** When the member agreed to chat and voice reaching the AI service. */
+  ai_consent?: { version: number; accepted_at: string } | null;
   fullname?: string | null;
   newsletter_subscriber: boolean;
   created_at: string;
@@ -156,7 +164,7 @@ export interface IMemory {
   /** Beneficiaries with access to this story (from Add memory modal) */
   beneficiaries?: IMemoryAccessItem[];
   /** Quick Capture flow vs full Add memory */
-  capture_source?: "standard" | "quick";
+  capture_source?: "standard" | "quick" | "voice_call";
   /** AI title/tags enrichment for Quick Capture */
   enrichment_status?: "pending" | "complete" | "failed";
   /** Story visibility; omitted on older documents means private */
@@ -327,4 +335,6 @@ export interface IMessage {
   is_voice?: boolean;
   /** The voice call this message came from. */
   voice_session_id?: string;
+  /** Emoji reactions: the member's own, your Memento's on the member's messages, and a connection's. */
+  reactions?: { member?: string; memento?: string; person?: string };
 }

@@ -9,6 +9,13 @@ import {
 import { Archive } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useModal } from "@/hooks/use-modal";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { SwiftCardRowsSkeleton } from "@/components/swift/swift-skeleton";
+import endpoint from "@/api/endpoint";
+import { getFetcher } from "@/api/fetcher";
+import { resolvePath } from "@/utility";
+import { storyRecording } from "@/features/recording/story-recording";
+import type { IMemory } from "@/utility/interface";
 import { PageHeading } from "@/pages/dashboard/component/page-heading";
 import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import type { EnrichmentCategory } from "@/features/enrichment/enrichment-categories";
@@ -63,6 +70,8 @@ type View =
 
 export default function InsightsPage() {
   const { push } = useModal();
+  // Swift names the page in its top bar instead.
+  const swift = useIsSwiftLayout();
   const navigate = useNavigate();
   const location = useLocation();
   const returnState = location.state as ReturnState | null;
@@ -147,6 +156,8 @@ export default function InsightsPage() {
           </Button>
         </div>
       );
+    if (isLoading && !generating && !items.length)
+      return <SwiftCardRowsSkeleton label="Loading your insights" />;
     if ((isLoading || generating) && !items.length)
       return (
         <div className="insights-empty" role="status">
@@ -173,7 +184,27 @@ export default function InsightsPage() {
     );
   }
 
-  const viewSource = (memory: InsightSource) => {
+  const viewSource = async (memory: InsightSource) => {
+    if (memory.type === "story") {
+      // A recording or recorded voice conversation opens straight to its player and
+      // transcript, as from Stories, rather than the story view.
+      try {
+        const story = (
+          await getFetcher(resolvePath(endpoint.memory, { id: memory.id }), undefined as never)
+        )?.data as IMemory | undefined;
+        const recording = story && storyRecording(story);
+        if (recording) {
+          push?.("file-preview", {
+            files: [recording],
+            title: story.title,
+            storyId: story._id,
+          });
+          return;
+        }
+      } catch {
+        // Couldn't check: open the story as before.
+      }
+    }
     if (memory.type !== "conversation" && window.innerWidth >= 640) {
       // The viewer opens above this page, so closing it lands right back here.
       push?.("view-memory", { memoryId: memory.id });
@@ -236,9 +267,11 @@ export default function InsightsPage() {
               </div>
             ) : (
               <>
-                <PageHeading className="page-rise page-rise--heading">
-                  My <em>insights</em>
-                </PageHeading>
+                {swift ? null : (
+                  <PageHeading className="page-rise page-rise--heading">
+                    My <em>insights</em>
+                  </PageHeading>
+                )}
                 <div
                   className="page-rise"
                   style={{ "--page-rise-index": 1 } as CSSProperties}

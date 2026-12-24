@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { CheckIcon, TimesIcon } from "@/components/icons";
@@ -12,6 +12,7 @@ import useFetcher from "@/hooks/use-fetcher";
 import { useStore } from "@/hooks/use-store";
 import AuthLayout from "../components/layout";
 import { extractSession } from "@/api/contract-adapter";
+import { authService } from "@/utility/auth-service";
 
 export default function ConfirmEmailPage() {
   const [searchParams] = useSearchParams();
@@ -47,20 +48,31 @@ export default function ConfirmEmailPage() {
       .catch(() => navigate("/login"));
   };
 
+  // Verify each link once. A second run (a re-render, or React's development
+  // double effect) would sign out the session the first run just saved.
+  const verifiedToken = useRef<string | null>(null);
   useEffect(() => {
-    if (token) {
-      trigger({ token })
-        .then(async (res) => {
+    if (token && verifiedToken.current !== token) {
+      verifiedToken.current = token;
+      // Sign out any other account first: the request helper saves the new
+      // session as soon as verification succeeds, so signing out afterwards
+      // would end the session the member just got.
+      const signedInEmail = authService.getAuthData()?.user?.email;
+      const otherAccount =
+        typeof signedInEmail === "string" &&
+        (!email || signedInEmail.toLowerCase() !== email.toLowerCase());
+      const signOutPrevious = otherAccount ? unsetAuth?.() : undefined;
+      Promise.resolve(signOutPrevious)
+        .then(() => trigger({ token }))
+        .then((res) => {
           const session = extractSession(res);
-          if (!session) return;
-          await unsetAuth?.();
-          setAuth?.(session);
+          if (session) setAuth?.(session);
         })
         .catch((err) => {
           console.error(err);
         });
     }
-  }, [token, trigger, unsetAuth, setAuth]);
+  }, [token, email, trigger, unsetAuth, setAuth]);
 
   if (error) {
     return (

@@ -1,0 +1,271 @@
+/* ---------- Swift Home B: widget panel beside a feed ---------- */
+
+/* The panel: a soft frosted strip, full height, that folds away to the left. */
+.swift-home-b-panel {
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  width: 0;
+  height: 100%;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid transparent;
+  transition:
+    width 350ms var(--panel-ease),
+    border-color 350ms var(--panel-ease);
+}
+
+.swift-home-b-panel[data-open] {
+  width: 440px;
+  border-right-color: rgba(255, 255, 255, 0.4);
+  transition-duration: 400ms;
+}
+
+:is(.dark, .deep-sky) .swift-home-b-panel {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+:is(.dark, .deep-sky) .swift-home-b-panel[data-open] {
+  border-right-color: rgba(255, 255, 255, 0.08);
+}
+
+/* transitions.dev panel reveal: the contents slide and sharpen in as the strip opens. */
+.swift-home-b-panel-inner {
+  flex-shrink: 0;
+  opacity: 0;
+  filter: blur(2px);
+  transform: translateX(-40px);
+  transition:
+    opacity 350ms var(--panel-ease),
+    filter 350ms var(--panel-ease),
+    transform 350ms var(--panel-ease);
+}
+
+.swift-home-b-panel[data-open] .swift-home-b-panel-inner {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateX(0);
+  transition-duration: 400ms;
+}
+
+/* The widgets scroll on their own and fade out softly under the header and over the last 70px. */
+.swift-home-b-panel-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 70px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 70px), transparent);
+}
+
+.swift-panel-card {
+  border-radius: 22px;
+  padding: 22px 24px;
+}
+
+/* A fine grain over the record sleeve. */
+.swift-panel-ambience::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.18;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.swift-panel-ambience {
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(253, 102, 26, 0.3) 0%, rgba(253, 102, 26, 0) 70%),
+    linear-gradient(155deg, #262d3f 0%, #10131b 100%);
+}
+
+/*
+ * The feed starts below the top row (Show panel, streak and profile), on the same line as the
+ * panel's first card, with room under the buttons: 24px + the 48px header + 28px.
+ */
+.swift-home-b-main {
+  container-type: inline-size;
+}
+
+/* The feed scrolls in the space below the search, streak and profile buttons, so it never runs
+   behind them; the greeting keeps its old place 100px from the top. */
+.swift-home-b-feed {
+  padding-top: 20px;
+}
+
+/* A short, soft edge where the feed scrolls out. */
+.swift-home-b-scroll {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
+}
+
+@media (max-width: 767px) {
+  .swift-home-b-feed {
+    padding-top: 88px;
+  }
+}
+
+/* Weather: the app's blue, lit from the top left with a soft sheen, deeper at the far corner. */
+.swift-weather-card {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 45%),
+    radial-gradient(90% 120% at 100% 100%, rgba(20, 52, 120, 0.55) 0%, rgba(20, 52, 120, 0) 60%),
+    radial-gradient(60% 80% at 85% 10%, rgba(140, 190, 255, 0.45) 0%, rgba(140, 190, 255, 0) 60%),
+    #3d6fc4;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Insight: the weather card's light, in a deeper honey yellow. */
+.swift-insight-b {
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0) 45%),
+    radial-gradient(90% 120% at 100% 100%, rgba(214, 140, 20, 0.45) 0%, rgba(214, 140, 20, 0) 60%),
+    radial-gradient(60% 80% at 85% 10%, rgba(255, 236, 160, 0.6) 0%, rgba(255, 236, 160, 0) 60%),
+    #f6cf63;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.swift-insight-b::after,
+.swift-weather-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0) 54%);
+}
+
+/* The dock sits under the feed, not under the panel. */
+@media (min-width: 768px) {
+  .swift-shell:has(.swift-home-b[data-panel="open"]) .swift-dock-slot {
+    padding-left: 440px;
+  }
+}
+
+.swift-dock-slot {
+  transition: padding-left 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- The shared Overview sections, dressed for the feed ---------- */
+
+.swift-feed h2.font-garamond {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 400;
+  color: var(--swift-text);
+}
+
+.swift-feed h2.font-garamond i {
+  color: inherit;
+  opacity: 0.5;
+}
+
+/* "See all" is plain text. */
+.swift-feed :is(a[href="/stories"], a[href="/explore"]) {
+  font-family: var(--font-rounded);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--swift-text);
+  opacity: 0.6;
+  text-decoration: none;
+  transition: opacity 150ms ease;
+}
+
+.swift-feed :is(a[href="/stories"], a[href="/explore"]):hover {
+  opacity: 1;
+}
+
+.swift-feed #reflection-shuffle-status {
+  font-family: var(--font-rounded);
+  font-size: 13px;
+  color: var(--swift-text-muted);
+}
+
+/* Reflection cards: frosted like the panel's, the question in 19px serif. */
+.swift-feed [aria-labelledby="reflection-heading"] article.sky-card {
+  /* A tenth shorter than the shared 250px. */
+  height: 225px;
+  border-radius: 22px;
+  background-color: var(--swift-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+/* Three in a row from tablets up, where the shared section would otherwise scroll sideways. */
+@media (min-width: 768px) {
+  .swift-feed .overview-reflections-reveal {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .swift-feed .overview-reflections-reveal > article {
+    width: auto;
+    min-width: 0;
+  }
+}
+
+.swift-feed [aria-labelledby="reflection-heading"] article p.font-garamond {
+  font-size: 19px;
+  line-height: 26px;
+}
+
+.swift-story-card {
+  border-radius: 22px;
+}
+
+/* Topics: 228px cards whose question is 19px serif; the row fades off the right edge. */
+.swift-feed .overview-topics-reveal > div {
+  width: 228px;
+}
+
+.swift-feed .overview-topics-reveal a > div:first-child {
+  border-radius: 16px;
+}
+
+.swift-feed .overview-topics-reveal .line-clamp-3 {
+  font-size: 19px;
+  line-height: 26px;
+  color: var(--swift-text);
+}
+
+@media (min-width: 640px) {
+  .swift-feed .overview-topics-reveal {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 96px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 96px), transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swift-home-b-panel,
+  .swift-home-b-panel-inner,
+  .swift-dock-slot {
+    transition: none;
+  }
+}
+
+/*
+ * The greeting's sun or moon. In its own colours by default; on Light sky its yellow washes into
+ * the blue, so it takes one solid burnt orange there, the same as the calendar's weekday.
+ */
+.swift-greeting-icon {
+  display: inline-block;
+  background: var(--greeting-icon) center / contain no-repeat;
+}
+
+.light-sky .swift-greeting-icon {
+  background: #b44a0c;
+  -webkit-mask: var(--greeting-icon) center / contain no-repeat;
+  mask: var(--greeting-icon) center / contain no-repeat;
+}
+
+/* The Settings plan card, on the panel's frosted card so it sits with the other widgets. */
+.swift-plan-card {
+  border-radius: 22px;
+  background: var(--swift-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}

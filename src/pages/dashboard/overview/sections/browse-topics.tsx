@@ -14,7 +14,8 @@ import { TypographyH2 } from "@/components/ui/typography";
 
 const TOPIC_LIMIT = 7;
 
-export default function BrowseTopics() {
+/** `shuffle`: whether the header offers a shuffle (Swift Home B leaves it out). */
+export default function BrowseTopics({ shuffle = true }: { shuffle?: boolean } = {}) {
   const { data, isLoading, error, mutate } = useSWR(endpoint.overviewPrompt);
   const retry = useRequestRecovery("overview-topics", error, mutate, "Topics couldn’t be loaded. Try again.");
   const [order, setOrder] = useState<number[]>([]);
@@ -58,23 +59,23 @@ export default function BrowseTopics() {
   return (
     <div className="flex w-full min-w-0 flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
-        <TypographyH2 className="min-w-0 font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[32px] lg:text-[32px]">
+        <TypographyH2 className="min-w-0 font-garamond text-[28px] font-normal leading-tight text-text-neutral-strong sm:text-[30px]">
           Explore more <i className="text-text-neutral-weaker">topics</i>
         </TypographyH2>
         <div className="flex shrink-0 items-center gap-3">
-          <Button
+          {shuffle ? <Button
             type="button"
             variant="ghost"
             size="icon"
             aria-label="Shuffle topics"
             disabled={isLoading || topics.length < 2}
             onClick={shuffleTopics}
-            className="rounded-lg text-icon-neutral-strong"
+            className="rounded-full text-icon-neutral-strong md:text-icon-neutral-weak md:hover:text-icon-neutral-strong"
           >
-            <Shuffle className="size-6" aria-hidden />
-          </Button>
+            <Shuffle className="size-6 md:size-5" strokeWidth={1.75} aria-hidden />
+          </Button> : null}
           <Link
-            className="inline-flex min-h-[44px] shrink-0 items-center font-inter text-sm font-semibold text-text-neutral-strong hover:opacity-90 sm:min-h-0"
+            className="inline-flex min-h-[44px] shrink-0 items-center font-inter text-sm font-medium text-text-brand-strong hover:underline underline-offset-4 sm:min-h-0 md:text-text-neutral-weak md:hover:text-text-neutral-strong"
             to="/explore"
           >
             See all

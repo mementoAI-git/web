@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { screen, fireEvent } from "@testing-library/react";
+import { screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test";
 import MiscPage from "./index";
@@ -98,7 +98,7 @@ describe("onboarding questions", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows inspiration as static text without changing the introduction", async () => {
+  it("adds an inspiration prompt to the introduction and keeps the caret after it", async () => {
     const user = userEvent.setup();
     renderWithProviders(<MiscPage />, {
       route: "/onboarding/misc",
@@ -106,14 +106,12 @@ describe("onboarding questions", () => {
     });
     await user.click(screen.getByRole("button", { name: /Just exploring/i }));
     await user.click(screen.getByRole("button", { name: "Continue" }));
-    await user.type(
-      screen.getByRole("textbox", { name: "Enter About info" }),
-      "Hello.",
-    );
-    expect(screen.queryByRole("button", { name: "What you do" })).not.toBeInTheDocument();
-    await user.click(screen.getByText("What you do"));
-    expect(
-      screen.getByRole("textbox", { name: "Enter About info" }),
-    ).toHaveValue("Hello.");
+    const about = screen.getByRole("textbox", { name: "Enter About info" });
+    await user.type(about, "Hello.");
+    await user.click(screen.getByRole("button", { name: /^What you do/ }));
+    expect(about).toHaveValue("Hello. I spend my time ");
+    await waitFor(() => expect(about).toHaveFocus());
+    await user.keyboard("restoring radios");
+    expect(about).toHaveValue("Hello. I spend my time restoring radios");
   });
 });
