@@ -85,7 +85,6 @@ export function ContactUs() {
           />
         </FormDialogField>
         <p id={`${id}-reply`} className="-mt-2 text-[13px] leading-5 text-text-neutral-weak">
-          {email ? <>We’ll reply to {email}. </> : null}
           Prefer email?{" "}
           <a
             href={`mailto:${SUPPORT_EMAIL}`}

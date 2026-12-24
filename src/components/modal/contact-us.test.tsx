@@ -40,11 +40,12 @@ describe("ContactUs", () => {
     return user;
   }
 
-  it("asks only for the message and says where the reply goes", async () => {
+  it("asks only for the message, with the support email beside it", async () => {
     await openDialog();
     expect(screen.getByRole("textbox", { name: "How can we help?" })).toHaveFocus();
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
-    expect(screen.getByText(new RegExp(`We’ll reply to ${mockUser.email}`))).toBeInTheDocument();
+    expect(screen.queryByText(/We’ll reply to/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "info@mymemento.io" })).toHaveAttribute("href", "mailto:info@mymemento.io");
   });
 
   it("needs a message before sending", async () => {
