@@ -52,7 +52,7 @@ describe("Swift Home B's widget panel", () => {
     // Coming back, it stays hidden until shown again.
     render(<SwiftHomeB />);
     expect(panel()).not.toHaveAttribute("data-open");
-    await user.click(screen.getByRole("button", { name: "Widgets" }));
+    await user.click(screen.getByRole("button", { name: "Show widgets" }));
     expect(panel()).toHaveAttribute("data-open");
     expect(localStorage.getItem(PANEL_STORAGE_KEY)).toBe("shown");
   });
@@ -62,7 +62,7 @@ describe("Swift Home B's widget panel", () => {
     setWidth(1000);
     render(<SwiftHomeB />);
     expect(panel()).not.toHaveAttribute("data-open");
-    expect(screen.getByRole("button", { name: "Widgets" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show widgets" })).toBeInTheDocument();
   });
 
   it("offers Memento Pro above the insight to accounts not on Pro", () => {

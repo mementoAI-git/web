@@ -1,7 +1,7 @@
 import "./swift-home-b.css";
 import { useSubscriptionSummary } from "@/features/pricing/use-subscription-summary";
 import { PlanSummaryCard } from "@/features/insights/plan-summary-card";
-import { ChevronsLeft, LayoutGrid, SlidersHorizontal } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, SlidersHorizontal } from "lucide-react";
 import { Wordmark } from "@/components/wordmark";
 import WelcomeSection from "@/pages/dashboard/overview/sections/welcome-section";
 import DailyPromptSection from "@/pages/dashboard/overview/sections/daily-prompt-section";
@@ -91,9 +91,8 @@ export function SwiftHomeB() {
           inert={panelOpen}
         >
           <Wordmark className="-translate-y-0.5 text-[var(--swift-text)]" />
-          <button type="button" onClick={() => setPanelOpen(true)} className={cn(chip, "pl-4 pr-[18px]")}>
-            <LayoutGrid className="size-[18px]" strokeWidth={2} aria-hidden />
-            Widgets
+          <button type="button" aria-label="Show widgets" title="Show widgets" onClick={() => setPanelOpen(true)} className={cn(chip, "w-12")}>
+            <ChevronsRight className="size-5" strokeWidth={2} aria-hidden />
           </button>
         </div>
         <SwiftAccountControls className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6" />
