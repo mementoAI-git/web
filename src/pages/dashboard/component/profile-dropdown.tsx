@@ -166,7 +166,7 @@ export function ProfileDropdown({
         aria-label="Account menu"
         className={cn(
           "navigation-menu gap-0 border border-border bg-popover shadow-xl",
-          swift ? "w-[300px] rounded-2xl p-1.5" : "min-w-[260px] rounded-xl p-1",
+          swift ? "w-[272px] rounded-2xl p-1.5" : "min-w-[260px] rounded-xl p-1",
           contentClassName,
         )}
       >
@@ -187,10 +187,9 @@ export function ProfileDropdown({
             detail={user?.email}
             plan={planLabel}
             onProfile={() => navigate("/settings")}
-            onSettings={() => navigate("/settings")}
             onInvite={() => open("invite-friends")}
             onLogout={handleLogout}
-            links={{ contact: CONTACT_URL, x: X_URL, community: DISCORD_URL }}
+            links={{ contact: CONTACT_URL, x: X_URL, discord: DISCORD_URL }}
           />
         ) : <>
         <DropdownMenuGroup>
