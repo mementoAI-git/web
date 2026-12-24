@@ -164,6 +164,15 @@ export function GroupDetailPage({ groupId }: { groupId: string }) {
             <div className="settings-card px-4 py-10 text-center sm:px-6">
               <p className="text-sm font-medium text-text-neutral-strong">No members yet</p>
               <p className="mt-1 text-sm text-text-neutral-weak">Add people from your connections.</p>
+              <Button
+                type="button"
+                variant="ghost"
+                className="settings-pill mt-4 h-9 px-4"
+                onClick={() => open("add-group-members", groupId)}
+              >
+                <UserPlus aria-hidden />
+                Add people
+              </Button>
             </div>
           ) : (
             <ul className="settings-grouped-list">

@@ -105,3 +105,14 @@ it("removes a member from the group through its menu", async () => {
   await user.click(await screen.findByRole("menuitem", { name: "Remove from group" }));
   await vi.waitFor(() => expect(removed).toHaveBeenCalledOnce());
 });
+
+it("offers Add people on an empty group, not only in the options menu", async () => {
+  setup("/settings/beneficiary?group=family");
+  server.use(
+    http.get(`${base}/groups/family`, () =>
+      HttpResponse.json({ success: true, data: { ...group, members: [] } }),
+    ),
+  );
+  expect(await screen.findByText("No members yet")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Add people" })).toBeInTheDocument();
+});
