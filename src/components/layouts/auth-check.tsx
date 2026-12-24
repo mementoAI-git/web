@@ -90,7 +90,8 @@ export default function AuthCheck({ children }: PropsWithChildren) {
 
   if (!hydrated || !auth?.access_token) return null;
   if (sessionError) return <div className="flex min-h-[40vh] items-center justify-center"><Button variant="outline" onClick={retry}>Retry session</Button></div>;
-  if (validatedToken !== auth.access_token) return <div role="status" className="flex min-h-[40vh] items-center justify-center text-sm text-text-neutral-weak">Restoring session…</div>;
+  // A token that is still valid needs no restoring, so this only shows while one is refreshed.
+  if (validatedToken !== auth.access_token && authService.isAccessTokenExpired(auth)) return <div role="status" className="flex min-h-[40vh] items-center justify-center text-sm text-text-neutral-weak">Restoring session…</div>;
 
   if (!user) {
     if (profile.error) return <div className="flex min-h-[40vh] items-center justify-center"><Button variant="outline" onClick={retryProfile} disabled={profile.isValidating}>Retry profile</Button></div>;

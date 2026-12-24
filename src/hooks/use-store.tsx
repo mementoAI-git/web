@@ -41,12 +41,25 @@ export function StoreValueProvider({ children, value }: PropsWithChildren<{ valu
   return <store.Provider value={value}>{children}</store.Provider>;
 }
 
+/**
+ * The session carries the signed-in user, so the app can open on it straight away
+ * instead of a bare "Loading your profile…" page; AuthCheck's profile fetch then
+ * merges in the fresh copy. A different account's user is replaced, never merged.
+ */
+function seedUser(current: IUser | null, auth: IAuth): IUser | null {
+  const sessionUser = auth.user as unknown as IUser | undefined;
+  if (!sessionUser) return current;
+  const idOf = (user: IUser) => (user as { _id?: string; id?: string })._id ?? (user as { id?: string }).id;
+  if (current && idOf(current) === idOf(sessionUser)) return current;
+  return sessionUser;
+}
+
 export function StoreProvider({ children }: PropsWithChildren) {
   const [state, setState] = useState(initialStates);
 
   const setAuth = useCallback((auth: IAuth) => {
     authService.setAuthData(auth);
-    setState((p) => ({ ...p, auth }));
+    setState((p) => ({ ...p, auth, user: seedUser(p.user, auth) }));
   }, []);
 
   const unsetAuth = useCallback(async () => {
@@ -71,7 +84,7 @@ export function StoreProvider({ children }: PropsWithChildren) {
     window.addEventListener(AUTH_CLEARED_EVENT, onAuthCleared);
     const auth = authService.getAuthData();
     if (auth) {
-      setState((p) => ({ ...p, auth, hydrated: true }));
+      setState((p) => ({ ...p, auth, user: seedUser(p.user, auth), hydrated: true }));
     } else {
       setState((p) => ({ ...p, hydrated: true }));
     }
