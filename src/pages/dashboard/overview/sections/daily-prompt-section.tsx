@@ -204,7 +204,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                       </span>
                     </button>
                   </p>
-                  {/* The same two lines on every card: the topic, then one quiet line under it. */}
+                  {/* The topic, then (for shared topics, or once answered) one quiet line under it. */}
                   <div className="flex min-w-0 flex-col items-start gap-1.5 font-inter">
                     <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--text-neutral-strong)_8%,transparent)] px-2 py-0.5 text-xs font-medium text-text-neutral-strong">
                       <span
@@ -213,36 +213,32 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                       />
                       <span className="truncate">{label}</span>
                     </span>
-                    <span className="flex min-h-5 max-w-full items-center gap-2 text-xs text-text-neutral-weak">
-                      {row.answered ? (
-                        <>
-                          <Check aria-hidden className="size-3.5 shrink-0 text-text-success-strong" strokeWidth={2.5} />
-                          <span className="truncate">You reflected on this today</span>
-                        </>
-                      ) : row.slot_kind === "ai" ? (
-                        <span className="truncate">Written from your stories</span>
-                      ) : (
-                        <>
-                          <span aria-hidden className="flex -space-x-2">
-                            {avatarsForCard(avatarOrder, index).map((src) => (
-                              <img
-                                key={src}
-                                src={src}
-                                alt=""
-                                width={20}
-                                height={20}
-                                loading="lazy"
-                                decoding="async"
-                                className="size-5 rounded-full border border-[var(--insights-card)] object-cover"
-                              />
-                            ))}
-                          </span>
-                          <span className="truncate">
-                            {replyCounts[index].toLocaleString("en-US")} people replied
-                          </span>
-                        </>
-                      )}
-                    </span>
+                    {row.answered ? (
+                      <span className="flex min-h-5 max-w-full items-center gap-2 text-xs text-text-neutral-weak">
+                        <Check aria-hidden className="size-3.5 shrink-0 text-text-success-strong" strokeWidth={2.5} />
+                        <span className="truncate">You reflected on this today</span>
+                      </span>
+                    ) : row.slot_kind === "ai" ? null : (
+                      <span className="flex min-h-5 max-w-full items-center gap-2 text-xs text-text-neutral-weak">
+                        <span aria-hidden className="flex -space-x-2">
+                          {avatarsForCard(avatarOrder, index).map((src) => (
+                            <img
+                              key={src}
+                              src={src}
+                              alt=""
+                              width={20}
+                              height={20}
+                              loading="lazy"
+                              decoding="async"
+                              className="size-5 rounded-full border border-[var(--insights-card)] object-cover"
+                            />
+                          ))}
+                        </span>
+                        <span className="truncate">
+                          {replyCounts[index].toLocaleString("en-US")} people replied
+                        </span>
+                      </span>
+                    )}
                   </div>
                 </article>
               );

@@ -9,6 +9,7 @@ import { useModal } from "@/hooks/use-modal";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TypographyH2, TypographyMuted } from "@/components/ui/typography";
 import { StoryListThumbnail } from "@/pages/dashboard/stories/components/list-thumbnail";
+import { RecordingStrip } from "@/pages/dashboard/stories/components/recording-card";
 import { storyRecording } from "@/features/recording/story-recording";
 import { inferMimeType, uploadMimeBaseType } from "@/utility/constant";
 import type { IMemory } from "@/utility/interface";
@@ -57,38 +58,26 @@ function storyTitle(story: IMemory) {
   return (story.prompt_type && story.prompt_text?.trim()) || story.title || "Untitled story";
 }
 
-function formatDuration(seconds?: number) {
-  if (!seconds || !Number.isFinite(seconds)) return "";
-  const total = Math.round(seconds);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
-}
-
 /**
- * Swift Home: three cards in a row, all the same shape so they read as one set. The story's picture
- * (or its pattern, as on the Stories page) and the day, the title, then one quiet line: the opening
- * words, or for a recording what it is and how long it runs.
+ * Swift Home: three cards in a row. What the story is and when, its title, then its opening lines, or
+ * for a recording the voice memo strip, as on the Stories page (its body is only the transcript).
  */
 function StoryCard({ story }: { story: IMemory }) {
   const recording = storyRecording(story);
-  const kind = storyKind(story);
-  const duration = formatDuration(recording?.duration);
   const excerpt = recording ? "" : plainText(story.body);
-  const detail = excerpt || [kind, duration].filter(Boolean).join(" · ");
   return (
     <Link
       to={storyDestination(story)}
-      className="swift-card swift-story-card flex h-full min-w-0 flex-col gap-3 !p-4 outline-none transition-transform active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-stroke-brand-strong"
+      className="swift-card swift-story-card flex h-full min-w-0 flex-col gap-1 !p-5 outline-none transition-transform active:scale-[0.99] focus-visible:ring-2 focus-visible:ring-stroke-brand-strong"
     >
-      <div className="flex items-center justify-between gap-3">
-        <StoryListThumbnail memory={story} className="size-10 shrink-0 rounded-[12px] bg-fill-neutral-weak object-cover" />
-        <time dateTime={story.created_at} className="font-rounded text-[13px] text-[var(--swift-text-muted)]">
-          {storyDay(story.created_at)}
-        </time>
-      </div>
-      <div className="flex min-w-0 flex-col gap-1">
-        <p className="line-clamp-2 font-rounded text-[17px] font-semibold leading-[22px] text-[var(--swift-text)]">{storyTitle(story)}</p>
-        <p className="line-clamp-2 font-rounded text-[14px] leading-5 text-[var(--swift-text-muted)]">{detail}</p>
-      </div>
+      <p className="font-rounded text-[13px] text-[var(--swift-text-muted)]">
+        {storyKind(story)} · <time dateTime={story.created_at}>{storyDay(story.created_at)}</time>
+      </p>
+      <p className="line-clamp-2 font-rounded text-[17px] font-semibold leading-[22px] text-[var(--swift-text)]">{storyTitle(story)}</p>
+      {excerpt ? (
+        <p className="mt-1 line-clamp-3 font-rounded text-[14px] leading-5 text-[var(--swift-text-body)] opacity-80">{excerpt}</p>
+      ) : null}
+      {recording ? <RecordingStrip duration={recording.duration} className="mt-auto pt-3" /> : null}
     </Link>
   );
 }

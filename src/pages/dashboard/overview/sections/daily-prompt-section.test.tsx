@@ -297,7 +297,8 @@ describe("DailyPromptSection", () => {
         /^[\d,]+ people/,
       ).textContent!;
     const personal = screen.getByRole("article", { name: "Personal" });
-    expect(within(personal).getByText("Written from your stories")).toBeInTheDocument();
+    // A card written for you is just its badge, with nothing under it.
+    expect(within(personal).queryByText(/stories/)).not.toBeInTheDocument();
     expect(within(personal).queryByText(/people/)).not.toBeInTheDocument();
     expect(personal.querySelector("img")).toBeNull();
     const staticCount = countText("Static 0");
@@ -307,7 +308,8 @@ describe("DailyPromptSection", () => {
     await user.click(
       screen.getByRole("button", { name: "Shuffle reflections" }),
     );
-    expect(within(personal).getByText("Written from your stories")).toBeInTheDocument();
+    // A card written for you is just its badge, with nothing under it.
+    expect(within(personal).queryByText(/stories/)).not.toBeInTheDocument();
     expect(countText("Static 0")).toBe(staticCount);
     expect(countText("Static 1")).toBe("12,345 people replied");
   });
