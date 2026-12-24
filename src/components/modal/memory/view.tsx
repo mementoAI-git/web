@@ -63,7 +63,7 @@ interface ViewMemoryProps {
 }
 
 type StoryViewerMode = "view" | "edit";
-type PendingExit = "cancel" | "close" | null;
+type PendingExit = "close" | null;
 
 export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
   const { close, push, registerCloseGuard } = useModal();
@@ -82,6 +82,8 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
     data.memory,
   );
   const [draft, setDraft] = useState<StoryEditDraft | null>(null);
+  // The saved body as the editor writes it, so reformatting alone never counts as a change.
+  const [savedBodyHtml, setSavedBodyHtml] = useState<string | undefined>(undefined);
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [pendingExit, setPendingExit] = useState<PendingExit>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -198,9 +200,10 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
             addedFiles.flatMap((file) =>
               file.uploadedFile?._id ? [file.uploadedFile._id] : [],
             ),
+            savedBodyHtml,
           )
         : {},
-    [draft, memory, addedFiles],
+    [draft, memory, addedFiles, savedBodyHtml],
   );
   const uploadsPending = addedFiles.some((file) => !file.uploadedFile?._id);
   const isDirty =
@@ -263,40 +266,23 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
     if (!memory) return;
     setShowLinkInput(false);
     const nextDraft = createStoryEditDraft(memory);
-    setDraft(nextDraft);
-    setRemovedAttachmentIds([]);
-    setFiles([]);
     editor?.commands.setContent(nextDraft.body, { emitUpdate: false });
-    setMode("edit");
-  };
-
-  const finishCancel = () => {
-    setFiles([]);
-    setDraft(null);
+    // Entering edit mode makes the editor report its HTML, which can differ from the
+    // saved text (plain text, other spacing or tags) with no real edit.
+    const baseline = editor ? editor.getHTML() : nextDraft.body;
+    setSavedBodyHtml(baseline);
+    setDraft({ ...nextDraft, body: baseline });
     setRemovedAttachmentIds([]);
-    setMode("view");
-    setShowLinkInput(false);
-    requestAnimationFrame(() => editButtonRef.current?.focus());
-  };
-
-  const cancelEditing = () => {
-    if (isDirty) {
-      setPendingExit("cancel");
-      return;
-    }
-    finishCancel();
+    setFiles([]);
+    setMode("edit");
   };
 
   const handleClose = () => close?.("view-memory");
 
+  // Closing with unsaved edits asks first (the close guard); confirming leaves without them.
   const discardChanges = () => {
-    const exit = pendingExit;
     setPendingExit(null);
-    if (exit === "close") {
-      close?.("view-memory", { force: true });
-      return;
-    }
-    finishCancel();
+    close?.("view-memory", { force: true });
   };
 
   const saveChanges = async () => {
@@ -439,11 +425,9 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
     </Button>
   );
 
+  // Editing shows only Save (off until something changes) and close.
   const headerActions = isEditing ? (
     <>
-      <Button type="button" variant="ghost" onClick={cancelEditing}>
-        Cancel editing
-      </Button>
       <Button
         type="button"
         size="lg"
@@ -792,7 +776,7 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
           <DialogHeader>
             <DialogTitle>Discard story changes?</DialogTitle>
             <DialogDescription>
-              Your unsaved changes will be lost.
+              You have unsaved changes. Leaving now will discard them.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

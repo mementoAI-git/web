@@ -397,23 +397,29 @@ describe("ViewMemory", () => {
       }),
     );
     const user = userEvent.setup();
-    renderStory();
-    await user.click(screen.getByRole("button", { name: "Edit story" }));
+    renderWithProviders(<StoryModalHarness />, { auth: true });
+    await user.click(screen.getByRole("button", { name: "Open story" }));
+    await user.click(await screen.findByRole("button", { name: "Edit story" }));
     await user.upload(
       screen.getByLabelText("Upload photos"),
       new File(["image"], "photo.png", { type: "image/png" }),
     );
     expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
-    await user.click(screen.getByRole("button", { name: "Cancel editing" }));
+    await user.click(screen.getByRole("button", { name: "Close story" }));
     await user.click(screen.getByRole("button", { name: "Discard changes" }));
-    await user.click(screen.getByRole("button", { name: "Edit story" }));
-    finishUpload();
     await waitFor(() =>
       expect(
-        screen.queryByRole("button", { name: "Remove photo.png" }),
+        screen.queryByTestId("desktop-journal-shell"),
       ).not.toBeInTheDocument(),
     );
-    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
+    // The upload finishing after the story closed must not reopen or break anything.
+    finishUpload();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Open story" })).toBeVisible(),
+    );
+    expect(
+      screen.queryByRole("dialog", { name: "View Story" }),
+    ).not.toBeInTheDocument();
   });
 
   it("closes the recorder with Escape and preserves the edit draft", async () => {
@@ -625,31 +631,48 @@ describe("ViewMemory", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("switches the same journal into editing mode and discards changes", async () => {
+  it("switches the same journal into editing mode with only Save and close", async () => {
     const user = userEvent.setup();
-    renderStory();
-    const shell = screen.getByTestId("desktop-journal-shell");
+    renderWithProviders(<StoryModalHarness />, { auth: true });
+    await user.click(screen.getByRole("button", { name: "Open story" }));
+    const shell = await screen.findByTestId("desktop-journal-shell");
 
     await user.click(await screen.findByRole("button", { name: "Edit story" }));
     expect(screen.getByTestId("desktop-journal-shell")).toBe(shell);
+    expect(
+      screen.queryByRole("button", { name: "Cancel editing" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeDisabled();
 
     const title = screen.getByRole("textbox", { name: "Story title" });
     await user.clear(title);
     await user.type(title, "Changed locally");
-    await user.click(screen.getByRole("button", { name: "Cancel editing" }));
-    expect(
-      screen.getByRole("dialog", { name: "Discard story changes?" }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Close story" }));
     expect(
       screen.getByRole("dialog", { name: "Discard story changes?" }),
     ).toHaveClass("z-[310]");
     await user.click(screen.getByRole("button", { name: "Discard changes" }));
 
     expect(
-      screen.getByRole("heading", { name: "Sunday dinner" }),
-    ).toBeInTheDocument();
+      screen.queryByRole("dialog", { name: "View Story" }),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByDisplayValue("Changed locally"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("closes an unchanged edit straight away", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<StoryModalHarness />, { auth: true });
+    await user.click(screen.getByRole("button", { name: "Open story" }));
+    await user.click(await screen.findByRole("button", { name: "Edit story" }));
+    await user.click(screen.getByRole("button", { name: "Close story" }));
+    expect(
+      screen.queryByRole("dialog", { name: "Discard story changes?" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("dialog", { name: "View Story" }),
     ).not.toBeInTheDocument();
   });
 
@@ -708,12 +731,7 @@ describe("ViewMemory", () => {
     ).toBeInTheDocument();
     expect(
       await screen.findByRole("button", { name: "Save changes" }),
-    ).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Cancel editing" }));
-    await user.click(screen.getByRole("button", { name: "Discard changes" }));
-    expect(
-      screen.getByRole("button", { name: "Edit story" }),
-    ).toBeInTheDocument();
+    ).toBeEnabled();
   });
 
   it("protects unsaved edits before closing the story", async () => {
@@ -756,13 +774,28 @@ describe("ViewMemory", () => {
         screen.getByRole("button", { name: "Save changes" }),
       ).toBeDisabled(),
     );
-    await user.click(screen.getByRole("button", { name: "Cancel editing" }));
-    expect(
-      screen.queryByRole("dialog", { name: "Discard story changes?" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Edit story" }),
-    ).toBeInTheDocument();
+  });
+
+  it.each([
+    ["multi-line plain text", "At home with everyone.\nWe stayed late."],
+    ["loosely formatted HTML", "<p>At home with everyone.</p>\n<p>We stayed <b>late</b>.</p>"],
+  ])("does not mark an unchanged %s story as edited", async (_kind, body) => {
+    // The story reloads from the server, so serve the same body there.
+    server.use(
+      http.get("http://localhost:3000/api/memories/memory-1", () =>
+        HttpResponse.json({ success: true, data: { ...story, body } }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<ViewMemory data={{ memory: { ...story, body } }} />, {
+      auth: true,
+    });
+    await user.click(screen.getByRole("button", { name: "Edit story" }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "Save changes" }),
+      ).toBeDisabled(),
+    );
   });
 
   it("keeps a wrapped edit title visible after resizing", async () => {
