@@ -1,4 +1,4 @@
-import { CONTACT_URL, DISCORD_URL, X_URL } from "@/utility/community-links";
+import { DISCORD_URL, X_URL } from "@/utility/community-links";
 import { getProfileAvatarUrl } from "@/utility/profile-avatar";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -146,6 +146,7 @@ export function ProfileDropdown({
     plan: planLabel,
     onProfile: () => navigate("/settings"),
     onInvite: () => open("invite-friends"),
+    onContact: () => open("contact-us"),
     onLogout: handleLogout,
   };
 
@@ -179,7 +180,7 @@ export function ProfileDropdown({
           contentClassName,
         )}
       >
-        <AccountMenu {...account} links={{ contact: CONTACT_URL, x: X_URL, discord: DISCORD_URL }} />
+        <AccountMenu {...account} links={{ x: X_URL, discord: DISCORD_URL }} />
       </DropdownMenuContent>
     </DropdownMenu>
     {logoutDialog}
@@ -207,6 +208,7 @@ function AccountSheet({
   plan,
   onProfile,
   onInvite,
+  onContact,
   onLogout,
 }: {
   triggerClassName: string;
@@ -218,6 +220,7 @@ function AccountSheet({
   plan: string | null;
   onProfile: () => void;
   onInvite: () => void;
+  onContact: () => void;
   onLogout: () => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -376,17 +379,10 @@ function AccountSheet({
                   ))}
                 </div>
               ) : null}
-              <a
-                href={CONTACT_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setOpen(false)}
-                className={sheetRowClass}
-              >
+              <button type="button" onClick={run(onContact)} className={sheetRowClass}>
                 <MessageCircleQuestion className={sheetIconClass} strokeWidth={1.8} aria-hidden />
                 <span className="flex-1">Contact us</span>
-                {sheetOutIcon}
-              </a>
+              </button>
             </div>
 
             <div className={cn(sheetGroupClass, "mb-0")}>

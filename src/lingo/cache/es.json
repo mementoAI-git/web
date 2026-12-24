@@ -1801,6 +1801,16 @@
     "a761a76bae6a": "Diseño",
     "a98a2a43e17f": "Cerrar sesión",
     "ba62ece67fd4": "Diseño",
-    "f4c697033e98": "Únete a la comunidad"
+    "f4c697033e98": "Únete a la comunidad",
+    "0b73ad79cceb": "Una pregunta, un problema, una idea…",
+    "4182e4fc9dbd": "¿Cómo podemos ayudarte?",
+    "cd7b84a30d86": "{expression0} ¿Prefieres email? <a0>{SUPPORT_EMAIL}</a0>",
+    "dbfb0472cc4f": "Escribe al equipo de Memento. Te respondemos por email.",
+    "ec78b4912762": "Contáctanos",
+    "fbf22672a078": "Contáctanos",
+    "38814bdc26a3": "<svg0><svg0_path0></svg0_path0></svg0> Toca para ver una vista previa",
+    "680a81fa41bc": "<span0><span0_SquarePen0></span0_SquarePen0></span0> Escribe una historia",
+    "7450b652d447": "Protege tu cuenta <span0> — configura una <span0_button0>passkey o 2FA </span0_button0></span0>",
+    "8ab4ca1658f5": "Zoom <select0><select0_option0>Ajustar al ancho</select0_option0><select0_option1>150%</select0_option1><select0_option2>200%</select0_option2></select0>"
   }
 }

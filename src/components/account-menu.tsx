@@ -42,6 +42,7 @@ export function AccountMenu({
   onProfile,
   onInvite,
   onLogout,
+  onContact,
   links,
 }: {
   avatar: ReactNode;
@@ -54,7 +55,9 @@ export function AccountMenu({
   /** Opens the invite link to share with friends. */
   onInvite: () => void;
   onLogout: () => void;
-  links: { contact: string; x: string; discord: string };
+  /** Opens the Contact us dialog. */
+  onContact: () => void;
+  links: { x: string; discord: string };
 }) {
   const { theme, setTheme } = useTheme();
   const layout = useLayoutMode();
@@ -153,12 +156,9 @@ export function AccountMenu({
             </DropdownMenuSubContent>
           </DropdownMenuPortal>
         </DropdownMenuSub>
-        <DropdownMenuItem asChild className={rowClass}>
-          <a href={links.contact} target="_blank" rel="noopener noreferrer">
-            <MessageCircleQuestion className={iconClass} strokeWidth={1.9} aria-hidden />
-            <span className="flex-1">Contact us</span>
-            <ArrowUpRight className="size-3.5 shrink-0 text-text-neutral-weaker" strokeWidth={2} aria-hidden />
-          </a>
+        <DropdownMenuItem onClick={onContact} className={rowClass}>
+          <MessageCircleQuestion className={iconClass} strokeWidth={1.9} aria-hidden />
+          <span className="flex-1">Contact us</span>
         </DropdownMenuItem>
       </DropdownMenuGroup>
 

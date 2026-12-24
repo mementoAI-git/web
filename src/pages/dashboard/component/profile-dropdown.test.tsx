@@ -57,9 +57,7 @@ describe("ProfileDropdown", () => {
     const menu = await screen.findByRole("menu");
     expect(menu).toBeInTheDocument();
 
-    const contact = menu.querySelector('a[href="https://www.mymemento.io/contact/"]');
-    expect(contact).toBeTruthy();
-    expect(contact).toHaveAttribute("target", "_blank");
+    expect(within(menu).getByRole("menuitem", { name: "Contact us" })).toBeInTheDocument();
 
     expect(within(menu).getByRole("menuitem", { name: "Join the community" })).toBeInTheDocument();
     expect(within(menu).queryByRole("menuitem", { name: /^settings$/i })).not.toBeInTheDocument();
@@ -87,7 +85,7 @@ describe("ProfileDropdown", () => {
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
       await user.click(within(sheet).getByRole("radio", { name: "Deep sky" }));
       expect(within(sheet).getByRole("radio", { name: "Deep sky" })).toHaveAttribute("aria-checked", "true");
-      expect(sheet.querySelector('a[href="https://www.mymemento.io/contact/"]')).toBeTruthy();
+      expect(within(sheet).getByRole("button", { name: "Contact us" })).toBeInTheDocument();
       expect(within(sheet).queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
 
       // Discord and X fold out under Join the community.
@@ -114,7 +112,7 @@ describe("ProfileDropdown", () => {
       const menu = await screen.findByRole("menu");
 
       expect(within(menu).getAllByRole("menuitemradio").map((item) => item.textContent)).toEqual([
-        "Light sky", "Dark", "Deep sky", "System", "Swift", "New",
+        "Light sky", "Dark", "Deep sky", "System", "Swift", "Classic",
       ]);
       expect(within(menu).getByRole("menuitemradio", { name: "Swift" })).toHaveAttribute("aria-checked", "true");
       // Picking a theme keeps the menu open.
@@ -126,7 +124,7 @@ describe("ProfileDropdown", () => {
       expect(within(menu).getByRole("menuitem", { name: "Invite friends" })).toBeInTheDocument();
       // The profile card opens Settings, so there is no Settings row.
       expect(within(menu).queryByRole("menuitem", { name: "Settings" })).not.toBeInTheDocument();
-      expect(menu.querySelector('a[href="https://www.mymemento.io/contact/"]')).toHaveTextContent("Contact us");
+      expect(within(menu).getByRole("menuitem", { name: "Contact us" })).toBeInTheDocument();
 
       // Discord and X sit in a side panel under Join the community.
       expect(menu.querySelector('a[href="https://x.com/MementoAI"]')).toBeNull();

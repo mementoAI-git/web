@@ -1,5 +1,6 @@
 import { PricingOverlay } from "@/features/pricing/pricing-overlay";
 import { InviteFriends } from "./invite-friends";
+import { ContactUs } from "./contact-us";
 import { useModal } from "@/hooks/use-modal";
 import { SharePost } from "./share-post";
 import Welcome from "./welcome";
@@ -178,7 +179,7 @@ function ModalStack({ isMobile, skip }: { isMobile: boolean; skip?: ModalEntry }
     const modal = state?.[0];
     if (
       !modal ||
-      ["search-memory", "create-feedback", "invite-friends", "pricing", "setup2fa", "conversation-files", "add-group", "update-group", "add-group-members", "share-memory"].includes(modal.name) ||
+      ["search-memory", "create-feedback", "invite-friends", "contact-us", "pricing", "setup2fa", "conversation-files", "add-group", "update-group", "add-group-members", "share-memory"].includes(modal.name) ||
       isConnectionInvite(modal)
     )
       return;
@@ -214,6 +215,7 @@ function ModalStack({ isMobile, skip }: { isMobile: boolean; skip?: ModalEntry }
       />
     );
   if (topModal.name === "invite-friends") return <InviteFriends />;
+  if (topModal.name === "contact-us") return <ContactUs />;
   // Form dialogs own their portal, backdrop, focus trap, and dismissal.
   if (isConnectionInvite(topModal)) return <AddBeneficiary data={{ mode: "connection" }} />;
   if (topModal.name === "add-group") return <AddGroup />;
