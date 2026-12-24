@@ -27,32 +27,29 @@ describe("General", () => {
     expect(screen.getByRole("link", { name: "Back to settings" })).toHaveAttribute("href", "/settings");
   });
 
-  it("shows About me above the editable profile fields", () => {
+  it("shows About me above the grouped profile rows", () => {
     renderGeneral();
-    expect(screen.getByRole("heading", { name: "About me" })).toBeInTheDocument();
-    expect(screen.getByLabelText("First name")).toHaveValue("Test");
+    expect(screen.getByRole("region", { name: "About me" })).toBeInTheDocument();
+    const personal = within(screen.getByRole("region", { name: "Personal details" }));
+    expect(personal.getByRole("button", { name: /^Name/ })).toHaveTextContent("Test User");
+    expect(personal.getByRole("button", { name: /^Display name/ })).toHaveTextContent("Tester");
+    const contact = within(screen.getByRole("region", { name: "Contact" }));
+    expect(contact.getByText(mockUser.email)).toBeInTheDocument();
+    expect(contact.getByRole("button", { name: /^Phone/ })).toHaveTextContent("+1234567890");
+  });
+
+  it("edits the name in its own sheet", async () => {
+    const user = userEvent.setup();
+    renderGeneral();
+    await user.click(screen.getByRole("button", { name: /^Name/ }));
+    expect(await screen.findByLabelText("First name")).toHaveValue("Test");
     expect(screen.getByLabelText("Last name")).toHaveValue("User");
-    expect(screen.getByLabelText(/Display name/)).toHaveValue("Tester");
-    expect(screen.getByLabelText("Birthday")).toHaveValue("1990-01-01");
-    expect(screen.getByLabelText("Email address")).toHaveAttribute("readonly");
-    expect(screen.getByLabelText("Phone number")).toHaveValue("+1234567890");
-    expect(screen.getByLabelText("Country")).toHaveValue("US");
-    expect(screen.getByLabelText("City/Location")).toHaveValue("");
   });
 
-  it("saves each profile card on its own", async () => {
-    renderGeneral();
-    const identity = within(screen.getByRole("form", { name: "Your name and birthday" }));
-    const contact = within(screen.getByRole("form", { name: "Your contact details" }));
-    expect(identity.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
-    await userEvent.type(identity.getByLabelText("Last name"), " Jr");
-    expect(identity.getByRole("button", { name: "Save changes" })).toBeEnabled();
-    expect(contact.queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
-  });
-
-  it("shows a placeholder in empty fields instead of an Add button", () => {
+  it("shows a placeholder in an empty city instead of an Add button", () => {
     renderGeneral();
     expect(screen.queryByRole("button", { name: "Add city/location" })).not.toBeInTheDocument();
-    expect(screen.getByLabelText("City/Location")).toHaveAttribute("placeholder", "e.g. New York, USA");
+    expect(screen.getByLabelText("City")).toHaveValue("");
+    expect(screen.getByLabelText("City")).toHaveAttribute("placeholder", "Add your city");
   });
 });

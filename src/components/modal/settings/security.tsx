@@ -19,7 +19,6 @@ import { deleteFetcher, fetcher } from "@/api/fetcher";
 import { FormDialog, FormDialogFooter } from "@/components/modal/form-dialog";
 import { SettingsSubpage } from "@/pages/dashboard/settings/settings-subpage";
 import TwoFactorAuthenticator from "./two-fa";
-import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 
 const initial = {
   new_password: "",
@@ -73,8 +72,6 @@ function ChangePasswordDialog() {
 
 function ChangePasswordForm({ onBusyChange, onSuccess, onDismiss }: { onBusyChange: (busy: boolean) => void; onSuccess: () => void; onDismiss: () => void }) {
   const { trigger, isMutating } = useFetcher(endpoint.changePassword);
-  // Swift's sheet gives each field its own cell; the other layout keeps them clear.
-  const fieldClass = useIsSwiftLayout() ? undefined : "!bg-transparent";
   const { values, handleChange, handleSubmit, errors } = useForm({
     initial,
     schema,
@@ -104,7 +101,7 @@ function ChangePasswordForm({ onBusyChange, onSuccess, onDismiss }: { onBusyChan
         error={errors.old_password}
         onChange={handleChange}
         labelClassName={inputLabelClass}
-        inputClassName={fieldClass}
+       
       />
       <Passwordinput
         disabled={isMutating}
@@ -115,7 +112,7 @@ function ChangePasswordForm({ onBusyChange, onSuccess, onDismiss }: { onBusyChan
         error={errors.new_password}
         onChange={handleChange}
         labelClassName={inputLabelClass}
-        inputClassName={fieldClass}
+       
       />
       <Passwordinput
         disabled={isMutating}
@@ -126,7 +123,7 @@ function ChangePasswordForm({ onBusyChange, onSuccess, onDismiss }: { onBusyChan
         error={errors.c_password}
         onChange={handleChange}
         labelClassName={inputLabelClass}
-        inputClassName={fieldClass}
+       
       />
       <FormDialogFooter submitLabel="Save password" busyLabel="Saving…" busy={isMutating} onDismiss={onDismiss} />
     </form>

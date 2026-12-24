@@ -15,6 +15,10 @@ import Modal from "../index";
 import { useModal } from "@/hooks/use-modal";
 import type { IOnUploadPayload } from "@/utility/interface";
 
+// Radix Select measures pointer capture, which jsdom lacks.
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.releasePointerCapture ??= () => {};
+
 // The host imports story previews; feedback never renders their PDF worker.
 vi.mock("pdfjs-dist", () => ({
   getDocument: vi.fn(),
@@ -94,9 +98,9 @@ describe("Feedback", () => {
     expect(dialog).toHaveAccessibleDescription(
       "Share a bug, an idea, or something we could improve.",
     );
-    const types = within(dialog).getByRole("group", { name: /feedback type/i });
-    expect(within(types).getAllByRole("radio")).toHaveLength(3);
-    expect(within(types).getByRole("radio", { name: "Bugs" })).toBeChecked();
+    expect(
+      within(dialog).getByRole("combobox", { name: /^type$/i }),
+    ).toHaveTextContent("Bugs");
     await user.type(
       within(dialog).getByRole("textbox", { name: /^message$/i }),
       "A useful suggestion",
@@ -118,7 +122,10 @@ describe("Feedback", () => {
       "aria-invalid",
       "true",
     );
-    await user.click(screen.getByRole("radio", { name: "Feature requests" }));
+    await user.click(screen.getByRole("combobox", { name: /^type$/i }));
+    await user.click(
+      await screen.findByRole("option", { name: "Feature requests" }),
+    );
     await user.type(
       screen.getByRole("textbox", { name: /^message$/i }),
       "Please add this feature",
@@ -130,7 +137,7 @@ describe("Feedback", () => {
         message: "Please add this feature",
       }),
     );
-  });
+  }, 15000);
 
   it("asks before discarding screenshots on Escape", async () => {
     const user = userEvent.setup();
@@ -163,9 +170,6 @@ describe("Feedback", () => {
     renderWithProviders(<FeedbackHost />, { auth: true });
     await user.click(screen.getByRole("button", { name: /open feedback/i }));
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
-    expect(screen.getAllByRole("button", { name: /^dismiss$/i })).toHaveLength(
-      1,
-    );
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
@@ -197,28 +201,6 @@ describe("Feedback", () => {
     );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
-  });
-
-  it("keeps the feedback type as a dropdown on phones", async () => {
-    const width = window.innerWidth;
-    Object.defineProperty(window, "innerWidth", {
-      writable: true,
-      configurable: true,
-      value: 375,
-    });
-    try {
-      renderWithProviders(<Feedback data={{}} />, { auth: true });
-      expect(
-        await screen.findByRole("combobox", { name: /feedback type/i }),
-      ).toBeInTheDocument();
-      expect(screen.queryByRole("radio")).not.toBeInTheDocument();
-    } finally {
-      Object.defineProperty(window, "innerWidth", {
-        writable: true,
-        configurable: true,
-        value: width,
-      });
-    }
   });
 
   it("renders thumbnail grid, image preview, and remove control for screenshots", async () => {

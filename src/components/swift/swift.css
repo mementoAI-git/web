@@ -12,8 +12,11 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   background: var(--swift-backdrop);
 }
 
-/* Cards: frosted white over the sky; the app's raised surface in the other themes. */
-.swift-shell {
+/* Cards: frosted white over the sky; the app's raised surface in the other themes. Settings and
+   Feedback wear the same palette in the New layout too. */
+.swift-shell,
+.settings-page,
+.feedback-page {
   --swift-text: var(--text-neutral-strong);
   --swift-text-body: var(--text-neutral-strong);
   --swift-text-muted: var(--text-neutral-weak);
@@ -42,7 +45,9 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 }
 
 @media (min-width: 640px) {
-  .swift-shell {
+  .swift-shell,
+  .settings-page,
+  .feedback-page {
     /* iOS floats its tab bar 21pt above the foot of the screen. */
     --swift-dock-offset: 21px;
     --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 28px);
@@ -50,7 +55,7 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 }
 
 /* Light themes use the design's exact inks. */
-:is(.light-sky, .daylight) .swift-shell {
+:is(.light-sky, .daylight) :is(.swift-shell, .settings-page, .feedback-page) {
   --swift-text: #0a0a0a;
   --swift-text-body: #383838;
   --swift-text-muted: #424242;
@@ -61,17 +66,17 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   --swift-accent-text: #b44a0c;
 }
 
-.light-sky .swift-shell {
+.light-sky :is(.swift-shell, .settings-page, .feedback-page) {
   --swift-card: rgba(255, 255, 255, 0.66);
   --swift-card-line: rgba(10, 10, 10, 0.12);
 }
 
-.dark .swift-shell {
+.dark :is(.swift-shell, .settings-page, .feedback-page) {
   --swift-card: rgba(255, 255, 255, 0.06);
 }
 
 /* Deep sky: cards are translucent glass, so the night sky shows through instead of sitting behind solid panels. */
-.deep-sky .swift-shell {
+.deep-sky :is(.swift-shell, .settings-page, .feedback-page) {
   --swift-card: rgba(255, 255, 255, 0.07);
   --swift-card-line: rgba(255, 255, 255, 0.08);
 }
@@ -846,9 +851,9 @@ html[data-layout="swift"] .people-dialog [data-slot="dialog-title"] {
   }
 }
 
-/* Swift: the people, group and invite dialogs (both the form dialogs and the older modal box) wear the
+/* The people, group and invite dialogs (both the form dialogs and the older modal box) wear the
    Profile sheet's grouped grey, with white cells for fields, quiet labels and no outlines. */
-html[data-layout="swift"] :is(.form-dialog, .modal-container) {
+:is(.form-dialog, .modal-container) {
   --sheet-bg: #f2f2f7;
   --sheet-cell: #ffffff;
   border: 0;
@@ -856,24 +861,24 @@ html[data-layout="swift"] :is(.form-dialog, .modal-container) {
   background: var(--sheet-bg) !important;
   font-family: var(--font-rounded);
 }
-html[data-layout="swift"]:is(.dark, .deep-sky) :is(.form-dialog, .modal-container) {
+:is(.dark, .deep-sky) :is(.form-dialog, .modal-container) {
   --sheet-bg: var(--bg-raised);
   --sheet-cell: var(--fill-neutral-weak);
 }
-html[data-layout="swift"] :is(.form-dialog, .modal-container) :is(h2, [data-slot="dialog-title"]) {
+:is(.form-dialog, .modal-container) :is(h2, [data-slot="dialog-title"]) {
   font-family: var(--font-rounded);
   font-size: 20px;
   font-weight: 600;
   line-height: 26px;
 }
-html[data-layout="swift"] :is(.form-dialog, .modal-container) label {
+:is(.form-dialog, .modal-container) label {
   padding-left: 4px;
   color: var(--text-neutral-weak);
   font-family: var(--font-rounded);
   font-size: 13px;
   font-weight: 400;
 }
-html[data-layout="swift"] :is(.form-dialog, .modal-container) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), textarea, [data-slot="select-trigger"]) {
+:is(.form-dialog, .modal-container) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"]), textarea, [data-slot="select-trigger"]) {
   min-height: 48px;
   border: 0 !important;
   border-radius: 12px !important;
@@ -883,25 +888,25 @@ html[data-layout="swift"] :is(.form-dialog, .modal-container) :is(input:not([typ
   font-family: var(--font-rounded);
   font-size: 17px !important;
 }
-html[data-layout="swift"] :is(.form-dialog, .modal-container) :is(input, textarea, [data-slot="select-trigger"]):focus-visible {
+:is(.form-dialog, .modal-container) :is(input, textarea, [data-slot="select-trigger"]):focus-visible {
   outline: 2px solid var(--stroke-neutral-strong);
   outline-offset: 0;
 }
-html[data-layout="swift"] :is(.form-dialog, .modal-container) textarea {
+:is(.form-dialog, .modal-container) textarea {
   min-height: 96px !important;
 }
 /* The secondary button (Dismiss, Cancel, Discard) is a plain white cell beside the main one. */
-html[data-layout="swift"] :is(.form-dialog, .modal-container) form button:not([type="submit"]):is([data-variant="outline"], [data-variant="secondary"]) {
+:is(.form-dialog, .modal-container) form button:not([type="submit"]):is([data-variant="outline"], [data-variant="secondary"]) {
   border: 0 !important;
   background: var(--sheet-cell) !important;
   box-shadow: none !important;
 }
 /* No divider over the buttons. */
-html[data-layout="swift"] .modal-container .border-t {
+.modal-container .border-t {
   border-top-width: 0;
 }
 /* Fields with a button inside (passwords and their eye): the wrapper is the cell, the input sits in it. */
-html[data-layout="swift"] :is(.form-dialog, .modal-container) .input-base {
+:is(.form-dialog, .modal-container) .input-base {
   min-height: 48px;
   border: 0 !important;
   border-radius: 12px !important;
@@ -909,15 +914,15 @@ html[data-layout="swift"] :is(.form-dialog, .modal-container) .input-base {
   box-shadow: none !important;
   padding: 0 6px 0 16px !important;
 }
-html[data-layout="swift"] :is(.form-dialog, .modal-container) .input-base:focus-within {
+:is(.form-dialog, .modal-container) .input-base:focus-within {
   outline: 2px solid var(--stroke-neutral-strong);
 }
-html[data-layout="swift"] :is(.form-dialog, .modal-container) .input-base input {
+:is(.form-dialog, .modal-container) .input-base input {
   min-height: 0;
   border-radius: 0 !important;
   background: transparent !important;
   padding: 0 !important;
 }
-html[data-layout="swift"] :is(.form-dialog, .modal-container) .input-base input:focus-visible {
+:is(.form-dialog, .modal-container) .input-base input:focus-visible {
   outline: none !important;
 }

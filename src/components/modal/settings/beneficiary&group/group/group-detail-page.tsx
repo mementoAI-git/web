@@ -11,10 +11,8 @@ import type { IResponse } from "@/api/interface";
 import { groupColorVar } from "@/components/group-color";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { cn } from "@/utility";
 import { Spinner } from "@/components/ui/spinner";
 import { useModal } from "@/hooks/use-modal";
-import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import { SettingsSubpage } from "@/pages/dashboard/settings/settings-subpage";
 import type { IGroup, IGroupMember, IPagination } from "@/utility/interface";
@@ -29,7 +27,6 @@ const backProps = {
 
 export function GroupDetailPage({ groupId }: { groupId: string }) {
   const { open } = useModal();
-  const swift = useIsSwiftLayout();
   const key = groupDetailKey(groupId);
   const {
     data: response,
@@ -115,7 +112,7 @@ export function GroupDetailPage({ groupId }: { groupId: string }) {
       <div className="flex flex-col gap-10">
         <section
           aria-label="Group summary"
-          className={cn("flex items-center justify-between gap-4 rounded-2xl p-4 text-[var(--group-on-color)] sm:p-6", swift && "rounded-[20px]")}
+          className="flex items-center justify-between gap-4 rounded-[20px] p-4 text-[var(--group-on-color)] sm:p-6"
           style={{ backgroundColor: groupColorVar(group.color) }}
         >
           <div className="min-w-0">

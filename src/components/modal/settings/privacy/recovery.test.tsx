@@ -19,7 +19,7 @@ vi.stubGlobal("ResizeObserver", class {
 function show() {
   renderWithProviders(<Routes><Route path="/settings/:tab" element={<SettingsPage />} /><Route path="/login" element={<p>Login destination</p>} /></Routes>, { auth: true, route: "/settings/privacy" });
 }
-it.each(["Log out", "Delete account"])("returns keyboard focus to %s after cancellation", async (name) => {
+it.each(["Log out of other devices", "Delete account"])("returns keyboard focus to %s after cancellation", async (name) => {
   const user = userEvent.setup();
   show();
   const trigger = screen.getByRole("button", { name, exact: true });
@@ -69,7 +69,7 @@ it("logs out only the other devices and keeps this one signed in", async () => {
   const success = vi.spyOn(toast, "success");
   success.mockClear();
   show();
-  await userEvent.click(screen.getByRole("button", { name: "Log out", exact: true }));
+  await userEvent.click(screen.getByRole("button", { name: "Log out of other devices" }));
   const dialog = await screen.findByRole("dialog", { name: "Log out of all other devices?" });
   await userEvent.click(within(dialog).getByRole("button", { name: "Log out", exact: true }));
   await waitFor(() => expect(within(dialog).getByRole("button", { name: "Log out", exact: true })).toBeEnabled());

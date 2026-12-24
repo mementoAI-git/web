@@ -118,7 +118,7 @@ describe("SettingsPage", () => {
 
   it("supports deep links to a section", async () => {
     renderSettings("/settings/general");
-    expect(await screen.findByRole("heading", { name: "About me" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "About me" })).toBeInTheDocument();
   });
 
   it("redirects an unknown section to the overview", async () => {
