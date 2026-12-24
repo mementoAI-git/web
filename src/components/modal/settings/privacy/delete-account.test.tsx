@@ -4,6 +4,11 @@ import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test";
 import DeleteAccount from "./delete-account";
 
+// Radix's select uses pointer capture and scrolling that jsdom lacks.
+Element.prototype.hasPointerCapture ??= () => false;
+Element.prototype.releasePointerCapture ??= () => {};
+Element.prototype.scrollIntoView ??= () => {};
+
 // Radix's checkbox measures itself; jsdom has no ResizeObserver.
 vi.stubGlobal("ResizeObserver", class {
   observe() {}
@@ -38,21 +43,19 @@ describe("DeleteAccount", () => {
     const user = userEvent.setup();
     renderWithProviders(<DeleteAccount open close={vi.fn()} />);
 
-    expect(screen.getByText("Your Pro plan is active")).toBeInTheDocument();
-    expect(screen.getByText(/14-day/)).toBeInTheDocument();
+    expect(screen.getByText(/14 days/)).toBeInTheDocument();
+    expect(screen.getByText("Your Pro plan benefits end immediately.")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: /Choose a reason/ }));
-    await user.click(screen.getByRole("radio", { name: "Something else" }));
+    await user.click(screen.getByRole("combobox", { name: /Why are you leaving/ }));
+    await user.click(await screen.findByRole("option", { name: "Something else" }));
     await user.type(screen.getByLabelText("Tell us more"), "Moving to paper");
-    await user.click(screen.getByRole("button", { name: "Continue" }));
-    expect(screen.getByText("Something else")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Start deletion process" }));
-    const submit = screen.getByRole("button", { name: "Log out and delete account" });
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    const submit = screen.getByRole("button", { name: "Delete account" });
     expect(submit).toBeDisabled();
     expect(screen.getByText(/groot\*\*\*gmail\.com/)).toBeInTheDocument();
 
-    await user.type(screen.getByLabelText(/to confirm this action/), "DELETE");
+    await user.type(screen.getByLabelText(/to confirm/), "DELETE");
     await user.click(screen.getByRole("checkbox"));
     await user.click(submit);
 
@@ -66,14 +69,15 @@ describe("DeleteAccount", () => {
     expect(logout).toHaveBeenCalledWith({ localOnly: true });
   });
 
-  it("closing from the reason step keeps the earlier choice", async () => {
+  it("lets people leave without giving a reason", async () => {
     const user = userEvent.setup();
     renderWithProviders(<DeleteAccount open close={vi.fn()} />);
 
-    await user.click(screen.getByRole("button", { name: /Choose a reason/ }));
-    await user.click(screen.getByRole("radio", { name: "I’m taking a break" }));
-    await user.click(screen.getByRole("button", { name: "Close" }));
+    await user.click(screen.getByRole("button", { name: "Continue" }));
+    await user.type(screen.getByLabelText(/to confirm/), "DELETE");
+    await user.click(screen.getByRole("button", { name: "Delete account" }));
 
-    expect(screen.getByRole("button", { name: /Choose a reason/ })).toHaveTextContent("No reason");
+    await waitFor(() => expect(deleteAccount).toHaveBeenCalled());
+    expect(deleteAccount.mock.calls[0][0]).not.toHaveProperty("details", "Moving to paper");
   });
 });

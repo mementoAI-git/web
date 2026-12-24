@@ -1776,6 +1776,13 @@
     "146c63743a99": "Editar grupo",
     "2591743ff42e": "Opciones del grupo",
     "770069a94598": "Añadir personas",
-    "28dcc2be2d82": "Perderás de inmediato el acceso a los beneficios de tu plan Pro si desactivas tu cuenta."
+    "28dcc2be2d82": "Perderás de inmediato el acceso a los beneficios de tu plan Pro si desactivas tu cuenta.",
+    "21fe6cbc2e3d": "<Checkbox0></Checkbox0> Envíame una copia de mis datos{expression0}",
+    "3c7366e62e67": "Cancelar",
+    "c1f585bf60e6": "¿Qué podríamos haber hecho mejor?",
+    "dc39efd87dc3": "¿Por qué te vas? (opcional)",
+    "f77c0ae5fd01": "Eliminando…",
+    "fdfb6b4d290e": "Se cerrará tu sesión enseguida. Inicia sesión en <strong0>14 días</strong0> para recuperar tu cuenta; después, tus datos se eliminarán de forma permanente. {expression0}",
+    "fe1864d4fa80": "Elige un motivo"
   }
 }
