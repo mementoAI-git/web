@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { pillTabClassName, pillTabsListClassName } from "@/components/ui/pill-tabs";
 import { useModal } from "@/hooks/use-modal";
+import { cn } from "@/utility";
 import { SettingsSubpage } from "@/pages/dashboard/settings/settings-subpage";
 import Beneficiary from "./beneficiary";
 import GroupManagement from "./group";
@@ -28,7 +29,7 @@ export default function PeopleAndGroups() {
         className="page-stagger min-w-0 flex-col gap-7"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <TabsList aria-label="People and groups" className={pillTabsListClassName}>
+          <TabsList aria-label="People and groups" className={cn(pillTabsListClassName, "w-auto")}>
             <TabsTrigger value="people" className={pillTabClassName}>
               People
             </TabsTrigger>

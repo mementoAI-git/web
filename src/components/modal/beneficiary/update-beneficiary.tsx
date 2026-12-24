@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Spinner from "@/components/spinner";
 import { useGuardedModalFetcher } from "@/components/modal/use-guarded-modal-fetcher";
 import useForm from "@/hooks/use-form";
@@ -165,26 +166,27 @@ export function UpdateBeneficiary({
           <label className="font-inter text-xs text-v3-text-weak">
             Permission level
           </label>
-          <select
+          <Select
             disabled={isMutating}
             name={levelField.name}
             value={String(values.level)}
-            onChange={(e) =>
+            onValueChange={(value) =>
               levelField.onChange({
-                target: {
-                  name: levelField.name,
-                  value: Number(e.target.value),
-                },
+                target: { name: levelField.name, value: Number(value) },
               } as unknown as React.ChangeEvent<HTMLInputElement>)
             }
-            className="h-10 w-full rounded-xl border border-v3-stroke-weak bg-bg-neutral px-3 font-inter text-sm text-v3-text-strong outline-none transition-colors hover:border-v3-stroke-strong focus:border-v3-stroke-strong"
           >
-            {PERMISSION_LEVELS.map((lvl) => (
-              <option key={lvl.value} value={lvl.value}>
-                {lvl.label}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger aria-label="Permission level" className="h-10 w-full rounded-xl border border-v3-stroke-weak bg-bg-neutral px-3 font-inter text-sm text-v3-text-strong">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent className="z-[130]">
+              {PERMISSION_LEVELS.map((lvl) => (
+                <SelectItem key={lvl.value} value={lvl.value}>
+                  {lvl.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {levelField.error && (
             <span className="font-inter text-xs text-danger">
               {levelField.error}

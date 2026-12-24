@@ -27,7 +27,7 @@ import useFetcher from "@/hooks/use-fetcher";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { Check, ChevronsUpDown, Paperclip, Undo2, X } from "lucide-react";
+import { Check, Paperclip, Undo2, X } from "lucide-react";
 import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import {
   FormDialogField,
@@ -52,8 +52,10 @@ import "@/components/motion/page-motion.css";
 import "@/components/modal/memory-insights/insights.css";
 import {
   Select,
+  SelectContent,
   SelectGroup,
   SelectItem,
+  SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
 import {
@@ -380,23 +382,18 @@ const Content = forwardRef<
     <>
       <div className="flex flex-col gap-2">
         <div className="swift-card swift-card-rows overflow-hidden !p-0">
-          <div className="relative flex min-h-[52px] items-center gap-3 px-4 py-3 font-rounded transition-colors focus-within:bg-[var(--swift-soft)] hover:bg-[var(--swift-soft)]">
-            <label htmlFor={typeFieldId} className="shrink-0 text-[17px] leading-[22px] text-[var(--swift-text)]">Type</label>
-            <span aria-hidden className="min-w-0 flex-1 truncate text-right text-[17px] leading-[22px] text-[var(--swift-text-secondary)]">
-              {FEEDBACK_OPTIONS.find((option) => option.value === values.type)?.label}
-            </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-[var(--swift-text-muted)] opacity-60" aria-hidden />
-            <select
-              id={typeFieldId}
-              name="type"
-              value={values.type}
-              onChange={(event) => handleValue("type", event.target.value)}
-              className="absolute inset-0 cursor-pointer opacity-0"
-            >
-              {FEEDBACK_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>{option.label}</option>
-              ))}
-            </select>
+          <div className="flex min-h-[52px] items-center gap-3 py-1.5 pl-4 pr-2 font-rounded">
+            <span id={typeFieldId} className="flex-1 text-[17px] leading-[22px] text-[var(--swift-text)]">Type</span>
+            <Select name="type" value={values.type} onValueChange={(value) => handleValue("type", value)}>
+              <SelectTrigger aria-labelledby={typeFieldId} className="h-9 min-w-40 rounded-full border-0 bg-[var(--swift-soft)] font-rounded !text-[15px] text-[var(--swift-text)] shadow-none">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="end" className="z-[120]">
+                {FEEDBACK_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <textarea
             id={messageFieldId}
@@ -436,9 +433,9 @@ const Content = forwardRef<
             type="button"
             aria-describedby={`${screenshotsFieldId}-hint`}
             onClick={() => fileInputRef.current?.click()}
-            className="flex min-h-[52px] w-full cursor-pointer items-center gap-3 px-4 py-3 text-left font-rounded text-[17px] leading-[22px] text-[var(--swift-accent-text)] transition-colors hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)] focus-visible:outline-none"
+            className="flex min-h-[52px] w-full cursor-pointer items-center gap-3 px-4 py-3 text-left font-rounded text-[17px] leading-[22px] text-[var(--swift-text)] transition-colors hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)] focus-visible:outline-none"
           >
-            <Paperclip className="size-[18px] shrink-0" aria-hidden />
+            <Paperclip className="size-[18px] shrink-0 text-[var(--swift-text-muted)]" aria-hidden />
             Add screenshots
           </button>
         </div>

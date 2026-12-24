@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import { useModal } from "@/hooks/use-modal";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { ListButtonRow, ListGroup } from "@/components/swift/settings/swift-list";
 import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import { SettingsSubpage } from "@/pages/dashboard/settings/settings-subpage";
 import type { IGroup, IGroupMember, IPagination } from "@/utility/interface";
@@ -27,6 +29,7 @@ const backProps = {
 
 export function GroupDetailPage({ groupId }: { groupId: string }) {
   const { open } = useModal();
+  const swift = useIsSwiftLayout();
   const key = groupDetailKey(groupId);
   const {
     data: response,
@@ -106,10 +109,26 @@ export function GroupDetailPage({ groupId }: { groupId: string }) {
     };
   });
   const count = members.length;
+  const summary = (
+    <>
+      {group.created_at ? `Created ${dayjs(group.created_at).format("MMM D, YYYY")} · ` : ""}
+      {count} {count === 1 ? "person" : "people"}
+    </>
+  );
 
   return (
     <SettingsSubpage title={group.name} {...backProps}>
       <div className="flex flex-col gap-10">
+        {swift ? (
+          // Swift: the title already names the group, so the coloured banner gives way to a row, as on Profile.
+          <ListGroup label="Group summary" footer={summary}>
+            <ListButtonRow
+              label="Edit group"
+              icon={<span aria-hidden className="size-3 shrink-0 rounded-full" style={{ backgroundColor: groupColorVar(group.color) }} />}
+              onClick={() => open("update-group", group)}
+            />
+          </ListGroup>
+        ) : (
         <section
           aria-label="Group summary"
           className="flex items-center justify-between gap-4 rounded-2xl p-4 text-[var(--group-on-color)] sm:p-6"
@@ -137,6 +156,7 @@ export function GroupDetailPage({ groupId }: { groupId: string }) {
             <Settings2 aria-hidden />
           </Button>
         </section>
+        )}
         <div className="flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-base font-medium text-text-neutral-strong">
@@ -144,7 +164,7 @@ export function GroupDetailPage({ groupId }: { groupId: string }) {
             </h3>
             <Button
               variant="ghost"
-              className="h-11 rounded-full bg-fill-neutral-weak px-4 text-xs font-semibold text-text-neutral-strong [&_svg]:size-5"
+              className="settings-action h-11 rounded-full bg-fill-neutral-weak px-4 text-xs font-semibold text-text-neutral-strong [&_svg]:size-5"
               onClick={() => open("add-group-members", groupId)}
             >
               <UserPlus aria-hidden />
