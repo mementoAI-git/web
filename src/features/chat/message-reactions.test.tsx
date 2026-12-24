@@ -3,7 +3,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test";
 import Bubble from "@/pages/dashboard/chat/conversation/bubble";
-import { mergeSavedMessages, toggleReaction } from "./message-reactions";
+import { mergeSavedMessages, toggleReaction, withoutFile } from "./message-reactions";
 
 describe("message reactions", () => {
   it("toggles like the app: same emoji clears, another replaces", () => {
@@ -55,5 +55,14 @@ describe("message reactions", () => {
 
     rerender(<Bubble role="user" text="I rebuilt Grandpa's bike" reactions={{ memento: "⚡" }} />);
     expect(screen.getByRole("img", { name: "Your Memento reacted ⚡" })).toBeInTheDocument();
+  });
+});
+
+describe("withoutFile", () => {
+  const photo = (id: string) => ({ _id: id, name: `${id}.jpg`, type: "image/jpeg", url: `/${id}.jpg`, size: 1 });
+  it("drops the file, or the whole message when nothing is left", () => {
+    const message = { _id: "m1", text: "Look", attachments: [photo("a"), photo("b")] };
+    expect(withoutFile(message, "a", false)?.attachments).toEqual([photo("b")]);
+    expect(withoutFile(message, "a", true)).toBeNull();
   });
 });

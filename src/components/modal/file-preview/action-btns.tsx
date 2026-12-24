@@ -32,10 +32,12 @@ export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewI
   const [downloading, setDownloading] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
 
-  const { trigger: deleteFile, isMutating } = useFetcher(
+  const { trigger: deleteFile, isMutating: deletingFromStory } = useFetcher(
     props._id ? `${endpoint.removeFileFromMemory}/${props._id}` : null,
     "delete",
   );
+  const [removing, setRemoving] = useState(false);
+  const isMutating = deletingFromStory || removing;
 
   // File links are signed and expire; download from the current link, and get a
   // fresh one if the server turns the old one down.
@@ -71,15 +73,21 @@ export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewI
   const handleDelete = async () => {
     if (!props._id) return;
     try {
-      const result = await deleteFile({});
-      if (result?.data?._id) {
-        await mutate(`${endpoint.memories}/${result.data._id}`);
+      if (props.remove) {
+        setRemoving(true);
+        await props.remove(props._id);
+      } else {
+        const result = await deleteFile({});
+        if (result?.data?._id) {
+          await mutate(`${endpoint.memories}/${result.data._id}`);
+        }
       }
       props.onDelete(props._id);
     } catch (error) {
       console.error("Failed to delete file", error);
       toast.error("Couldn’t delete this file. Please try again.");
     } finally {
+      setRemoving(false);
       setShowDeleteConfirmation(false);
     }
   };

@@ -107,6 +107,7 @@ export default {
   deleteConversation: "/ai/conversation/:id",
   userAiConsent: "/users/ai-consent",
   messageReaction: "/ai/prompt/messages/:id/reaction",
+  messageAttachment: "/ai/prompt/messages/:id/attachments/:fileId",
   archiveExport: "/exports/archive",
   archiveExportById: "/exports/archive/:id",
   archiveExportDownload: "/exports/archive/:id/download",

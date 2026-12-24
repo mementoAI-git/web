@@ -30,6 +30,8 @@ import type { IUser } from "@/utility/interface";
 export interface FilePreviewItemBase extends ConversationPreviewFile {
   onDelete: (id: string) => void;
   readOnly?: boolean;
+  /** Deletes the file somewhere other than a story, such as a chat message. */
+  remove?: (id: string) => Promise<void>;
 }
 
 export interface FilePreviewItem extends FilePreviewItemBase { isActive?: boolean }
@@ -39,7 +41,15 @@ interface FilePreviewProps {
    * `title`: the story's title, shown as the heading of a recording's page.
    * `storyId`: seeds the recording's identicon, so it matches the story's thumbnail.
    */
-  data: { files: ConversationPreviewFile[]; startIndex?: number; readOnly?: boolean; title?: string; storyId?: string };
+  data: {
+    files: ConversationPreviewFile[];
+    startIndex?: number;
+    readOnly?: boolean;
+    title?: string;
+    storyId?: string;
+    /** A chat message's files: how to delete one. Without it, Delete removes the file from its story. */
+    onDeleteFile?: (id: string) => Promise<void>;
+  };
 }
 
 /** When a recording was made: from its name, else when it was saved or shared. */
@@ -115,6 +125,7 @@ export default function FilePreview({ data, swift = false }: FilePreviewProps & 
         setIndex={setIndex}
         onDelete={handleDelete}
         readOnly={data.readOnly}
+        remove={data.onDeleteFile}
         eyebrow={eyebrow}
         heading={heading}
         meta={meta}
@@ -131,6 +142,7 @@ export default function FilePreview({ data, swift = false }: FilePreviewProps & 
         setIndex={setIndex}
         onDelete={handleDelete}
         readOnly={data.readOnly}
+        remove={data.onDeleteFile}
         storyTitle={data.title}
         identicon={getQuestionIdenticonUrl(data.storyId || active._id || active.name)}
         sharedLabel={sharedLabel}
@@ -153,7 +165,7 @@ export default function FilePreview({ data, swift = false }: FilePreviewProps & 
       }}>
         <header data-viewer-content className="absolute inset-x-0 top-0 z-30 flex h-16 items-center gap-3 border-b border-stroke-neutral-weak bg-bg-neutral-solid px-4 text-text-neutral-strong sm:px-6">
           <ViewerOwner when={sharedOn} />
-          <ActionBtn {...active} onDelete={handleDelete} readOnly={data.readOnly} />
+          <ActionBtn {...active} onDelete={handleDelete} readOnly={data.readOnly} remove={data.onDeleteFile} />
         </header>
 
         <div className={`absolute inset-x-0 top-16 flex items-center justify-center px-16 py-6 sm:px-24 sm:py-10 ${strip ? "bottom-[84px]" : "bottom-0"}`}>
@@ -249,6 +261,7 @@ function RecordingPage({
   setIndex,
   onDelete: handleDelete,
   readOnly,
+  remove,
   storyTitle: rawTitle,
   sharedLabel,
   identicon,
@@ -259,6 +272,7 @@ function RecordingPage({
   setIndex: React.Dispatch<React.SetStateAction<number>>;
   onDelete: (id: string) => void;
   readOnly?: boolean;
+  remove?: (id: string) => Promise<void>;
   storyTitle?: string;
   sharedLabel: string | null;
   identicon: string;
@@ -331,7 +345,7 @@ function RecordingPage({
                         </DialogDescription>
                       </div>
                       <div className="flex flex-wrap items-center gap-3">
-                        <ActionBtn {...active} onDelete={handleDelete} readOnly={readOnly} variant="page" />
+                        <ActionBtn {...active} onDelete={handleDelete} readOnly={readOnly} remove={remove} variant="page" />
                         {files.length > 1 ? (
                           <div className="ml-auto flex gap-2">
                             <button type="button" onClick={() => setIndex((value) => clampIndex(value - 1, files.length))} disabled={index === 0} aria-label="Previous file" className="flex size-11 items-center justify-center rounded-full border border-stroke-neutral-weak text-icon-neutral-strong transition-colors hover:bg-fill-neutral-weak disabled:opacity-40">

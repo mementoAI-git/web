@@ -76,6 +76,17 @@ describe("FilePreview", () => {
     expect(close).not.toHaveBeenCalled();
   });
 
+  it("deletes a chat file through the chat, not the story endpoint", async () => {
+    deleteTrigger.mockClear();
+    const onDeleteFile = vi.fn().mockResolvedValue(undefined);
+    render(<FilePreview data={{ files, onDeleteFile }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Delete file" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(onDeleteFile).toHaveBeenCalledWith("f1"));
+    expect(deleteTrigger).not.toHaveBeenCalled();
+    expect(await screen.findByRole("dialog", { name: "Preview second" })).toBeInTheDocument();
+  });
+
   it("names made-up file names by their kind", () => {
     render(<FilePreview data={{ files: [{ ...files[0], name: "27486e31-38aa-42e3-9ef6-d58eb4727436_261224173015.jpeg" }] }} />);
     expect(screen.getByRole("dialog", { name: "Preview Photo" })).toBeInTheDocument();

@@ -60,6 +60,8 @@ interface IBubbleProps {
   reactionNames?: { person: string; memento: string }
   /** Set or clear the member's reaction; hidden until the message is saved. */
   onReact?: (emoji: string) => void
+  /** The member's own saved message: delete one of its files from the viewer. */
+  onDeleteFile?: (fileId: string) => Promise<void>
 }
 
 interface ITypingBubbleProps extends Pick<IBubbleProps, "text" | "modelLabel" | "topic"> {
@@ -94,6 +96,7 @@ export default function Bubble({
   reactions,
   reactionNames,
   onReact,
+  onDeleteFile,
   card,
   sources,
   allowActions = true,
@@ -175,7 +178,7 @@ export default function Bubble({
         {card ? <div className={cn("flex w-full min-w-0 flex-col", isUser && "items-end", showSurface && "mb-1.5")}>{card}</div> : null}
         {stackedMedia.length ? (
           <div className={cn((showSurface || sharedUrls.length) && "mb-1.5")}>
-            <ChatMediaGroup attachments={stackedMedia} sharedAt={createdAt} />
+            <ChatMediaGroup attachments={stackedMedia} sharedAt={createdAt} onDeleteFile={isUser ? onDeleteFile : undefined} />
           </div>
         ) : null}
         {sharedUrls.length ? (
@@ -209,7 +212,7 @@ export default function Bubble({
           ) : null}
           {inlineAttachments.length ? (
             <div className={cn(body.trim() && "mb-1.5")}>
-              <ChatMediaGroup attachments={inlineAttachments} sharedAt={createdAt} />
+              <ChatMediaGroup attachments={inlineAttachments} sharedAt={createdAt} onDeleteFile={isUser ? onDeleteFile : undefined} />
             </div>
           ) : null}
           {body.trim() ? <span
