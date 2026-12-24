@@ -72,11 +72,50 @@ export default function FileGallery({
   readOnly,
 }: {
   files: IFile[];
-  variant?: "grid" | "stacked";
+  variant?: "grid" | "stacked" | "polaroid";
   /** Readers of a shared story can view and download, but not change, attachments. */
   readOnly?: boolean;
 }) {
   const { push } = useModal();
+
+  if (variant === "polaroid") {
+    // The first photo lies on top, nearly straight; the next two peek out behind it, tilted.
+    const behind = [
+      "left-[-3%] top-[-10px] z-10 -rotate-[5deg]",
+      "right-[-3%] top-[2px] z-20 rotate-[3deg]",
+    ];
+    const frame =
+      "w-[88%] cursor-pointer rounded-[3px] bg-[#fbfaf7] p-[3.5%] pb-[13%] shadow-[0_12px_32px_rgba(0,0,0,0.16),0_2px_6px_rgba(0,0,0,0.08)] outline-none transition-transform duration-200 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-stroke-brand-strong";
+    const open = (index: number) => push?.("file-preview", { files, startIndex: index, readOnly });
+    const label = (file: IFile, index: number) => `Open attachment ${index + 1}: ${displayFileName(file.name)}`;
+    return (
+      <div className="story-polaroids relative w-full max-w-[360px] pt-3" aria-label="Story photos">
+        {files.slice(1, 3).map((file, i) => (
+          <button
+            key={file._id || i + 1}
+            type="button"
+            aria-label={label(file, i + 1)}
+            className={`absolute ${behind[i]} ${frame}`}
+            onClick={() => open(i + 1)}
+          >
+            <div className="aspect-square overflow-hidden bg-fill-neutral-weaker">
+              <FileGalleryItem file={file} nested />
+            </div>
+          </button>
+        ))}
+        <button
+          type="button"
+          aria-label={label(files[0], 0)}
+          className={`relative z-30 mx-auto block rotate-[1.5deg] ${frame}`}
+          onClick={() => open(0)}
+        >
+          <div className="aspect-square overflow-hidden bg-fill-neutral-weaker">
+            <FileGalleryItem file={files[0]} nested />
+          </div>
+        </button>
+      </div>
+    );
+  }
 
   if (variant === "stacked") {
     const positions = [
