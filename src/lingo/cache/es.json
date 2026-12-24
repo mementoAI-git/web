@@ -1811,6 +1811,8 @@
     "38814bdc26a3": "<svg0><svg0_path0></svg0_path0></svg0> Toca para ver una vista previa",
     "680a81fa41bc": "<span0><span0_SquarePen0></span0_SquarePen0></span0> Escribe una historia",
     "7450b652d447": "Protege tu cuenta <span0> — configura una <span0_button0>passkey o 2FA </span0_button0></span0>",
-    "8ab4ca1658f5": "Zoom <select0><select0_option0>Ajustar al ancho</select0_option0><select0_option1>150%</select0_option1><select0_option2>200%</select0_option2></select0>"
+    "8ab4ca1658f5": "Zoom <select0><select0_option0>Ajustar al ancho</select0_option0><select0_option1>150%</select0_option1><select0_option2>200%</select0_option2></select0>",
+    "2f5db6e679c8": "¿Prefieres email? <a0>{SUPPORT_EMAIL}</a0>",
+    "be7388efd1d6": "Escribe una historia"
   }
 }
