@@ -23,20 +23,20 @@ import { useBackgroundMusic } from "@/hooks/use-background-music";
 import { inferMimeType, uploadMimeBaseType } from "@/utility/constant";
 import type { IFile, IMemory } from "@/utility/interface";
 
-/* Data for Swift's Home widgets, shared by Home A's board and Home B's panel. */
+/* Data for Swift's Home widgets, used by Home's widget panel. */
 
 type Page<T> = IResponse<{ docs?: T[] }>;
 
 const YEARS_BACK = 10;
 
 /** Photos a browser can draw; HEIC and HEIF only open in Safari, so they're left out. */
-export function isPhoto(file: IFile) {
+function isPhoto(file: IFile) {
   const type = uploadMimeBaseType(file.type || inferMimeType(file.name) || inferMimeType(file.url));
   return type.startsWith("image/") && !/hei[cf]/.test(type);
 }
 
 /** Your stories' photos, the first of each story before any seconds, so one album doesn't fill the strip. */
-export function photosOf(stories: IMemory[]) {
+function photosOf(stories: IMemory[]) {
   const perStory = stories.map((memory) =>
     (memory.attachments ?? []).filter((file): file is IFile => typeof file === "object" && !!file && isPhoto(file)),
   );
@@ -47,7 +47,7 @@ export function photosOf(stories: IMemory[]) {
 }
 
 /** Your latest stories; the photo strip, the quote and the calendar share this one request. */
-export const latestStories = `${endpoint.stories}?page=1&limit=100`;
+const latestStories = `${endpoint.stories}?page=1&limit=100`;
 
 export const storiesBetween = (from: dayjs.Dayjs, to: dayjs.Dayjs, limit = 50) =>
   `${endpoint.stories}?page=1&limit=${limit}&from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`;
@@ -95,17 +95,6 @@ export function placeName() {
   }
 }
 
-export function placeTime() {
-  try {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const place = zone?.split("/").pop()?.replace(/_/g, " ");
-    return place ? `${place} time` : "Local time";
-  } catch {
-    return "Local time";
-  }
-}
-
-
 /** The background music, as the ambience cards show it: the sound, its place in the list, and the controls. */
 export function useAmbience() {
   const { user, setUser } = useStore();
@@ -152,7 +141,7 @@ export function useAmbience() {
 type Weather = { place: string; temp: number; high: number; low: number; humidity: number; code: number; day: boolean; unit: "C" | "F" };
 
 /** Where to forecast for: the city on your profile, else your device's time zone city. */
-export function weatherPlace(location?: string) {
+function weatherPlace(location?: string) {
   const fromProfile = location?.split(",")[0]?.trim();
   if (fromProfile) return fromProfile;
   try {

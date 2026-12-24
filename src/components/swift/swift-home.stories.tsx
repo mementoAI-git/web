@@ -16,7 +16,6 @@ import photo1 from "@/assets/image/image-1.jpeg";
 import photo2 from "@/assets/image/image-2.jpeg";
 import photo3 from "@/assets/image/image-3.jpeg";
 import { SwiftShell } from "./swift-shell";
-import { SwiftHome } from "./home/swift-home";
 import { SwiftHomeB } from "./home-b/swift-home-b";
 import { SwiftCardRowsSkeleton, SwiftChatSkeleton } from "./swift-skeleton";
 import { SwiftChatSettings } from "./chat/swift-chat-settings";
@@ -132,23 +131,8 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/** Home: the widget panel beside a feed. */
 const home = (theme: ThemePreference): Story => ({
-  render: () => (
-    <Frame theme={theme}>
-      <SwiftShell hideTopBar>
-        <SwiftHome />
-      </SwiftShell>
-    </Frame>
-  ),
-});
-
-export const LightSky = home("light-sky");
-export const DeepSky = home("deep-sky");
-export const Dark = home("dark");
-export const Light = home("light");
-
-/** Home B: the widget panel beside a feed, tried alongside the board above. */
-const homeB = (theme: ThemePreference): Story => ({
   render: () => (
     <Frame theme={theme} freePlan>
       <SwiftShell hideTopBar fillsFrame>
@@ -158,10 +142,10 @@ const homeB = (theme: ThemePreference): Story => ({
   ),
 });
 
-export const LightSkyB = homeB("light-sky");
-export const DeepSkyB = homeB("deep-sky");
-export const DarkB = homeB("dark");
-export const LightB = homeB("light");
+export const LightSky = home("light-sky");
+export const DeepSky = home("deep-sky");
+export const Dark = home("dark");
+export const Light = home("light");
 
 /** What Swift shows while a chat or a list is still loading. */
 const loading = (theme: ThemePreference, what: "chat" | "list"): Story => ({

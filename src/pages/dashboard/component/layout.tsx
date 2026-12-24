@@ -23,7 +23,6 @@ import { DashboardHeader } from "./dashboard-header";
 import { DashboardSideBar } from "./dashboard-sidebar";
 import { ClassicSideBar } from "./classic-sidebar";
 import { useLayoutMode } from "@/hooks/use-layout-mode";
-import { useSwiftHomeVariant } from "@/hooks/use-swift-home-variant";
 import { SwiftShell } from "@/components/swift/swift-shell";
 import { NavRail } from "./nav-rail";
 import { SidebarCollapseContext } from "./sidebar-collapse";
@@ -84,7 +83,6 @@ export default function DashboardLayout() {
   const classic = layout === "classic";
   /** Swift has no sidebar or top bar: the streak and profile sit top right and a dock sits at the foot. */
   const swift = layout === "swift";
-  const swiftHomeB = useSwiftHomeVariant() === "b";
   const rightColumn = (
     // Filled by panels such as Chat settings.
     <div id={DASHBOARD_RIGHT_COLUMN_ID} className="hidden min-h-0 shrink-0 md:flex" />
@@ -148,7 +146,7 @@ export default function DashboardLayout() {
               pageScrollsItself={isChatRoute || isPeopleRoute || isSettingsRoute || isInsightsRoute}
               // Settings is a place to change things, not to go from; it has no dock.
               hideDock={isSettingsRoute}
-              fillsFrame={swiftHomeB && (location.pathname === "/overview" || location.pathname === "/")}
+              fillsFrame={location.pathname === "/overview" || location.pathname === "/"}
               chatDock={isChatWorkspace(location.pathname)}
               // Chat and replies keep the dock small while you write; it grows back under the pointer.
               dockRests={location.pathname.startsWith("/chat")}

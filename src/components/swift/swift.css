@@ -394,60 +394,6 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
 }
 
-/* ---------- Home grid fits the screen ---------- */
-
-/* On computers, Home's rows shrink (176px down to 132px) so the last row clears the dock. Cards
-   measure their own height and drop a line or a row when they get short. A query sees the height
-   inside the card's padding (about 42px less): 126px is a card under about 168px, 258px one under 300px. */
-@media (min-width: 1024px) {
-  .swift-fit {
-    container-type: size;
-  }
-}
-
-@container (max-height: 126px) {
-  .swift-fit-hide {
-    display: none !important;
-  }
-  .swift-fit-clamp2 {
-    -webkit-line-clamp: 2 !important;
-  }
-  .swift-fit-clamp1 {
-    -webkit-line-clamp: 1 !important;
-  }
-  .swift-fit-tight {
-    gap: 8px !important;
-  }
-  .swift-fit-small {
-    height: 32px !important;
-    padding-inline: 12px !important;
-    font-size: 14px !important;
-  }
-}
-
-@container (max-height: 258px) {
-  .swift-fit-tall-hide {
-    display: none !important;
-  }
-}
-
-.swift-fade-in {
-  animation: swift-fade-in 260ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-@keyframes swift-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .swift-fade-in {
-    animation: none;
-  }
-}
-
 /* ---------- Chat ---------- */
 
 /* Messages soften only in the last few pixels under the avatar and above the composer. */

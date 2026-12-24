@@ -6,15 +6,8 @@ import {
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  setSwiftHomeVariant,
-  swiftHomeOptions,
-  useSwiftHomeVariant,
-  type SwiftHomeVariant,
-} from "@/hooks/use-swift-home-variant";
 import {
   layoutOptions,
   setLayoutMode,
@@ -25,7 +18,6 @@ import {
 /** The layout choices, for use inside a dropdown menu. */
 export function LayoutMenuItems() {
   const layout = useLayoutMode();
-  const swiftHome = useSwiftHomeVariant();
   return (
     <>
       <DropdownMenuLabel>Layout</DropdownMenuLabel>
@@ -40,20 +32,6 @@ export function LayoutMenuItems() {
           );
         })}
       </DropdownMenuRadioGroup>
-      {/* While two Swift Homes are tried side by side, pick which one Overview shows. */}
-      {layout === "swift" ? (
-        <>
-          <DropdownMenuSeparator />
-          <DropdownMenuLabel>Swift Home</DropdownMenuLabel>
-          <DropdownMenuRadioGroup value={swiftHome} onValueChange={(value) => setSwiftHomeVariant(value as SwiftHomeVariant)}>
-            {swiftHomeOptions.map(({ value, label }) => (
-              <DropdownMenuRadioItem key={value} value={value}>
-                {label}
-              </DropdownMenuRadioItem>
-            ))}
-          </DropdownMenuRadioGroup>
-        </>
-      ) : null}
     </>
   );
 }
