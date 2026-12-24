@@ -9,11 +9,12 @@ import { useFeatureFlags } from "@/contexts/feature-flags";
 import { SettingsHub } from "./settings-hub";
 import { SettingsSubpage } from "./settings-subpage";
 import { SettingsPreferences } from "./settings-preferences";
+import { SettingsHelp } from "./settings-help";
 import "@/components/modal/memory-insights/insights.css";
 import "./settings-overlay.css";
 import "@/components/motion/page-motion.css";
 
-const VALID_TABS = ["general", "security", "beneficiary", "privacy", "billing", "preferences"];
+const VALID_TABS = ["general", "security", "beneficiary", "privacy", "billing", "preferences", "help"];
 
 export default function SettingsPage() {
   const { tab } = useParams<{ tab: string }>();
@@ -44,6 +45,11 @@ export default function SettingsPage() {
             {tab === "preferences" ? (
               <SettingsSubpage title="Preferences">
                 <SettingsPreferences />
+              </SettingsSubpage>
+            ) : null}
+            {tab === "help" ? (
+              <SettingsSubpage title={<>Help & <em>community</em></>}>
+                <SettingsHelp />
               </SettingsSubpage>
             ) : null}
             {tab === "billing" ? (

@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { pageTitleProps } from "@/pages/dashboard/component/page-title";
-import { ChevronRight, LockKeyhole, LogOut, MessageSquareText, ShieldCheck, SlidersHorizontal, UserRound, UsersRound } from "lucide-react";
+import { ChevronRight, LifeBuoy, LockKeyhole, LogOut, MessageSquareText, UserPlus, ShieldCheck, SlidersHorizontal, UserRound, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useFeatureFlags } from "@/contexts/feature-flags";
@@ -20,6 +20,7 @@ const sections = [
   { to: "/settings/beneficiary", label: "People & Groups", Icon: UsersRound },
   { to: "/settings/privacy", label: "Privacy & Account", Icon: ShieldCheck },
   { to: "/settings/preferences", label: "Preferences", Icon: SlidersHorizontal },
+  { to: "/settings/help", label: "Help & Community", Icon: LifeBuoy },
 ];
 
 const rowClass = "settings-tray-row font-inter text-[15px] font-medium text-text-neutral-strong";
@@ -73,6 +74,11 @@ export function SettingsHub() {
           ))}
         </nav>
         <div className="page-rise settings-tray" style={{ "--page-rise-index": 9 } as CSSProperties}>
+          <button type="button" className={rowClass} onClick={() => open?.("invite-friends")}>
+            <UserPlus className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
+            <span className="min-w-0 flex-1 truncate">Invite friends</span>
+            {chevron}
+          </button>
           <button
             type="button"
             className={rowClass}

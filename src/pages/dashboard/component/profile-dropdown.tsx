@@ -1,3 +1,4 @@
+import { CONTACT_URL, DISCORD_URL, X_URL } from "@/utility/community-links";
 import { getProfileAvatarUrl } from "@/utility/profile-avatar";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -43,9 +44,6 @@ import {
   X,
 } from "lucide-react";
 
-const CONTACT_URL = "https://tally.so/r/kdb0Jj";
-const X_URL = "https://x.com/MementoAI";
-const DISCORD_URL = "https://discord.gg/RzR7xJSwYg";
 
 const lucideItemIcon = "shrink-0 text-v3-text-strong";
 
