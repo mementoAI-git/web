@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayFileName, isVoiceConversationName, recordedAtFromName, voiceNoteLabel } from "./file-label";
+import { displayFileName, friendlyFileName, isVoiceConversationName, recordedAtFromName, voiceNoteLabel } from "./file-label";
 
 describe("voiceNoteLabel", () => {
   const timestamp = new Date(new Date().getFullYear(), 10, 6, 14, 32).getTime();
@@ -56,5 +56,15 @@ describe("displayFileName", () => {
   });
   it("is empty for a missing name", () => {
     expect(displayFileName(undefined)).toBe("");
+  });
+});
+
+describe("friendlyFileName", () => {
+  it("names made-up names by their kind and keeps chosen ones", () => {
+    expect(friendlyFileName("27486e31-38aa-42e3-9ef6-d58eb4727436_261224173015.jpeg", "Photo")).toBe("Photo");
+    expect(friendlyFileName("IMG_0042.JPG", "Photo")).toBe("Photo");
+    expect(friendlyFileName("PXL_20261224_183210.jpg", "Photo")).toBe("Photo");
+    expect(friendlyFileName("Grandma's kitchen.png", "Photo")).toBe("Grandma's kitchen");
+    expect(friendlyFileName("", "File")).toBe("File");
   });
 });

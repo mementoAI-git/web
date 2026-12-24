@@ -122,7 +122,7 @@ describe("public post page", () => {
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     await waitFor(() => expect(screen.queryByText("Story Details")).not.toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: /Open attachment 1/ }));
-    expect(await screen.findByRole("dialog", { name: "Preview photo.jpg" })).toBeVisible();
+    expect(await screen.findByRole("dialog", { name: "Preview photo" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Download file" })).toBeVisible();
     expect(screen.queryByRole("button", { name: "Delete file" })).not.toBeInTheDocument();
   });
