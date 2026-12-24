@@ -13,7 +13,7 @@ import "react-spring-bottom-sheet/dist/style.css";
 import { router } from "./router";
 import { ModalProvider } from "./hooks/use-modal";
 import { SWRConfig } from "swr";
-import { Toaster } from "sonner";
+import { AppToaster } from "@/components/app-toaster/app-toaster";
 import { shouldRetryApiError } from "@/api/retry-policy";
 import { fetcher } from "@/api/fetcher";
 import { StoreProvider } from "@/hooks/use-store";
@@ -77,16 +77,7 @@ createRoot(document.getElementById("root")!, sentryHandler).render(
                         </RootAppShell>
                       </FeatureFlagsProvider>
                     </SubscriptionProvider>
-                    <Toaster
-                      position="top-center"
-                      closeButton
-                      toastOptions={{
-                        classNames: {
-                          success: "!text-success",
-                          error: "!text-danger",
-                        },
-                      }}
-                    />
+                    <AppToaster />
                   </ChatProvider>
                 </ModalProvider>
               </BackgroundMusicProvider>

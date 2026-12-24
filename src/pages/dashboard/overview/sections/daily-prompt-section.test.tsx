@@ -199,8 +199,8 @@ describe("DailyPromptSection", () => {
       for (const image of imagesForCard(label)) {
         expect(image).toHaveAttribute("loading", "lazy");
         expect(image).toHaveAttribute("decoding", "async");
-        expect(image).toHaveAttribute("width", "24");
-        expect(image).toHaveAttribute("height", "24");
+        expect(image).toHaveAttribute("width", "20");
+        expect(image).toHaveAttribute("height", "20");
       }
     }
     await user.click(
@@ -297,7 +297,7 @@ describe("DailyPromptSection", () => {
         /^[\d,]+ people/,
       ).textContent!;
     const personal = screen.getByRole("article", { name: "Personal" });
-    expect(within(personal).getByText("For you")).toBeInTheDocument();
+    expect(within(personal).getByText("Written from your stories")).toBeInTheDocument();
     expect(within(personal).queryByText(/people/)).not.toBeInTheDocument();
     expect(personal.querySelector("img")).toBeNull();
     const staticCount = countText("Static 0");
@@ -307,7 +307,7 @@ describe("DailyPromptSection", () => {
     await user.click(
       screen.getByRole("button", { name: "Shuffle reflections" }),
     );
-    expect(within(personal).getByText("For you")).toBeInTheDocument();
+    expect(within(personal).getByText("Written from your stories")).toBeInTheDocument();
     expect(countText("Static 0")).toBe(staticCount);
     expect(countText("Static 1")).toBe("12,345 people replied");
   });
@@ -334,7 +334,7 @@ describe("DailyPromptSection", () => {
     });
     const card = await screen.findByRole("article", { name: "Just for you" });
     expect(
-      within(card).getByText(/already shared a reflection/i),
+      within(card).getByText(/reflected on this today/i),
     ).toBeInTheDocument();
     expect(
       within(card).getByRole("button", { name: "Reflect on Just for you" }),

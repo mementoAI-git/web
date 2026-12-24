@@ -14,7 +14,7 @@ import dayjs from "dayjs";
 import useSWR from "swr";
 import endpoint from "@/api/endpoint";
 import type { DashboardPromptSlot } from "@/utility/interface";
-import { Shuffle } from "lucide-react";
+import { Check, Shuffle } from "lucide-react";
 import useFetcher from "@/hooks/use-fetcher";
 import { useEffect, useRef, useState } from "react";
 import { getCategory } from "@/utility";
@@ -204,48 +204,46 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                       </span>
                     </button>
                   </p>
-                  {row.answered ? (
-                    <TypographyMuted className="font-inter text-sm text-text-neutral-weak">
-                      You&apos;ve already shared a reflection for this one
-                      today.
-                    </TypographyMuted>
-                  ) : (
-                    // On computers the count moves above the topic when both don't fit, rather than cutting its name short.
-                    <div className="flex items-center justify-between gap-1 font-inter text-sm md:flex-wrap-reverse md:gap-x-1 md:gap-y-2 md:text-xs">
-                      <span className="inline-flex min-w-0 items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--text-neutral-strong)_8%,transparent)] px-[7px] py-0.5 text-text-neutral-strong md:max-w-full">
-                        <span
-                          aria-hidden
-                          className={`size-[9px] shrink-0 rounded-full ${category?.slug === "people-i-love" ? "bg-fill-overview-voice" : "bg-fill-warning-strong"}`}
-                        />
-                        <span className="truncate">{label}</span>
-                      </span>
-                      {row.slot_kind === "ai" ? (
-                        <span className="shrink-0 text-text-neutral-weak md:hidden">For you</span>
+                  {/* The same two lines on every card: the topic, then one quiet line under it. */}
+                  <div className="flex min-w-0 flex-col items-start gap-1.5 font-inter">
+                    <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--text-neutral-strong)_8%,transparent)] px-2 py-0.5 text-xs font-medium text-text-neutral-strong">
+                      <span
+                        aria-hidden
+                        className={`size-2 shrink-0 rounded-full ${category?.slug === "people-i-love" ? "bg-fill-overview-voice" : "bg-fill-warning-strong"}`}
+                      />
+                      <span className="truncate">{label}</span>
+                    </span>
+                    <span className="flex min-h-5 max-w-full items-center gap-2 text-xs text-text-neutral-weak">
+                      {row.answered ? (
+                        <>
+                          <Check aria-hidden className="size-3.5 shrink-0 text-text-success-strong" strokeWidth={2.5} />
+                          <span className="truncate">You reflected on this today</span>
+                        </>
+                      ) : row.slot_kind === "ai" ? (
+                        <span className="truncate">Written from your stories</span>
                       ) : (
-                      <span className="flex shrink-0 items-center gap-2">
-                        <span aria-hidden className="flex -space-x-2.5 md:hidden">
-                          {avatarsForCard(avatarOrder, index).map((src) => (
-                            <img
-                              key={src}
-                              src={src}
-                              alt=""
-                              width={24}
-                              height={24}
-                              loading="lazy"
-                              decoding="async"
-                              className="size-6 rounded-full border border-stroke-neutral-weak object-cover"
-                            />
-                          ))}
-                        </span>
-                        <span className="text-text-neutral-weaker md:text-[11px]">
-                          {replyCounts[index].toLocaleString("en-US")} people
-                          {/* Phones show faces here instead, which leave no room for it. */}
-                          <span className="max-md:hidden"> replied</span>
-                        </span>
-                      </span>
+                        <>
+                          <span aria-hidden className="flex -space-x-2">
+                            {avatarsForCard(avatarOrder, index).map((src) => (
+                              <img
+                                key={src}
+                                src={src}
+                                alt=""
+                                width={20}
+                                height={20}
+                                loading="lazy"
+                                decoding="async"
+                                className="size-5 rounded-full border border-[var(--insights-card)] object-cover"
+                              />
+                            ))}
+                          </span>
+                          <span className="truncate">
+                            {replyCounts[index].toLocaleString("en-US")} people replied
+                          </span>
+                        </>
                       )}
-                    </div>
-                  )}
+                    </span>
+                  </div>
                 </article>
               );
             })}

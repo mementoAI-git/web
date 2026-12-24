@@ -1,0 +1,130 @@
+/* The app's toasts, laid over sonner's own styles. */
+[data-sonner-toaster][data-sonner-theme="light"] {
+  --normal-bg: rgba(255, 255, 255, 0.94);
+  --normal-border: rgba(10, 10, 10, 0.07);
+  --normal-text: #0a0a0a;
+  --app-toast-muted: rgba(60, 60, 67, 0.72);
+  --app-toast-shadow: 0 12px 32px rgba(20, 24, 40, 0.14), 0 2px 6px rgba(20, 24, 40, 0.06);
+  --app-toast-soft: rgba(10, 10, 10, 0.06);
+}
+[data-sonner-toaster][data-sonner-theme="dark"] {
+  --normal-bg: rgba(36, 37, 42, 0.92);
+  --normal-border: rgba(255, 255, 255, 0.08);
+  --normal-text: #ffffff;
+  --app-toast-muted: rgba(235, 235, 245, 0.66);
+  --app-toast-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --app-toast-soft: rgba(255, 255, 255, 0.1);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"].app-toast {
+  align-items: center;
+  gap: 12px;
+  border-radius: 18px;
+  padding: 12px 40px 12px 12px;
+  box-shadow: var(--app-toast-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  font-family: var(--font-rounded);
+  font-size: 14px;
+}
+[data-sonner-toaster] [data-sonner-toast].app-toast [data-icon] {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  align-self: flex-start;
+}
+[data-sonner-toaster] [data-sonner-toast].app-toast [data-icon] svg {
+  margin: 0;
+}
+[data-sonner-toaster] [data-sonner-toast].app-toast [data-content] {
+  min-width: 0;
+  flex: 1;
+  justify-content: center;
+  min-height: 30px;
+  gap: 1px;
+}
+[data-sonner-toaster] [data-sonner-toast].app-toast [data-title] {
+  font-weight: 500;
+  line-height: 20px;
+}
+/* A title over a description is the heading; a lone message stays medium. */
+[data-sonner-toaster] [data-sonner-toast].app-toast [data-content]:has([data-description]) [data-title] {
+  font-weight: 600;
+}
+[data-sonner-toaster] [data-sonner-toast].app-toast [data-description] {
+  color: var(--app-toast-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* The icon: a small tinted circle. */
+.app-toast-icon {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+}
+.app-toast-icon svg {
+  width: 15px;
+  height: 15px;
+}
+.app-toast-icon[data-tone="success"] {
+  background: #34c759;
+  color: #ffffff;
+}
+.app-toast-icon[data-tone="error"] {
+  background: #ff3b30;
+  color: #ffffff;
+}
+.app-toast-icon[data-tone="warning"] {
+  background: #ffcc00;
+  color: #3a2c00;
+}
+.app-toast-icon[data-tone="info"] {
+  background: #0a84ff;
+  color: #ffffff;
+}
+.app-toast-icon[data-tone="loading"] {
+  background: var(--app-toast-soft);
+  color: var(--normal-text);
+}
+
+/* Actions (Retry, Save) are pills; the secondary one (Discard) is a soft pill. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"].app-toast [data-button] {
+  height: 30px;
+  border-radius: 999px;
+  padding: 0 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"].app-toast [data-cancel] {
+  background: var(--app-toast-soft);
+  color: var(--normal-text);
+}
+
+/* Close sits quietly at the right and shows up when you reach the toast. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"].app-toast [data-close-button] {
+  top: 50%;
+  right: 10px;
+  left: auto;
+  width: 24px;
+  height: 24px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--app-toast-muted);
+  opacity: 0.6;
+}
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"].app-toast:hover [data-close-button],
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"].app-toast [data-close-button]:focus-visible {
+  background: var(--app-toast-soft);
+  color: var(--normal-text);
+  opacity: 1;
+}
+
+/* A plain toast (no icon) keeps a comfortable edge. */
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"].app-toast:not(:has([data-icon])) {
+  padding-left: 16px;
+}

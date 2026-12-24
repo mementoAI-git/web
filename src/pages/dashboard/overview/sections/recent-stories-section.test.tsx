@@ -101,7 +101,7 @@ describe("Recent stories", () => {
     );
   });
 
-  it("shows a recording as a voice memo in Swift's cards, not its transcript", async () => {
+  it("shows a recording's kind and length in Swift's cards, not its transcript", async () => {
     respond([
       {
         ...story(0, [{ ...photo, type: "audio/mpeg", name: "voice.mp3", thumbnail: undefined, duration: 65 }]),
@@ -110,15 +110,14 @@ describe("Recent stories", () => {
       },
       { ...story(1), body: "<p>Written words</p>" },
     ]);
-    const { container } = renderWithProviders(<RecentStoriesSection layout="cards" />, {
+    renderWithProviders(<RecentStoriesSection layout="cards" />, {
       route: "/overview",
       auth: true,
     });
     await screen.findByRole("link", { name: /Story 0/ });
     expect(screen.queryByText(/the transcript/)).not.toBeInTheDocument();
-    expect(container.querySelectorAll('[data-slot="recording-strip"]')).toHaveLength(1);
-    expect(screen.getByText("00:01:05")).toBeInTheDocument();
-    expect(screen.getByText(/Voice conversation/)).toBeInTheDocument();
+    // What it is and how long it runs, in the card's one quiet line.
+    expect(screen.getByText("Voice conversation · 1:05")).toBeInTheDocument();
     expect(screen.getByText("Written words")).toBeInTheDocument();
   });
 
