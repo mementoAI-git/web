@@ -60,8 +60,8 @@ captureWebsiteReflection();
 
 createRoot(document.getElementById("root")!, sentryHandler).render(
   <StrictMode>
-    {/* The app's language. Outermost, so every page and pop-up can read it. */}
-    <LingoProvider>
+    {/* The app's language. Outermost, so every page and pop-up can read it. No Lingo.dev badge while developing. */}
+    <LingoProvider devWidget={{ enabled: false }}>
     <Phrasebook />
     <ToastPhrasebook />
     <Sentry.ErrorBoundary fallback={<ErrorPage />}>
