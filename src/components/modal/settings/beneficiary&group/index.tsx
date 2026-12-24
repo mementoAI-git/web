@@ -10,7 +10,7 @@ import GroupManagement from "./group";
 import { GroupDetailPage } from "./group/group-detail-page";
 
 const actionClass =
-  "h-11 rounded-full bg-fill-neutral-weak px-4 text-xs font-semibold text-text-neutral-strong [&_svg]:size-5";
+  "settings-action h-11 rounded-full bg-fill-neutral-weak px-4 text-xs font-semibold text-text-neutral-strong [&_svg]:size-5";
 
 export default function PeopleAndGroups() {
   const [searchParams, setSearchParams] = useSearchParams();

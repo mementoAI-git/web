@@ -27,7 +27,8 @@ import useFetcher from "@/hooks/use-fetcher";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { Check, Paperclip, X } from "lucide-react";
+import { Check, ChevronsUpDown, Paperclip, Undo2, X } from "lucide-react";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import {
   FormDialogField,
   FormDialogFooter,
@@ -104,6 +105,7 @@ const Content = forwardRef<
   const isMobile = useIsMobile();
   const { user } = useStore();
   const { close } = useModal();
+  const swift = useIsSwiftLayout();
 
   const initial = {
     type: FEEDBACK_OPTIONS[0].value,
@@ -317,6 +319,136 @@ const Content = forwardRef<
     [handleDeleteAllFiles, files.length, isMutating],
   );
 
+  const thumbnails = files.length > 0 ? (
+              <div className="mt-1 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {files.map((file) => (
+                  <div key={file.id} className="flex min-w-0 flex-col gap-1.5">
+                    <div className="relative aspect-video overflow-hidden rounded-lg border border-stroke-neutral-weak bg-fill-neutral-weak">
+                      {file.base64 && (
+                        <img
+                          src={file.base64}
+                          alt={file.file.name}
+                          className="size-full object-cover"
+                        />
+                      )}
+                      {!file.uploadedFile && (
+                        <div
+                          className="absolute inset-0 flex items-center justify-center gap-2 bg-fill-neutral-strong/60 text-text-inverse-strong"
+                          role="status"
+                          aria-label={`Uploading ${file.file.name}`}
+                        >
+                          <Spinner className="size-4" />
+                          <span className="text-xs tabular-nums">
+                            {file.progress}%
+                          </span>
+                        </div>
+                      )}
+                      {file.uploadedFile && (
+                        <span
+                          className="absolute bottom-1.5 left-1.5 rounded-full bg-fill-success-strong p-1 text-icon-inverse-strong"
+                          aria-label="Uploaded"
+                        >
+                          <Check className="size-3" />
+                        </span>
+                      )}
+                      <div className="absolute right-1.5 top-1.5 rounded-full bg-bg-neutral">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-sm"
+                          aria-label={`Remove ${file.file.name}`}
+                          onClick={() => void handleDeleteFile(file)}
+                        >
+                          <X />
+                        </Button>
+                      </div>
+                    </div>
+                    <span
+                      className="truncate text-xs text-text-neutral-weak"
+                      title={file.file.name}
+                    >
+                      {file.file.name}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            
+  ) : null;
+
+  // Swift: the Profile page's grouped rows. Type and message share one card, screenshots get a row.
+  const swiftFields = (
+    <>
+      <div className="flex flex-col gap-2">
+        <div className="swift-card swift-card-rows overflow-hidden !p-0">
+          <div className="relative flex min-h-[52px] items-center gap-3 px-4 py-3 font-rounded transition-colors focus-within:bg-[var(--swift-soft)] hover:bg-[var(--swift-soft)]">
+            <label htmlFor={typeFieldId} className="shrink-0 text-[17px] leading-[22px] text-[var(--swift-text)]">Type</label>
+            <span aria-hidden className="min-w-0 flex-1 truncate text-right text-[17px] leading-[22px] text-[var(--swift-text-secondary)]">
+              {FEEDBACK_OPTIONS.find((option) => option.value === values.type)?.label}
+            </span>
+            <ChevronsUpDown className="size-4 shrink-0 text-[var(--swift-text-muted)] opacity-60" aria-hidden />
+            <select
+              id={typeFieldId}
+              name="type"
+              value={values.type}
+              onChange={(event) => handleValue("type", event.target.value)}
+              className="absolute inset-0 cursor-pointer opacity-0"
+            >
+              {FEEDBACK_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </select>
+          </div>
+          <textarea
+            id={messageFieldId}
+            name="message"
+            aria-label="Message"
+            value={values.message}
+            onChange={handleChange}
+            placeholder="What happened, or what would you like to see?"
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={errors.message ? `${messageFieldId}-error` : undefined}
+            required
+            className="block min-h-40 w-full resize-none bg-transparent px-4 py-3 font-rounded text-[17px] leading-[22px] text-[var(--swift-text)] outline-none placeholder:text-[var(--swift-text-muted)]"
+          />
+          {!user && (
+            <input
+              id={emailFieldId}
+              type="email"
+              name="email"
+              autoComplete="email"
+              aria-label="Email (optional)"
+              value={values.email}
+              onChange={handleChange}
+              placeholder="Email (optional)"
+              className="block min-h-[52px] w-full bg-transparent px-4 font-rounded text-[17px] text-[var(--swift-text)] outline-none placeholder:text-[var(--swift-text-muted)]"
+            />
+          )}
+        </div>
+        {errors.message || errors.email ? (
+          <p id={`${messageFieldId}-error`} role="alert" className="px-4 font-rounded text-[13px] text-text-error-strong">
+            {errors.message || errors.email}
+          </p>
+        ) : null}
+      </div>
+      <div className="flex flex-col gap-2">
+        <div className="swift-card overflow-hidden !p-0">
+          <button
+            type="button"
+            aria-describedby={`${screenshotsFieldId}-hint`}
+            onClick={() => fileInputRef.current?.click()}
+            className="flex min-h-[52px] w-full cursor-pointer items-center gap-3 px-4 py-3 text-left font-rounded text-[17px] leading-[22px] text-[var(--swift-accent-text)] transition-colors hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)] focus-visible:outline-none"
+          >
+            <Paperclip className="size-[18px] shrink-0" aria-hidden />
+            Add screenshots
+          </button>
+        </div>
+        <p id={`${screenshotsFieldId}-hint`} className="px-4 font-rounded text-[13px] leading-[18px] text-[var(--swift-text-secondary)]">
+          Or paste an image from your clipboard.
+        </p>
+      </div>
+    </>
+  );
+
   return (
     <FeedbackPage onClose={onClose} busy={isMutating}>
       <form
@@ -325,8 +457,8 @@ const Content = forwardRef<
         style={{ "--page-rise-index": 1 } as CSSProperties}
         noValidate
       >
-        <fieldset disabled={isMutating} className="flex min-w-0 flex-col gap-10">
-          {isMobile ? (
+        <fieldset disabled={isMutating} className={swift ? "flex min-w-0 flex-col gap-6" : "flex min-w-0 flex-col gap-10"}>
+          {swift ? null : isMobile ? (
             <FormDialogField label="Feedback type" htmlFor={typeFieldId} error={errors.type}>
               <Select
                 name="type"
@@ -386,6 +518,7 @@ const Content = forwardRef<
               ) : null}
             </fieldset>
           )}
+          {swift ? swiftFields : (<>
           <FormDialogField label="Message" htmlFor={messageFieldId} error={errors.message}>
             <FormDialogTextarea
               id={messageFieldId}
@@ -444,61 +577,10 @@ const Content = forwardRef<
                 Or paste an image from your clipboard.
               </span>
             </button>
-            {files.length > 0 && (
-              <div className="mt-1 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {files.map((file) => (
-                  <div key={file.id} className="flex min-w-0 flex-col gap-1.5">
-                    <div className="relative aspect-video overflow-hidden rounded-lg border border-stroke-neutral-weak bg-fill-neutral-weak">
-                      {file.base64 && (
-                        <img
-                          src={file.base64}
-                          alt={file.file.name}
-                          className="size-full object-cover"
-                        />
-                      )}
-                      {!file.uploadedFile && (
-                        <div
-                          className="absolute inset-0 flex items-center justify-center gap-2 bg-fill-neutral-strong/60 text-text-inverse-strong"
-                          role="status"
-                          aria-label={`Uploading ${file.file.name}`}
-                        >
-                          <Spinner className="size-4" />
-                          <span className="text-xs tabular-nums">
-                            {file.progress}%
-                          </span>
-                        </div>
-                      )}
-                      {file.uploadedFile && (
-                        <span
-                          className="absolute bottom-1.5 left-1.5 rounded-full bg-fill-success-strong p-1 text-icon-inverse-strong"
-                          aria-label="Uploaded"
-                        >
-                          <Check className="size-3" />
-                        </span>
-                      )}
-                      <div className="absolute right-1.5 top-1.5 rounded-full bg-bg-neutral">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          aria-label={`Remove ${file.file.name}`}
-                          onClick={() => void handleDeleteFile(file)}
-                        >
-                          <X />
-                        </Button>
-                      </div>
-                    </div>
-                    <span
-                      className="truncate text-xs text-text-neutral-weak"
-                      title={file.file.name}
-                    >
-                      {file.file.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
+            {thumbnails}
           </div>
+          </>)}
+          {swift ? thumbnails : null}
         </fieldset>
         <FormDialogFooter
           submitLabel="Send feedback"
@@ -506,6 +588,8 @@ const Content = forwardRef<
           busy={isMutating}
           disabled={files.some((f) => !f.uploadedFile)}
           onDismiss={onClose}
+          // Swift's back button closes the page, so Send stands alone.
+          dismissLabel={swift ? null : undefined}
         />
       </form>
     </FeedbackPage>
@@ -530,6 +614,7 @@ function FeedbackPage({
 }) {
   const { pathname, key: locationKey } = useLocation();
   const { open: openModal } = useModal();
+  const swift = useIsSwiftLayout();
   const returnFocusRef = useRef(document.activeElement as HTMLElement | null);
 
   // The frame's sidebar can navigate, and the new page would stay hidden behind this.
@@ -562,7 +647,7 @@ function FeedbackPage({
         <TooltipProvider>
           <DashboardOverlayFrame
             current="feedback"
-            header={
+            header={swift ? null : (
               <DashboardHeader
                 overlay={{
                   // The Overview header's title style.
@@ -580,10 +665,24 @@ function FeedbackPage({
                   onClose,
                 }}
               />
-            }
+            )}
           >
             <div className="feedback-page insights-scroll">
               <main className="page-motion insights-main">
+                {swift ? (
+                  // As a Settings page: the back chip, then the title.
+                  <div className="insights-page-heading page-rise page-rise--heading">
+                    <Button type="button" variant="ghost" size="icon-lg" className="swift-chip flex-none rounded-full" aria-label="Close feedback" onClick={() => onClose()}>
+                      <Undo2 aria-hidden />
+                    </Button>
+                    <DialogTitle className={pageHeadingClass}>
+                      Send <em>feedback</em>
+                    </DialogTitle>
+                    <DialogDescription className="sr-only">
+                      Share a bug, an idea, or something we could improve.
+                    </DialogDescription>
+                  </div>
+                ) : (
                 <div className="page-rise page-rise--heading flex flex-col gap-2">
                   <DialogTitle className={pageHeadingClass}>
                     Send <em>feedback</em>
@@ -592,6 +691,7 @@ function FeedbackPage({
                     Share a bug, an idea, or something we could improve.
                   </DialogDescription>
                 </div>
+                )}
                 {children}
               </main>
             </div>

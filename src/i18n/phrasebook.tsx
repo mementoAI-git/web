@@ -35,7 +35,6 @@ export function Phrasebook() {
     <span key="People & Groups">People &amp; Groups</span>,
     <span key="Privacy & Account">Privacy &amp; Account</span>,
     <span key="Preferences">Preferences</span>,
-    <span key="Help & Community">Help &amp; Community</span>,
     // Sign in.
     <span key="Continue with Google">Continue with Google</span>,
     // Swift's top bar.

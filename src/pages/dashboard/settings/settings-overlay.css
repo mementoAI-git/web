@@ -343,3 +343,33 @@ html[data-layout="swift"] .settings-page .settings-action:hover:not(:disabled) {
 html[data-layout="swift"] .settings-page .insights-main {
   padding-bottom: var(--swift-dock-clearance);
 }
+/* People and groups: one glass card of rows split by hairlines, as on the Profile page. */
+html[data-layout="swift"] .settings-page .settings-grouped-list {
+  gap: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--swift-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+html[data-layout="swift"] .settings-page .settings-grouped-list > * + * {
+  border-top: 1px solid var(--swift-card-line);
+}
+html[data-layout="swift"] .settings-page .settings-grouped-list .settings-card {
+  border-radius: 0 !important;
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-layout="swift"] .settings-page .settings-grouped-list a.settings-row:hover {
+  background: var(--swift-soft);
+}
+html[data-layout="swift"] .settings-page .settings-grouped-list :is(h3, .text-base) {
+  color: var(--swift-text);
+  font-size: 17px;
+  line-height: 22px;
+}
+html[data-layout="swift"] .settings-page .settings-grouped-list .text-sm {
+  color: var(--swift-text-secondary);
+  font-size: 15px;
+}
