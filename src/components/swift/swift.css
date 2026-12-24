@@ -900,3 +900,24 @@ html[data-layout="swift"] :is(.form-dialog, .modal-container) form button:not([t
 html[data-layout="swift"] .modal-container .border-t {
   border-top-width: 0;
 }
+/* Fields with a button inside (passwords and their eye): the wrapper is the cell, the input sits in it. */
+html[data-layout="swift"] :is(.form-dialog, .modal-container) .input-base {
+  min-height: 48px;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--sheet-cell) !important;
+  box-shadow: none !important;
+  padding: 0 6px 0 16px !important;
+}
+html[data-layout="swift"] :is(.form-dialog, .modal-container) .input-base:focus-within {
+  outline: 2px solid var(--stroke-neutral-strong);
+}
+html[data-layout="swift"] :is(.form-dialog, .modal-container) .input-base input {
+  min-height: 0;
+  border-radius: 0 !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
+html[data-layout="swift"] :is(.form-dialog, .modal-container) .input-base input:focus-visible {
+  outline: none !important;
+}

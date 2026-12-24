@@ -125,7 +125,7 @@ export default function DeleteAccount({ close, open }: { close: () => void; open
                   Your Pro plan is active
                 </p>
                 <p className="text-base text-text-neutral-weak">
-                  Your Memento Pro plan is still active. You’ll immediately lose access to your Pro plan benefits if you deactivate your account.
+                  You’ll immediately lose access to your Pro plan benefits if you deactivate your account.
                 </p>
               </div>
             ) : null}
