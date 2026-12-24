@@ -1,20 +1,19 @@
 import { useSyncExternalStore } from "react";
+import { setEmojiSidebarIcons } from "./use-sidebar-icons";
 
 /**
  * How the dashboard is framed.
  * "new": the slim sidebar with line icons, collapsing to a rail, around an inset page panel.
- * "classic": the original sidebar with emoji icons beside an open page, as first launched.
  * "swift": an iPad-like frame with a widget Home, a pop-out dock at the foot and calm single-column pages.
  * Only the frame changes; the pages inside keep their logic in every layout.
  */
-export type LayoutMode = "new" | "classic" | "swift";
+export type LayoutMode = "new" | "swift";
 
 export const LAYOUT_STORAGE_KEY = "memento:layout";
 
 export const layoutOptions: { value: LayoutMode; label: string }[] = [
   { value: "swift", label: "Swift" },
   { value: "new", label: "New" },
-  { value: "classic", label: "Classic" },
 ];
 
 const listeners = new Set<() => void>();
@@ -22,7 +21,12 @@ const listeners = new Set<() => void>();
 function read(): LayoutMode {
   try {
     const stored = window.localStorage.getItem(LAYOUT_STORAGE_KEY);
-    return stored === "classic" || stored === "swift" ? stored : "new";
+    // Classic was retired: its people move to New and keep the emoji icons they had.
+    if (stored === "classic") {
+      window.localStorage.setItem(LAYOUT_STORAGE_KEY, "new");
+      setEmojiSidebarIcons(true);
+    }
+    return stored === "swift" ? stored : "new";
   } catch {
     return "new";
   }
@@ -68,5 +72,4 @@ export function useLayoutMode(): LayoutMode {
   return useSyncExternalStore(subscribe, () => current, () => "new");
 }
 
-export const useIsClassicLayout = () => useLayoutMode() === "classic";
 export const useIsSwiftLayout = () => useLayoutMode() === "swift";

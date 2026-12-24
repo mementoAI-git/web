@@ -21,7 +21,6 @@ import { isChatWorkspace } from "./chat-workspace";
 import { isSkyCardPage } from "./sky-card-page";
 import { DashboardHeader } from "./dashboard-header";
 import { DashboardSideBar } from "./dashboard-sidebar";
-import { ClassicSideBar } from "./classic-sidebar";
 import { useLayoutMode } from "@/hooks/use-layout-mode";
 import { SwiftShell } from "@/components/swift/swift-shell";
 import { NavRail } from "./nav-rail";
@@ -80,9 +79,7 @@ export default function DashboardLayout() {
     useMatch({ path: "/chat/:id/voice", end: true }),
   );
   const headerShown = !isVoiceChatRoute && !isMobileStoryRoute;
-  /** Classic keeps the original frame: the emoji sidebar beside an open page, no inset panel or rail. */
   const layout = useLayoutMode();
-  const classic = layout === "classic";
   /** Swift has no sidebar or top bar: the streak and profile sit top right and a dock sits at the foot. */
   const swift = layout === "swift";
   const rightColumn = (
@@ -192,7 +189,7 @@ export default function DashboardLayout() {
           </ConversationChromeProvider>
         </div>
         ) : (
-        <div ref={shellRef} data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className={cn(!classic && "dashboard-shell", "bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]")}>
+        <div ref={shellRef} data-sky-card-page={isSkyCardPage(location.pathname) ? "" : undefined} className={cn("dashboard-shell", "bg-background w-full h-full flex flex-col overflow-hidden hide-scrollbar dynamic-height pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]")}>
           <Modal />
           <AiConsentDialogHost />
           <DigitalMindAccountSync />
@@ -216,7 +213,7 @@ export default function DashboardLayout() {
             onClick={() => setSidebarOpen(false)}
           />
           {/* On computers and tablets the sidebar collapses to a slim rail; on phones it is a side menu. */}
-          {mainSidebarCollapsed && !classic ? <NavRail className="hidden md:flex" onExpand={headerShown ? undefined : handleMainSidebarToggle} /> : null}
+          {mainSidebarCollapsed ? <NavRail className="hidden md:flex" onExpand={headerShown ? undefined : handleMainSidebarToggle} /> : null}
           <div
               inert={isMobile ? !sidebarOpen : mainSidebarCollapsed}
               data-open={sidebarOpen}
@@ -237,11 +234,7 @@ export default function DashboardLayout() {
                   "md:!w-0 md:!min-w-0 md:overflow-hidden md:opacity-0",
               )}
             >
-              {classic ? (
-                <ClassicSideBar onCollapse={handleMainSidebarToggle} />
-              ) : (
-                <DashboardSideBar compact={false} toggleInHeader={headerShown} onCollapse={handleMainSidebarToggle} />
-              )}
+              <DashboardSideBar compact={false} toggleInHeader={headerShown} onCollapse={handleMainSidebarToggle} />
             </div>
           <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
           {headerShown ? (
@@ -255,8 +248,8 @@ export default function DashboardLayout() {
           <main
             className={cn(
               "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden",
-              !classic && "dashboard-panel md:mb-4 md:mr-4 md:rounded-3xl md:border md:border-stroke-neutral-weaker",
-              !classic && !headerShown && "md:mt-4",
+              "dashboard-panel md:mb-4 md:mr-4 md:rounded-3xl md:border md:border-stroke-neutral-weaker",
+              !headerShown && "md:mt-4",
             )}
           >
                 <div
@@ -289,12 +282,11 @@ export default function DashboardLayout() {
                   >
                     <DashboardChatSidebar onClose={() => setChatOpen(false)} />
                   </aside>
-                  {/* The panel's right-hand column. Classic runs it the full height of the window instead. */}
-                  {classic ? null : rightColumn}
+                  {/* The panel's right-hand column. */}
+                  {rightColumn}
                 </div>
           </main>
           </div>
-          {classic ? rightColumn : null}
           </div>
           </ConversationChromeProvider>
         </div>

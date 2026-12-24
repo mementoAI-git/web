@@ -36,7 +36,7 @@ export function LayoutMenuItems() {
   );
 }
 
-/** Picks the frame: Swift, New or Classic. The pages inside keep their logic in each. */
+/** Picks the frame: Swift or New. The pages inside keep their logic in each. */
 export function LayoutSwitcher({
   contentClassName,
   renderTrigger,

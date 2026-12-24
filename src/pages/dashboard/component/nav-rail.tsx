@@ -5,6 +5,8 @@ import { CircleArrowUp, Link2, MessageSquareText, PanelLeftOpen, SquarePen } fro
 import { CircleArrowUpFilled, MessageSquareTextFilled, type NavIcon } from "./filled-icons";
 import { isActiveLink, navigationSections, settingsLink, type NavigationLink } from "./navigation";
 import { useNavIconMotion } from "./use-nav-icon-motion";
+import { SidebarIcon } from "./sidebar-emoji";
+import { useEmojiSidebarIcons } from "@/hooks/use-sidebar-icons";
 import type { SidebarAction } from "./dashboard-sidebar";
 import { ProfileDropdown } from "./profile-dropdown";
 import { useSubscription } from "@/contexts/subscription";
@@ -15,8 +17,14 @@ import { cn } from "@/utility";
 const itemClass =
   "flex size-10 items-center justify-center rounded-xl text-icon-neutral-weak transition-colors hover:bg-fill-neutral-weak hover:text-icon-neutral-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong motion-reduce:transition-none";
 
-const railItemClass = (active: boolean) =>
-  cn(itemClass, "shrink-0 focus-visible:ring-inset", active && "text-[var(--nav-active)] hover:text-[var(--nav-active)]");
+const railItemClass = (active: boolean, emoji: boolean) =>
+  cn(
+    itemClass,
+    "shrink-0 focus-visible:ring-inset",
+    active && "text-[var(--nav-active)] hover:text-[var(--nav-active)]",
+    // An emoji can't take the brand colour, so the page you are on gets a fill instead.
+    active && emoji && "bg-fill-neutral-weak",
+  );
 
 function RailTooltip({ title, children }: { title: string; children: ReactElement }) {
   return (
@@ -30,6 +38,7 @@ function RailTooltip({ title, children }: { title: string; children: ReactElemen
 function RailLink({ title, link, Icon, ActiveIcon, active }: NavigationLink & { active: boolean }) {
   const { iconRef, notePress } = useNavIconMotion(title, active);
   const ShownIcon = active ? ActiveIcon : Icon;
+  const emoji = useEmojiSidebarIcons();
   return (
     <RailTooltip title={title}>
       <Link
@@ -37,10 +46,10 @@ function RailLink({ title, link, Icon, ActiveIcon, active }: NavigationLink & { 
         aria-label={title}
         aria-current={active ? "page" : undefined}
         onClick={notePress}
-        className={railItemClass(active)}
+        className={railItemClass(active, emoji)}
       >
         <span ref={iconRef} className="flex">
-          <ShownIcon className="size-5" strokeWidth={1.75} aria-hidden />
+          <SidebarIcon title={title} lineIcon={<ShownIcon className="size-5" strokeWidth={1.75} aria-hidden />} />
         </span>
       </Link>
     </RailTooltip>
@@ -57,6 +66,7 @@ function RailAction({ title, Icon, ActiveIcon, active = false, onClick }: {
 }) {
   const { iconRef, notePress, playNow } = useNavIconMotion(title, active);
   const ShownIcon = active && ActiveIcon ? ActiveIcon : Icon;
+  const emoji = useEmojiSidebarIcons();
   return (
     <RailTooltip title={title}>
       <button
@@ -68,10 +78,10 @@ function RailAction({ title, Icon, ActiveIcon, active = false, onClick }: {
           else playNow();
           onClick();
         }}
-        className={railItemClass(active)}
+        className={railItemClass(active, emoji)}
       >
         <span ref={iconRef} className="flex">
-          <ShownIcon className="size-5" strokeWidth={1.75} aria-hidden />
+          <SidebarIcon title={title} lineIcon={<ShownIcon className="size-5" strokeWidth={1.75} aria-hidden />} />
         </span>
       </button>
     </RailTooltip>

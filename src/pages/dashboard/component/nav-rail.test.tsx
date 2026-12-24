@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test";
 import { DashboardSideBar } from "./dashboard-sidebar";
 import { NavRail } from "./nav-rail";
+import { setEmojiSidebarIcons } from "@/hooks/use-sidebar-icons";
 
 describe("NavRail", () => {
   it("keeps every page, marks the current one, and offers Write", () => {
@@ -17,6 +18,27 @@ describe("NavRail", () => {
     expect(screen.getByRole("link", { name: "My Stories" }).querySelector("svg[data-filled]")).not.toBeNull();
     expect(document.querySelectorAll("svg[data-filled]")).toHaveLength(1);
     expect(screen.getByRole("button", { name: "Write a story" })).toHaveClass("size-10", "rounded-2xl", "hover:bg-fill-tab-active");
+  });
+
+  it("shows the emoji icons in the sidebar and rail when they are picked", () => {
+    setEmojiSidebarIcons(true);
+    try {
+      const sidebar = renderWithProviders(<DashboardSideBar />, { route: "/stories", auth: true });
+      expect(screen.getByRole("button", { name: "Chat" })).toHaveTextContent("💬");
+      expect(screen.getByRole("button", { name: "My Stories" }).querySelector("img")).not.toBeNull();
+      expect(screen.getByRole("button", { name: "My Stories" }).querySelector("svg")).toBeNull();
+      // Write a story keeps its pen.
+      expect(screen.getByRole("button", { name: "Write a story" }).querySelector("svg")).not.toBeNull();
+      sidebar.unmount();
+      renderWithProviders(<NavRail />, { route: "/stories", auth: true });
+      expect(screen.getByRole("link", { name: "Chat" })).toHaveTextContent("💬");
+      expect(screen.getByRole("button", { name: "Feedback" })).toHaveTextContent("📝");
+      // The current page gets a fill, since an emoji can't take the brand colour.
+      expect(screen.getByRole("link", { name: "My Stories" })).toHaveClass("bg-fill-neutral-weak");
+      expect(document.querySelectorAll("svg[data-filled]")).toHaveLength(0);
+    } finally {
+      setEmojiSidebarIcons(false);
+    }
   });
 
   it("has everything the full sidebar has, in the same order", () => {

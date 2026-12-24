@@ -4,6 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { Outlet, Routes, Route, useLocation } from "react-router-dom";
 import { renderWithProviders } from "@/test";
 import SettingsPage from "./index";
+import { SIDEBAR_ICONS_STORAGE_KEY, setEmojiSidebarIcons } from "@/hooks/use-sidebar-icons";
+import { setLayoutMode } from "@/hooks/use-layout-mode";
 
 const flags = vi.hoisted(() => ({ billing: true }));
 vi.mock("@/contexts/feature-flags", () => ({
@@ -46,6 +48,34 @@ describe("SettingsPage", () => {
     ])
       expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
     expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
+  });
+
+  it("switches the sidebar to emoji icons and back on the Preferences page", async () => {
+    const user = userEvent.setup();
+    renderSettings("/settings/preferences");
+    const toggle = await screen.findByRole("switch", { name: /Emoji sidebar icons/ });
+    expect(toggle).not.toBeChecked();
+    await user.click(toggle);
+    expect(toggle).toBeChecked();
+    expect(window.localStorage.getItem(SIDEBAR_ICONS_STORAGE_KEY)).toBe("emoji");
+    await user.click(screen.getByText("Emoji sidebar icons"));
+    expect(toggle).not.toBeChecked();
+    expect(window.localStorage.getItem(SIDEBAR_ICONS_STORAGE_KEY)).toBeNull();
+    setEmojiSidebarIcons(false);
+  });
+
+  it("links to Preferences, except in Swift, which has no sidebar", async () => {
+    const view = renderSettings("/settings");
+    expect(await screen.findByRole("link", { name: /Preferences/ })).toHaveAttribute("href", "/settings/preferences");
+    view.unmount();
+    setLayoutMode("swift");
+    try {
+      renderSettings("/settings");
+      expect(await screen.findByRole("link", { name: /Profile/ })).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /Preferences/ })).not.toBeInTheDocument();
+    } finally {
+      setLayoutMode("new");
+    }
   });
 
   it("hides billing when the feature is unavailable", () => {

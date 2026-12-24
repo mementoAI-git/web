@@ -11,7 +11,6 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/utility";
 import { DashboardSideBar, type SidebarAction } from "./dashboard-sidebar";
 import { NavRail } from "./nav-rail";
-import { ClassicSideBar } from "./classic-sidebar";
 import { useLayoutMode } from "@/hooks/use-layout-mode";
 import "@/components/swift/swift.css";
 import { SidebarCollapseContext } from "./sidebar-collapse";
@@ -49,7 +48,6 @@ export function DashboardOverlayFrame({
   const contentRef = useRef<HTMLDivElement>(null);
   const toggled = useRef(false);
   const layout = useLayoutMode();
-  const classic = layout === "classic";
 
   // Start on the page, or the dialog's focus trap lands on the first sidebar control.
   useEffect(() => {
@@ -91,8 +89,8 @@ export function DashboardOverlayFrame({
 
   return (
     <OverlaySidebarContext.Provider value={{ expanded, toggle }}>
-      <div className={cn(!classic && "dashboard-shell", "flex min-h-0 w-full flex-1")}>
-        {collapsed && !classic ? <NavRail className="hidden md:flex" current={current} /> : null}
+      <div className="dashboard-shell flex min-h-0 w-full flex-1">
+        {collapsed ? <NavRail className="hidden md:flex" current={current} /> : null}
         <div
           ref={sidebarRef}
           inert={!expanded}
@@ -109,11 +107,7 @@ export function DashboardOverlayFrame({
               setMenuOpen(false);
           }}
         >
-          {classic ? (
-            <ClassicSideBar current={current} onCollapse={toggle} />
-          ) : (
-            <DashboardSideBar toggleInHeader current={current} onCollapse={toggle} />
-          )}
+          <DashboardSideBar toggleInHeader current={current} onCollapse={toggle} />
         </div>
         <div
           ref={contentRef}
@@ -124,7 +118,7 @@ export function DashboardOverlayFrame({
           <div
             className={cn(
               "flex min-h-0 flex-1 flex-col overflow-hidden",
-              !classic && "dashboard-panel md:mb-4 md:mr-4 md:rounded-3xl md:border md:border-stroke-neutral-weaker",
+              "dashboard-panel md:mb-4 md:mr-4 md:rounded-3xl md:border md:border-stroke-neutral-weaker",
             )}
           >
             {children}

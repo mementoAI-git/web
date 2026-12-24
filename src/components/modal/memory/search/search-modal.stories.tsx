@@ -59,5 +59,4 @@ export const SwiftLightSky = make("light-sky", "swift");
 export const SwiftDark = make("dark", "swift");
 export const NewLight = make("light", "new");
 export const NewDark = make("dark", "new");
-export const ClassicLight = make("light", "classic");
 export const DeepSky = make("deep-sky", "new");

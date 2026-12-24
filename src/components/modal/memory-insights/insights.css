@@ -604,7 +604,7 @@
 }
 
 /* Swift: Insights cards take the Swift card's surface, glass and 20px corners, in every tab and detail
-   page. New and Classic keep the 12px cards above. */
+   page. New keeps the 12px cards above. */
 html[data-layout="swift"] .insights-page {
   --insights-card: var(--swift-card);
   --insights-card-radius: 20px;

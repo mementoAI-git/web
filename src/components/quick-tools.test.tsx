@@ -99,12 +99,12 @@ describe("QuickTools", () => {
     expect(within(actions).queryByRole("button", { name: "Add story" })).not.toBeInTheDocument();
   });
 
-  it("switches between the new and Classic layouts and remembers the choice", async () => {
+  it("switches between the New and Swift layouts and remembers the choice", async () => {
     const user = await openTools();
     await user.click(screen.getByRole("button", { name: "Layout: New" }));
-    await user.click(await screen.findByRole("menuitemradio", { name: "Classic" }));
-    expect(window.localStorage.getItem(LAYOUT_STORAGE_KEY)).toBe("classic");
-    expect(await screen.findByRole("button", { name: "Layout: Classic" })).toBeInTheDocument();
+    expect(screen.queryByRole("menuitemradio", { name: "Classic" })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("menuitemradio", { name: "Swift" }));
+    expect(window.localStorage.getItem(LAYOUT_STORAGE_KEY)).toBe("swift");
   });
 
   it("uses a bottom sheet on mobile", async () => {

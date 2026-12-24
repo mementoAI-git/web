@@ -8,11 +8,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { useFeatureFlags } from "@/contexts/feature-flags";
 import { SettingsHub } from "./settings-hub";
 import { SettingsSubpage } from "./settings-subpage";
+import { SettingsPreferences } from "./settings-preferences";
 import "@/components/modal/memory-insights/insights.css";
 import "./settings-overlay.css";
 import "@/components/motion/page-motion.css";
 
-const VALID_TABS = ["general", "security", "beneficiary", "privacy", "billing"];
+const VALID_TABS = ["general", "security", "beneficiary", "privacy", "billing", "preferences"];
 
 export default function SettingsPage() {
   const { tab } = useParams<{ tab: string }>();
@@ -38,6 +39,11 @@ export default function SettingsPage() {
             {tab === "privacy" ? (
               <SettingsSubpage title={<>Privacy & <em>account</em></>}>
                 <Privacy />
+              </SettingsSubpage>
+            ) : null}
+            {tab === "preferences" ? (
+              <SettingsSubpage title="Preferences">
+                <SettingsPreferences />
               </SettingsSubpage>
             ) : null}
             {tab === "billing" ? (

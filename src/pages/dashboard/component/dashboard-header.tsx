@@ -29,7 +29,7 @@ import { useConversationChrome } from "@/contexts/conversation-chrome";
 import { Button } from "@/components/ui/button";
 import { useOverlaySidebar } from "./dashboard-overlay-frame";
 import { usePageTitle } from "./page-title";
-import { useIsClassicLayout, useIsSwiftLayout } from "@/hooks/use-layout-mode";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 
 const defaultHeaderTitle: Record<string, string> = {
   memories: "my memories",
@@ -113,8 +113,6 @@ function OverlaySidebarToggle() {
 function OverlaySidebarToggleButton({ sidebar }: { sidebar: ReturnType<typeof useOverlaySidebar> }) {
   const mdUp = useMdViewport();
   const expanded = sidebar?.expanded ?? false;
-  // Classic's sidebar carries its own collapse button, so this one only brings it back.
-  const classic = useIsClassicLayout();
   const Icon = !mdUp ? Menu : expanded ? PanelLeftClose : PanelLeftOpen;
   return (
     <button
@@ -127,7 +125,6 @@ function OverlaySidebarToggleButton({ sidebar }: { sidebar: ReturnType<typeof us
         convIconBtn,
         !mdUp && "sidebar-reopen-button",
         "md:-ml-2 md:bg-transparent md:hover:bg-fill-neutral-weak",
-        classic && expanded && "md:hidden",
       )}
     >
       <Icon className="size-5" strokeWidth={1.75} aria-hidden />
@@ -272,8 +269,6 @@ function DashboardPageHeader({
     !pathForTitle.startsWith("chat") ||
     pathForTitle.startsWith("chat/reply/");
   const railExpanded = mdUp ? !mainSidebarCollapsed : mobileSidebarOpen;
-  // Classic's sidebar carries its own collapse button, so this one only brings it back.
-  const classic = useIsClassicLayout();
   const toggleMainSidebar = onMainSidebarToggle ?? onMenuClick;
 
   return (
@@ -314,7 +309,6 @@ function DashboardPageHeader({
               convIconBtn,
               !railExpanded && !mdUp && "sidebar-reopen-button",
               "md:-ml-2 md:bg-transparent md:hover:bg-fill-neutral-weak",
-              classic && !mainSidebarCollapsed && "md:hidden",
             )}
             aria-expanded={railExpanded}
             aria-label={

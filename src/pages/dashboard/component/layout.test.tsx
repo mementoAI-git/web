@@ -24,10 +24,6 @@ vi.mock("./dashboard-sidebar", () => ({
   DashboardSideBar: ({ onCollapse, compact }: { onCollapse: () => void; compact?: boolean }) => <div data-testid="dashboard-sidebar" data-compact={compact}><button onClick={onCollapse}>Close sidebar</button><button data-slot="sidebar-menu-button">Insights</button><Link to="/stories">Go to stories</Link></div>,
 }));
 
-vi.mock("./classic-sidebar", () => ({
-  ClassicSideBar: ({ onCollapse }: { onCollapse: () => void }) => <div data-testid="classic-sidebar"><button onClick={onCollapse}>Close sidebar</button></div>,
-}));
-
 vi.mock("./dashboard-chat-sidebar", () => ({
   DashboardChatSidebar: () => <div data-testid="dashboard-chat-sidebar" />,
 }));
@@ -51,7 +47,6 @@ describe("DashboardLayout", () => {
     renderWithProviders(<ChatSidebarProvider><DashboardLayout /></ChatSidebarProvider>, { route: "/stories", auth: true });
     expect(document.documentElement.dataset.layout).toBe("swift");
     expect(screen.queryByTestId("dashboard-sidebar")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("classic-sidebar")).not.toBeInTheDocument();
     expect(screen.queryByTestId("dashboard-header")).not.toBeInTheDocument();
     const dock = screen.getByRole("navigation", { name: "Main" });
     for (const place of ["Overview", "Chat", "Stories", "Topics"]) expect(within(dock).getByRole("link", { name: place })).toBeInTheDocument();
@@ -59,30 +54,6 @@ describe("DashboardLayout", () => {
     for (const action of ["Write a story", "Record", "Talk to your Memento"]) expect(within(dock).getByRole("button", { name: action })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^Streak:/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Account menu" })).toBeInTheDocument();
-  });
-
-  it("frames the page with the original sidebar in the Classic layout", () => {
-    setLayoutMode("classic");
-    const { container } = renderWithProviders(<ChatSidebarProvider><DashboardLayout /></ChatSidebarProvider>, { route: "/overview", auth: true });
-    expect(screen.getByTestId("classic-sidebar")).toBeInTheDocument();
-    expect(screen.queryByTestId("dashboard-sidebar")).not.toBeInTheDocument();
-    expect(container.querySelector(".dashboard-panel")).toBeNull();
-    // The banner stays at the top of the window, above the sidebar, as in the new layout.
-    expect(screen.getByRole("banner").compareDocumentPosition(screen.getByTestId("classic-sidebar"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-  });
-
-  it("collapses the Classic sidebar away without the slim rail", () => {
-    setLayoutMode("classic");
-    const matchMedia = window.matchMedia;
-    window.matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() });
-    try {
-      renderWithProviders(<ChatSidebarProvider><DashboardLayout /></ChatSidebarProvider>, { route: "/overview", auth: true });
-      fireEvent.click(screen.getByRole("button", { name: "Toggle sidebar" }));
-      expect(screen.getByTestId("classic-sidebar").parentElement).toHaveAttribute("inert");
-      expect(screen.queryByRole("navigation", { name: "Main" })).not.toBeInTheDocument();
-    } finally {
-      window.matchMedia = matchMedia;
-    }
   });
 
   it.each(["/settings/security", "/insights"])("keeps the dashboard chrome on %s", (route) => {

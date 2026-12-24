@@ -1,6 +1,7 @@
 import type { NavIcon } from "./filled-icons";
 import { useNavigate } from "react-router-dom";
 import { useNavIconMotion } from "./use-nav-icon-motion";
+import { SidebarIcon } from "./sidebar-emoji";
 import { cn } from "@/utility";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
@@ -54,13 +55,18 @@ export default function SideBarItem({
         )}
       >
         <span ref={iconRef} className="flex size-6 shrink-0 items-center justify-center">
-          {ShownIcon ? (
-            <ShownIcon
-              className={active ? "text-[var(--nav-active)]" : "text-icon-neutral-weak"}
-              strokeWidth={1.75}
-              aria-hidden
-            />
-          ) : null}
+          <SidebarIcon
+            title={title}
+            lineIcon={
+              ShownIcon ? (
+                <ShownIcon
+                  className={active ? "text-[var(--nav-active)]" : "text-icon-neutral-weak"}
+                  strokeWidth={1.75}
+                  aria-hidden
+                />
+              ) : null
+            }
+          />
         </span>
         <span
           data-sidebar-label=""

@@ -224,7 +224,7 @@ const storiesPage = (theme: ThemePreference): Story => ({
 export const StoriesPageLightSky = storiesPage("light-sky");
 export const StoriesPageDeepSky = storiesPage("deep-sky");
 
-/** The same page in the New and Classic layouts, which share it, without their sidebars. */
+/** The same page in the New layout, without its sidebar. */
 const plainStoriesPage = (layout: LayoutMode, theme: ThemePreference): Story => ({
   render: () => (
     <Frame theme={theme} route="/stories" layout={layout}>
@@ -237,8 +237,8 @@ const plainStoriesPage = (layout: LayoutMode, theme: ThemePreference): Story => 
 
 export const StoriesPageNewLight = plainStoriesPage("new", "light");
 export const StoriesPageNewDark = plainStoriesPage("new", "dark");
-export const StoriesPageClassicLightSky = plainStoriesPage("classic", "light-sky");
-export const StoriesPageClassicDeepSky = plainStoriesPage("classic", "deep-sky");
+export const StoriesPageNewLightSky = plainStoriesPage("new", "light-sky");
+export const StoriesPageNewDeepSky = plainStoriesPage("new", "deep-sky");
 
 /** A recorded conversation opened from Stories: a page in the frame, with the top bar and dock. */
 const RECORDING_TRANSCRIPT = parseFileTranscription({
