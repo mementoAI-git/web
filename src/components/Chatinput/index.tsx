@@ -5,7 +5,10 @@ import { useStore } from "@/hooks/use-store";
 import { ensureAiConsent, hasAiConsentNow } from "@/features/chat/ai-consent";
 import { buildPromptWithReplyQuote } from "@/utility/chat-reply-prompt";
 import { TimesIcon } from "@/components/icons";
-import { cn, toBase64 } from "@/utility";
+import { cn, concatStrings } from "@/utility";
+import endpoint from "@/api/endpoint";
+import { deleteFetcher } from "@/api/fetcher";
+import { useModal } from "@/hooks/use-modal";
 import { toast } from "sonner";
 import {
   type ChatReplyQuote,
@@ -25,7 +28,7 @@ import Spinner from "../spinner";
 import useFileUpload from "@/hooks/use-file-upload";
 import { type IFile, type IOnUploadPayload } from "@/utility/interface";
 import { v4 as uuidv4 } from "uuid";
-import ImagePreview from "./ImagePreveiw";
+import { FileThumbnails } from "@/components/modal/memory/create/file-thumbnails";
 import { isEmpty } from "lodash";
 import { SUPPORTED_FILE_TYPES, inferMimeType, isSupportedFileMime } from "@/utility/constant";
 import { ArrowUp, Square } from "lucide-react";
@@ -122,7 +125,9 @@ function ChatinputImpl({
 
   const [isQuickRecording, setIsQuickRecording] = useState(false)
 
-  const { files, handleUpload, setFiles, handleDeleteFile } = useFileUpload();
+  const { push } = useModal();
+  // Failed uploads stay in the tray with Retry, instead of vanishing.
+  const { files, handleUpload, setFiles, cancelUpload, retryUpload } = useFileUpload({ retainFailures: true });
 
   const isVoiceMode = isVoiceCallRoute || new URLSearchParams(location.search).get("voice") === "1" || inlineVoiceOpen;
 
@@ -224,13 +229,12 @@ function ChatinputImpl({
         return;
       }
 
-      const base64 = await toBase64(file);
-
+      // A local address shows the tile at once, without reading the whole file first.
       const uploadPayload: IOnUploadPayload = {
         id: uuidv4(),
         file,
         progress: 0,
-        base64,
+        base64: URL.createObjectURL(file),
       };
 
       await handleUpload(uploadPayload);
@@ -242,43 +246,39 @@ function ChatinputImpl({
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const selected = Array.from(e.target.files || []);
       e.target.value = "";
-      for (const file of selected) {
-        await processFileForUpload(file);
+      // Every file starts uploading straight away, side by side.
+      await Promise.all(selected.map(processFileForUpload));
+    },
+    [processFileForUpload],
+  );
+
+  /** Pasted or dropped files: every supported one is attached, not only the first image. */
+  const attachFiles = useCallback(
+    (list: Pick<FileList, "length" | "item"> | File[] | null | undefined) => {
+      const picked: File[] = [];
+      for (let i = 0; i < (list?.length ?? 0); i += 1) {
+        const file = Array.isArray(list) ? list[i] : list?.item(i);
+        if (file) picked.push(file);
       }
+      if (!picked.length) return false;
+      void Promise.all(picked.map(processFileForUpload));
+      return true;
     },
     [processFileForUpload],
   );
 
   const handlePaste = useCallback(
-    async (e: ClipboardEvent<HTMLTextAreaElement>) => {
+    (e: ClipboardEvent<HTMLTextAreaElement>) => {
+      // Text pastes as usual; only files are taken over. Some browsers put a
+      // screenshot only in the clipboard's items, so those are read too.
       const dt = e.clipboardData;
       if (!dt) return;
-
-      const tryImageUpload = async (file: File | null) => {
-        if (!file) return false;
-        const resolved = file.type || inferMimeType(file.name);
-        if (!resolved.startsWith("image/")) return false;
-        e.preventDefault();
-        await processFileForUpload(file);
-        return true;
-      };
-
-      if (dt.files?.length) {
-        for (let i = 0; i < dt.files.length; i += 1) {
-          const file = dt.files.item(i);
-          if (await tryImageUpload(file)) return;
-        }
-      }
-
-      for (let i = 0; i < (dt.items?.length ?? 0); i += 1) {
-        const item = dt.items[i];
-        if (item?.kind === "file") {
-          const file = item.getAsFile();
-          if (await tryImageUpload(file)) return;
-        }
-      }
+      const pasted = dt.files?.length
+        ? dt.files
+        : Array.from(dt.items ?? []).flatMap((item) => item?.kind === "file" ? [item.getAsFile()].filter((f): f is File => Boolean(f)) : []);
+      if (attachFiles(pasted)) e.preventDefault();
     },
-    [processFileForUpload],
+    [attachFiles],
   );
 
   const handleSend = async () => {
@@ -323,6 +323,9 @@ function ChatinputImpl({
       }
     }
     setText("");
+    for (const sent of files) {
+      if (sent.base64?.startsWith("blob:")) URL.revokeObjectURL(sent.base64);
+    }
     setFiles([]);
   }
 
@@ -349,12 +352,37 @@ function ChatinputImpl({
     }
   };
 
+  // Removing takes the tile away at once. A finished upload is deleted in the background;
+  // one still uploading is deleted as soon as it lands.
   const handleRemoveFile = useCallback((fileId: string) => {
     const file = files.find(f => f.id === fileId);
-    if (file) {
-      handleDeleteFile(file);
+    if (!file) return;
+    setFiles((prev) => prev.filter((f) => f.id !== fileId));
+    if (file.base64?.startsWith("blob:")) URL.revokeObjectURL(file.base64);
+    if (file.uploadedFile?.name) {
+      void deleteFetcher(concatStrings(endpoint.files, file.uploadedFile.name, "/")).catch(() => {});
+    } else if (!file.uploadFailed) {
+      cancelUpload(fileId);
     }
-  }, [files, handleDeleteFile]);
+  }, [files, setFiles, cancelUpload]);
+
+  // Tapping a tile opens it, uploaded or not, with the others to swipe through.
+  const handleOpenFile = useCallback((fileId: string) => {
+    const previewable = files.filter((f) => f.uploadedFile?._id || f.file);
+    const startIndex = previewable.findIndex((f) => f.id === fileId);
+    if (startIndex < 0) return;
+    push?.("file-preview", {
+      readOnly: true,
+      startIndex,
+      files: previewable.map((f) => f.uploadedFile?._id ? f.uploadedFile : {
+        _id: f.id,
+        url: f.base64 || "",
+        name: f.file?.name || "",
+        size: f.file?.size || 0,
+        type: f.file?.type || "",
+      }),
+    });
+  }, [files, push]);
 
   // One row until the text needs a second line; back to one row once it is cleared.
   const [expanded, setExpanded] = useState(false);
@@ -416,6 +444,13 @@ function ChatinputImpl({
         <div
           ref={inputWrapperRef}
           data-testid="chat-composer-surface"
+          // Files dropped on the composer attach like picked ones.
+          onDragOver={(event) => {
+            if (event.dataTransfer?.types?.includes("Files")) event.preventDefault();
+          }}
+          onDrop={(event) => {
+            if (attachFiles(event.dataTransfer?.files)) event.preventDefault();
+          }}
           onClick={(event) => {
             // Keep toolbar actions and native textarea caret placement intact.
             if ((event.target as Element).closest('button, a, input, textarea, select, label, [role="button"], [role="menuitem"], [contenteditable="true"]')) return;
@@ -436,7 +471,7 @@ function ChatinputImpl({
           }
         >
           {files.length > 0 && (
-            <ImagePreview {...{ files, handleRemoveFile }} />
+            <FileThumbnails files={files} onRemove={handleRemoveFile} onRetry={retryUpload} onOpen={handleOpenFile} />
           )}
           {replyQuote?.text?.trim() ? (
             <div className="flex w-full min-w-0 items-start gap-2 rounded-l-[2px] rounded-r-xl border-l-[3px] border-stroke-brand-strong bg-fill-neutral-weaker px-3 py-2">

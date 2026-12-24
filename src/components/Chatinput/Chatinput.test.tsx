@@ -133,12 +133,9 @@ describe("Chatinput", () => {
 
     fireEvent.paste(textarea, { clipboardData: clipboardData as never });
 
-    await waitFor(() => {
-      // It might be "clip.png" (local) or "mock-upload.png" (if MSW handler kicked in)
-      expect(screen.getByAltText(/clip\.png|mock-upload\.png/)).toBeInTheDocument();
-    });
-
-    expect(textarea.compareDocumentPosition(screen.getByAltText(/clip\.png|mock-upload\.png/))).toBe(
+    // The tile opens the file; it's named for the pasted file (or the mocked upload).
+    const tile = await screen.findByRole("button", { name: /View (clip\.png|mock-upload\.png)/ });
+    expect(textarea.compareDocumentPosition(tile)).toBe(
       Node.DOCUMENT_POSITION_PRECEDING,
     );
   });
