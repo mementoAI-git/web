@@ -10,6 +10,7 @@ import useSWR from "swr";
 import endpoint from "@/api/endpoint";
 import type { DashboardPromptSlot } from "@/utility/interface";
 import { Check, Shuffle } from "lucide-react";
+import { TopicBadge } from "@/components/topic-badge";
 import useFetcher from "@/hooks/use-fetcher";
 import { useEffect, useRef } from "react";
 import { getCategory } from "@/utility";
@@ -199,13 +200,7 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                   </p>
                   {/* The topic, then (for shared topics, or once answered) one quiet line under it. */}
                   <div className="flex min-w-0 flex-col items-start gap-1.5 font-inter">
-                    <span className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--text-neutral-strong)_8%,transparent)] px-2 py-0.5 text-xs font-medium text-text-neutral-strong">
-                      <span
-                        aria-hidden
-                        className={`size-2 shrink-0 rounded-full ${category?.slug === "people-i-love" ? "bg-fill-overview-voice" : "bg-fill-warning-strong"}`}
-                      />
-                      <span className="truncate">{label}</span>
-                    </span>
+                    <TopicBadge label={label} slug={category?.slug} />
                     {row.answered ? (
                       <span className="flex min-h-5 max-w-full items-center gap-2 text-xs text-text-neutral-weak">
                         <Check aria-hidden className="size-3.5 shrink-0 text-text-success-strong" strokeWidth={2.5} />

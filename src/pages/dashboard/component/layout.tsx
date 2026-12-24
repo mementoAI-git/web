@@ -38,6 +38,8 @@ function swiftPageTitle(pathname: string) {
   if (pathname === "/explore") return { text: "Topics", heading: true };
   // A category and a topic reply keep their own headings; the bar names the section they sit in.
   if (pathname.startsWith("/explore/categories/") || pathname.startsWith("/chat/reply/")) return { text: "Topics", heading: false };
+  // A daily reflection reply keeps the question as its heading; the bar names where it came from.
+  if (pathname.startsWith("/chat/reflection/")) return { text: "Reflection", heading: false };
   if (pathname === "/insights") return { text: "Insights", heading: true };
   if (pathname === "/settings") return { text: "Settings", heading: true };
   // A settings section keeps its own heading and back button; the bar names where it sits.

@@ -84,10 +84,8 @@ it("starts collapsed with the identicon, title and three actions, then shows the
   await user.click(screen.getByRole("button", { name: "Bookmark topic" }));
   expect(toggleBookmark).toHaveBeenCalledOnce();
   await user.click(screen.getByRole("button", { name: "Expand topic card" }));
-  expect(screen.getByText("People I Love")).toHaveClass(
-    "bg-fill-brand-weak",
-    "text-text-brand-strong",
-  );
+  // The reflection card's badge: People I Love's green dot beside the name.
+  expect(screen.getByText("People I Love").previousElementSibling).toHaveClass("bg-fill-overview-voice");
   expect(card.querySelector("img")).toHaveAttribute("width", "56");
   await user.click(screen.getByRole("button", { name: "Collapse topic card" }));
   expect(screen.queryByText("People I Love")).not.toBeInTheDocument();

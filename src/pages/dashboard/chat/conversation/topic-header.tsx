@@ -3,7 +3,7 @@ import { useState } from "react";
 import { cn } from "@/utility";
 import useSWR, { mutate } from "swr";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { TopicBadge } from "@/components/topic-badge";
 import { useModal } from "@/hooks/use-modal";
 import { useBookmark } from "@/hooks/use-bookmark";
 import endpoint from "@/api/endpoint";
@@ -149,11 +149,20 @@ export default function TopicHeader({ memory }: { memory: IMemory }) {
         ) : (
           <>
             <div className="flex items-start justify-between gap-3">
-              <Badge className="h-auto min-w-0 whitespace-normal rounded-sm border-0 bg-fill-brand-weak px-2 py-1 text-sm font-medium leading-6 text-text-brand-strong sm:text-base">
-                {category?.title ||
+              {/* The same badge as the reflection card that opened it. */}
+              <TopicBadge
+                className="mt-1 text-sm"
+                slug={category?.slug}
+                label={
+                  category?.title ||
                   categoryValue ||
-                  (memory?.prompt_type ? "Daily reflection" : "Topics")}
-              </Badge>
+                  (memory?.prompt_type === "ai-generated"
+                    ? "Just for you"
+                    : memory?.prompt_type
+                      ? "Daily reflection"
+                      : "Topics")
+                }
+              />
               {actions}
             </div>
             <div className="flex items-start justify-between gap-4 sm:gap-6">
