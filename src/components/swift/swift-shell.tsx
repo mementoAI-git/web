@@ -147,7 +147,7 @@ export function SwiftShell({
       <div
         className="swift-dock-slot pointer-events-none fixed inset-x-0 bottom-[var(--swift-dock-offset)] z-[46] flex justify-center px-2"
         onPointerEnter={(event) => event.pointerType === "mouse" && reach(true, 50)}
-        onPointerLeave={() => reach(false, 150)}
+        onPointerLeave={() => reach(false, 0)}
         onFocus={() => reach(true, 0)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) reach(false, 0);
