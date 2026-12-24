@@ -19,6 +19,14 @@ describe("layout mode", () => {
     expect(document.documentElement.dataset.layout).toBe("new");
   });
 
+  it("starts in Swift until someone picks Classic", async () => {
+    window.localStorage.removeItem(LAYOUT_STORAGE_KEY);
+    vi.resetModules();
+    const fresh = await import("./use-layout-mode");
+    expect(document.documentElement.dataset.layout).toBe("swift");
+    fresh.setLayoutMode("new");
+  });
+
   it("moves people from the retired Classic layout to New, keeping its emoji icons", async () => {
     window.localStorage.setItem(LAYOUT_STORAGE_KEY, "classic");
     vi.resetModules();

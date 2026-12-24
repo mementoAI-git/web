@@ -25,10 +25,12 @@ function read(): LayoutMode {
     if (stored === "classic") {
       window.localStorage.setItem(LAYOUT_STORAGE_KEY, "new");
       setEmojiSidebarIcons(true);
+      return "new";
     }
-    return stored === "swift" ? stored : "new";
+    // Swift is the default until someone picks Classic.
+    return stored === "new" ? stored : "swift";
   } catch {
-    return "new";
+    return "swift";
   }
 }
 
@@ -38,7 +40,7 @@ function mark(mode: LayoutMode) {
   document.documentElement.dataset.layout = mode;
 }
 
-let current: LayoutMode = typeof window === "undefined" ? "new" : read();
+let current: LayoutMode = typeof window === "undefined" ? "swift" : read();
 mark(current);
 
 export function setLayoutMode(mode: LayoutMode) {
@@ -69,7 +71,7 @@ function subscribe(listener: () => void) {
 }
 
 export function useLayoutMode(): LayoutMode {
-  return useSyncExternalStore(subscribe, () => current, () => "new");
+  return useSyncExternalStore(subscribe, () => current, () => "swift");
 }
 
 export const useIsSwiftLayout = () => useLayoutMode() === "swift";

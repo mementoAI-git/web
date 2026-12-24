@@ -2,6 +2,9 @@ import { vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
 import { server } from "./mocks/server";
 
+// Swift is the app's default layout; most tests were written for Classic and set Swift when they need it.
+localStorage.setItem("memento:layout", "new");
+
 beforeAll(() => server.listen({ onUnhandledRequest: "warn" }));
 afterEach(() => {
   server.resetHandlers();
