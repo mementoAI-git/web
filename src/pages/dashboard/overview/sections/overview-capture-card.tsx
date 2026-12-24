@@ -457,7 +457,11 @@ export function OverviewCaptureCard({
                 onChange={(event) => updateText(event.target.value)}
                 rows={1}
                 readOnly={showRecording || busy || saving}
-                className="overview-capture-input relative min-h-[26px] w-full resize-none bg-transparent font-garamond text-[18px] leading-[26px] sm:min-h-[28px] sm:text-[20px] sm:leading-[28px] text-text-neutral-strong outline-none placeholder:text-text-neutral-weak"
+                className={cn(
+                  "overview-capture-input relative min-h-[26px] w-full resize-none bg-transparent font-garamond text-[18px] leading-[26px] sm:min-h-[28px] sm:text-[20px] sm:leading-[28px] text-text-neutral-strong outline-none placeholder:text-text-neutral-weak",
+                  // One row: a block, so no inline gap under it lifts the text above the buttons' centre.
+                  oneLine && "block",
+                )}
               />
         </div>
         {files.length > 0 && (
