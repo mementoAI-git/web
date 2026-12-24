@@ -3,11 +3,6 @@ import { useTextReveal } from "@/components/motion/use-text-reveal";
 import "@/components/motion/text-reveal.css";
 import "@/components/modal/memory-insights/insights.css";
 import "../overview-motion.css";
-import {
-  avatarsForCard,
-  createAvatarOrder,
-  refreshAvatarOrder,
-} from "./reflection-avatars";
 import { getPromptReplyCounts } from "./prompt-reply-count";
 import { getPromptAccent } from "./prompt-accent";
 import dayjs from "dayjs";
@@ -16,7 +11,7 @@ import endpoint from "@/api/endpoint";
 import type { DashboardPromptSlot } from "@/utility/interface";
 import { Check, Shuffle } from "lucide-react";
 import useFetcher from "@/hooks/use-fetcher";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { getCategory } from "@/utility";
 import { resolveExploreCatalog } from "@/features/explore/explore-catalog";
 import { useNavigate } from "react-router-dom";
@@ -99,7 +94,6 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
     const timeout = window.setTimeout(() => { void refreshShuffle().catch(() => undefined); }, Math.max(1000, Date.parse(usage.resets_at) - Date.now() + 100));
     return () => window.clearTimeout(timeout);
   }, [usage?.resets_at, refreshShuffle]);
-  const [avatarOrder, setAvatarOrder] = useState(createAvatarOrder);
   const dateKey = dayjs().format("YYYY-MM-DD");
   const promptsUrl = `${endpoint.prompts}?date_key=${encodeURIComponent(dateKey)}`;
   const { data, isLoading, error, mutate } = useSWR(promptsUrl);
@@ -153,7 +147,6 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
             try {
               const response = await requestShuffle({});
               await refreshShuffle(response, { revalidate: false });
-              if ((response.data as { allowed?: boolean })?.allowed) setAvatarOrder(refreshAvatarOrder);
             } catch {
               // The request helper reports the error; preserve the current cards.
               void refreshShuffle().catch(() => undefined);
@@ -220,20 +213,6 @@ export default function DailyPromptSection({ pageTitle = false }: { pageTitle?: 
                       </span>
                     ) : row.slot_kind === "ai" ? null : (
                       <span className="flex min-h-5 max-w-full items-center gap-2 text-xs text-text-neutral-weak">
-                        <span aria-hidden className="flex -space-x-2">
-                          {avatarsForCard(avatarOrder, index).map((src) => (
-                            <img
-                              key={src}
-                              src={src}
-                              alt=""
-                              width={20}
-                              height={20}
-                              loading="lazy"
-                              decoding="async"
-                              className="size-5 rounded-full border border-[var(--insights-card)] object-cover"
-                            />
-                          ))}
-                        </span>
                         <span className="truncate">
                           {replyCounts[index].toLocaleString("en-US")} people replied
                         </span>

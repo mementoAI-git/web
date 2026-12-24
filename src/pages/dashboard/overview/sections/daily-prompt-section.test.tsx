@@ -5,7 +5,6 @@ import { http, HttpResponse } from "msw";
 import { renderWithProviders } from "@/test";
 import { server } from "@/test/mocks/server";
 import { useLocation } from "react-router-dom";
-import { reflectionAvatars } from "./reflection-avatars";
 import DailyPromptSection from "./daily-prompt-section";
 
 function CaptureState() {
@@ -178,48 +177,14 @@ describe("DailyPromptSection", () => {
     );
   });
 
-  it("uses different cinematic avatar stacks and replaces every face when shuffled", async () => {
-    const user = userEvent.setup();
+  it("shows reply counts as plain text, without portrait stacks", async () => {
     renderWithProviders(<DailyPromptSection />, {
       route: "/overview",
       auth: true,
     });
-    await screen.findByRole("article", { name: "Just for you" });
-    const labels = ["Prompt 2", "Prompt 3"];
-    const imagesForCard = (label: string) => [
-      ...screen.getByRole("article", { name: label }).querySelectorAll("img"),
-    ];
-    const previous = labels.map((label) =>
-      imagesForCard(label).map((image) => image.getAttribute("src")),
-    );
-    expect(new Set(previous.flat()).size).toBe(
-      Math.min(6, reflectionAvatars.length),
-    );
-    for (const label of labels) {
-      for (const image of imagesForCard(label)) {
-        expect(image).toHaveAttribute("loading", "lazy");
-        expect(image).toHaveAttribute("decoding", "async");
-        expect(image).toHaveAttribute("width", "20");
-        expect(image).toHaveAttribute("height", "20");
-      }
-    }
-    await user.click(
-      screen.getByRole("button", { name: "Shuffle reflections" }),
-    );
-    await waitFor(() => expect(shufflesUsed).toBe(1));
-    await waitFor(() =>
-      expect(
-        screen.getByRole("button", { name: "Shuffle reflections" }),
-      ).toBeEnabled(),
-    );
-    labels.forEach((label, index) => {
-      const next = imagesForCard(label).map((image) =>
-        image.getAttribute("src"),
-      );
-      expect(next).toHaveLength(Math.min(3, reflectionAvatars.length));
-      if (reflectionAvatars.length >= 6)
-        expect(next.every((src) => !previous[index].includes(src))).toBe(true);
-    });
+    const card = await screen.findByRole("article", { name: "Prompt 2" });
+    expect(within(card).getByText(/people replied/)).toBeInTheDocument();
+    expect(card.querySelector("img")).toBeNull();
   });
 
   it("names each topic as the Topics page does", async () => {
