@@ -11,7 +11,6 @@ import { storyDestination } from "@/lib/story-destination";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { IMemory } from "@/utility/interface";
 import { cn } from "@/utility";
-import { DISCORD_URL, X_URL } from "@/utility/community-links";
 import { WidgetLabel, WidgetNote } from "../home/widget";
 import { SignedPhoto, Vinyl } from "../home/widgets";
 import { SwipeDots, SwipeTrack, type SwipeTrackHandle } from "../home/swipe-track";
@@ -308,29 +307,6 @@ export function PanelShortcuts({ className }: { className?: string }) {
           </span>
           <ChevronRight aria-hidden className="size-4 shrink-0 text-[var(--swift-text-muted)] opacity-70" strokeWidth={2.4} />
         </button>
-      ))}
-    </nav>
-  );
-}
-
-/** Help and community, at the foot of the panel: quiet links. Contact us opens its dialog; the rest open outside. */
-export function PanelHelpLinks({ className }: { className?: string }) {
-  const { open } = useModal();
-  const linkClass =
-    "cursor-pointer rounded font-rounded text-[13px] leading-[18px] text-[var(--swift-text-muted)] transition-colors hover:text-[var(--swift-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
-  const links = [
-    { label: "Follow us on X", href: X_URL },
-    { label: "Join the community", href: DISCORD_URL },
-  ];
-  return (
-    <nav aria-label="Help and community" className={cn("flex flex-wrap justify-center gap-x-4 gap-y-1 px-4 pb-2", className)}>
-      <button type="button" onClick={() => open("contact-us")} className={linkClass}>
-        Contact us
-      </button>
-      {links.map(({ label, href }) => (
-        <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-          {label}
-        </a>
       ))}
     </nav>
   );

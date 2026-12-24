@@ -9,7 +9,7 @@ import RecentStoriesSection from "@/pages/dashboard/overview/sections/recent-sto
 import BrowseTopics from "@/pages/dashboard/overview/sections/browse-topics";
 import { cn } from "@/utility";
 import { SwiftAccountControls } from "../swift-top-bar";
-import { PanelAmbience, PanelCalendar, PanelInsight, PanelHelpLinks, PanelOnThisDay, PanelShortcuts, PanelWeather } from "./panel-widgets";
+import { PanelAmbience, PanelCalendar, PanelInsight, PanelOnThisDay, PanelShortcuts, PanelWeather } from "./panel-widgets";
 import { usePanelOpen } from "./use-panel-open";
 
 /** The panel's hide and show controls wear the streak chip's frosted pill, so the top row reads as one set. */
@@ -76,8 +76,6 @@ export function SwiftHomeB() {
               Edit widgets
               <span className="rounded-full bg-[var(--swift-soft)] px-2 py-0.5 text-[12px] font-semibold">Coming soon</span>
             </button>
-            {/* Help and community close the panel, quietly. */}
-            <PanelHelpLinks />
           </div>
         </div>
       </aside>
