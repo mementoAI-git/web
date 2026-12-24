@@ -15,8 +15,8 @@ import { memo, useRef } from "react";
 import { flushSync } from "react-dom";
 
 /** The panel's slide, shared by the drawer (in CSS) and the feed and dock that make room for it. */
-const PANEL_MS = 420;
-const PANEL_EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
+const PANEL_MS = 400;
+const PANEL_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 /** The panel's hide and show controls wear the streak chip's frosted pill, so the top row reads as one set. */
 const chip =

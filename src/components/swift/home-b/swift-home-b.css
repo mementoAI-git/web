@@ -1,12 +1,16 @@
 /* ---------- Swift Home B: widget panel beside a feed ---------- */
 
 /*
- * The panel: a soft frosted strip, full height, that slides in from the left like a drawer. The aside
- * only holds its 440px in the layout, which changes at once; the strip inside moves on transform
- * alone, and the feed glides over from its old place (see SwiftHomeB), so nothing reflows mid-slide.
+ * The panel: a soft frosted strip, full height, that glides in from the left as the chat settings
+ * do: the transitions.dev panel reveal on the X axis, a short slide and a fade on one ease, then its
+ * cards follow one after another. The aside only holds its 440px in the layout, which changes at
+ * once; the strip moves on transform and opacity alone, and the feed glides over from its old place
+ * (see SwiftHomeB), so nothing reflows mid-slide.
  */
 .swift-home-b-panel {
-  --panel-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  --panel-open-dur: 400ms;
+  --panel-close-dur: 300ms;
+  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
   z-index: 30;
   flex-shrink: 0;
@@ -26,20 +30,57 @@
   -webkit-backdrop-filter: blur(20px);
   backdrop-filter: blur(20px);
   border-right: 1px solid rgba(255, 255, 255, 0.4);
-  transform: translateX(-100%);
+  opacity: 0;
+  transform: translateX(-40px);
   visibility: hidden;
   transition:
-    transform 420ms var(--panel-ease),
-    visibility 0s linear 420ms;
+    transform var(--panel-close-dur) var(--panel-ease),
+    opacity var(--panel-close-dur) var(--panel-ease),
+    visibility 0s linear var(--panel-close-dur);
 }
 
 .swift-home-b-panel[data-open] .swift-home-b-panel-inner {
-  transform: translateX(0);
+  opacity: 1;
+  transform: none;
   visibility: visible;
   transition:
-    transform 420ms var(--panel-ease),
+    transform var(--panel-open-dur) var(--panel-ease),
+    opacity var(--panel-open-dur) var(--panel-ease),
     visibility 0s;
 }
+
+/*
+ * Inside, the header and then each card follow the strip in, 45ms apart, with the same short slide,
+ * fade and 2px blur as the chat settings cards, so the column settles from the top down. On the way
+ * out they leave together with the strip.
+ */
+.swift-home-b-panel-inner > :first-child,
+.swift-home-b-panel-scroll > * {
+  opacity: 0;
+  translate: -18px 0;
+  filter: blur(2px);
+  /* translate, not transform, so a card's own press (scale) still works; its timing is kept here. */
+  transition:
+    opacity 200ms var(--panel-ease),
+    translate 200ms var(--panel-ease),
+    filter 200ms var(--panel-ease),
+    scale 150ms ease 0s;
+}
+
+.swift-home-b-panel[data-open] :is(.swift-home-b-panel-inner > :first-child, .swift-home-b-panel-scroll > *) {
+  opacity: 1;
+  translate: none;
+  filter: none;
+  transition-duration: 420ms, 420ms, 420ms, 150ms;
+  transition-delay: calc(60ms + var(--i, 0) * 45ms), calc(60ms + var(--i, 0) * 45ms), calc(60ms + var(--i, 0) * 45ms), 0s;
+}
+
+.swift-home-b-panel-scroll > :nth-child(1) { --i: 1; }
+.swift-home-b-panel-scroll > :nth-child(2) { --i: 2; }
+.swift-home-b-panel-scroll > :nth-child(3) { --i: 3; }
+.swift-home-b-panel-scroll > :nth-child(4) { --i: 4; }
+.swift-home-b-panel-scroll > :nth-child(5) { --i: 5; }
+.swift-home-b-panel-scroll > :nth-child(n + 6) { --i: 6; }
 
 :is(.dark, .deep-sky) .swift-home-b-panel-inner {
   background: rgba(255, 255, 255, 0.03);
@@ -266,6 +307,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .swift-home-b-panel-inner,
+  .swift-home-b-panel-inner > :first-child,
+  .swift-home-b-panel-scroll > *,
+  .swift-home-b-panel[data-open] :is(.swift-home-b-panel-inner > :first-child, .swift-home-b-panel-scroll > *),
   .swift-home-b-corner,
   .swift-home-b[data-panel="closed"] .swift-home-b-corner,
   .swift-home-b-panel[data-open] .swift-home-b-panel-inner {
