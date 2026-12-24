@@ -16,6 +16,7 @@ vi.mock("./panel-widgets", () => ({
   PanelInsight: () => null,
   PanelAmbience: () => null,
   PanelOnThisDay: () => null,
+  PanelShortcuts: () => null,
 }));
 
 const plan = vi.hoisted(() => ({ tier: "free" as string | undefined }));

@@ -9,7 +9,7 @@ import RecentStoriesSection from "@/pages/dashboard/overview/sections/recent-sto
 import BrowseTopics from "@/pages/dashboard/overview/sections/browse-topics";
 import { cn } from "@/utility";
 import { SwiftAccountControls } from "../swift-top-bar";
-import { PanelAmbience, PanelCalendar, PanelInsight, PanelOnThisDay, PanelWeather } from "./panel-widgets";
+import { PanelAmbience, PanelCalendar, PanelInsight, PanelOnThisDay, PanelShortcuts, PanelWeather } from "./panel-widgets";
 import { usePanelOpen } from "./use-panel-open";
 
 /** The panel's hide and show controls wear the streak chip's frosted pill, so the top row reads as one set. */
@@ -35,6 +35,7 @@ function PanelWidgets({ row = false }: { row?: boolean }) {
       <PanelInsight className={size} />
       <PanelAmbience className={size} />
       <PanelOnThisDay className={size} />
+      <PanelShortcuts className={size} />
     </>
   );
 }

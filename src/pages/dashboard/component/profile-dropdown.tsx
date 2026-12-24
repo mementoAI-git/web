@@ -28,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SwiftAccountMenu } from "@/components/swift/swift-account-menu";
+import { useModal } from "@/hooks/use-modal";
 import { layoutIcons } from "@/components/layout-icons";
 import { layoutOptions, setLayoutMode, useLayoutMode } from "@/hooks/use-layout-mode";
 import {
@@ -76,6 +77,7 @@ export function ProfileDropdown({
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const { tier, isLoading: subscriptionLoading } = useSubscription();
   const navigate = useNavigate();
+  const { open } = useModal();
   const rawName = [user?.first_name, user?.last_name]
     .filter(Boolean)
     .join(" ")
@@ -188,6 +190,7 @@ export function ProfileDropdown({
             plan={planLabel}
             onProfile={() => navigate("/settings")}
             onSettings={() => navigate("/settings")}
+            onInvite={() => open("invite-friends")}
             onLogout={handleLogout}
             links={{ contact: CONTACT_URL, x: X_URL, community: DISCORD_URL }}
           />

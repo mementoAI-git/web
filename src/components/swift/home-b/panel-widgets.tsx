@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useSWR from "swr";
 import dayjs from "dayjs";
-import { ChevronRight, Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { ChevronRight, Pause, Play, Settings, SkipBack, SkipForward, UserPlus } from "lucide-react";
+import { useModal } from "@/hooks/use-modal";
 import { getPromptAccent } from "@/pages/dashboard/overview/sections/prompt-accent";
 import type { IResponse } from "@/api/interface";
 import { useInsights } from "@/features/insights/use-insights";
@@ -274,5 +275,39 @@ export function PanelOnThisDay({ className }: { className?: string }) {
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * Two things that used to sit two taps away behind the profile: inviting friends and Settings. A
+ * grouped list as in iOS Settings, each row with its coloured icon tile and a chevron.
+ */
+export function PanelShortcuts({ className }: { className?: string }) {
+  const navigate = useNavigate();
+  const { open } = useModal();
+  const rows = [
+    { label: "Invite friends", detail: "Share Memento with people you love", Icon: UserPlus, tile: "bg-[#ff7a2f]", onClick: () => open("invite-friends") },
+    { label: "Settings", detail: "Account, privacy and your Memento", Icon: Settings, tile: "bg-[#8e8e93]", onClick: () => navigate("/settings") },
+  ];
+  return (
+    <nav aria-label="Shortcuts" className={cn("swift-card swift-panel-card swift-card-rows flex min-w-0 flex-col !p-0", className)}>
+      {rows.map(({ label, detail, Icon, tile, onClick }) => (
+        <button
+          key={label}
+          type="button"
+          onClick={onClick}
+          className="flex min-h-[64px] w-full cursor-pointer items-center gap-3 px-4 py-3 text-left outline-none transition-colors first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)]"
+        >
+          <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-[9px] text-white", tile)}>
+            <Icon className="size-[18px]" strokeWidth={2} />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-rounded text-[16px] font-semibold leading-5 text-[var(--swift-text)]">{label}</span>
+            <span className="truncate font-rounded text-[13px] leading-[18px] text-[var(--swift-text-muted)]">{detail}</span>
+          </span>
+          <ChevronRight aria-hidden className="size-4 shrink-0 text-[var(--swift-text-muted)] opacity-70" strokeWidth={2.4} />
+        </button>
+      ))}
+    </nav>
   );
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
-import { ArrowUpRight, LogOut, MessageCircleQuestion, Settings, Twitter, UsersRound, ChevronRight } from "lucide-react";
+import { ArrowUpRight, LogOut, MessageCircleQuestion, Settings, Twitter, UsersRound, ChevronRight, UserPlus } from "lucide-react";
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { themeOptions } from "@/components/theme-options";
 import { useTheme } from "@/contexts/theme";
@@ -42,6 +42,7 @@ export function SwiftAccountMenu({
   plan,
   onProfile,
   onSettings,
+  onInvite,
   onLogout,
   links,
 }: {
@@ -52,6 +53,8 @@ export function SwiftAccountMenu({
   plan: string | null;
   onProfile: () => void;
   onSettings: () => void;
+  /** Opens the invite link to share with friends. */
+  onInvite: () => void;
   onLogout: () => void;
   links: { contact: string; x: string; community: string };
 }) {
@@ -137,6 +140,10 @@ export function SwiftAccountMenu({
         <DropdownMenuItem onClick={onSettings} className={rowClass}>
           <Settings className={iconClass} strokeWidth={1.9} aria-hidden />
           <span className="flex-1">Settings</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={onInvite} className={rowClass}>
+          <UserPlus className={iconClass} strokeWidth={1.9} aria-hidden />
+          <span className="flex-1">Invite friends</span>
         </DropdownMenuItem>
       </DropdownMenuGroup>
 

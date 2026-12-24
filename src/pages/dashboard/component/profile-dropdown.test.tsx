@@ -136,6 +136,7 @@ describe("ProfileDropdown", () => {
 
       const items = within(menu).getAllByRole("menuitem");
       expect(items.at(-1)).toHaveTextContent("Log out");
+      expect(within(menu).getByRole("menuitem", { name: "Invite friends" })).toBeInTheDocument();
       expect(menu.querySelector('a[href="https://x.com/MementoAI"]')).toHaveTextContent("Follow us on X");
     } finally {
       setLayoutMode("new");
