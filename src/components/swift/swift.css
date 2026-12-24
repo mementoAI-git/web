@@ -38,10 +38,12 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   --swift-dock-divider: rgba(10, 10, 10, 0.1);
   --swift-dock-shadow: 0 12px 32px rgba(28, 39, 72, 0.18), 0 2px 6px rgba(26, 38, 64, 0.08);
   --swift-dock-height: 64px;
+  /* The dock at rest, out of the way until it's reached for. */
+  --swift-dock-rest-height: 48px;
   /* Where the dock sits, and the room it needs at the foot of every page: its offset, its height
      and a clear gap above it, so the last card never touches the dock. */
   --swift-dock-offset: max(12px, env(safe-area-inset-bottom));
-  --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 24px);
+  --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-room, var(--swift-dock-height)) + 24px);
 }
 
 @media (min-width: 640px) {
@@ -50,7 +52,7 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   .feedback-page {
     /* iOS floats its tab bar 21pt above the foot of the screen. */
     --swift-dock-offset: 21px;
-    --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 28px);
+    --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-room, var(--swift-dock-height)) + 28px);
   }
 }
 
@@ -661,7 +663,12 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 }
 
 .swift-shell[data-dock-min] .swift-dock {
-  height: 48px;
+  height: var(--swift-dock-rest-height);
+}
+
+/* Where the dock rests small, pages keep room for the small dock; reached for, it grows over that gap. */
+.swift-shell[data-dock-rests] {
+  --swift-dock-room: var(--swift-dock-rest-height);
 }
 
 .swift-shell[data-dock-min] .swift-dock > :first-child {

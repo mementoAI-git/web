@@ -13,6 +13,7 @@ import { useSwiftRecorder } from "./use-swift-recorder";
 import { SwiftDockRecorder } from "./swift-dock-recorder";
 import { setSwiftRecord } from "./swift-record";
 import { useDockYield } from "./use-dock-yield";
+import { useCanHover } from "./use-can-hover";
 import { useSwiftBack } from "./swift-back";
 import { SwiftBackChip } from "./swift-top-bar";
 
@@ -37,8 +38,9 @@ export function SwiftShell({
    */
   chatDock = false,
   /**
-   * Pages where you're writing (Chat, and replies to a reflection or a topic): the dock stays small
-   * the whole time and only grows back while the pointer is over it or focus is inside it.
+   * Keep the dock small the whole time, growing back only while the pointer is over it or focus is
+   * inside it. With a mouse or trackpad it rests on every page anyway; on touch screens, which can't
+   * hover, only these pages (Chat, and replies to a reflection or a topic) ask for it.
    */
   dockRests = false,
   /** Pages without the dock (Settings). A page laid over the frame (a recording) hides it too. */
@@ -67,10 +69,21 @@ export function SwiftShell({
   const { data: profile } = useSWR(endpoint.profile);
   const recorder = useSwiftRecorder();
   const shellRef = useRef<HTMLDivElement>(null);
-  const dockYielding = useDockYield(shellRef, chatDock);
+  // With a mouse the dock rests small and grows when reached for. Touch screens can't hover, so there
+  // it stays full size and shrinks only while the page is scrolled, as the iPhone tab bar does.
+  const canHover = useCanHover();
+  const rests = dockRests || canHover;
+  const dockYielding = useDockYield(shellRef, chatDock || !canHover);
   const [dockReached, setDockReached] = useState(false);
+  const reachTimer = useRef<number | undefined>(undefined);
+  // A pointer only passing over the foot of the screen shouldn't make the dock jump.
+  const reach = (next: boolean, delay: number) => {
+    window.clearTimeout(reachTimer.current);
+    reachTimer.current = window.setTimeout(() => setDockReached(next), delay);
+  };
+  useEffect(() => () => window.clearTimeout(reachTimer.current), []);
   // While recording, the dock is the recording bar and stays full size.
-  const dockSmall = (dockYielding || dockRests) && !dockReached && !recorder.take;
+  const dockSmall = (dockYielding || rests) && !dockReached && !recorder.take;
   const startRecording = recorder.start;
   const startRef = useRef(startRecording);
   useEffect(() => {
@@ -94,6 +107,7 @@ export function SwiftShell({
       ref={shellRef}
       data-chat-dock={chatDock ? "" : undefined}
       data-dock-min={dockSmall ? "" : undefined}
+      data-dock-rests={rests && !noDock ? "" : undefined}
       className="swift-shell relative flex min-h-0 w-full flex-1 flex-col overflow-hidden"
     >
       {banners}
@@ -133,11 +147,11 @@ export function SwiftShell({
       <div aria-hidden className="swift-dock-veil pointer-events-none fixed inset-x-0 bottom-0 z-[45]" />
       <div
         className="swift-dock-slot pointer-events-none fixed inset-x-0 bottom-[var(--swift-dock-offset)] z-[46] flex justify-center px-2"
-        onPointerEnter={(event) => event.pointerType === "mouse" && setDockReached(true)}
-        onPointerLeave={() => setDockReached(false)}
-        onFocus={() => setDockReached(true)}
+        onPointerEnter={(event) => event.pointerType === "mouse" && reach(true, 120)}
+        onPointerLeave={() => reach(false, 200)}
+        onFocus={() => reach(true, 0)}
         onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDockReached(false);
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) reach(false, 0);
         }}
       >
         {recorder.take ? (
