@@ -53,3 +53,8 @@ yarn.lock
 
 # Playwright output
 test-results/
+
+# Translation compiler: keep its cache (src/lingo/cache), not its working files or build output.
+src/lingo/metadata-*
+src/lingo/*.log
+public/translations/

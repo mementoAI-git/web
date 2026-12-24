@@ -7,6 +7,7 @@ import { useStore } from "@/hooks/use-store";
 import { useVoiceSession } from "@/contexts/voice-session";
 import { cn } from "@/utility";
 import { SwiftTopBar } from "./swift-top-bar";
+import { usePhrase } from "@/i18n/phrases";
 import { SwiftDock } from "./swift-dock";
 import { useSwiftRecorder } from "./use-swift-recorder";
 import { SwiftDockRecorder } from "./swift-dock-recorder";
@@ -57,6 +58,7 @@ export function SwiftShell({
 }) {
   // A recording laid over the page: back in the top bar, and no dock.
   const back = useSwiftBack();
+  const phrase = usePhrase();
   const noDock = hideDock || Boolean(back);
   const showTopBar = !hideTopBar || Boolean(back);
   const { open } = useModal();
@@ -98,7 +100,7 @@ export function SwiftShell({
       {showTopBar ? (
         <SwiftTopBar
           className="relative z-[45] shrink-0"
-          title={topBarTitle?.text}
+          title={topBarTitle && phrase(topBarTitle.text)}
           heading={topBarTitle?.heading}
           lead={back ? <SwiftBackChip label={back.label} onBack={back.onBack} /> : undefined}
         />

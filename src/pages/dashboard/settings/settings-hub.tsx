@@ -10,6 +10,7 @@ import { LogoutConfirmDialog } from "@/components/logout-confirm-dialog";
 import { useModal } from "@/hooks/use-modal";
 import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 import { SettingsProfileHeader } from "./settings-profile-header";
+import { usePhrase } from "@/i18n/phrases";
 import { webVersionDetails } from "./settings-version";
 
 // Billing is reached from the plan card above these.
@@ -28,6 +29,7 @@ export function SettingsHub() {
   const { canUse } = useFeatureFlags();
   const { open } = useModal();
   const swift = useIsSwiftLayout();
+  const phrase = usePhrase();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const version = webVersionDetails();
   const copyVersion = async () => {
@@ -65,7 +67,7 @@ export function SettingsHub() {
           {sections.map(({ to, label, Icon }) => (
             <Link key={to} to={to} className={rowClass}>
               <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
-              <span className="min-w-0 flex-1 truncate">{label}</span>
+              <span className="min-w-0 flex-1 truncate">{phrase(label)}</span>
               {chevron}
             </Link>
           ))}

@@ -69,3 +69,6 @@ jobs:
 
       - name: Build app
         run: pnpm build
+        env:
+          # Translates new text into Spanish; without it the build uses src/lingo/cache only.
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

@@ -21,6 +21,10 @@ const config: StorybookConfig = {
 
     return {
       ...config,
+      // Stories show the English source; the translation compiler needs the app's LingoProvider.
+      plugins: (config.plugins ?? []).flat().filter(
+        (plugin) => !(plugin && typeof plugin === "object" && "name" in plugin && String(plugin.name).startsWith("lingo")),
+      ),
       server: {
         ...config.server,
         watch: {

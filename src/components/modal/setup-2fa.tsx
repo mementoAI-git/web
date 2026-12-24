@@ -183,7 +183,7 @@ export default function Setup2FA({ data }: Setup2FAProps) {
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     maxLength={6}
-                    placeholder="000000"
+                    placeholder={"000000"} // Digits, not words: left out of translation.
                     aria-invalid={Boolean(errors.token)}
                     aria-describedby={`${codeId}-hint${errors.token ? ` ${codeId}-error` : ""}`}
                   />

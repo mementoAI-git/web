@@ -154,7 +154,7 @@ function Disable2FADialog({
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={6}
-              placeholder="000000"
+              placeholder={"000000"} // Digits, not words: left out of translation.
               value={value}
               onChange={(e) => {
                 setValue(e.target.value.replace(/\D/g, "").slice(0, 6));

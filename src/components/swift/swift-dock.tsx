@@ -1,3 +1,4 @@
+import { usePhrase } from "@/i18n/phrases";
 import { Link, useLocation } from "react-router-dom";
 import { Mic, PenLine, Phone } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -16,7 +17,8 @@ const places: { title: string; link: string; place: DockPlace }[] = [
 const roundClass =
   "swift-dock-round flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-[var(--swift-dock-ink)] transition-[transform,background-color] duration-150 active:scale-[0.94] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong sm:size-12";
 
-function DockButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+function DockButton({ label: english, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+  const label = usePhrase()(english);
   return (
     <button
       type="button"
@@ -45,6 +47,7 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, hideTalk
   hideTalk?: boolean;
 }) {
   const { pathname } = useLocation();
+  const phrase = usePhrase();
   /** The place just pressed, which bounces once. */
   const [pressed, setPressed] = useState<DockPlace | null>(null);
 
@@ -61,7 +64,7 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, hideTalk
               key={link}
               to={link}
               aria-current={active ? "page" : undefined}
-              title={title}
+              title={phrase(title)}
               onClick={() => setPressed(place)}
               onAnimationEnd={(event) => {
                 // Only the press bounce ends the press; the hover moves inside the drawing don't.
@@ -78,7 +81,7 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, hideTalk
                   active ? "font-semibold text-[var(--swift-dock-ink)]" : "font-normal text-[var(--swift-dock-label)]",
                 )}
               >
-                {title}
+                {phrase(title)}
               </span>
               {/* A dot under the current page. */}
               <span aria-hidden className={cn("mt-[3px] size-[3px] rounded-full bg-[var(--swift-dock-ink)]", !active && "opacity-0")} />

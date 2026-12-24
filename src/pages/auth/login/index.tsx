@@ -290,7 +290,7 @@ export default function LoginPage() {
                     Logging in...
                   </>
                 ) : (
-                  "Sign in"
+                  <>Sign in</>
                 )}
               </Button>
             </form>

@@ -6,6 +6,7 @@ import { CircleArrowUpFilled, MessageSquareTextFilled, type NavIcon } from "./fi
 import { isActiveLink, navigationSections, settingsLink, type NavigationLink } from "./navigation";
 import { useNavIconMotion } from "./use-nav-icon-motion";
 import { SidebarIcon } from "./sidebar-emoji";
+import { usePhrase } from "@/i18n/phrases";
 import { useEmojiSidebarIcons } from "@/hooks/use-sidebar-icons";
 import type { SidebarAction } from "./dashboard-sidebar";
 import { ProfileDropdown } from "./profile-dropdown";
@@ -30,7 +31,7 @@ function RailTooltip({ title, children }: { title: string; children: ReactElemen
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="right" sideOffset={8} className="z-[120]">{title}</TooltipContent>
+      <TooltipContent side="right" sideOffset={8} className="z-[120]">{usePhrase()(title)}</TooltipContent>
     </Tooltip>
   );
 }
@@ -39,11 +40,12 @@ function RailLink({ title, link, Icon, ActiveIcon, active }: NavigationLink & { 
   const { iconRef, notePress } = useNavIconMotion(title, active);
   const ShownIcon = active ? ActiveIcon : Icon;
   const emoji = useEmojiSidebarIcons();
+  const label = usePhrase()(title);
   return (
     <RailTooltip title={title}>
       <Link
         to={link}
-        aria-label={title}
+        aria-label={label}
         aria-current={active ? "page" : undefined}
         onClick={notePress}
         className={railItemClass(active, emoji)}
@@ -67,11 +69,12 @@ function RailAction({ title, Icon, ActiveIcon, active = false, onClick }: {
   const { iconRef, notePress, playNow } = useNavIconMotion(title, active);
   const ShownIcon = active && ActiveIcon ? ActiveIcon : Icon;
   const emoji = useEmojiSidebarIcons();
+  const label = usePhrase()(title);
   return (
     <RailTooltip title={title}>
       <button
         type="button"
-        aria-label={title}
+        aria-label={label}
         aria-current={active ? "page" : undefined}
         onClick={() => {
           if (ActiveIcon) notePress();

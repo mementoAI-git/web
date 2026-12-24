@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { isActiveLink, navigationSections, settingsLink } from "./navigation";
 import { ProfileDropdown } from "./profile-dropdown";
 import SideBarItem from "./sidebar-item";
+import { usePhrase } from "@/i18n/phrases";
 import { Wordmark } from "@/components/wordmark";
 import { useModal } from "@/hooks/use-modal";
 import { useSubscription } from "@/contexts/subscription";
@@ -48,6 +49,7 @@ export function DashboardSideBar({
   const { isProOrAbove } = useSubscription();
 
   const pathname = location.pathname;
+  const phrase = usePhrase();
 
   return (
     <SidebarProvider
@@ -103,8 +105,8 @@ export function DashboardSideBar({
             </SidebarGroupContent>
           </SidebarGroup>
           {navigationSections.map(({ label, links }) => (
-            <SidebarGroup key={label ?? "everyday"} role="group" aria-label={label} className="px-4 py-1">
-              {label ? <SidebarGroupLabel aria-hidden className="h-8 px-3 font-inter text-xs font-medium text-text-neutral-weaker">{label}</SidebarGroupLabel> : null}
+            <SidebarGroup key={label ?? "everyday"} role="group" aria-label={label && phrase(label)} className="px-4 py-1">
+              {label ? <SidebarGroupLabel aria-hidden className="h-8 px-3 font-inter text-xs font-medium text-text-neutral-weaker">{phrase(label)}</SidebarGroupLabel> : null}
               <SidebarGroupContent>
                 <SidebarMenu className="gap-0.5">
                   {links.map((navigation) => (

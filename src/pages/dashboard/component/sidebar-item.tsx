@@ -2,6 +2,7 @@ import type { NavIcon } from "./filled-icons";
 import { useNavigate } from "react-router-dom";
 import { useNavIconMotion } from "./use-nav-icon-motion";
 import { SidebarIcon } from "./sidebar-emoji";
+import { usePhrase } from "@/i18n/phrases";
 import { cn } from "@/utility";
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
@@ -25,6 +26,7 @@ export default function SideBarItem({
 }: SideBarItemProps) {
   const navigate = useNavigate();
   const ShownIcon = active && ActiveIcon ? ActiveIcon : Icon;
+  const label = usePhrase()(title);
 
   const { iconRef, notePress, playNow } = useNavIconMotion(title, active);
 
@@ -41,8 +43,8 @@ export default function SideBarItem({
     <SidebarMenuItem>
       <SidebarMenuButton
         type="button"
-        aria-label={title}
-        title={title}
+        aria-label={label}
+        title={label}
         isActive={active}
         onClick={handleClick}
         className={cn(
@@ -72,7 +74,7 @@ export default function SideBarItem({
           data-sidebar-label=""
           className={cn("truncate", active ? "font-medium" : "font-normal")}
         >
-          {title}
+          {label}
         </span>
       </SidebarMenuButton>
     </SidebarMenuItem>

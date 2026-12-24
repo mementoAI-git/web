@@ -25,6 +25,10 @@ import { SubscriptionProvider } from "@/contexts/subscription";
 import { FeatureFlagsProvider } from "@/contexts/feature-flags";
 import { ThemeProvider } from "@/contexts/theme";
 import { initializeTheme } from "@/lib/theme";
+import { LingoProvider } from "@lingo.dev/compiler/react";
+import { Phrasebook } from "@/i18n/phrasebook";
+import { ToastPhrasebook } from "@/i18n/toast-phrasebook.generated";
+import { translateToasts } from "@/i18n/translate-toasts";
 
 // Dev-only: admin tools for previewing empty states.
 // Gated behind import.meta.env.DEV — Vite tree-shakes this from production.
@@ -49,12 +53,17 @@ const sentryHandler = {
 };
 
 initializeTheme();
+translateToasts();
 
 captureReferral();
 captureWebsiteReflection();
 
 createRoot(document.getElementById("root")!, sentryHandler).render(
   <StrictMode>
+    {/* The app's language. Outermost, so every page and pop-up can read it. */}
+    <LingoProvider>
+    <Phrasebook />
+    <ToastPhrasebook />
     <Sentry.ErrorBoundary fallback={<ErrorPage />}>
       <ThemeProvider>
         <StoreProvider>
@@ -86,5 +95,6 @@ createRoot(document.getElementById("root")!, sentryHandler).render(
         </StoreProvider>
       </ThemeProvider>
     </Sentry.ErrorBoundary>
+    </LingoProvider>
   </StrictMode>,
 );

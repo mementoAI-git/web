@@ -4,6 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { Outlet, Routes, Route, useLocation } from "react-router-dom";
 import { renderWithProviders } from "@/test";
 import SettingsPage from "./index";
+
+const lingo = vi.hoisted(() => ({ locale: "en", setLocale: vi.fn() }));
+vi.mock("@lingo.dev/compiler/react", () => ({ useLingoContext: () => lingo }));
 import { SIDEBAR_ICONS_STORAGE_KEY, setEmojiSidebarIcons } from "@/hooks/use-sidebar-icons";
 import { setLayoutMode } from "@/hooks/use-layout-mode";
 
@@ -48,6 +51,20 @@ describe("SettingsPage", () => {
     ])
       expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
     expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
+  });
+
+  it("offers English and Spanish on the Preferences page, each named in itself", async () => {
+    // jsdom lacks what the dropdown uses to follow the pointer and scroll to the chosen item.
+    Element.prototype.hasPointerCapture ??= () => false;
+    Element.prototype.releasePointerCapture ??= () => {};
+    Element.prototype.scrollIntoView ??= () => {};
+    const user = userEvent.setup();
+    renderSettings("/settings/preferences");
+    const picker = await screen.findByRole("combobox", { name: "Language" });
+    expect(picker).toHaveTextContent("English");
+    await user.click(picker);
+    await user.click(await screen.findByRole("option", { name: "Español" }));
+    expect(lingo.setLocale).toHaveBeenCalledWith("es");
   });
 
   it("switches the sidebar to emoji icons and back on the Preferences page", async () => {
