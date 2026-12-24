@@ -156,7 +156,7 @@ export function PanelInsight({ className }: { className?: string }) {
         <button
           type="button"
           onClick={openInsight}
-          className="mt-3 cursor-pointer text-left font-garamond text-[26px] font-normal leading-8 text-[#0a0a0a] outline-none after:absolute after:inset-0 after:rounded-[22px] focus-visible:after:ring-2 focus-visible:after:ring-[#0a0a0a]"
+          className="mt-3 cursor-pointer text-left font-garamond text-[22px] font-normal leading-7 text-[#0a0a0a] outline-none after:absolute after:inset-0 after:rounded-[22px] focus-visible:after:ring-2 focus-visible:after:ring-[#0a0a0a]"
         >
           <span className="line-clamp-4">
             <InsightTitle text={insight.title} />
