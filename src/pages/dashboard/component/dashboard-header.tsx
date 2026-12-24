@@ -56,12 +56,13 @@ interface DashboardHeaderProps {
   overlay?: {
     title: ReactNode;
     searchLabel: string;
-    closeLabel: string;
+    /** Leave out, with onClose, when the page has its own back button. */
+    closeLabel?: string;
     searchExpanded?: boolean;
     /** Adds the streak to the overlay's controls. */
     showAccountControls?: boolean;
     onSearch: () => void;
-    onClose: () => void;
+    onClose?: () => void;
   };
   onMenuClick?: () => void;
   /** Mobile drawer open (main left nav) */
@@ -178,15 +179,17 @@ export function DashboardHeader(props: DashboardHeaderProps) {
           contentClassName="z-[120]"
         />
         {overlay.showAccountControls ? <OverviewStreakButton /> : null}
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className={overviewActionClass}
-          aria-label={overlay.closeLabel}
-          onClick={overlay.onClose}
-        >
-          <X aria-hidden />
-        </Button>
+        {overlay.onClose ? (
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className={overviewActionClass}
+            aria-label={overlay.closeLabel}
+            onClick={overlay.onClose}
+          >
+            <X aria-hidden />
+          </Button>
+        ) : null}
       </div>
     </header>
   );

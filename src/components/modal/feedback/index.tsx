@@ -534,41 +534,37 @@ function FeedbackPage({
                     </p>
                   ),
                   searchLabel: "Search memories",
-                  closeLabel: "Close",
                   onSearch: () => {
                     // Search opens beneath this page, so leave it first.
                     if (onClose()) openModal?.("search-memory");
                   },
-                  onClose,
+                  // The heading's back button leaves the page.
                 }}
               />
             )}
           >
             <div className="feedback-page insights-scroll">
               <main className="page-motion insights-main">
-                {swift ? (
-                  // As a Settings page: the back chip, then the title.
-                  <div className="insights-page-heading page-rise page-rise--heading">
-                    <Button type="button" variant="ghost" size="icon-lg" className="swift-chip flex-none rounded-full" aria-label="Close feedback" onClick={() => onClose()}>
-                      <Undo2 aria-hidden />
-                    </Button>
-                    <DialogTitle className={pageHeadingClass}>
-                      Send <em>feedback</em>
-                    </DialogTitle>
-                    <DialogDescription className="sr-only">
-                      Share a bug, an idea, or something we could improve.
-                    </DialogDescription>
-                  </div>
-                ) : (
-                  <div className="page-rise page-rise--heading">
-                    <DialogTitle className={pageHeadingClass}>
-                      Send <em>feedback</em>
-                    </DialogTitle>
-                    <DialogDescription className="sr-only">
-                      Share a bug, an idea, or something we could improve.
-                    </DialogDescription>
-                  </div>
-                )}
+                {/* As a Settings page: the back button, then the title. */}
+                <div className="insights-page-heading page-rise page-rise--heading">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-lg"
+                    // Swift: the top bar's frosted chip; New: the Settings pages' round button.
+                    className={swift ? "swift-chip flex-none rounded-full" : "insights-round-button"}
+                    aria-label="Back"
+                    onClick={() => onClose()}
+                  >
+                    <Undo2 aria-hidden />
+                  </Button>
+                  <DialogTitle className={pageHeadingClass}>
+                    Send <em>feedback</em>
+                  </DialogTitle>
+                  <DialogDescription className="sr-only">
+                    Share a bug, an idea, or something we could improve.
+                  </DialogDescription>
+                </div>
                 {children}
               </main>
             </div>

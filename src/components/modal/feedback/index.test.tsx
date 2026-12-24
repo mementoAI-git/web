@@ -174,6 +174,15 @@ describe("Feedback", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("leaves with the heading's Back button, not a close button", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<FeedbackHost />, { auth: true });
+    await user.click(screen.getByRole("button", { name: /open feedback/i }));
+    expect(screen.queryByRole("button", { name: /^close$/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Back" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
   it("submits uploaded screenshots and closes without a discard prompt", async () => {
     const user = userEvent.setup();
     uploadState.files = [
