@@ -11,6 +11,12 @@ import { cn } from "@/utility";
 import { SwiftAccountControls } from "../swift-top-bar";
 import { PanelAmbience, PanelCalendar, PanelInsight, PanelOnThisDay, PanelShortcuts, PanelWeather } from "./panel-widgets";
 import { usePanelOpen } from "./use-panel-open";
+import { useRef } from "react";
+import { flushSync } from "react-dom";
+
+/** The panel's slide, shared by the drawer (in CSS) and the feed and dock that make room for it. */
+const PANEL_MS = 420;
+const PANEL_EASE = "cubic-bezier(0.32, 0.72, 0, 1)";
 
 /** The panel's hide and show controls wear the streak chip's frosted pill, so the top row reads as one set. */
 const chip =
@@ -46,7 +52,38 @@ function PanelWidgets({ row = false }: { row?: boolean }) {
  * only, with the widgets in a row under the greeting.
  */
 export function SwiftHomeB() {
-  const [panelOpen, setPanelOpen] = usePanelOpen();
+  const [panelOpen, setOpen] = usePanelOpen();
+  const feedRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const glides = useRef<Animation[]>([]);
+
+  /**
+   * Opening or closing the panel moves the feed and the dock. Changing the layout frame by frame
+   * stutters, so the layout changes at once and each one glides from where it was to where it lands.
+   */
+  const setPanelOpen = (next: boolean) => {
+    // The feed is measured but its scroll box is moved, so the box's clipped edge travels with it.
+    const dock = document.querySelector<HTMLElement>(".swift-dock");
+    const movers = [
+      { measure: feedRef.current, move: scrollRef.current },
+      { measure: dock, move: dock },
+    ].filter((mover): mover is { measure: HTMLElement; move: HTMLElement } => Boolean(mover.measure && mover.move));
+    const before = movers.map(({ measure }) => measure.getBoundingClientRect().left);
+    for (const glide of glides.current) glide.cancel();
+    glides.current = [];
+    flushSync(() => setOpen(next));
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    movers.forEach(({ measure, move }, index) => {
+      const shift = before[index] - measure.getBoundingClientRect().left;
+      if (Math.abs(shift) < 1 || typeof move.animate !== "function") return;
+      glides.current.push(
+        move.animate([{ transform: `translateX(${shift}px)` }, { transform: "translateX(0)" }], {
+          duration: PANEL_MS,
+          easing: PANEL_EASE,
+        }),
+      );
+    });
+  };
 
   return (
     <div className="swift-home-b relative flex h-full min-h-0 w-full" data-panel={panelOpen ? "open" : "closed"}>
@@ -84,7 +121,7 @@ export function SwiftHomeB() {
         {/* With the panel hidden, its button and the wordmark wait top left. */}
         <div
           className={cn(
-            "absolute left-6 top-6 z-20 flex items-center gap-4 transition-opacity duration-300 max-md:hidden",
+            "swift-home-b-corner absolute left-6 top-6 z-20 flex items-center gap-4 max-md:hidden",
             panelOpen ? "pointer-events-none opacity-0" : "opacity-100",
           )}
           aria-hidden={panelOpen}
@@ -97,8 +134,8 @@ export function SwiftHomeB() {
         </div>
         <SwiftAccountControls className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6" />
 
-        <div className="swift-home-b-scroll hide-scrollbar mt-[72px] min-h-0 flex-1 overflow-y-auto sm:mt-20">
-          <div className="swift-home-b-feed swift-feed mx-auto flex w-full max-w-[808px] flex-col gap-12 px-4 pb-[var(--swift-dock-clearance)] sm:px-6">
+        <div ref={scrollRef} className="swift-home-b-scroll hide-scrollbar mt-[72px] min-h-0 flex-1 overflow-y-auto sm:mt-20">
+          <div ref={feedRef} className="swift-home-b-feed swift-feed mx-auto flex w-full max-w-[808px] flex-col gap-12 px-4 pb-[var(--swift-dock-clearance)] sm:px-6">
             <WelcomeSection
               variant="swift"
               belowGreeting={

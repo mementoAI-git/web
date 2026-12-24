@@ -1,54 +1,49 @@
 /* ---------- Swift Home B: widget panel beside a feed ---------- */
 
-/* The panel: a soft frosted strip, full height, that folds away to the left. */
+/*
+ * The panel: a soft frosted strip, full height, that slides in from the left like a drawer. The aside
+ * only holds its 440px in the layout, which changes at once; the strip inside moves on transform
+ * alone, and the feed glides over from its old place (see SwiftHomeB), so nothing reflows mid-slide.
+ */
 .swift-home-b-panel {
-  --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --panel-ease: cubic-bezier(0.32, 0.72, 0, 1);
   position: relative;
-  display: flex;
+  z-index: 30;
   flex-shrink: 0;
   width: 0;
   height: 100%;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border-right: 1px solid transparent;
-  transition:
-    width 350ms var(--panel-ease),
-    border-color 350ms var(--panel-ease);
 }
 
 .swift-home-b-panel[data-open] {
   width: 440px;
-  border-right-color: rgba(255, 255, 255, 0.4);
-  transition-duration: 400ms;
 }
 
-:is(.dark, .deep-sky) .swift-home-b-panel {
-  background: rgba(255, 255, 255, 0.03);
-}
-
-:is(.dark, .deep-sky) .swift-home-b-panel[data-open] {
-  border-right-color: rgba(255, 255, 255, 0.08);
-}
-
-/* transitions.dev panel reveal: the contents slide and sharpen in as the strip opens. */
 .swift-home-b-panel-inner {
-  flex-shrink: 0;
-  opacity: 0;
-  filter: blur(2px);
-  transform: translateX(-40px);
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  background: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid rgba(255, 255, 255, 0.4);
+  transform: translateX(-100%);
+  visibility: hidden;
   transition:
-    opacity 350ms var(--panel-ease),
-    filter 350ms var(--panel-ease),
-    transform 350ms var(--panel-ease);
+    transform 420ms var(--panel-ease),
+    visibility 0s linear 420ms;
 }
 
 .swift-home-b-panel[data-open] .swift-home-b-panel-inner {
-  opacity: 1;
-  filter: blur(0);
   transform: translateX(0);
-  transition-duration: 400ms;
+  visibility: visible;
+  transition:
+    transform 420ms var(--panel-ease),
+    visibility 0s;
+}
+
+:is(.dark, .deep-sky) .swift-home-b-panel-inner {
+  background: rgba(255, 255, 255, 0.03);
+  border-right-color: rgba(255, 255, 255, 0.08);
 }
 
 /* The widgets scroll on their own and fade out softly under the header and over the last 70px. */
@@ -143,10 +138,6 @@
   }
 }
 
-.swift-dock-slot {
-  transition: padding-left 400ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 /* ---------- The shared Overview sections, dressed for the feed ---------- */
 
 .swift-feed h2.font-garamond {
@@ -239,10 +230,45 @@
   }
 }
 
+/*
+ * Entrances on Home: the greeting and cards rise and fade in, without the recipe's blur, which is
+ * costly over frosted cards, and the cards follow one another from left to right.
+ */
+.swift-feed .t-stagger-line,
+.swift-feed .t-stagger.is-shown .t-stagger-line {
+  --stagger-dur: 360ms;
+  --stagger-distance: 8px;
+  --stagger-blur: 0px;
+  filter: none;
+  will-change: auto;
+}
+
+.swift-feed :is(.overview-reflections-reveal, .overview-topics-reveal) > .t-stagger-line:nth-child(2) {
+  transition-delay: 40ms;
+}
+
+.swift-feed :is(.overview-reflections-reveal, .overview-topics-reveal) > .t-stagger-line:nth-child(3) {
+  transition-delay: 80ms;
+}
+
+.swift-feed :is(.overview-reflections-reveal, .overview-topics-reveal) > .t-stagger-line:nth-child(n + 4) {
+  transition-delay: 120ms;
+}
+
+/* The wordmark and show button step aside quickly as the drawer comes, and return once it has gone. */
+.swift-home-b-corner {
+  transition: opacity 150ms ease-out;
+}
+
+.swift-home-b[data-panel="closed"] .swift-home-b-corner {
+  transition: opacity 240ms ease-out 180ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .swift-home-b-panel,
   .swift-home-b-panel-inner,
-  .swift-dock-slot {
+  .swift-home-b-corner,
+  .swift-home-b[data-panel="closed"] .swift-home-b-corner,
+  .swift-home-b-panel[data-open] .swift-home-b-panel-inner {
     transition: none;
   }
 }
