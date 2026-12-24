@@ -98,7 +98,8 @@ export function DashboardSideBar({
                     <span className="flex shrink-0 items-center justify-center md:size-6">
                       <SquarePen className="size-[18px]" strokeWidth={1.75} aria-hidden />
                     </span>
-                    Write a story
+                    {/* Its own element, so the translation compiler sees plain text rather than text mixed with the icon. */}
+                    <span>Write a story</span>
                   </Button>
                 </SidebarMenuItem>
               </SidebarMenu>
