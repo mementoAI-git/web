@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { cn } from "@/utility";
 import { SwiftTopBar } from "./swift-top-bar";
+import "./loading-shapes.css";
 
 /**
  * Swift's loading shapes. "bone" sits on the sky (a frosted block), "line" sits inside a card.

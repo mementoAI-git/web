@@ -156,7 +156,7 @@ export default function InsightsPage() {
           </Button>
         </div>
       );
-    if (isLoading && !generating && !items.length && swift)
+    if (isLoading && !generating && !items.length)
       return <SwiftCardRowsSkeleton label="Loading your insights" />;
     if ((isLoading || generating) && !items.length)
       return (

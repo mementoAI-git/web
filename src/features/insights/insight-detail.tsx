@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Spinner } from "@/components/ui/spinner";
 import type { EnrichmentCategory } from "@/features/enrichment/enrichment-categories";
-import { PageHeading } from "@/pages/dashboard/component/page-heading";
 import { EnrichmentFieldIcon } from "./enrichment-field-icon";
 import { getQuestionIdenticonUrl } from "@/features/explore/question-identicon";
 import { getEnrichmentField } from "./enrichment-fields";
@@ -45,17 +44,6 @@ function sortSources(sources: InsightSource[], order: SortOrder) {
   );
 }
 
-/** Italicizes the last word of a heading, matching the overlay's title style. */
-function FieldHeading({ label }: { label: string }) {
-  const split = label.lastIndexOf(" ");
-  if (split < 0) return <em>{label}</em>;
-  return (
-    <>
-      {label.slice(0, split)} <em>{label.slice(split + 1)}</em>
-    </>
-  );
-}
-
 function SourcesTable({
   sourcesKey,
   empty,
@@ -65,7 +53,6 @@ function SourcesTable({
   empty: string;
   onView: (source: InsightSource) => void;
 }) {
-  const swift = useIsSwiftLayout();
   const [order, setOrder] = useState<SortOrder>("newest");
   const { data, error, isLoading, mutate } = useSWR<{
     data: InsightSourceList;
@@ -82,7 +69,7 @@ function SourcesTable({
         </Button>
       </div>
     );
-  if (isLoading && !data && swift)
+  if (isLoading && !data)
     return <SwiftCardRowsSkeleton label="Loading memories" rows={3} />;
   if (isLoading && !data)
     return (
@@ -197,6 +184,7 @@ function DetailFrame({
           </button>
         </div>
       ) : (
+        // The card below carries the title, so the heading row is only the way back.
         <div className="insights-page-heading">
           <Button
             variant="ghost"
@@ -207,9 +195,6 @@ function DetailFrame({
           >
             <Undo2 aria-hidden />
           </Button>
-          <PageHeading kind="detail">
-            <FieldHeading label={fields[0]?.label ?? "Insight"} />
-          </PageHeading>
         </div>
       )}
       <div className="insights-hero">
@@ -220,9 +205,9 @@ function DetailFrame({
               {fields[0]?.label}
             </h1>
           ) : (
-            <p className="font-inter text-xl font-semibold text-text-neutral-strong">
+            <h1 className="font-inter text-xl font-semibold text-text-neutral-strong">
               {fields[0]?.label}
-            </p>
+            </h1>
           )}
           <p className="mt-1 font-inter text-sm text-text-neutral-weak">
             {subtitle}

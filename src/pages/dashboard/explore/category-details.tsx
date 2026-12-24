@@ -1,8 +1,6 @@
 "use client";
 
 import { useRequestRecovery } from "@/hooks/use-request-recovery";
-import { cn } from "@/utility";
-import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import useSWRInfinite from "swr/infinite";
@@ -33,7 +31,6 @@ interface CategoryDetailsProps {
 }
 
 export default function CategoryDetails({ category }: CategoryDetailsProps) {
-  const swift = useIsSwiftLayout();
   const [activeTab, setActiveTab] = useState("all");
   const [pendingFeedbackId, setPendingFeedbackId] = useState<string | null>(
     null,
@@ -132,8 +129,8 @@ export default function CategoryDetails({ category }: CategoryDetailsProps) {
               Back
             </Link>
           </Button>
-          <header className={cn("sky-card flex w-full flex-col gap-3 rounded-[12px] border border-stroke-neutral-weak bg-fill-neutral-weak p-3 sm:gap-6 sm:px-6 sm:py-5 md:flex-row", swift ? "rounded-3xl" : "sm:rounded-[32px]")}>
-            <div className={cn("aspect-[2/1] w-full shrink-0 overflow-hidden rounded-[8px] sm:aspect-[336/266]", swift ? "rounded-2xl" : "sm:rounded-[20px]", swift ? "md:w-[36%] md:max-w-[302px]" : "md:w-[40%] md:max-w-[336px]")}>
+          <header className={"sky-card flex w-full flex-col gap-3 rounded-3xl border border-stroke-neutral-weak bg-fill-neutral-weak p-3 sm:gap-6 sm:px-6 sm:py-5 md:flex-row"}>
+            <div className={"aspect-[2/1] w-full shrink-0 overflow-hidden rounded-2xl sm:aspect-[336/266] md:w-[36%] md:max-w-[302px]"}>
               <ExploreCategoryImage
                 slug={category.slug}
                 alt=""
@@ -144,10 +141,10 @@ export default function CategoryDetails({ category }: CategoryDetailsProps) {
             </div>
             <div className="flex min-w-0 flex-1 flex-col items-start justify-between gap-3 sm:gap-6">
               <div className="flex flex-col gap-1 sm:gap-4">
-                <h1 {...pageTitleProps("detail")} className={cn("font-garamond text-2xl font-medium leading-tight text-text-neutral-strong", swift ? "sm:text-[32px] sm:leading-[40px]" : "sm:text-[40px] sm:leading-[48px]")}>
+                <h1 {...pageTitleProps("detail")} className={"font-garamond text-2xl font-medium leading-tight text-text-neutral-strong sm:text-[32px] sm:leading-[40px]"}>
                   {category.title}
                 </h1>
-                <p className={cn("font-garamond text-lg font-normal leading-snug text-text-neutral-strong", swift ? "sm:text-[20px] sm:leading-[28px]" : "sm:text-[24px] sm:leading-[34px]")}>
+                <p className={"font-garamond text-lg font-normal leading-snug text-text-neutral-strong sm:text-[20px] sm:leading-[28px]"}>
                   {category.description}
                 </p>
               </div>

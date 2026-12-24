@@ -706,69 +706,6 @@ html[data-layout="swift"] .people-dialog [data-slot="dialog-title"] {
   line-height: 22px;
 }
 
-/* ---------- Loading shapes ---------- */
-
-.swift-shell {
-  --swift-bone: rgba(255, 255, 255, 0.07);
-  --swift-bone-line: rgba(255, 255, 255, 0.08);
-  --swift-bone-paper: rgba(255, 255, 255, 0.1);
-  --swift-bone-card: rgba(255, 255, 255, 0.05);
-  --swift-bone-sheen: rgba(255, 255, 255, 0.06);
-}
-
-:is(.light-sky, .daylight) .swift-shell {
-  --swift-bone: rgba(255, 255, 255, 0.45);
-  --swift-bone-line: rgba(10, 10, 10, 0.07);
-  --swift-bone-paper: rgba(255, 255, 255, 0.75);
-  --swift-bone-card: rgba(255, 255, 255, 0.55);
-  --swift-bone-sheen: rgba(255, 255, 255, 0.5);
-}
-
-.swift-bone {
-  position: relative;
-  overflow: hidden;
-  background: var(--swift-bone);
-}
-
-.swift-bone--line {
-  background: var(--swift-bone-line);
-}
-
-.swift-bone--paper {
-  background: var(--swift-bone-paper);
-}
-
-.swift-bone-card {
-  background: var(--swift-bone-card);
-}
-
-/* One slow sweep of light across every shape, in step, so the page breathes as one. */
-.swift-bone::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(100deg, transparent 20%, var(--swift-bone-sheen) 50%, transparent 80%);
-  background-size: 200vw 100%;
-  background-attachment: fixed;
-  animation: swift-bone-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-@keyframes swift-bone-sweep {
-  from {
-    background-position: 100vw 0;
-  }
-  to {
-    background-position: -100vw 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .swift-bone::after {
-    animation: none;
-    display: none;
-  }
-}
-
 /* Talk: mobile's call green with its soft top highlight (white at 34% fading to clear). */
 .swift-dock-talk {
   background-color: #20c660;

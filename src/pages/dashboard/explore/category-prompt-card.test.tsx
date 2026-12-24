@@ -5,7 +5,7 @@ import { renderWithProviders } from "@/test";
 import CategoryPromptCard from "./category-prompt-card";
 
 describe("CategoryPromptCard", () => {
-  it("uses a 32px image and 12px corners on phones, keeping the larger desktop sizes", () => {
+  it("uses a 32px image and 12px corners on phones and the compact desktop artwork", () => {
     const { container } = renderWithProviders(
       <CategoryPromptCard _id="prompt-1" title="A question" onFeedback={vi.fn()} />,
     );
@@ -15,9 +15,20 @@ describe("CategoryPromptCard", () => {
     );
     expect(container.querySelector("img")).toHaveClass(
       "size-8",
-      "sm:h-[113px]",
-      "sm:w-[135px]",
+      "sm:h-[57px]",
+      "sm:w-[68px]",
     );
+  });
+
+  it("drops the tag for starter questions and keeps it for others", () => {
+    const { rerender } = renderWithProviders(
+      <CategoryPromptCard _id="prompt-1" title="A question" onFeedback={vi.fn()} />,
+    );
+    expect(screen.queryByText("Starter question")).not.toBeInTheDocument();
+    rerender(
+      <CategoryPromptCard _id="prompt-1" title="A question" source="ai-generated" onFeedback={vi.fn()} />,
+    );
+    expect(screen.getByText("Just for you")).toBeInTheDocument();
   });
 
   it("opens not-relevant feedback from the menu without navigating", async () => {
