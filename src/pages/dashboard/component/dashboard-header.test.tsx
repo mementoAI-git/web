@@ -99,7 +99,7 @@ describe("DashboardHeader", () => {
     expect(screen.queryByRole("button", { name: "Choose theme" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Memento home" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Quick tools" }));
-    expect(await screen.findByRole("button", { name: /^Theme: / })).toBeVisible();
+    expect(await screen.findByRole("radiogroup", { name: "Theme" })).toBeVisible();
   });
 
   it("renders the original inline SVG icons and switches their colours with the theme", async () => {
@@ -112,9 +112,8 @@ describe("DashboardHeader", () => {
     expect(screen.getByRole("img", { name: "Streak" }).querySelector("linearGradient")).not.toBeNull();
     expect(toolsButton.querySelector("img")).toBeNull();
     await user.click(toolsButton);
-    await user.click(await screen.findByRole("button", { name: /^Theme: / }));
     // Dark is the default, so switch to a light theme.
-    await user.click(screen.getByRole("menuitemradio", { name: "Light sky", exact: true }));
+    await user.click(await screen.findByRole("radio", { name: "Light sky" }));
     expect(toolsButton.querySelector("svg path")?.getAttribute("fill")).not.toBe(originalToolsFill);
   });
 

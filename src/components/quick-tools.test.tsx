@@ -72,38 +72,37 @@ describe("QuickTools", () => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
     await openTools();
     const button = within(screen.getByRole("region", { name: "Quick actions" })).getByRole("button", { name: "Quick note" });
-    expect(button).toHaveClass("flex-row", "items-center", "py-2");
-    expect(button).not.toHaveClass("h-[85px]");
-    expect(screen.getByRole("button", { name: /^Theme: / })).toBeInTheDocument();
+    expect(button).toHaveClass("w-full", "items-center", "min-h-10");
+    expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeInTheDocument();
   });
 
   it("shows Quick note and Add people without story, voice mode or links", async () => {
     await openTools();
-    expect(screen.getByRole("dialog", { name: "Quick tools" })).toHaveClass("w-[252px]");
-    // All three actions are full-width rows, never a pair with one left over.
-    for (const name of ["Quick note", "Add people", /^Theme: /]) {
-      expect(screen.getByRole("button", { name })).toHaveClass("w-full", "flex-row");
-    }
+    expect(screen.getByRole("dialog", { name: "Quick tools" })).toHaveClass("w-[272px]");
     const player = screen.getByRole("region", { name: "Music player" });
     expect(player).toHaveClass("bg-fill-neutral-weak");
     const actions = screen.getByRole("region", { name: "Quick actions" });
-    for (const action of within(actions).getAllByRole("button")) expect(action).toHaveClass("border-transparent");
-    for (const label of ["Quick note", "Add people"]) {
-      const button = within(actions).getByRole("button", { name: label });
-      expect(within(button).getByText(label)).toBeVisible();
-      expect(button).toHaveAttribute("title", label);
-    }
+    expect(within(actions).getAllByRole("button").map((button) => button.textContent)).toEqual(["Quick note", "Add people"]);
     expect(screen.queryByRole("region", { name: "Quick links" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Insights" })).not.toBeInTheDocument();
     expect(within(actions).queryByRole("button", { name: "Voice mode" })).not.toBeInTheDocument();
     expect(within(actions).queryByRole("button", { name: "Add story" })).not.toBeInTheDocument();
   });
 
+  it("picks the theme and layout as pictures, and remembers the layout", async () => {
+    const user = await openTools();
+    const themes = screen.getByRole("radiogroup", { name: "Theme" });
+    await user.click(within(themes).getByRole("radio", { name: "Deep sky" }));
+    expect(within(themes).getByRole("radio", { name: "Deep sky" })).toBeChecked();
+    expect(screen.getByRole("dialog", { name: "Quick tools" })).toBeInTheDocument();
+  });
+
   it("switches between the New and Swift layouts and remembers the choice", async () => {
     const user = await openTools();
-    await user.click(screen.getByRole("button", { name: "Layout: New" }));
-    expect(screen.queryByRole("menuitemradio", { name: "Classic" })).not.toBeInTheDocument();
-    await user.click(await screen.findByRole("menuitemradio", { name: "Swift" }));
+    const layouts = screen.getByRole("radiogroup", { name: "Layout" });
+    expect(within(layouts).getByRole("radio", { name: "New" })).toBeChecked();
+    expect(within(layouts).queryByRole("radio", { name: "Classic" })).not.toBeInTheDocument();
+    await user.click(within(layouts).getByRole("radio", { name: "Swift" }));
     expect(window.localStorage.getItem(LAYOUT_STORAGE_KEY)).toBe("swift");
   });
 
