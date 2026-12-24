@@ -10,11 +10,13 @@ import { useFeatureFlags } from "@/contexts/feature-flags";
 import { useStore } from "@/hooks/use-store";
 import { recoveredTakeMessage } from "@/features/recording/use-recovered-recording";
 import { FloatingVoiceRecorder } from "@/components/recorder/floating-voice-recorder";
+import type { DockRecording } from "./swift-dock-recorder";
 
 const MAX_VOICE_BYTES = 15 * 1024 * 1024;
 
 /**
- * Swift's Record: the dock's mic opens the same floating recorder as Overview, from any page.
+ * Swift's Record: the dock's mic (or Home's) records from any page, and the dock becomes the
+ * recording bar while it runs.
  * A finished recording saves itself as a private story the AI names from its transcript.
  * If saving fails the recording stays in memory with a Retry, so it is never thrown away.
  */
@@ -89,22 +91,26 @@ export function useSwiftRecorder() {
   }, [recovered, saveRecovered, discardRecovered]);
 
   const showing = ["starting", "recording", "paused", "saving"].includes(recording.phase);
+  const take: DockRecording | null = showing
+    ? {
+        phase: recording.phase,
+        seconds: recording.seconds,
+        levels: recording.levels,
+        silent: recording.silent,
+        onCancel: recording.cancel,
+        onDone: recording.stop,
+        onTogglePause: recording.togglePause,
+      }
+    : null;
 
   return {
     start: () => {
       if (showing) return;
       void recording.start();
     },
-    recorder: showing ? (
-      <FloatingVoiceRecorder
-        phase={recording.phase}
-        seconds={recording.seconds}
-        levels={recording.levels}
-        silent={recording.silent}
-        onCancel={recording.cancel}
-        onDone={recording.stop}
-        onTogglePause={recording.togglePause}
-      />
-    ) : null,
+    /** The take in progress, which the dock shows in place of its places. */
+    take,
+    /** Pages without the dock (Settings, an open recording) show the take in the floating window. */
+    floating: take ? <FloatingVoiceRecorder {...take} /> : null,
   };
 }

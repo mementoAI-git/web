@@ -30,6 +30,7 @@ import { QuickCaptureMediaStack } from "@/components/modal/memory/quick-capture/
 import type { IFile, IOnUploadPayload } from "@/utility/interface";
 import { VoiceRecorderIcon as RecordingIcon } from "@/components/recorder/voice-recorder";
 import { FloatingVoiceRecorder } from "@/components/recorder/floating-voice-recorder";
+import { useSwiftRecord } from "@/components/swift/swift-record";
 import microphoneLight from "@/assets/icon/overview-recording/microphone-light.svg";
 import microphoneDark from "@/assets/icon/overview-recording/microphone-dark.svg";
 import trash from "@/assets/icon/overview-recording/trash.svg";
@@ -144,6 +145,7 @@ export function OverviewCaptureCard({
   }
 
   const { canUse } = useFeatureFlags();
+  const swiftRecord = useSwiftRecord();
   const { files: allFiles, handleUpload, retryUpload, handleDeleteFile, setFiles } = useFileUpload({ retainFailures: true });
   // Recordings save themselves; they only join the card if their upload or save fails.
   const [autoSaving, setAutoSaving] = useState<string[]>([]);
@@ -397,7 +399,8 @@ export function OverviewCaptureCard({
       variant="outline"
       size="icon"
       aria-label={hasDraft ? "Record more" : "Record your thoughts"}
-      onClick={() => void recording.start()}
+      // In Swift the shell records, so the take shows in the dock and carries on from page to page.
+      onClick={() => (swiftRecord ? swiftRecord() : void recording.start())}
       className={roundButton}
     >
       <RecordingIcon src={dark ? microphoneDark : microphoneLight} />

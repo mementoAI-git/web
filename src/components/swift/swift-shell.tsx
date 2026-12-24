@@ -1,5 +1,5 @@
 import "./swift.css";
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import useSWR from "swr";
 import endpoint from "@/api/endpoint";
 import { useModal } from "@/hooks/use-modal";
@@ -9,6 +9,8 @@ import { cn } from "@/utility";
 import { SwiftTopBar } from "./swift-top-bar";
 import { SwiftDock } from "./swift-dock";
 import { useSwiftRecorder } from "./use-swift-recorder";
+import { SwiftDockRecorder } from "./swift-dock-recorder";
+import { setSwiftRecord } from "./swift-record";
 import { useDockYield } from "./use-dock-yield";
 import { useSwiftBack } from "./swift-back";
 import { SwiftBackChip } from "./swift-top-bar";
@@ -65,7 +67,17 @@ export function SwiftShell({
   const shellRef = useRef<HTMLDivElement>(null);
   const dockYielding = useDockYield(shellRef, chatDock);
   const [dockReached, setDockReached] = useState(false);
-  const dockSmall = (dockYielding || dockRests) && !dockReached;
+  // While recording, the dock is the recording bar and stays full size.
+  const dockSmall = (dockYielding || dockRests) && !dockReached && !recorder.take;
+  const startRecording = recorder.start;
+  const startRef = useRef(startRecording);
+  useEffect(() => {
+    startRef.current = startRecording;
+  });
+  useEffect(() => {
+    setSwiftRecord(() => startRef.current());
+    return () => setSwiftRecord(null);
+  }, []);
 
   const talk = () => {
     // One call at a time; while one is on, its window is already showing.
@@ -126,16 +138,20 @@ export function SwiftShell({
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDockReached(false);
         }}
       >
-        <SwiftDock
-          onWrite={() => open("create-memory")}
-          onRecord={recorder.start}
-          onTalk={talk}
-          talking={Boolean(voice?.active)}
-          hideTalk={chatDock}
-        />
+        {recorder.take ? (
+          <SwiftDockRecorder {...recorder.take} />
+        ) : (
+          <SwiftDock
+            onWrite={() => open("create-memory")}
+            onRecord={recorder.start}
+            onTalk={talk}
+            talking={Boolean(voice?.active)}
+            hideTalk={chatDock}
+          />
+        )}
       </div>
       </>}
-      {recorder.recorder}
+      {noDock ? recorder.floating : null}
     </div>
   );
 }
