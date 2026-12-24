@@ -47,7 +47,7 @@ describe("ProfileDropdown", () => {
     expect(within(trigger).getByText("User")).toHaveClass("w-full");
   });
 
-  it("opens menu and exposes Contact us, social links, and settings actions", async () => {
+  it("opens the same menu in the New layout: profile card to Settings, Contact us, community panel", async () => {
     const user = userEvent.setup();
     renderWithProviders(<ProfileDropdown />, { auth: true });
 
@@ -61,22 +61,19 @@ describe("ProfileDropdown", () => {
     expect(contact).toBeTruthy();
     expect(contact).toHaveAttribute("target", "_blank");
 
-    expect(
-      menu.querySelector('a[href="https://x.com/MementoAI"]'),
-    ).toBeTruthy();
-    expect(
-      menu.querySelector('a[href="https://discord.gg/RzR7xJSwYg"]'),
-    ).toBeTruthy();
+    expect(within(menu).getByRole("menuitem", { name: "Join the community" })).toBeInTheDocument();
+    expect(within(menu).queryByRole("menuitem", { name: /^settings$/i })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("menuitem", { name: /^settings$/i }));
+    await user.click(within(menu).getByRole("menuitem", { name: /^You/ }));
     expect(mockNavigate).toHaveBeenCalledWith("/settings");
   });
 
-  it("keeps theme selection in the navbar instead of an account submenu", async () => {
+  it("picks the theme as pictures, not through a submenu", async () => {
     const user = userEvent.setup();
     renderWithProviders(<ProfileDropdown />, { auth: true });
     await user.click(screen.getByRole("button", { name: /user/i }));
     expect(screen.queryByRole("menuitem", { name: "Theme" })).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitemradio", { name: "Deep sky" })).toBeInTheDocument();
   });
 
   it("opens the account menu as a bottom sheet on phones and keeps it open on theme change", async () => {
@@ -91,31 +88,21 @@ describe("ProfileDropdown", () => {
       await user.click(within(sheet).getByRole("radio", { name: "Deep sky" }));
       expect(within(sheet).getByRole("radio", { name: "Deep sky" })).toHaveAttribute("aria-checked", "true");
       expect(sheet.querySelector('a[href="https://www.mymemento.io/contact/"]')).toBeTruthy();
+      expect(within(sheet).queryByRole("button", { name: "Settings" })).not.toBeInTheDocument();
 
-      await user.click(within(sheet).getByRole("button", { name: "Settings" }));
+      // Discord and X fold out under Join the community.
+      expect(sheet.querySelector('a[href="https://discord.gg/RzR7xJSwYg"]')).toBeNull();
+      await user.click(within(sheet).getByRole("button", { name: "Join the community" }));
+      expect(sheet.querySelector('a[href="https://discord.gg/RzR7xJSwYg"]')).toHaveTextContent("Join us on Discord");
+      expect(sheet.querySelector('a[href="https://x.com/MementoAI"]')).toHaveTextContent("Follow us on X");
+
+      // The profile card opens Settings.
+      await user.click(within(sheet).getByRole("button", { name: /^You/ }));
       expect(mockNavigate).toHaveBeenCalledWith("/settings");
       expect(screen.queryByRole("dialog", { name: "Account" })).not.toBeInTheDocument();
     } finally {
       Object.defineProperty(window, "innerWidth", { configurable: true, value: originalWidth });
     }
-  });
-
-  it("uses compact account menu spacing and label typography", async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<ProfileDropdown />, { auth: true });
-
-    await user.click(screen.getByRole("button", { name: /user/i }));
-    const menu = await screen.findByRole("menu");
-    expect(menu).toHaveAttribute("aria-label", "Account menu");
-
-    expect(menu).toHaveClass("gap-0");
-
-    const settingsItem = screen.getByRole("menuitem", { name: /^settings$/i });
-    expect(settingsItem).toHaveClass("min-h-8", "py-0.5");
-    const label = settingsItem.querySelector("span.flex-1.text-left");
-    expect(label).toBeTruthy();
-    expect(label).toHaveClass("text-[13px]");
-    expect(label).toHaveTextContent("Settings");
   });
 
   it("in Swift, shows who you are, pictures for appearance and layout, and Log out last", async () => {

@@ -30,11 +30,11 @@ const tileLabelClass =
   "font-inter text-[11px] leading-4 text-text-neutral-weak group-data-[state=checked]/tile:font-semibold group-data-[state=checked]/tile:text-text-neutral-strong";
 
 /**
- * Swift's account menu: who you are at the top (it opens Settings); how the app looks as
+ * The account menu, the same in both layouts: who you are at the top (it opens Settings); how the app looks as
  * pictures you pick from (themes as tiny screens, layouts as their shapes); inviting, the
  * community and contact; and Log out last, on its own.
  */
-export function SwiftAccountMenu({
+export function AccountMenu({
   avatar,
   name,
   detail,
