@@ -3,7 +3,7 @@ import { setEmojiSidebarIcons } from "./use-sidebar-icons";
 
 /**
  * How the dashboard is framed.
- * "new": the slim sidebar with line icons, collapsing to a rail, around an inset page panel.
+ * "new" (shown as "Classic"): the slim sidebar with line icons, collapsing to a rail, around an inset page panel.
  * "swift": an iPad-like frame with a widget Home, a pop-out dock at the foot and calm single-column pages.
  * Only the frame changes; the pages inside keep their logic in every layout.
  */
@@ -13,7 +13,7 @@ export const LAYOUT_STORAGE_KEY = "memento:layout";
 
 export const layoutOptions: { value: LayoutMode; label: string }[] = [
   { value: "swift", label: "Swift" },
-  { value: "new", label: "New" },
+  { value: "new", label: "Classic" },
 ];
 
 const listeners = new Set<() => void>();

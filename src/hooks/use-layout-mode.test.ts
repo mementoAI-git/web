@@ -7,8 +7,8 @@ describe("layout mode", () => {
     setEmojiSidebarIcons(false);
   });
 
-  it("offers Swift and New, in that order", () => {
-    expect(layoutOptions.map(({ label }) => label)).toEqual(["Swift", "New"]);
+  it("offers Swift and Classic, in that order", () => {
+    expect(layoutOptions.map(({ label }) => label)).toEqual(["Swift", "Classic"]);
   });
 
   it("stores Swift and marks the root element so its sky applies", () => {

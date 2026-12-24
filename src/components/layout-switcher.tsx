@@ -45,7 +45,7 @@ export function LayoutSwitcher({
   renderTrigger: (currentLabel: string) => ReactNode;
 }) {
   const layout = useLayoutMode();
-  const currentLabel = layoutOptions.find(({ value }) => value === layout)?.label ?? "New";
+  const currentLabel = layoutOptions.find(({ value }) => value === layout)?.label ?? "Classic";
 
   return (
     <DropdownMenu>

@@ -97,11 +97,10 @@ describe("QuickTools", () => {
     expect(screen.getByRole("dialog", { name: "Quick tools" })).toBeInTheDocument();
   });
 
-  it("switches between the New and Swift layouts and remembers the choice", async () => {
+  it("switches between the Classic and Swift layouts and remembers the choice", async () => {
     const user = await openTools();
     const layouts = screen.getByRole("radiogroup", { name: "Layout" });
-    expect(within(layouts).getByRole("radio", { name: "New" })).toBeChecked();
-    expect(within(layouts).queryByRole("radio", { name: "Classic" })).not.toBeInTheDocument();
+    expect(within(layouts).getByRole("radio", { name: "Classic" })).toBeChecked();
     await user.click(within(layouts).getByRole("radio", { name: "Swift" }));
     expect(window.localStorage.getItem(LAYOUT_STORAGE_KEY)).toBe("swift");
   });

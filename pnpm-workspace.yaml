@@ -1,0 +1,2 @@
+patchedDependencies:
+  '@lingo.dev/compiler@0.4.16': patches/@lingo.dev__compiler@0.4.16.patch

@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  '@lingo.dev/compiler@0.4.16':
+    hash: bb960ee8d677988a527f90c7fb291dd5aac97ad1cb9e84bdd61e15eabbffe825
+    path: patches/@lingo.dev__compiler@0.4.16.patch
+
 importers:
 
   .:
@@ -28,7 +33,7 @@ importers:
         version: 0.24.1
       '@lingo.dev/compiler':
         specifier: 0.4.16
-        version: 0.4.16(@types/node@24.12.2)(@types/react@19.2.14)(encoding@0.1.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(zod@4.6.6)
+        version: 0.4.16(patch_hash=bb960ee8d677988a527f90c7fb291dd5aac97ad1cb9e84bdd61e15eabbffe825)(@types/node@24.12.2)(@types/react@19.2.14)(encoding@0.1.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(zod@4.6.6)
       '@radix-ui/react-dropdown-menu':
         specifier: ^2.1.16
         version: 2.1.16(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
@@ -9917,7 +9922,7 @@ snapshots:
       '@lingo.dev/_locales': 0.3.4
       zod: 4.6.6
 
-  '@lingo.dev/compiler@0.4.16(@types/node@24.12.2)(@types/react@19.2.14)(encoding@0.1.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(zod@4.6.6)':
+  '@lingo.dev/compiler@0.4.16(patch_hash=bb960ee8d677988a527f90c7fb291dd5aac97ad1cb9e84bdd61e15eabbffe825)(@types/node@24.12.2)(@types/react@19.2.14)(encoding@0.1.14)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(zod@4.6.6)':
     dependencies:
       '@ai-sdk/google': 3.0.122(zod@4.6.6)
       '@ai-sdk/groq': 3.0.65(zod@4.6.6)
