@@ -262,3 +262,84 @@ button.settings-field-action:hover {
     transition: none;
   }
 }
+
+/* Swift: every settings card is the Profile page's glass card. */
+html[data-layout="swift"] .settings-page .settings-card {
+  background: var(--swift-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border-radius: 20px;
+}
+/* Cards of rows (Security) read as the Profile page's grouped lists: 52px rows split by a
+   hairline, and the action is plain accent text in place of a grey pill. */
+html[data-layout="swift"] .settings-page .settings-list {
+  gap: 0 !important;
+  overflow: hidden;
+  padding: 0 !important;
+}
+html[data-layout="swift"] .settings-list > * + *,
+html[data-layout="swift"] .settings-list > ul > li + li {
+  border-top: 1px solid var(--swift-card-line);
+}
+html[data-layout="swift"] .settings-list > ul {
+  gap: 0;
+}
+html[data-layout="swift"] .settings-list .settings-row {
+  min-height: 52px;
+  border-radius: 0;
+  padding: 6px 16px;
+  color: var(--swift-text);
+  font-size: 17px;
+  line-height: 22px;
+}
+html[data-layout="swift"] .settings-list .settings-row .text-sm {
+  font-size: 17px;
+  line-height: 22px;
+}
+html[data-layout="swift"] .settings-list .settings-row .text-base {
+  color: var(--swift-text-secondary);
+  font-size: 15px;
+}
+html[data-layout="swift"] .settings-list > p,
+html[data-layout="swift"] .settings-list > div:not(.settings-row),
+html[data-layout="swift"] .settings-list > button {
+  margin: 0;
+  padding: 14px 16px;
+}
+html[data-layout="swift"] .settings-list > button {
+  height: auto;
+  justify-content: flex-start;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  color: var(--swift-accent-text) !important;
+  font-size: 17px;
+  font-weight: 400;
+}
+html[data-layout="swift"] .settings-list .settings-pill {
+  height: auto;
+  padding: 4px 0;
+  background: transparent !important;
+  color: var(--swift-accent-text) !important;
+  font-size: 17px;
+  font-weight: 400;
+}
+html[data-layout="swift"] .settings-list .settings-pill:hover {
+  background: transparent !important;
+  opacity: 0.7;
+}
+/* Billing's card actions (Edit, Add new, Redeem) are accent text, as on the Profile page. */
+html[data-layout="swift"] .settings-page .settings-action {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--swift-accent-text);
+  font-size: 17px;
+}
+html[data-layout="swift"] .settings-page .settings-action:hover:not(:disabled) {
+  background: var(--swift-soft);
+}
+/* Settings scrolls under the dock, so its last card clears it. */
+html[data-layout="swift"] .settings-page .insights-main {
+  padding-bottom: var(--swift-dock-clearance);
+}

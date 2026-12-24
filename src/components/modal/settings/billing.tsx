@@ -34,7 +34,7 @@ const CHECKOUT_POLL_LIMIT_MS = 30000;
 const sectionClass =
   "settings-card p-4 sm:p-6";
 const actionClass =
-  "h-9 rounded-lg border-stroke-neutral-weak bg-transparent px-3 font-geist text-sm text-text-neutral-strong";
+  "settings-action h-9 rounded-lg border-stroke-neutral-weak bg-transparent px-3 font-geist text-sm text-text-neutral-strong";
 
 export default function Billing() {
   const navigate = useNavigate();
