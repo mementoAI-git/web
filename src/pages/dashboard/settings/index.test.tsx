@@ -64,15 +64,19 @@ describe("SettingsPage", () => {
     setEmojiSidebarIcons(false);
   });
 
-  it("links to Preferences, except in Swift, which has no sidebar", async () => {
-    const view = renderSettings("/settings");
-    expect(await screen.findByRole("link", { name: /Preferences/ })).toHaveAttribute("href", "/settings/preferences");
-    view.unmount();
+  it("links to Preferences in every layout, leaving the sidebar icon switch out of Swift", async () => {
     setLayoutMode("swift");
     try {
       renderSettings("/settings");
-      expect(await screen.findByRole("link", { name: /Profile/ })).toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: /Preferences/ })).not.toBeInTheDocument();
+      expect(await screen.findByRole("link", { name: /Preferences/ })).toHaveAttribute("href", "/settings/preferences");
+    } finally {
+      setLayoutMode("new");
+    }
+    setLayoutMode("swift");
+    try {
+      renderSettings("/settings/preferences");
+      expect(await screen.findByRole("heading", { name: "Preferences" })).toBeInTheDocument();
+      expect(screen.queryByRole("switch", { name: /Emoji sidebar icons/ })).not.toBeInTheDocument();
     } finally {
       setLayoutMode("new");
     }

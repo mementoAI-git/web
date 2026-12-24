@@ -1,10 +1,13 @@
 import { Smile } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { setEmojiSidebarIcons, useEmojiSidebarIcons } from "@/hooks/use-sidebar-icons";
+import { useIsSwiftLayout } from "@/hooks/use-layout-mode";
 
 /** How the app looks and behaves for you, kept on this device. */
 export function SettingsPreferences() {
   const emojiIcons = useEmojiSidebarIcons();
+  // Swift has no sidebar, so the icon choice doesn't apply there.
+  if (useIsSwiftLayout()) return null;
   return (
     <div className="page-rise settings-tray">
       <label className="settings-tray-row cursor-pointer font-inter text-[15px] font-medium text-text-neutral-strong">

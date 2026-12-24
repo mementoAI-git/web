@@ -62,8 +62,7 @@ export function SettingsHub() {
           className="page-rise page-stagger settings-tray"
           style={{ "--page-rise-index": 3, "--page-stagger-start": 4 } as CSSProperties}
         >
-          {/* Swift has nothing to set there yet: its one preference is for the sidebar it doesn't have. */}
-          {sections.filter(({ to }) => !swift || to !== "/settings/preferences").map(({ to, label, Icon }) => (
+          {sections.map(({ to, label, Icon }) => (
             <Link key={to} to={to} className={rowClass}>
               <Icon className="size-5 shrink-0" strokeWidth={1.75} aria-hidden />
               <span className="min-w-0 flex-1 truncate">{label}</span>
