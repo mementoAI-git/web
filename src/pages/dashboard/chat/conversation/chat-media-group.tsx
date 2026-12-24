@@ -48,7 +48,7 @@ function VisualTile({
   const { push } = useModal();
   const { src, onError } = useSignedMediaAccess(file);
   const kind = classifyConversationFile(file);
-  const openViewer = () => push?.("file-preview", { files, startIndex: index });
+  const openViewer = () => push?.("file-preview", { files, startIndex: index, readOnly: true });
 
   return (
     <button
@@ -111,7 +111,7 @@ function CompactFileRow({
       <SavedVoiceNoteTile
         file={file}
         label={`${label} in viewer`}
-        onOpen={() => push?.("file-preview", { files, startIndex: index })}
+        onOpen={() => push?.("file-preview", { files, startIndex: index, readOnly: true })}
       />
     );
   }

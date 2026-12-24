@@ -222,7 +222,8 @@ export default function ConversationFiles({ data }: { data: ConversationFilesMod
   const openAssets = useCallback((assets: ConversationFileAsset[], selected: ConversationFileAsset) => {
     const files: ConversationPreviewFile[] = assets.map((asset) => ({ ...asset.file, sharedAt: asset.sharedAt }));
     const startIndex = assets.findIndex((asset) => asset.key === selected.key);
-    push?.("file-preview", { files, startIndex: Math.max(0, startIndex) });
+    // Chat files aren't in a story, so there is nothing the viewer can delete them from.
+    push?.("file-preview", { files, startIndex: Math.max(0, startIndex), readOnly: true });
   }, [push]);
 
   const noResults = visualMedia.length + audioMedia.length + docs.length + links.length === 0;

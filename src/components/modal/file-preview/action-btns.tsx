@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import endpoint from "@/api/endpoint";
 import useFetcher from "@/hooks/use-fetcher";
 import { useModal } from "@/hooks/use-modal";
@@ -144,16 +143,15 @@ export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewI
 
   return (
     <div className="flex items-center justify-end gap-1 sm:gap-3">
-      {props._id && showDeleteConfirmation &&
-        createPortal(
-          <DeleteMemoryAttachment
-            loading={isMutating}
-            open={showDeleteConfirmation}
-            close={() => setShowDeleteConfirmation(false)}
-            onDelete={handleDelete}
-          />,
-          document.body,
-        )}
+      {/* Inside the viewer, not portalled: the viewer's focus trap blocks every click outside it. */}
+      {props._id && showDeleteConfirmation ? (
+        <DeleteMemoryAttachment
+          loading={isMutating}
+          open
+          close={() => { if (!isMutating) setShowDeleteConfirmation(false); }}
+          onDelete={() => void handleDelete()}
+        />
+      ) : null}
       {props._id && !props.readOnly && (
         <button
           type="button"

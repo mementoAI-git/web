@@ -51,6 +51,7 @@ describe("ChatMediaGroup", () => {
     expect(push).toHaveBeenCalledWith("file-preview", {
       files: files.map((file) => ({ ...file, sharedAt: "2026-07-13T13:34:00.000Z" })),
       startIndex: 2,
+      readOnly: true,
     });
   });
 

@@ -70,6 +70,7 @@ describe("conversation files", () => {
         { ...second, sharedAt: "2026-07-13T13:34:00.000Z" },
       ],
       startIndex: 1,
+      readOnly: true,
     });
   });
 

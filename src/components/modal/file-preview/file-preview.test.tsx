@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import FilePreview from ".";
@@ -7,7 +7,11 @@ const close = vi.fn();
 const refreshSignedMedia = vi.hoisted(() => vi.fn());
 vi.mock("focus-trap-react", () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock("@/hooks/use-modal", () => ({ useModal: () => ({ close }) }));
-vi.mock("@/hooks/use-fetcher", () => ({ default: () => ({ trigger: vi.fn(), isMutating: false }) }));
+const deleteTrigger = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks/use-fetcher", () => ({
+  default: () => ({ trigger: deleteTrigger, isMutating: false }),
+  useUser: () => ({ data: { data: { _id: "u1", first_name: "Ada", picture_url: "/ada.jpg" } } }),
+}));
 vi.mock("@/features/media/signed-media-access", () => ({ useSignedMediaAccess: (file: { url: string }) => ({ src: file.url, onError: refreshSignedMedia }) }));
 
 const files = [
@@ -21,7 +25,8 @@ describe("FilePreview", () => {
   it("starts at the requested item and shows supported actions", () => {
     render(<FilePreview data={{ files, startIndex: 1 }} />);
     expect(screen.getByRole("dialog", { name: "Preview second" })).toBeInTheDocument();
-    expect(screen.getByText(/^Jul 14(, 2026)? · 2 of 2$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Jul 14(, 2026)? at \d{1,2}:00 AM$/)).toBeInTheDocument();
+    expect(screen.getByText("My Memento")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Delete file" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Download file" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close viewer" })).toBeInTheDocument();
@@ -46,6 +51,31 @@ describe("FilePreview", () => {
     expect(screen.queryByRole("button", { name: "Delete file" })).not.toBeInTheDocument();
   });
 
+  it("jumps to a file from the strip along the bottom", async () => {
+    render(<FilePreview data={{ files }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Show second (2 of 2)" }));
+    expect(screen.getByRole("dialog", { name: "Preview second" })).toBeInTheDocument();
+  });
+
+  it("cancels, closes and confirms the delete prompt", async () => {
+    deleteTrigger.mockResolvedValue({ data: { _id: "m1" } });
+    render(<FilePreview data={{ files }} />);
+    await userEvent.click(screen.getByRole("button", { name: "Delete file" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete file" }));
+    await userEvent.click(within(screen.getByRole("alertdialog")).getAllByRole("button", { name: /close/i })[0]);
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Delete file" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(screen.getByRole("dialog", { name: "Preview second" })).toBeInTheDocument());
+    expect(deleteTrigger).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(close).not.toHaveBeenCalled();
+  });
+
   it("names made-up file names by their kind", () => {
     render(<FilePreview data={{ files: [{ ...files[0], name: "27486e31-38aa-42e3-9ef6-d58eb4727436_261224173015.jpeg" }] }} />);
     expect(screen.getByRole("dialog", { name: "Preview Photo" })).toBeInTheDocument();
@@ -60,7 +90,7 @@ describe("FilePreview", () => {
   it("closes on empty backdrop clicks but not media or toolbar clicks", async () => {
     render(<FilePreview data={{ files }} />);
     await userEvent.click(screen.getByRole("img", { name: "first" }));
-    await userEvent.click(screen.getByText("first"));
+    await userEvent.click(screen.getByText("My Memento"));
     expect(close).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("dialog"));
     expect(close).toHaveBeenCalledWith("file-preview");
@@ -103,11 +133,11 @@ describe("FilePreview", () => {
   it("disables navigation at the boundaries and updates the selected position", async () => {
     render(<FilePreview data={{ files }} />);
     expect(screen.getByRole("button", { name: "Previous file" })).toBeDisabled();
-    expect(screen.getByText(/^Jul 13(, 2026)? · 1 of 2$/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show first (1 of 2)" })).toHaveAttribute("aria-current", "true");
     await userEvent.click(screen.getByRole("button", { name: "Next file" }));
     expect(screen.getByRole("button", { name: "Next file" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Previous file" })).toBeEnabled();
-    expect(screen.getByText(/^Jul 14(, 2026)? · 2 of 2$/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show second (2 of 2)" })).toHaveAttribute("aria-current", "true");
   });
 
   it("exposes download progress and prevents duplicate downloads", async () => {

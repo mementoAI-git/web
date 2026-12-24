@@ -14,12 +14,12 @@ export default function DeleteMemoryAttachment({
   onDelete,
 }: DeleteMemoryAttachmentProps) {
   return (
-    <div className={`modal-overlay z-[100] bg-overlay-backdrop ${open ? "flex" : "hidden"}`}>
+    <div role="alertdialog" aria-modal="true" aria-label="Delete this file?" className={`modal-overlay z-[100] bg-overlay-backdrop ${open ? "flex" : "hidden"}`} onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
       <DeletePromptModal
         onClose={close}
-        title="Delete memory"
-        description="Are you sure you want to delete this post? This action cannot be undone."
-        confirmLabel="Yes, Delete"
+        title="Delete this file?"
+        description="It’s removed for good. This can’t be undone."
+        confirmLabel="Delete"
         onConfirm={onDelete}
         loading={loading}
       />
