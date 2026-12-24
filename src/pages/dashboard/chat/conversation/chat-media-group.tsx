@@ -85,7 +85,7 @@ function VisualTile({
         />
       )}
       {overflowCount > 0 ? (
-        <span className="absolute inset-0 flex items-center justify-center bg-overlay-backdrop/55 font-geist text-2xl font-semibold text-white">
+        <span className="absolute inset-0 flex items-center justify-center bg-overlay-backdrop/55 font-geist text-lg font-semibold text-white">
           +{overflowCount}
         </span>
       ) : null}
@@ -161,10 +161,10 @@ export function ChatMediaGroup({ attachments, sharedAt }: ChatMediaGroupProps) {
       {visual.length ? (
         <div
           className={cn(
-            visualLayout === "single" && "w-[260px] max-w-full p-2",
-            visualLayout === "stack" && "relative w-[300px] max-w-full",
+            visualLayout === "single" && "w-[200px] max-w-full p-2",
+            visualLayout === "stack" && "relative w-[220px] max-w-full",
             visualLayout === "stack" && (visual.length === 2 ? "aspect-square" : "aspect-[3/4]"),
-            visualLayout === "grid" && "grid w-full max-w-[380px] grid-cols-2 gap-1 overflow-hidden rounded-xl bg-fill-neutral-weaker p-1",
+            visualLayout === "grid" && "grid w-full max-w-[240px] grid-cols-2 gap-0.5 overflow-hidden rounded-xl bg-fill-neutral-weaker p-0.5",
           )}
           data-layout={visualLayout}
         >
@@ -182,10 +182,10 @@ export function ChatMediaGroup({ attachments, sharedAt }: ChatMediaGroupProps) {
               }
               className={cn(
                 visualLayout === "single" && "block w-full -rotate-2 rounded-[22px] shadow-lg ring-1 ring-stroke-neutral-weaker transition-[rotate,scale] duration-150 hover:scale-[1.02] hover:rotate-0 motion-reduce:transition-none",
-                visualLayout === "single" && "[&_img]:block [&_img]:h-auto [&_img]:max-h-[340px] [&_img]:w-full",
+                visualLayout === "single" && "[&_img]:block [&_img]:h-auto [&_img]:max-h-[260px] [&_img]:w-full",
                 visualLayout === "stack" && STACK_TILE_CLASS,
                 visualLayout === "stack" && STACK_SLOTS[visual.length]?.[visibleIndex],
-                visualLayout === "grid" && "aspect-[4/3] w-full",
+                visualLayout === "grid" && "aspect-square w-full rounded-[10px]",
               )}
             />
           ))}
