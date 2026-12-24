@@ -89,7 +89,7 @@ export function SwiftDock({ onWrite, onRecord, onTalk, talking = false, hideTalk
           );
         })}
       </div>
-      <span aria-hidden className="mx-2 h-8 w-px shrink-0 bg-[var(--swift-dock-divider)] sm:mx-4" />
+      <span aria-hidden className="swift-dock-divider mx-2 h-8 w-px shrink-0 bg-[var(--swift-dock-divider)] sm:mx-4" />
       <div className="flex items-center gap-1">
         <DockButton label="Write a story" onClick={onWrite}>
           <PenLine className="size-5" strokeWidth={1.75} aria-hidden />
