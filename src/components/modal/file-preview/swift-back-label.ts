@@ -3,6 +3,8 @@ import { classifyConversationFile, type ConversationPreviewFile } from "@/pages/
 /** The name of the page a Swift recording returns to, for its back button. */
 export function backLabel(pathname: string): string {
   if (pathname === "/" || pathname.startsWith("/overview")) return "Home";
+  // A story's own address returns to wherever it was opened from.
+  if (/^\/stories\/[^/]+/.test(pathname)) return "Back";
   if (pathname.startsWith("/stories")) return "Stories";
   if (pathname.startsWith("/explore") || pathname.startsWith("/chat/reply/")) return "Topics";
   if (pathname.startsWith("/chat")) return "Chat";

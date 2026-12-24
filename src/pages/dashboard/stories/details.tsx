@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import useSWR from "swr";
 import Spinner from "@/components/spinner";
 import endpoint from "@/api/endpoint";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { StoryUnavailable } from "@/components/story-unavailable";
 import { isUnavailablePublicLink } from "@/lib/public-link-status";
@@ -28,8 +28,25 @@ export default function StoriesDetails() {
     if (isReflection && id)
       navigate(`/chat/reflection/${id}`, { replace: true });
   }, [isReflection, id, navigate]);
-  const { open, close } = useModal();
+  const { open, close, state: modals } = useModal();
   const isMobile = useStoryMobileViewport();
+  const location = useLocation();
+  // Closing the story (or its recording) returns to the page it was opened from, not to
+  // the library this address shows behind it. A link opened directly has no page behind it.
+  const storyOpen = Boolean(
+    modals?.some((modal) => modal.name === "view-memory" || modal.name === "file-preview"),
+  );
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (storyOpen) {
+      wasOpen.current = true;
+      return;
+    }
+    if (!wasOpen.current) return;
+    wasOpen.current = false;
+    if (location.key === "default") navigate("/stories", { replace: true });
+    else navigate(-1);
+  }, [storyOpen, location.key, navigate]);
   // On phones a recording opens straight to its player over the library; computers hand off in the viewer.
   const story = data?.data as IMemory | undefined;
   const recording =

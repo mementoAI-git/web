@@ -5,6 +5,7 @@ describe("backLabel", () => {
   it("names the page a recording returns to", () => {
     expect(backLabel("/overview")).toBe("Home");
     expect(backLabel("/stories")).toBe("Stories");
+    expect(backLabel("/stories/abc")).toBe("Back");
     expect(backLabel("/chat/reply/abc")).toBe("Topics");
     expect(backLabel("/chat/abc")).toBe("Chat");
     expect(backLabel("/people/1")).toBe("People");
