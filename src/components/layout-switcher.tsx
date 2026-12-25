@@ -11,17 +11,17 @@ import {
 import {
   layoutOptions,
   setLayoutMode,
-  useLayoutMode,
-  type LayoutMode,
+  useLayoutChoice,
+  type LayoutChoice,
 } from "@/hooks/use-layout-mode";
 
 /** The layout choices, for use inside a dropdown menu. */
 export function LayoutMenuItems() {
-  const layout = useLayoutMode();
+  const layout = useLayoutChoice();
   return (
     <>
       <DropdownMenuLabel>Layout</DropdownMenuLabel>
-      <DropdownMenuRadioGroup value={layout} onValueChange={(value) => setLayoutMode(value as LayoutMode)}>
+      <DropdownMenuRadioGroup value={layout} onValueChange={(value) => setLayoutMode(value as LayoutChoice)}>
         {layoutOptions.map(({ value, label }) => {
           const Icon = layoutIcons[value];
           return (
@@ -44,7 +44,7 @@ export function LayoutSwitcher({
   contentClassName?: string;
   renderTrigger: (currentLabel: string) => ReactNode;
 }) {
-  const layout = useLayoutMode();
+  const layout = useLayoutChoice();
   const currentLabel = layoutOptions.find(({ value }) => value === layout)?.label ?? "Classic";
 
   return (
@@ -54,7 +54,7 @@ export function LayoutSwitcher({
         <DropdownMenuLabel>Layout</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={layout}
-          onValueChange={(value) => setLayoutMode(value as LayoutMode)}
+          onValueChange={(value) => setLayoutMode(value as LayoutChoice)}
         >
           {layoutOptions.map(({ value, label }) => {
             const Icon = layoutIcons[value];

@@ -1,8 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SwiftHomeB } from "./swift-home-b";
 import { PANEL_STORAGE_KEY } from "./use-panel-open";
+import { setLayoutMode } from "@/hooks/use-layout-mode";
 
 // The sections and widgets have their own tests; here only the frame and the panel matter.
 vi.mock("@/pages/dashboard/overview/sections/welcome-section", () => ({ default: () => <h1>Greeting</h1> }));
@@ -79,5 +80,31 @@ describe("Swift Home B's widget panel", () => {
     render(<SwiftHomeB />);
     expect(screen.getByRole("button", { name: /Edit widgets/ })).toBeDisabled();
     expect(screen.getByText("Coming soon")).toBeInTheDocument();
+  });
+
+  describe("Swift B", () => {
+    beforeEach(() => setLayoutMode("swift-b"));
+    afterEach(() => setLayoutMode("swift"));
+
+    it("opens the widgets from a button by the streak, keeps the wordmark in place and drops the panel's own header", async () => {
+      const user = userEvent.setup();
+      const { container } = render(<SwiftHomeB />);
+      expect(container.querySelector(".swift-home-b")).toHaveAttribute("data-variant", "b");
+      expect(panel()).toHaveAttribute("data-open");
+      // No chevrons: the one Widgets button opens and closes them, dark while they're open.
+      expect(screen.queryByRole("button", { name: "Show widgets" })).not.toBeInTheDocument();
+      const toggle = screen.getByRole("button", { name: "Widgets" });
+      expect(toggle).toHaveAttribute("aria-pressed", "true");
+      expect(toggle).toHaveClass("swift-chip-on");
+
+      await user.click(toggle);
+      expect(panel()).not.toHaveAttribute("data-open");
+      expect(toggle).toHaveAttribute("aria-pressed", "false");
+      expect(toggle).toHaveClass("swift-chip");
+      // The corner, with the wordmark, stays shown either way.
+      expect(container.querySelector(".swift-home-b-corner")).not.toHaveAttribute("aria-hidden", "true");
+      await user.click(toggle);
+      expect(panel()).toHaveAttribute("data-open");
+    });
   });
 });

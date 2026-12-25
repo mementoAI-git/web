@@ -25,7 +25,7 @@ import { ThemeScreen } from "@/components/theme-screen";
 import { layoutIcons } from "@/components/layout-icons";
 import { useTheme } from "@/contexts/theme";
 import type { ThemePreference } from "@/lib/theme";
-import { layoutOptions, setLayoutMode, useLayoutMode, type LayoutMode } from "@/hooks/use-layout-mode";
+import { layoutOptions, setLayoutMode, useLayoutChoice, type LayoutChoice } from "@/hooks/use-layout-mode";
 import BackgroundMusic from "@/components/modal/chat-settings/background-music";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { bottomSheetClass } from "@/components/ui/bottom-sheet-class";
@@ -43,7 +43,7 @@ const tileClass =
 function ToolsContent({ run }: { run: (action: () => void) => void }) {
   const { open } = useModal();
   const { theme, setTheme } = useTheme();
-  const layout = useLayoutMode();
+  const layout = useLayoutChoice();
   return (
     <div className="flex flex-col gap-4">
       <BackgroundMusic compact />
@@ -78,7 +78,7 @@ function ToolsContent({ run }: { run: (action: () => void) => void }) {
         <RadioGroupPrimitive.Root
           aria-label="Layout"
           value={layout}
-          onValueChange={(value) => setLayoutMode(value as LayoutMode)}
+          onValueChange={(value) => setLayoutMode(value as LayoutChoice)}
           className="mt-2 flex gap-1 rounded-xl bg-fill-neutral-weak p-1"
         >
           {layoutOptions.map(({ value, label }) => {

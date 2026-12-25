@@ -87,6 +87,163 @@
   border-right-color: rgba(255, 255, 255, 0.08);
 }
 
+/* ---------- Swift B (experiment): the widgets as small tiles in a column on the right ---------- */
+
+/*
+ * The column opens on the right at the chat settings' width and place, under the top row, with no
+ * strip behind it: just the tiles on the sky. They glide in from the right, as the chat settings do.
+ */
+.swift-home-b[data-variant="b"] {
+  flex-direction: row-reverse;
+}
+
+.swift-home-b[data-variant="b"] .swift-home-b-panel[data-open] {
+  /* 336px of tiles, the 24px page margin and a 24px gap to the feed. */
+  width: 384px;
+}
+
+.swift-home-b[data-variant="b"] .swift-home-b-panel-inner {
+  top: 80px;
+  right: 24px;
+  left: auto;
+  width: 336px;
+  height: auto;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 0;
+  transform: translateX(40px);
+}
+
+.swift-home-b[data-variant="b"] .swift-home-b-panel[data-open] .swift-home-b-panel-inner {
+  transform: none;
+}
+
+.swift-home-b[data-variant="b"] .swift-home-b-panel-header {
+  display: none;
+}
+
+.swift-home-b[data-variant="b"] .swift-home-b-panel-scroll {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  /* Rows take their content's height, so a card that clips its overflow (the plan) can't collapse. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: start;
+  gap: 12px;
+  padding-inline: 0;
+  padding-top: 20px;
+}
+
+.swift-home-b[data-variant="b"] .swift-home-b-panel-scroll > * {
+  translate: 18px 0;
+}
+
+.swift-home-b[data-variant="b"] .swift-home-b-panel[data-open] .swift-home-b-panel-scroll > * {
+  translate: none;
+}
+
+/* The calendar's week, the plan, the shortcuts and "Edit widgets" need the full width. */
+.swift-home-b[data-variant="b"] .swift-home-b-panel-scroll > :is(.swift-widget-wide, button) {
+  grid-column: 1 / -1;
+}
+
+/* Every other widget is a square tile, half the column wide: (336px - 12px gap) / 2. A fixed size,
+   not aspect-ratio, so the photo carousel's own measuring can't feed back into the tile's height. */
+.swift-home-b[data-variant="b"] :is(.swift-widget-weather, .swift-widget-ambience, .swift-widget-insight, .swift-widget-on-this-day) {
+  width: 162px;
+  height: 162px;
+  min-height: 0;
+  padding: 16px;
+}
+
+/* Weather: where and how it is at the top, the temperature large at the foot. */
+.swift-home-b[data-variant="b"] .swift-widget-weather {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.swift-home-b[data-variant="b"] .swift-widget-weather > div {
+  max-width: 100%;
+}
+
+.swift-home-b[data-variant="b"] .swift-widget-weather > p {
+  font-size: 44px;
+  line-height: 44px;
+}
+
+/* Sound: the record peeks in from the top corner; the name and controls sit at the foot. */
+.swift-home-b[data-variant="b"] .swift-widget-ambience {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.swift-home-b[data-variant="b"] .swift-widget-ambience > :last-child {
+  position: absolute;
+  top: -22px;
+  right: -22px;
+  width: 92px;
+  height: 92px;
+}
+
+.swift-home-b[data-variant="b"] .swift-widget-ambience p {
+  font-size: 18px;
+  line-height: 22px;
+}
+
+.swift-home-b[data-variant="b"] .swift-widget-ambience p + div {
+  margin-top: 8px;
+}
+
+/* Insight: the line in smaller type, up to four lines. */
+.swift-home-b[data-variant="b"] .swift-widget-insight {
+  overflow: hidden;
+}
+
+.swift-home-b[data-variant="b"] .swift-widget-insight :is(button, p).font-garamond {
+  font-size: 16px;
+  line-height: 21px;
+}
+
+.swift-home-b[data-variant="b"] .swift-widget-insight .line-clamp-3 {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+/* The plan: its title smaller, so "memento. free" fits beside the button in the narrower column. */
+.swift-home-b[data-variant="b"] .swift-plan-card .plan-card-top :is(h2, h2 > span) {
+  font-size: 21px;
+  line-height: 28px;
+}
+
+.swift-home-b[data-variant="b"] .swift-plan-card .plan-card-top {
+  gap: 12px;
+  padding-left: 20px;
+}
+
+/* On this day: the photo fills the tile, the title smaller, the dots up in the corner. */
+.swift-home-b[data-variant="b"] .swift-widget-on-this-day {
+  padding: 0;
+}
+
+.swift-home-b[data-variant="b"] .swift-widget-on-this-day button > span:last-child {
+  padding: 0 14px 14px;
+}
+
+.swift-home-b[data-variant="b"] .swift-widget-on-this-day .line-clamp-2 {
+  font-size: 17px;
+  line-height: 21px;
+}
+
+.swift-home-b[data-variant="b"] .swift-widget-on-this-day > .absolute.z-10 {
+  top: 12px;
+  right: 12px;
+  bottom: auto;
+}
+
 /* The widgets scroll on their own and fade out softly under the header and over the last 70px. */
 .swift-home-b-panel-scroll {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 70px), transparent);
@@ -176,6 +333,11 @@
 @media (min-width: 768px) {
   .swift-shell:has(.swift-home-b[data-panel="open"]) .swift-dock-slot {
     padding-left: 440px;
+  }
+
+  .swift-shell:has(.swift-home-b[data-variant="b"][data-panel="open"]) .swift-dock-slot {
+    padding-left: 0;
+    padding-right: 384px;
   }
 }
 

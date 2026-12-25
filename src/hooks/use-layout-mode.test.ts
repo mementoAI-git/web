@@ -1,4 +1,5 @@
-import { LAYOUT_STORAGE_KEY, layoutOptions, setLayoutMode } from "./use-layout-mode";
+import { renderHook } from "@testing-library/react";
+import { LAYOUT_STORAGE_KEY, layoutOptions, setLayoutMode, useLayoutChoice, useLayoutMode, useSwiftVariant } from "./use-layout-mode";
 import { SIDEBAR_ICONS_STORAGE_KEY, setEmojiSidebarIcons } from "./use-sidebar-icons";
 
 describe("layout mode", () => {
@@ -7,8 +8,19 @@ describe("layout mode", () => {
     setEmojiSidebarIcons(false);
   });
 
-  it("offers Swift and Classic, in that order", () => {
-    expect(layoutOptions.map(({ label }) => label)).toEqual(["Swift", "Classic"]);
+  it("offers Swift, the Swift B experiment and Classic, in that order", () => {
+    expect(layoutOptions.map(({ label }) => label)).toEqual(["Swift", "Swift B", "Classic"]);
+  });
+
+  it("frames Swift B as Swift everywhere and only tells Home it's the B variant", () => {
+    setLayoutMode("swift-b");
+    expect(window.localStorage.getItem(LAYOUT_STORAGE_KEY)).toBe("swift-b");
+    expect(document.documentElement.dataset.layout).toBe("swift");
+    expect(renderHook(() => useLayoutMode()).result.current).toBe("swift");
+    expect(renderHook(() => useLayoutChoice()).result.current).toBe("swift-b");
+    expect(renderHook(() => useSwiftVariant()).result.current).toBe("b");
+    setLayoutMode("swift");
+    expect(renderHook(() => useSwiftVariant()).result.current).toBe("a");
   });
 
   it("stores Swift and marks the root element so its sky applies", () => {

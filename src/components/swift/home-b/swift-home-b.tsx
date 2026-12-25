@@ -1,7 +1,7 @@
 import "./swift-home-b.css";
 import { useSubscriptionSummary } from "@/features/pricing/use-subscription-summary";
 import { PlanSummaryCard } from "@/features/insights/plan-summary-card";
-import { ChevronsLeft, ChevronsRight, SlidersHorizontal } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, LayoutGrid, SlidersHorizontal } from "lucide-react";
 import { Wordmark } from "@/components/wordmark";
 import WelcomeSection from "@/pages/dashboard/overview/sections/welcome-section";
 import DailyPromptSection from "@/pages/dashboard/overview/sections/daily-prompt-section";
@@ -11,6 +11,7 @@ import { cn } from "@/utility";
 import { SwiftAccountControls } from "../swift-top-bar";
 import { PanelAmbience, PanelCalendar, PanelInsight, PanelOnThisDay, PanelShortcuts, PanelWeather } from "./panel-widgets";
 import { usePanelOpen } from "./use-panel-open";
+import { useSwiftVariant } from "@/hooks/use-layout-mode";
 import { memo, useRef } from "react";
 import { flushSync } from "react-dom";
 
@@ -35,13 +36,14 @@ function PanelWidgets({ row = false }: { row?: boolean }) {
   const size = row ? "w-[300px] shrink-0 snap-start" : undefined;
   return (
     <>
-      <PanelCalendar className={size} />
-      <PanelWeather className={size} />
-      <PanelUpgrade className={size} />
-      <PanelInsight className={size} />
-      <PanelAmbience className={size} />
-      <PanelOnThisDay className={size} />
-      <PanelShortcuts className={size} />
+      {/* The swift-widget-* names let Swift B lay them out as small tiles. */}
+      <PanelCalendar className={cn(size, "swift-widget-wide")} />
+      <PanelWeather className={cn(size, "swift-widget-weather")} />
+      <PanelUpgrade className={cn(size, "swift-widget-wide")} />
+      <PanelInsight className={cn(size, "swift-widget-insight")} />
+      <PanelAmbience className={cn(size, "swift-widget-ambience")} />
+      <PanelOnThisDay className={cn(size, "swift-widget-on-this-day")} />
+      <PanelShortcuts className={cn(size, "swift-widget-wide")} />
     </>
   );
 }
@@ -93,6 +95,10 @@ const FeedContent = memo(function FeedContent() {
  */
 export function SwiftHomeB() {
   const [panelOpen, setOpen] = usePanelOpen();
+  // "b" is the Swift B experiment: the widgets as small tiles in a column on the right, opened from
+  // a button beside the streak, as the chat settings are.
+  const variant = useSwiftVariant();
+  const cornerHidden = variant === "a" && panelOpen;
   const feedRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const glides = useRef<Animation[]>([]);
@@ -126,21 +132,41 @@ export function SwiftHomeB() {
   };
 
   return (
-    <div className="swift-home-b relative flex h-full min-h-0 w-full" data-panel={panelOpen ? "open" : "closed"}>
+    <div className="swift-home-b relative flex h-full min-h-0 w-full" data-panel={panelOpen ? "open" : "closed"} data-variant={variant}>
       {/* With the panel hidden, its button and the wordmark wait top left. They belong to the page, not
           the feed, so they stay put while the feed makes room and the drawer slides over them. */}
       <div
         className={cn(
           "swift-home-b-corner absolute left-6 top-6 z-20 flex items-center gap-4 max-md:hidden",
-          panelOpen ? "pointer-events-none opacity-0" : "opacity-100",
+          cornerHidden ? "pointer-events-none opacity-0" : "opacity-100",
         )}
-        aria-hidden={panelOpen}
-        inert={panelOpen}
+        aria-hidden={cornerHidden}
+        inert={cornerHidden}
       >
         <Wordmark className="-translate-y-0.5 text-[var(--swift-text)]" />
-        <button type="button" aria-label="Show widgets" title="Show widgets" onClick={() => setPanelOpen(true)} className={cn(chip, "w-12")}>
-          <ChevronsRight className="size-5" strokeWidth={2} aria-hidden />
-        </button>
+        {variant === "a" ? (
+          <button type="button" aria-label="Show widgets" title="Show widgets" onClick={() => setPanelOpen(true)} className={cn(chip, "w-12")}>
+            <ChevronsRight className="size-5" strokeWidth={2} aria-hidden />
+          </button>
+        ) : null}
+      </div>
+      {/* Search, streak and profile, top right of the page (and in Swift B the Widgets button beside
+          them, over the tiles it opens, as the chat settings button sits over its panel). */}
+      <div className="absolute right-4 top-4 z-20 flex items-center gap-3 sm:right-6 sm:top-6">
+        {variant === "b" ? (
+          <button
+            type="button"
+            aria-label="Widgets"
+            title="Widgets"
+            aria-pressed={panelOpen}
+            onClick={() => setPanelOpen(!panelOpen)}
+            // Dark while open, like the chat settings button; the swap keeps the chip's hover off it.
+            className={cn(panelOpen ? chip.replace("swift-chip ", "swift-chip-on ") : chip, "w-12 max-md:hidden")}
+          >
+            <LayoutGrid className="size-5" strokeWidth={2} aria-hidden />
+          </button>
+        ) : null}
+        <SwiftAccountControls />
       </div>
       <aside
         aria-label="Widgets"
@@ -150,24 +176,23 @@ export function SwiftHomeB() {
         className="swift-home-b-panel max-md:hidden"
       >
         <div className="swift-home-b-panel-inner flex h-full w-[440px] flex-col">
-          <div className="flex shrink-0 items-center justify-between px-6 pt-6">
+          <div className="swift-home-b-panel-header flex shrink-0 items-center justify-between px-6 pt-6">
             <Wordmark className="-translate-y-0.5 text-[var(--swift-text)]" />
             <button type="button" aria-label="Hide widgets" title="Hide widgets" onClick={() => setPanelOpen(false)} className={cn(chip, "w-12")}>
               <ChevronsLeft className="size-5" strokeWidth={2} aria-hidden />
             </button>
           </div>
           <div className="swift-home-b-panel-scroll hide-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [&>*]:shrink-0 px-6 pt-7 pb-[calc(var(--swift-dock-clearance)+8px)]">
-<PanelContent />
+            <PanelContent />
           </div>
         </div>
       </aside>
 
       <div className="swift-home-b-main relative flex min-h-0 min-w-0 flex-1 flex-col">
-        <SwiftAccountControls className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6" />
 
         <div ref={scrollRef} className="swift-home-b-scroll hide-scrollbar mt-[72px] min-h-0 flex-1 overflow-y-auto sm:mt-20">
           <div ref={feedRef} className="swift-home-b-feed swift-feed mx-auto flex w-full max-w-[808px] flex-col gap-12 px-4 pb-[var(--swift-dock-clearance)] sm:px-6">
-<FeedContent />
+            <FeedContent />
           </div>
         </div>
       </div>
