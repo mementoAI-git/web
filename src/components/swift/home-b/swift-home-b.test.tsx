@@ -18,6 +18,7 @@ vi.mock("./panel-widgets", () => ({
   PanelAmbience: () => null,
   PanelOnThisDay: () => null,
   PanelShortcuts: () => null,
+  PanelAppearance: () => <p>Appearance widget</p>,
 }));
 
 const plan = vi.hoisted(() => ({ tier: "free" as string | undefined }));
@@ -44,6 +45,7 @@ describe("Swift Home B's widget panel", () => {
     const user = userEvent.setup();
     const { unmount } = render(<SwiftHomeB />);
     expect(panel()).toHaveAttribute("data-open");
+    expect(screen.queryByText("Appearance widget")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Hide widgets" }));
     expect(panel()).not.toHaveAttribute("data-open");
@@ -76,11 +78,6 @@ describe("Swift Home B's widget panel", () => {
     expect(screen.queryByRole("button", { name: "Upgrade to Pro" })).not.toBeInTheDocument();
   });
 
-  it("marks Edit widgets as coming soon", () => {
-    render(<SwiftHomeB />);
-    expect(screen.getByRole("button", { name: /Edit widgets/ })).toBeDisabled();
-    expect(screen.getByText("Coming soon")).toBeInTheDocument();
-  });
 
   describe("Swift B", () => {
     beforeEach(() => setLayoutMode("swift-b"));
@@ -96,6 +93,8 @@ describe("Swift Home B's widget panel", () => {
       const toggle = screen.getByRole("button", { name: "Widgets" });
       expect(toggle).toHaveAttribute("aria-pressed", "true");
       expect(toggle).toHaveClass("swift-chip-on");
+      // The theme and layout are tried here, in the widgets, in Swift B only.
+      expect(screen.getByText("Appearance widget")).toBeInTheDocument();
 
       await user.click(toggle);
       expect(panel()).not.toHaveAttribute("data-open");

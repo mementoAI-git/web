@@ -12,6 +12,12 @@ import { storyDestination } from "@/lib/story-destination";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { IMemory } from "@/utility/interface";
 import { cn } from "@/utility";
+import { useTheme } from "@/contexts/theme";
+import type { ThemePreference } from "@/lib/theme";
+import { themeOptions } from "@/components/theme-options";
+import { ThemeScreen } from "@/components/theme-screen";
+import { layoutIcons } from "@/components/layout-icons";
+import { layoutOptions, setLayoutMode, useLayoutChoice } from "@/hooks/use-layout-mode";
 import { WidgetLabel, WidgetNote } from "../home/widget";
 import { SignedPhoto, Vinyl } from "../home/widgets";
 import { SwipeDots, SwipeTrack, type SwipeTrackHandle } from "../home/swipe-track";
@@ -141,19 +147,19 @@ export function PanelInsight({ className }: { className?: string }) {
       aria-labelledby="swift-b-insight"
       className={cn("swift-card swift-panel-card relative isolate flex min-w-0 flex-col", insight && "transition-transform active:scale-[0.99]", className)}
     >
-      <header className="flex items-center justify-between gap-3">
-        <h2 id="swift-b-insight" className="flex min-w-0 items-center gap-2 font-rounded text-[13px] font-medium leading-5 text-[var(--swift-text-muted)]">
+      <header className="flex min-w-0 items-center gap-1.5">
+        <img src={lightBulb} alt="" aria-hidden draggable={false} className="pointer-events-none size-5 shrink-0 select-none" />
+        <h2 id="swift-b-insight" className="min-w-0 truncate font-rounded text-[13px] font-medium leading-5 text-[var(--swift-text-muted)]">
+          Insight
           {insight ? (
-            <span className="truncate">
-              {/* An explicit space: the translation compiler drops a bare one between two values. */}
-              Insight · {insight.source_count}{" "}
+            // An explicit space: the translation compiler drops a bare one between two values.
+            <span className="swift-insight-count">
+              {" "}
+              · {insight.source_count}{" "}
               {insight.source_count === 1 ? "story" : "stories"}
             </span>
-          ) : (
-            "Insight"
-          )}
+          ) : null}
         </h2>
-        <img src={lightBulb} alt="" aria-hidden draggable={false} className="pointer-events-none size-6 shrink-0 select-none" />
       </header>
       {isLoading ? (
         <Skeleton className="mt-3 h-12 w-full" />
@@ -276,6 +282,65 @@ export function PanelOnThisDay({ className }: { className?: string }) {
           />
         </>
       )}
+    </section>
+  );
+}
+
+/* ---------- Appearance (Swift B trial) ---------- */
+
+/**
+ * The theme and layout, out of the profile menu and into the widgets, to try whether the profile
+ * picture can go straight to Settings. The same pictures and choices as the profile menu.
+ */
+export function PanelAppearance({ className }: { className?: string }) {
+  const { theme, setTheme } = useTheme();
+  const layout = useLayoutChoice();
+  return (
+    <section aria-labelledby="swift-b-appearance" className={cn("swift-card swift-panel-card flex min-w-0 flex-col gap-3 !px-3 !py-4", className)}>
+      <WidgetLabel id="swift-b-appearance" className="px-1">Appearance</WidgetLabel>
+      <div role="radiogroup" aria-labelledby="swift-b-appearance" className="flex gap-1">
+        {themeOptions.map(({ value, label }) => {
+          const selected = theme === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              data-state={selected ? "checked" : "unchecked"}
+              onClick={() => setTheme(value as ThemePreference)}
+              className="group/tile flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-1.5 rounded-xl p-1 outline-none focus-visible:ring-2 focus-visible:ring-[var(--swift-text)]"
+            >
+              <ThemeScreen theme={value} className="h-10" />
+              <span className="font-rounded text-[12px] leading-4 text-[var(--swift-text-muted)] group-data-[state=checked]/tile:font-semibold group-data-[state=checked]/tile:text-[var(--swift-text)]">
+                {label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div role="radiogroup" aria-label="Layout" className="flex gap-1 rounded-xl bg-[var(--swift-soft)] p-1">
+        {layoutOptions.map(({ value, label }) => {
+          const Icon = layoutIcons[value];
+          const selected = layout === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => setLayoutMode(value)}
+              className={cn(
+                "flex h-8 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg font-rounded text-[13px] font-medium text-[var(--swift-text-muted)] outline-none transition-colors hover:text-[var(--swift-text)] focus-visible:ring-2 focus-visible:ring-[var(--swift-text)]",
+                selected && "bg-[var(--swift-card)] text-[var(--swift-text)] shadow-sm",
+              )}
+            >
+              <Icon aria-hidden className="size-3.5" strokeWidth={1.8} />
+              {label}
+            </button>
+          );
+        })}
+      </div>
     </section>
   );
 }

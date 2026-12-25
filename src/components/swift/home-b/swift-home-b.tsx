@@ -1,7 +1,7 @@
 import "./swift-home-b.css";
 import { useSubscriptionSummary } from "@/features/pricing/use-subscription-summary";
 import { PlanSummaryCard } from "@/features/insights/plan-summary-card";
-import { ChevronsLeft, ChevronsRight, LayoutGrid, SlidersHorizontal } from "lucide-react";
+import { ChevronsLeft, ChevronsRight, LayoutGrid } from "lucide-react";
 import { Wordmark } from "@/components/wordmark";
 import WelcomeSection from "@/pages/dashboard/overview/sections/welcome-section";
 import DailyPromptSection from "@/pages/dashboard/overview/sections/daily-prompt-section";
@@ -9,7 +9,7 @@ import RecentStoriesSection from "@/pages/dashboard/overview/sections/recent-sto
 import BrowseTopics from "@/pages/dashboard/overview/sections/browse-topics";
 import { cn } from "@/utility";
 import { SwiftAccountControls } from "../swift-top-bar";
-import { PanelAmbience, PanelCalendar, PanelInsight, PanelOnThisDay, PanelShortcuts, PanelWeather } from "./panel-widgets";
+import { PanelAmbience, PanelAppearance, PanelCalendar, PanelInsight, PanelOnThisDay, PanelShortcuts, PanelWeather } from "./panel-widgets";
 import { usePanelOpen } from "./use-panel-open";
 import { useSwiftVariant } from "@/hooks/use-layout-mode";
 import { memo, useRef } from "react";
@@ -34,10 +34,13 @@ function PanelUpgrade({ className }: { className?: string }) {
 
 function PanelWidgets({ row = false }: { row?: boolean }) {
   const size = row ? "w-[300px] shrink-0 snap-start" : undefined;
+  // Swift B tries the theme and layout here, under the calendar, instead of in the profile menu.
+  const appearance = useSwiftVariant() === "b" && !row;
   return (
     <>
       {/* The swift-widget-* names let Swift B lay them out as small tiles. */}
       <PanelCalendar className={cn(size, "swift-widget-wide")} />
+      {appearance ? <PanelAppearance className="swift-widget-wide" /> : null}
       <PanelWeather className={cn(size, "swift-widget-weather")} />
       <PanelUpgrade className={cn(size, "swift-widget-wide")} />
       <PanelInsight className={cn(size, "swift-widget-insight")} />
@@ -56,16 +59,6 @@ const PanelContent = memo(function PanelContent() {
   return (
     <>
       <PanelWidgets />
-      {/* Not built yet, so it says so instead of doing nothing. */}
-      <button
-        type="button"
-        disabled
-        className="mx-auto mt-1 flex h-10 shrink-0 cursor-default items-center gap-2 rounded-full px-4 font-rounded text-[15px] font-medium text-[var(--swift-text-muted)] opacity-70"
-      >
-        <SlidersHorizontal className="size-4" strokeWidth={2} aria-hidden />
-        Edit widgets
-        <span className="rounded-full bg-[var(--swift-soft)] px-2 py-0.5 text-[12px] font-semibold">Coming soon</span>
-      </button>
     </>
   );
 });

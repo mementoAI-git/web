@@ -159,8 +159,8 @@
   translate: none;
 }
 
-/* The calendar's week, the plan, the shortcuts and "Edit widgets" need the full width. */
-.swift-home-b[data-variant="b"] .swift-home-b-panel-scroll > :is(.swift-widget-wide, button) {
+/* The calendar's week, the appearance, the plan and the shortcuts need the full width. */
+.swift-home-b[data-variant="b"] .swift-home-b-panel-scroll > .swift-widget-wide {
   grid-column: 1 / -1;
 }
 
@@ -213,14 +213,24 @@
   margin-top: 8px;
 }
 
-/* Insight: the line in smaller type, up to four lines. */
+/* Insight: just "Insight" over the line, in plain text rather than the serif, up to four lines. */
 .swift-home-b[data-variant="b"] .swift-widget-insight {
   overflow: hidden;
 }
 
+.swift-home-b[data-variant="b"] .swift-insight-count {
+  display: none;
+}
+
 .swift-home-b[data-variant="b"] .swift-widget-insight :is(button, p).font-garamond {
-  font-size: 16px;
-  line-height: 21px;
+  font-family: var(--font-rounded);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.swift-home-b[data-variant="b"] .swift-widget-insight :is(button, p).font-garamond i {
+  font-style: normal;
+  color: inherit;
 }
 
 .swift-home-b[data-variant="b"] .swift-widget-insight .line-clamp-3 {
