@@ -91,15 +91,21 @@
 
 /*
  * The column opens on the right at the chat settings' width and place, under the top row, with no
- * strip behind it: just the tiles on the sky. They glide in from the right, as the chat settings do.
+ * strip behind it: just the tiles on the sky. The Widgets button docks it in and out at the right edge.
  */
 .swift-home-b[data-variant="b"] {
   flex-direction: row-reverse;
 }
 
+/* Docking out takes as long as the feed's glide back, so the two move as one. */
+.swift-home-b[data-variant="b"] .swift-home-b-panel {
+  --panel-close-dur: 400ms;
+}
+
 .swift-home-b[data-variant="b"] .swift-home-b-panel[data-open] {
-  /* 336px of tiles, the 24px page margin and a 24px gap to the feed. */
-  width: 384px;
+  /* 336px of tiles and the 24px page margin. The feed is centred in the rest, so the space between
+     it and the tiles matches the space on its left. */
+  width: 360px;
 }
 
 .swift-home-b[data-variant="b"] .swift-home-b-panel-inner {
@@ -112,7 +118,9 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 0;
-  transform: translateX(40px);
+  /* Closed, the column docks away past the right edge; it slides back in whole, without fading. */
+  opacity: 1;
+  transform: translateX(calc(100% + 24px));
 }
 
 .swift-home-b[data-variant="b"] .swift-home-b-panel[data-open] .swift-home-b-panel-inner {
@@ -337,7 +345,7 @@
 
   .swift-shell:has(.swift-home-b[data-variant="b"][data-panel="open"]) .swift-dock-slot {
     padding-left: 0;
-    padding-right: 384px;
+    padding-right: 360px;
   }
 }
 
