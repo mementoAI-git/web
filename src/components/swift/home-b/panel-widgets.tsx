@@ -125,18 +125,6 @@ function InsightTitle({ text }: { text: string }) {
   );
 }
 
-/** A fanned stack of little pages, one per story the insight comes from (up to five). */
-function SourcePages({ count }: { count: number }) {
-  const shown = Math.min(5, Math.max(1, count));
-  return (
-    <span aria-hidden className="flex items-center">
-      {Array.from({ length: shown }, (_, i) => (
-        <span key={i} className="swift-source-page" style={{ rotate: `${(i - (shown - 1) / 2) * 7}deg`, marginLeft: i ? -7 : 0, zIndex: shown - i }} />
-      ))}
-    </span>
-  );
-}
-
 /**
  * The newest insight, in the theme's card. A small line says how many stories it comes from, the
  * insight follows, and "All insights" opens the Insights page. The whole card opens the insight.
@@ -156,12 +144,11 @@ export function PanelInsight({ className }: { className?: string }) {
       <header className="flex items-center justify-between gap-3">
         <h2 id="swift-b-insight" className="flex min-w-0 items-center gap-2 font-rounded text-[13px] font-medium leading-5 text-[var(--swift-text-muted)]">
           {insight ? (
-            <>
-              <SourcePages count={insight.source_count} />
-              <span className="truncate">
-                Insight · {insight.source_count} {insight.source_count === 1 ? "story" : "stories"}
-              </span>
-            </>
+            <span className="truncate">
+              {/* An explicit space: the translation compiler drops a bare one between two values. */}
+              Insight · {insight.source_count}{" "}
+              {insight.source_count === 1 ? "story" : "stories"}
+            </span>
           ) : (
             "Insight"
           )}
@@ -273,9 +260,8 @@ export function PanelOnThisDay({ className }: { className?: string }) {
                 <SignedPhoto file={file} memoryId={memory._id} className="pointer-events-none absolute inset-0 size-full object-cover" />
                 <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[130px] bg-gradient-to-t from-[rgba(10,10,10,0.8)] to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 px-6 pb-5 pr-20">
-                  <WidgetLabel className="text-white/75">
-                    {heading} · {dayjs(memory.created_at).format(useRecent ? "D MMM" : "YYYY")}
-                  </WidgetLabel>
+                  {/* Always from your stories, so only the date; the heading stays the section's name. */}
+                  <WidgetLabel className="text-white/75">{dayjs(memory.created_at).format(useRecent ? "D MMM" : "D MMM YYYY")}</WidgetLabel>
                   <span className="line-clamp-2 font-garamond text-[26px] font-medium leading-8 text-white">{memory.title || "Untitled story"}</span>
                 </span>
               </button>
@@ -302,25 +288,23 @@ export function PanelShortcuts({ className }: { className?: string }) {
   const navigate = useNavigate();
   const { open } = useModal();
   const rows = [
-    { label: "Invite friends", detail: "Share Memento with people you love", Icon: UserPlus, tile: "bg-[#ff7a2f]", onClick: () => open("invite-friends") },
-    { label: "Settings", detail: "Account, privacy and your Memento", Icon: Settings, tile: "bg-[#8e8e93]", onClick: () => navigate("/settings") },
+    { label: "Invite friends", Icon: UserPlus, tone: "text-[#ff7a2f]", onClick: () => open("invite-friends") },
+    { label: "Settings", Icon: Settings, tone: "text-[var(--swift-text-muted)]", onClick: () => navigate("/settings") },
   ];
   return (
     <nav aria-label="Shortcuts" className={cn("swift-card swift-panel-card swift-card-rows flex min-w-0 flex-col !p-0", className)}>
-      {rows.map(({ label, detail, Icon, tile, onClick }) => (
+      {rows.map(({ label, Icon, tone, onClick }) => (
         <button
           key={label}
           type="button"
           onClick={onClick}
-          className="flex min-h-[64px] w-full cursor-pointer items-center gap-3 px-4 py-3 text-left outline-none transition-colors first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)]"
+          className="flex min-h-[52px] w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left outline-none transition-colors first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)]"
         >
-          <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-[9px] text-white", tile)}>
-            <Icon className="size-[18px]" strokeWidth={2} />
+          {/* The icon sits straight on the card, in its own colour, without a filled tile. */}
+          <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center", tone)}>
+            <Icon className="size-[22px]" strokeWidth={2} />
           </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="font-rounded text-[16px] font-semibold leading-5 text-[var(--swift-text)]">{label}</span>
-            <span className="truncate font-rounded text-[13px] leading-[18px] text-[var(--swift-text-muted)]">{detail}</span>
-          </span>
+          <span className="min-w-0 flex-1 font-rounded text-[16px] font-semibold leading-5 text-[var(--swift-text)]">{label}</span>
           <ChevronRight aria-hidden className="size-4 shrink-0 text-[var(--swift-text-muted)] opacity-70" strokeWidth={2.4} />
         </button>
       ))}
