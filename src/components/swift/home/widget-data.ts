@@ -138,9 +138,7 @@ export function useAmbience() {
 }
 
 
-/** One hour ahead: its start ("15:00") and the chance of rain, 0 to 100. */
-export type RainHour = { time: string; chance: number };
-type Weather = { place: string; temp: number; high: number; low: number; humidity: number; code: number; day: boolean; unit: "C" | "F"; hours: RainHour[] };
+type Weather = { place: string; temp: number; high: number; low: number; humidity: number; code: number; day: boolean; unit: "C" | "F" };
 
 /** Where to forecast for: the city on your profile, else your device's time zone city. */
 function weatherPlace(location?: string) {
@@ -185,9 +183,8 @@ async function loadWeather(place: string): Promise<Weather | null> {
     longitude: String(spot.longitude),
     current: "temperature_2m,relative_humidity_2m,weather_code,is_day",
     daily: "temperature_2m_max,temperature_2m_min",
-    hourly: "precipitation_probability",
     timezone: "auto",
-    forecast_days: "2",
+    forecast_days: "1",
     ...(fahrenheit ? { temperature_unit: "fahrenheit" } : {}),
   });
   const data = await fetch(`https://api.open-meteo.com/v1/forecast?${params}`).then((r) => r.json());
@@ -201,16 +198,7 @@ async function loadWeather(place: string): Promise<Weather | null> {
     code: data.current.weather_code,
     day: data.current.is_day === 1,
     unit: fahrenheit ? "F" : "C",
-    hours: nextHours(data.current.time, data.hourly),
   };
-}
-
-/** The eight hours from the current one, read in the place's own time as Open-Meteo gives it. */
-function nextHours(now: string | undefined, hourly?: { time?: string[]; precipitation_probability?: (number | null)[] }): RainHour[] {
-  const times = hourly?.time ?? [];
-  const chances = hourly?.precipitation_probability ?? [];
-  const start = Math.max(0, times.findIndex((time) => now && time.slice(0, 13) === now.slice(0, 13)));
-  return times.slice(start, start + 8).map((time, i) => ({ time: time.slice(11, 16), chance: chances[start + i] ?? 0 }));
 }
 
 /** Today's weather where you are, from Open-Meteo. */
