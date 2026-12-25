@@ -1,4 +1,4 @@
-/* Sidebar icons answer a press with one small move of their own, then rest.
+/* Sidebar icons answer the pointer coming onto them with one small move of their own, then rest.
    use-nav-icon-motion.ts sets data-nav-motion; loading a page never plays these. */
 [data-nav-motion] {
   --nav-motion-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -54,6 +54,15 @@
   animation: nav-icon-lift 420ms var(--nav-motion-ease);
 }
 
+/* Only the solid icons have a needle or arrow of their own to move. The line icons and the emoji are
+   one picture, so those two move it whole. */
+[data-nav-motion="topics"]:not(:has([data-nav-detail])) {
+  animation: nav-icon-needle-whole 800ms ease-out;
+}
+[data-nav-motion="upgrade-plan"]:not(:has([data-nav-detail])) {
+  animation: nav-icon-lift 420ms var(--nav-motion-ease);
+}
+
 @keyframes nav-icon-pop {
   from { transform: scale(0.8); }
 }
@@ -78,6 +87,12 @@
   45% { transform: rotate(24deg); }
   70% { transform: rotate(-10deg); }
   88% { transform: rotate(4deg); }
+}
+@keyframes nav-icon-needle-whole {
+  0% { transform: rotate(-40deg); }
+  45% { transform: rotate(14deg); }
+  70% { transform: rotate(-6deg); }
+  88% { transform: rotate(2deg); }
 }
 @keyframes nav-icon-light {
   0% { opacity: 0.35; }

@@ -37,7 +37,7 @@ function RailTooltip({ title, children }: { title: string; children: ReactElemen
 }
 
 function RailLink({ title, link, Icon, ActiveIcon, active }: NavigationLink & { active: boolean }) {
-  const { iconRef, notePress } = useNavIconMotion(title, active);
+  const { iconRef, playOnHover } = useNavIconMotion(title);
   const ShownIcon = active ? ActiveIcon : Icon;
   const emoji = useEmojiSidebarIcons();
   const label = usePhrase()(title);
@@ -47,7 +47,7 @@ function RailLink({ title, link, Icon, ActiveIcon, active }: NavigationLink & { 
         to={link}
         aria-label={label}
         aria-current={active ? "page" : undefined}
-        onClick={notePress}
+        onPointerEnter={playOnHover}
         className={railItemClass(active, emoji)}
       >
         <span ref={iconRef} className="flex">
@@ -66,7 +66,7 @@ function RailAction({ title, Icon, ActiveIcon, active = false, onClick }: {
   active?: boolean;
   onClick: () => void;
 }) {
-  const { iconRef, notePress, playNow } = useNavIconMotion(title, active);
+  const { iconRef, playOnHover } = useNavIconMotion(title);
   const ShownIcon = active && ActiveIcon ? ActiveIcon : Icon;
   const emoji = useEmojiSidebarIcons();
   const label = usePhrase()(title);
@@ -76,11 +76,8 @@ function RailAction({ title, Icon, ActiveIcon, active = false, onClick }: {
         type="button"
         aria-label={label}
         aria-current={active ? "page" : undefined}
-        onClick={() => {
-          if (ActiveIcon) notePress();
-          else playNow();
-          onClick();
-        }}
+        onClick={onClick}
+        onPointerEnter={playOnHover}
         className={railItemClass(active, emoji)}
       >
         <span ref={iconRef} className="flex">
