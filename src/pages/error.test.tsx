@@ -23,6 +23,8 @@ describe("ErrorPage", () => {
     renderWithProviders(<ErrorPage />, { route: "/error", auth: false });
 
     expect(screen.getByTestId("error-state").querySelector("svg")).toBeInTheDocument();
+    // The page says which error it is, as the 404 page does.
+    expect(screen.getByText("Error 500")).toBeInTheDocument();
     expect(screen.queryByText(/505/)).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Something went wrong" })).toBeInTheDocument();
     expect(screen.getByText(/we’ve been told about it/i)).toHaveClass("font-rounded");
@@ -30,6 +32,11 @@ describe("ErrorPage", () => {
     expect(screen.getByRole("button", { name: /go back/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^overview$/i })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /homepage/i })).not.toBeInTheDocument();
+  });
+
+  it("shows the error's own message while developing", () => {
+    renderWithProviders(<ErrorPage error={new Error("Rendered more hooks than during the previous render.")} />, { route: "/error", auth: false });
+    expect(screen.getByText("Rendered more hooks than during the previous render.")).toBeInTheDocument();
   });
 
   it("goes back to the previous screen, or to the overview", async () => {

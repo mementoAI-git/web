@@ -13,6 +13,7 @@ export function ErrorState({
   eyebrow,
   title,
   description,
+  detail,
   primaryLabel,
   onBack,
   onPrimary,
@@ -22,6 +23,8 @@ export function ErrorState({
   eyebrow?: string;
   title: ReactNode;
   description: string;
+  /** The error's own message, shown small under the description while developing. */
+  detail?: string;
   primaryLabel: string;
   onBack: () => void;
   onPrimary: () => void;
@@ -39,6 +42,11 @@ export function ErrorState({
           {title}
         </h1>
         <p className="mt-3 text-balance font-rounded text-base leading-6 text-text-neutral-weak">{description}</p>
+        {detail ? (
+          <p className="mt-4 max-w-full break-words rounded-xl bg-fill-neutral-weak px-3 py-2 font-mono text-[12px] leading-5 text-text-neutral-weak">
+            {detail}
+          </p>
+        ) : null}
         <div className="mt-8 flex w-full flex-col-reverse items-center justify-center gap-3 sm:flex-row">
           <Button
             type="button"

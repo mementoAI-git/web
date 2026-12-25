@@ -56,6 +56,7 @@ vi.mock("@/pages", async () => {
     AdminFeatureFlagsPage: Placeholder,
     NotFoundPage: Placeholder,
     ErrorPage: Placeholder,
+    RouteErrorPage: Placeholder,
     OAuthCallbackPage: Placeholder,
     PricingPage: Placeholder,
     CapsuleViewPage: Placeholder,
