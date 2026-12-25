@@ -214,6 +214,17 @@
   color: var(--swift-text-muted);
 }
 
+/* Reflection cards: frosted like the panel's, the question in 19px serif. */
+.swift-feed [aria-labelledby="reflection-heading"] article.sky-card {
+  /* Just tall enough for three lines of the question above the topic and replies, inside the padding:
+     1px border + 19px + three 26px lines (85px with the highlight) + 16px gap + 46px footer + 19px + 1px. */
+  height: 187px;
+  border-radius: 22px;
+  background-color: var(--swift-card);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
 /* Three in a row from tablets up, where the shared section would otherwise scroll sideways. */
 @media (min-width: 768px) {
   .swift-feed .overview-reflections-reveal {
@@ -228,6 +239,16 @@
     width: auto;
     min-width: 0;
   }
+}
+
+.swift-feed [aria-labelledby="reflection-heading"] article p.font-garamond {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: 19px;
+  line-height: 26px;
 }
 
 .swift-story-card {
