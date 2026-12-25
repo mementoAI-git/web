@@ -19,6 +19,7 @@ import type { IMemory } from "@/utility/interface";
 import { PageHeading } from "@/pages/dashboard/component/page-heading";
 import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import type { EnrichmentCategory } from "@/features/enrichment/enrichment-categories";
+import type { ChatOpener } from "@/features/chat/chat-opener";
 import { EnrichmentFieldsTable } from "@/features/insights/enrichment-fields-table";
 import { getEnrichmentField } from "@/features/insights/enrichment-fields";
 import {
@@ -256,6 +257,8 @@ export default function InsightsPage() {
   const reflectOn = (field: EnrichmentCategory) =>
     navigate("/chat", {
       state: {
+        // Memento opens with what it found; the sentence is only for a host with no chat yet.
+        chatOpener: { kind: "field", field } satisfies ChatOpener,
         overviewDiscussion: `I’d like to reflect on ${getEnrichmentField(field).label.toLowerCase()}.`,
       },
     });

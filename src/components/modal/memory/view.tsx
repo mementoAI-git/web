@@ -3,6 +3,7 @@ import { EditorContent, useEditorState } from "@tiptap/react";
 import { Link as LinkIcon, ListFilter, ListTree, Pencil, X } from "lucide-react";
 import useSWR, { mutate } from "swr";
 import { toast } from "sonner";
+import type { ChatOpener } from "@/features/chat/chat-opener";
 import { useNavigate } from "react-router-dom";
 import { v4 as uuidv4 } from "uuid";
 import endpoint from "@/api/endpoint";
@@ -404,7 +405,10 @@ export function ViewMemory({ data, isMobile }: ViewMemoryProps) {
       .filter(Boolean)
       .join("\n\n");
     handleClose();
-    navigate("/chat", { state: { overviewDiscussion: text } });
+    // Memento opens with what stood out; the story text is only for a host with no chat yet.
+    const chatOpener: ChatOpener | undefined =
+      memory.type === "story" && memory._id ? { kind: "story", story: memory._id } : undefined;
+    navigate("/chat", { state: { chatOpener, overviewDiscussion: text } });
   };
 
   // As in the app: an Edit pill with a pencil; Discuss in chat and Edit details live in the menu.

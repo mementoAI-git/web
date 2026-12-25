@@ -235,6 +235,7 @@ describe("ViewMemory", () => {
       JSON.stringify({
         pathname: "/chat",
         state: {
+          chatOpener: { kind: "story", story: "memory-1" },
           overviewDiscussion: "Sunday dinner\n\nAt home with everyone.",
         },
       }),
