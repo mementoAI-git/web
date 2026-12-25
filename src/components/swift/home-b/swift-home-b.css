@@ -97,9 +97,16 @@
   flex-direction: row-reverse;
 }
 
-/* Docking out takes as long as the feed's glide back, so the two move as one. */
+/* Docking out takes as long as the feed's glide back, so the two move as one. The column's frame is
+   invisible and spans the full height, over the search, streak and profile buttons, so it lets clicks
+   through; only the tiles take them. */
 .swift-home-b[data-variant="b"] .swift-home-b-panel {
   --panel-close-dur: 400ms;
+  pointer-events: none;
+}
+
+.swift-home-b[data-variant="b"] .swift-home-b-panel-inner {
+  pointer-events: auto;
 }
 
 .swift-home-b[data-variant="b"] .swift-home-b-panel[data-open] {
