@@ -148,6 +148,22 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
 }
 
+/*
+ * Settings, Insights and Feedback scroll inside their own box, so the frame can't fade them. They run
+ * down under the dock and fade there themselves, as Topics does, instead of stopping at a hard edge
+ * above it.
+ */
+[data-swift-main]:has(:is(.settings-page, .insights-page) > .insights-scroll, .feedback-page.insights-scroll) {
+  padding-bottom: 0;
+}
+[data-swift-main]:not(.swift-no-dock) :is(:is(.settings-page, .insights-page) > .insights-scroll, .feedback-page.insights-scroll) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
+}
+[data-swift-main] :is(:is(.settings-page, .insights-page) > .insights-scroll, .feedback-page.insights-scroll) .insights-main {
+  padding-bottom: calc(64px + var(--swift-dock-clearance));
+}
+
 /* ---------- Pop-out dock ---------- */
 
 .swift-dock {
