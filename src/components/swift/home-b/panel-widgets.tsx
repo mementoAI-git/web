@@ -51,7 +51,7 @@ export function PanelCalendar({ className }: { className?: string }) {
           <WidgetLabel id="swift-b-calendar" className="text-[var(--text-success-strong)]">
             {today.format("dddd")}
           </WidgetLabel>
-          <p className="mt-1 font-garamond text-[56px] leading-[56px] tracking-[-0.02em] text-[var(--swift-text)]">{today.date()}</p>
+          <p className="mt-1 font-garamond text-[44px] leading-[44px] tracking-[-0.02em] text-[var(--swift-text)]">{today.date()}</p>
         </div>
         <div className="shrink-0 text-right">
           <time dateTime={now.toISOString()} className="block font-rounded text-[22px] font-normal leading-7 tabular-nums text-[var(--swift-text-body)]">
@@ -79,7 +79,7 @@ export function PanelCalendar({ className }: { className?: string }) {
               <span aria-hidden className={cn("font-azeret text-[11px] leading-4", isToday ? "text-[var(--swift-text)]" : "text-[var(--swift-text-muted)]")}>
                 {WEEKDAYS[i]}
               </span>
-              <span aria-hidden className={cn("font-rounded text-[18px] leading-6 tabular-nums", isToday ? "font-semibold" : "font-normal")}>{day.date()}</span>
+              <span aria-hidden className={cn("font-rounded text-[16px] leading-6 tabular-nums", isToday ? "font-semibold" : "font-normal")}>{day.date()}</span>
               {hasStory ? <span aria-hidden className="absolute bottom-0.5 size-1 rounded-full bg-[var(--text-success-strong)]" /> : null}
             </li>
           );
