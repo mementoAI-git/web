@@ -373,11 +373,17 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
     const text = location.state?.overviewDiscussion;
     if (typeof text !== "string" || !text.trim() || discussionHandled.current === location.key) return;
     if (loadingMemory || loadingPrompt || (!isNew && !memory?._id)) return;
-    discussionHandled.current = location.key;
-    const remainingState = { ...location.state };
-    delete remainingState.overviewDiscussion;
-    navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: remainingState });
-    handleSend({ text, attachments: [] });
+    // Sent just after this render settles, not during it: with the chat already cached it would
+    // otherwise go out on the first mount, and StrictMode's rehearsal unmount (in development)
+    // would cancel the reply while the remount saw the message as already sent.
+    const timer = setTimeout(() => {
+      discussionHandled.current = location.key;
+      const remainingState = { ...location.state };
+      delete remainingState.overviewDiscussion;
+      navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: remainingState });
+      handleSend({ text, attachments: [] });
+    }, 0);
+    return () => clearTimeout(timer);
   }, [location, loadingMemory, loadingPrompt, isNew, memory?._id, navigate, handleSend]);
 
   const handleExportConversation = useCallback(() => {
