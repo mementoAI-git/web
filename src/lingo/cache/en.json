@@ -568,6 +568,24 @@
     "47ca39183a91": "Score",
     "b9ec5bbbf82b": "Action",
     "42f917de69cd": "All files",
-    "731fe5ebe7b9": "<SlidersHorizontal0></SlidersHorizontal0> Edit widgets <span0>Coming soon</span0>"
+    "731fe5ebe7b9": "<SlidersHorizontal0></SlidersHorizontal0> Edit widgets <span0>Coming soon</span0>",
+    "645f0f4e11b3": "Couldn’t load these memories.",
+    "ff2da083f6c7": "Retry memories",
+    "0bdfd7543e08": "Loading memories",
+    "1e7234009248": "Loading memories…",
+    "7d74f2ee8e60": "Memory sources",
+    "c25689783fed": "{expression0} Memory {expression1}",
+    "b6a9a0d25f57": "Sort memory sources",
+    "c48d5eb1e65a": "Insights",
+    "7e3ee194cb83": "Back to insights",
+    "ad48ff4b844d": "Memories that helped shape this insight",
+    "0846370cd587": "Share topic",
+    "4e2a0131c3fa": "Back",
+    "f7565389192f": "Topic question",
+    "ebe5e14c45b2": "Opening reflection",
+    "bee9ef0f3fa6": "Opening reflection…",
+    "87c601c7cda9": "This reflection couldn’t be opened. Please try again.",
+    "b2977e378afc": "Try again",
+    "70f4b9ba7700": "{written} of 7"
   }
 }
