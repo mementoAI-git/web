@@ -112,7 +112,7 @@ describe("ProfileDropdown", () => {
       const menu = await screen.findByRole("menu");
 
       expect(within(menu).getAllByRole("menuitemradio").map((item) => item.textContent)).toEqual([
-        "Light sky", "Dark", "Deep sky", "System", "Swift", "Swift B", "Classic",
+        "Light sky", "Dark", "Deep sky", "System", "Swift", "Classic",
       ]);
       expect(within(menu).getByRole("menuitemradio", { name: "Swift" })).toHaveAttribute("aria-checked", "true");
       // Picking a theme keeps the menu open.

@@ -131,7 +131,7 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Home: the widget panel beside a feed. */
+/** Home: a feed with a column of widget tiles on the right. */
 const home = (theme: ThemePreference, layout: LayoutChoice = "swift"): Story => ({
   render: () => (
     <Frame theme={theme} layout={layout} freePlan>
@@ -146,12 +146,6 @@ export const LightSky = home("light-sky");
 export const DeepSky = home("deep-sky");
 export const Dark = home("dark");
 export const Light = home("light");
-
-/** Swift B, the experiment: the widgets as small tiles in a column on the right, with no panel behind them. */
-export const SwiftBLightSky = home("light-sky", "swift-b");
-export const SwiftBDeepSky = home("deep-sky", "swift-b");
-export const SwiftBDark = home("dark", "swift-b");
-export const SwiftBLight = home("light", "swift-b");
 
 /** What Swift shows while a chat or a list is still loading. */
 const loading = (theme: ThemePreference, what: "chat" | "list"): Story => ({

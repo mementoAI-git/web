@@ -286,7 +286,7 @@ export function PanelOnThisDay({ className }: { className?: string }) {
   );
 }
 
-/* ---------- Appearance (Swift B trial) ---------- */
+/* ---------- Appearance (trial) ---------- */
 
 /**
  * The theme and layout, out of the profile menu and into the widgets, to try whether the profile
