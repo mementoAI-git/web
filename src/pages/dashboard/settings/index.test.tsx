@@ -47,10 +47,26 @@ describe("SettingsPage", () => {
       ["Security", "/settings/security"],
       ["People & Groups", "/settings/beneficiary"],
       ["Privacy & Account", "/settings/privacy"],
+      ["Community", "/settings/community"],
       ["Usage and plan", "/settings/billing"],
     ])
       expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
     expect(screen.getByRole("button", { name: "Logout" })).toBeInTheDocument();
+  });
+
+  it("lists our social accounts and Contact us on the Community page", () => {
+    renderSettings("/settings/community");
+    for (const [name, href] of [
+      ["Discord", "https://discord.gg/RzR7xJSwYg"],
+      ["X", "https://x.com/MementoAI"],
+      ["LinkedIn", "https://www.linkedin.com/company/memento-ai/"],
+      ["Facebook", "https://facebook.com/people/Memento-AI/61567679645641/"],
+    ]) {
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveAttribute("href", href);
+      expect(link).toHaveAttribute("target", "_blank");
+    }
+    expect(screen.getByRole("button", { name: "Contact us" })).toBeInTheDocument();
   });
 
   it("offers English and Spanish on the Preferences page, each named in itself", async () => {
