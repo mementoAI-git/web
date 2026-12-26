@@ -56,3 +56,18 @@ export function voiceNoteLabel(name?: string | null): string | null {
 export function displayFileName(name?: string | null): string {
   return voiceNoteLabel(name) ?? name ?? "";
 }
+
+/** Ids, long numbers and hashes: names a camera or the server made up, not a person. */
+const MACHINE_NAME = /[0-9a-f]{8}-[0-9a-f]{4}-|\d{6,}|[0-9a-f]{16,}|^[a-z]{2,4}[_-]?\d+$/i;
+
+/**
+ * What to call a file in a viewer. A made-up name ("27486e31-…_2612….jpeg",
+ * "IMG_0042.jpg") becomes the kind of file ("Photo"); a name someone chose
+ * loses only its extension ("Menu.pdf" → "Menu").
+ */
+export function friendlyFileName(name: string | null | undefined, kind: string): string {
+  const voice = voiceNoteLabel(name);
+  if (voice) return voice;
+  const base = (name ?? "").trim().replace(/\.[a-z0-9]{2,5}$/i, "").trim();
+  return !base || MACHINE_NAME.test(base) ? kind : base;
+}

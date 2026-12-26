@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import endpoint from "@/api/endpoint";
 import useFetcher from "@/hooks/use-fetcher";
 import { useModal } from "@/hooks/use-modal";
@@ -33,10 +32,12 @@ export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewI
   const [downloading, setDownloading] = useState(false);
   const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
 
-  const { trigger: deleteFile, isMutating } = useFetcher(
+  const { trigger: deleteFile, isMutating: deletingFromStory } = useFetcher(
     props._id ? `${endpoint.removeFileFromMemory}/${props._id}` : null,
     "delete",
   );
+  const [removing, setRemoving] = useState(false);
+  const isMutating = deletingFromStory || removing;
 
   // File links are signed and expire; download from the current link, and get a
   // fresh one if the server turns the old one down.
@@ -72,15 +73,21 @@ export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewI
   const handleDelete = async () => {
     if (!props._id) return;
     try {
-      const result = await deleteFile({});
-      if (result?.data?._id) {
-        await mutate(`${endpoint.memories}/${result.data._id}`);
+      if (props.remove) {
+        setRemoving(true);
+        await props.remove(props._id);
+      } else {
+        const result = await deleteFile({});
+        if (result?.data?._id) {
+          await mutate(`${endpoint.memories}/${result.data._id}`);
+        }
       }
       props.onDelete(props._id);
     } catch (error) {
       console.error("Failed to delete file", error);
       toast.error("Couldn’t delete this file. Please try again.");
     } finally {
+      setRemoving(false);
       setShowDeleteConfirmation(false);
     }
   };
@@ -144,44 +151,43 @@ export default function ActionBtn({ variant = "viewer", ...props }: FilePreviewI
 
   return (
     <div className="flex items-center justify-end gap-1 sm:gap-3">
-      {props._id && showDeleteConfirmation &&
-        createPortal(
-          <DeleteMemoryAttachment
-            loading={isMutating}
-            open={showDeleteConfirmation}
-            close={() => setShowDeleteConfirmation(false)}
-            onDelete={handleDelete}
-          />,
-          document.body,
-        )}
+      {/* Inside the viewer, not portalled: the viewer's focus trap blocks every click outside it. */}
+      {props._id && showDeleteConfirmation ? (
+        <DeleteMemoryAttachment
+          loading={isMutating}
+          open
+          close={() => { if (!isMutating) setShowDeleteConfirmation(false); }}
+          onDelete={() => void handleDelete()}
+        />
+      ) : null}
       {props._id && !props.readOnly && (
         <button
           type="button"
-          className="overlay-control overlay-control-destructive flex size-10 items-center justify-center rounded-full text-text-error-strong"
+          className="overlay-control overlay-control-destructive flex size-9 items-center justify-center rounded-full text-text-error-strong"
           onClick={() => setShowDeleteConfirmation(true)}
           aria-label="Delete file"
         >
-          <Trash2 className="size-5" aria-hidden />
+          <Trash2 className="size-[18px]" aria-hidden />
         </button>
       )}
       <button
         type="button"
-        className="overlay-control flex size-10 items-center justify-center rounded-full text-text-neutral-strong disabled:opacity-50"
+        className="overlay-control flex size-9 items-center justify-center rounded-full text-text-neutral-strong disabled:opacity-50"
         onClick={handleDownload}
         disabled={downloading}
         aria-busy={downloading}
         aria-label="Download file"
       >
-        {downloading ? <Spinner loading className="!m-0 !text-text-neutral-weaker" /> : <Download className="size-5" aria-hidden />}
+        {downloading ? <Spinner loading className="!m-0 !text-text-neutral-weaker" /> : <Download className="size-[18px]" aria-hidden />}
       </button>
       <button
         type="button"
         onClick={() => close?.("file-preview")}
-        className="overlay-control flex size-10 items-center justify-center rounded-full text-text-neutral-strong"
+        className="overlay-control flex size-9 items-center justify-center rounded-full text-text-neutral-strong"
         aria-label="Close viewer"
         data-viewer-close
       >
-        <X className="size-5" aria-hidden />
+        <X className="size-[18px]" aria-hidden />
       </button>
     </div>
   );

@@ -15,6 +15,8 @@ import {
 type ChatMediaGroupProps = {
   attachments: ChatAttachment[];
   sharedAt?: string;
+  /** The member's own message: the viewer can delete a file from it. */
+  onDeleteFile?: (fileId: string) => Promise<void>;
 };
 
 const STACK_TILE_CLASS =
@@ -30,12 +32,18 @@ const STACK_SLOTS: Record<number, string[]> = {
   ],
 };
 
+/** Chat files can only be deleted from the member's own message, through it. */
+function viewerProps(files: ConversationPreviewFile[], startIndex: number, onDeleteFile?: (fileId: string) => Promise<void>) {
+  return onDeleteFile ? { files, startIndex, onDeleteFile } : { files, startIndex, readOnly: true };
+}
+
 function VisualTile({
   file,
   index,
   files,
   sharedAt,
   className,
+  onDeleteFile,
   overflowCount = 0,
 }: {
   file: ConversationPreviewFile;
@@ -44,11 +52,12 @@ function VisualTile({
   sharedAt?: string;
   className?: string;
   overflowCount?: number;
+  onDeleteFile?: (fileId: string) => Promise<void>;
 }) {
   const { push } = useModal();
   const { src, onError } = useSignedMediaAccess(file);
   const kind = classifyConversationFile(file);
-  const openViewer = () => push?.("file-preview", { files, startIndex: index });
+  const openViewer = () => push?.("file-preview", viewerProps(files, index, onDeleteFile));
 
   return (
     <button
@@ -85,7 +94,7 @@ function VisualTile({
         />
       )}
       {overflowCount > 0 ? (
-        <span className="absolute inset-0 flex items-center justify-center bg-overlay-backdrop/55 font-geist text-2xl font-semibold text-white">
+        <span className="absolute inset-0 flex items-center justify-center bg-overlay-backdrop/55 font-geist text-lg font-semibold text-white">
           +{overflowCount}
         </span>
       ) : null}
@@ -97,10 +106,12 @@ function CompactFileRow({
   file,
   index,
   files,
+  onDeleteFile,
 }: {
   file: ConversationPreviewFile;
   index: number;
   files: ConversationPreviewFile[];
+  onDeleteFile?: (fileId: string) => Promise<void>;
 }) {
   const { push } = useModal();
   const { src } = useSignedMediaAccess(file);
@@ -111,7 +122,7 @@ function CompactFileRow({
       <SavedVoiceNoteTile
         file={file}
         label={`${label} in viewer`}
-        onOpen={() => push?.("file-preview", { files, startIndex: index })}
+        onOpen={() => push?.("file-preview", viewerProps(files, index, onDeleteFile))}
       />
     );
   }
@@ -137,7 +148,7 @@ function CompactFileRow({
   );
 }
 
-export function ChatMediaGroup({ attachments, sharedAt }: ChatMediaGroupProps) {
+export function ChatMediaGroup({ attachments, sharedAt, onDeleteFile }: ChatMediaGroupProps) {
   if (!attachments.length) return null;
   const files: ConversationPreviewFile[] = attachments.map((attachment) => ({
     ...normalizeChatAttachment(attachment),
@@ -161,10 +172,10 @@ export function ChatMediaGroup({ attachments, sharedAt }: ChatMediaGroupProps) {
       {visual.length ? (
         <div
           className={cn(
-            visualLayout === "single" && "w-[260px] max-w-full p-2",
-            visualLayout === "stack" && "relative w-[300px] max-w-full",
+            visualLayout === "single" && "w-[200px] max-w-full p-2",
+            visualLayout === "stack" && "relative w-[220px] max-w-full",
             visualLayout === "stack" && (visual.length === 2 ? "aspect-square" : "aspect-[3/4]"),
-            visualLayout === "grid" && "grid w-full max-w-[380px] grid-cols-2 gap-1 overflow-hidden rounded-xl bg-fill-neutral-weaker p-1",
+            visualLayout === "grid" && "grid w-full max-w-[240px] grid-cols-2 gap-0.5 overflow-hidden rounded-xl bg-fill-neutral-weaker p-0.5",
           )}
           data-layout={visualLayout}
         >
@@ -175,6 +186,7 @@ export function ChatMediaGroup({ attachments, sharedAt }: ChatMediaGroupProps) {
               index={index}
               files={visualFiles}
               sharedAt={sharedAt}
+              onDeleteFile={onDeleteFile}
               overflowCount={
                 visualLayout === "grid" && visibleIndex === 3
                   ? Math.max(0, visual.length - 4)
@@ -182,10 +194,10 @@ export function ChatMediaGroup({ attachments, sharedAt }: ChatMediaGroupProps) {
               }
               className={cn(
                 visualLayout === "single" && "block w-full -rotate-2 rounded-[22px] shadow-lg ring-1 ring-stroke-neutral-weaker transition-[rotate,scale] duration-150 hover:scale-[1.02] hover:rotate-0 motion-reduce:transition-none",
-                visualLayout === "single" && "[&_img]:block [&_img]:h-auto [&_img]:max-h-[340px] [&_img]:w-full",
+                visualLayout === "single" && "[&_img]:block [&_img]:h-auto [&_img]:max-h-[260px] [&_img]:w-full",
                 visualLayout === "stack" && STACK_TILE_CLASS,
                 visualLayout === "stack" && STACK_SLOTS[visual.length]?.[visibleIndex],
-                visualLayout === "grid" && "aspect-[4/3] w-full",
+                visualLayout === "grid" && "aspect-square w-full rounded-[10px]",
               )}
             />
           ))}
@@ -194,7 +206,7 @@ export function ChatMediaGroup({ attachments, sharedAt }: ChatMediaGroupProps) {
       {compact.length ? (
         <div className="grid w-full max-w-[380px] gap-2 sm:grid-cols-2">
           {compact.map(({ file, index }) => (
-            <CompactFileRow key={file._id || `${file.name}-${index}`} file={file} index={index} files={audioFiles} />
+            <CompactFileRow key={file._id || `${file.name}-${index}`} file={file} index={index} files={audioFiles} onDeleteFile={onDeleteFile} />
           ))}
         </div>
       ) : null}

@@ -2469,11 +2469,10 @@ input:autofill + button { color: rgba(5, 17, 34, 0.6); }
     gap: 8px;
   }
   .story-viewer-media {
-    flex-direction: row;
-    align-items: flex-end;
     padding-top: 0;
   }
   .story-viewer-media > div:first-child { padding-bottom: 0; }
+  .story-viewer-media .story-polaroids { max-width: 240px; }
 }
 
 /*

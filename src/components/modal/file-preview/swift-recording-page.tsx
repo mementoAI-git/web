@@ -20,6 +20,7 @@ export function SwiftRecordingPage({
   setIndex,
   onDelete,
   readOnly,
+  remove,
   eyebrow,
   heading,
   meta,
@@ -31,6 +32,7 @@ export function SwiftRecordingPage({
   setIndex: Dispatch<SetStateAction<number>>;
   onDelete: (id: string) => void;
   readOnly?: boolean;
+  remove?: (id: string) => Promise<void>;
   /** What kind of recording it is, shown above a story's title. */
   eyebrow: string | null;
   heading: string;
@@ -103,7 +105,7 @@ export function SwiftRecordingPage({
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
-                  <ActionBtn {...active} onDelete={onDelete} readOnly={readOnly} variant="swift" />
+                  <ActionBtn {...active} onDelete={onDelete} readOnly={readOnly} remove={remove} variant="swift" />
                   {files.length > 1 ? (
                     <>
                       <button type="button" onClick={() => step(-1)} disabled={index === 0} aria-label="Previous file" className="swift-chip flex size-9 cursor-pointer items-center justify-center rounded-full text-[var(--swift-text)] disabled:cursor-default disabled:opacity-40">

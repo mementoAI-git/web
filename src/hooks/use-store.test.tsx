@@ -38,6 +38,26 @@ describe("StoreProvider / useStore", () => {
     expect(result.current.auth).toEqual(mockAuth);
   });
 
+  it("setAuth opens on the session's user so sign-in skips the bare profile loader", async () => {
+    const { result } = renderHook(() => useStore(), { wrapper });
+    await waitFor(() => expect(result.current.hydrated).toBe(true));
+
+    const sessionUser = { _id: "u1", email: "a@b.com", onboarding_status: "completed" };
+    act(() => result.current.setAuth?.({ ...mockAuth, user: sessionUser }));
+
+    expect(result.current.user).toEqual(sessionUser);
+  });
+
+  it("setAuth replaces another account's user instead of merging into it", async () => {
+    const { result } = renderHook(() => useStore(), { wrapper });
+    await waitFor(() => expect(result.current.hydrated).toBe(true));
+
+    act(() => result.current.setUser?.({ _id: "old", nickname: "Old" } as unknown as import("@/utility/interface").IUser));
+    act(() => result.current.setAuth?.({ ...mockAuth, user: { _id: "new", email: "n@b.com" } }));
+
+    expect(result.current.user).toEqual({ _id: "new", email: "n@b.com" });
+  });
+
   it("setUser updates user state", async () => {
     const { result } = renderHook(() => useStore(), { wrapper });
     await waitFor(() => expect(result.current.hydrated).toBe(true));

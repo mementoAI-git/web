@@ -1,41 +1,22 @@
 import "@/components/motion/nav-icon-motion.css";
-import { useLayoutEffect, useRef } from "react";
-
-/** Longer than this after the press, the page was reached some other way. */
-const PRESS_WINDOW_MS = 1500;
-
-/**
- * Kept outside React: Feedback and My plan open beside a sidebar of their own, so the item
- * that was pressed and the one that lights up can be different elements.
- */
-let lastPress = { title: "", at: -Infinity };
+import { useRef, type PointerEvent } from "react";
 
 const motionName = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
 
-/** Plays a sidebar icon's small animation when it is selected by a press, not on page load. */
-export function useNavIconMotion(title: string, active: boolean) {
+/**
+ * Plays a sidebar icon's small animation when the pointer comes onto its item, line icon or emoji
+ * alike. Only a mouse: a tap has no hover, and pressing an item doesn't play it.
+ */
+export function useNavIconMotion(title: string) {
   const iconRef = useRef<HTMLSpanElement>(null);
 
-  useLayoutEffect(() => {
+  const playOnHover = (event: PointerEvent) => {
     const icon = iconRef.current;
-    if (!icon) return;
-    if (!active) delete icon.dataset.navMotion;
-    else if (lastPress.title === title && performance.now() - lastPress.at < PRESS_WINDOW_MS)
-      icon.dataset.navMotion = motionName(title);
-  }, [active, title]);
-
-  const notePress = () => {
-    lastPress = { title, at: performance.now() };
-  };
-
-  /** For items that open something without becoming the current page. */
-  const playNow = () => {
-    const icon = iconRef.current;
-    if (!icon) return;
+    if (event.pointerType !== "mouse" || !icon) return;
     delete icon.dataset.navMotion;
-    void icon.offsetWidth; // Restarts the animation on a second press.
+    void icon.offsetWidth; // Restarts the animation when the pointer comes back.
     icon.dataset.navMotion = motionName(title);
   };
 
-  return { iconRef, notePress, playNow };
+  return { iconRef, playOnHover };
 }

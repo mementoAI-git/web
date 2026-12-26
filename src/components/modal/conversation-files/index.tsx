@@ -22,6 +22,7 @@ import {
   type ConversationPreviewFile,
 } from "@/pages/dashboard/chat/conversation/conversation-assets";
 import { loadAllConversationMessages, mergeMessages } from "./conversation-history";
+import { deleteMessageFile, withoutFile } from "@/features/chat/message-reactions";
 
 export type ConversationFilesModalData = {
   /** Missing for a chat that has no saved history yet; only `messages` are shown. */
@@ -220,10 +221,23 @@ export default function ConversationFiles({ data }: { data: ConversationFilesMod
   const links = filter === "links" ? filtered.links : [];
 
   const openAssets = useCallback((assets: ConversationFileAsset[], selected: ConversationFileAsset) => {
-    const files: ConversationPreviewFile[] = assets.map((asset) => ({ ...asset.file, sharedAt: asset.sharedAt }));
+    const ownMessage = (asset: ConversationFileAsset) =>
+      Boolean(asset.messageId && messages.find((message) => message._id === asset.messageId)?.role === "user");
+    // Only files the member sent can be deleted; Memento's stay read-only.
+    const files: ConversationPreviewFile[] = assets.map((asset) => ({ ...asset.file, sharedAt: asset.sharedAt, readOnly: !ownMessage(asset) }));
     const startIndex = assets.findIndex((asset) => asset.key === selected.key);
-    push?.("file-preview", { files, startIndex: Math.max(0, startIndex) });
-  }, [push]);
+    const onDeleteFile = async (fileId: string) => {
+      const messageId = assets.find((asset) => asset.file._id === fileId)?.messageId;
+      if (!messageId) throw new Error("No message for this file");
+      const { deleted } = await deleteMessageFile(messageId, fileId);
+      setMessages((current) => current.flatMap((message) => {
+        if (message._id !== messageId) return [message];
+        const next = withoutFile(message, fileId, deleted);
+        return next ? [next] : [];
+      }));
+    };
+    push?.("file-preview", { files, startIndex: Math.max(0, startIndex), onDeleteFile });
+  }, [messages, push]);
 
   const noResults = visualMedia.length + audioMedia.length + docs.length + links.length === 0;
   const emptyLabel = !chosenFilter && !firstWithFiles ? "files" : filter === "docs" ? "documents" : filter;

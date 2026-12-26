@@ -30,7 +30,7 @@ import { ThemeScreen } from "@/components/theme-screen";
 import { DiscordMark, XMark } from "@/components/brand-marks";
 import { useModal } from "@/hooks/use-modal";
 import { layoutIcons } from "@/components/layout-icons";
-import { layoutOptions, setLayoutMode, useLayoutMode } from "@/hooks/use-layout-mode";
+import { layoutOptions, setLayoutMode, useLayoutChoice } from "@/hooks/use-layout-mode";
 import {
   ArrowUpRight,
   ChevronDown,
@@ -226,7 +226,7 @@ function AccountSheet({
   const [open, setOpen] = useState(false);
   const [communityOpen, setCommunityOpen] = useState(false);
   const { theme, setTheme } = useTheme();
-  const layout = useLayoutMode();
+  const layout = useLayoutChoice();
   const run = (action: () => void) => () => {
     setOpen(false);
     action();

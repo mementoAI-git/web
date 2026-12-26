@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "@/test";
 import { DashboardSideBar } from "./dashboard-sidebar";
@@ -32,7 +32,7 @@ describe("NavRail", () => {
       sidebar.unmount();
       renderWithProviders(<NavRail />, { route: "/stories", auth: true });
       expect(screen.getByRole("link", { name: "Chat" })).toHaveTextContent("💬");
-      expect(screen.getByRole("button", { name: "Feedback" })).toHaveTextContent("📝");
+      expect(screen.getByRole("button", { name: "Feedback" })).toHaveTextContent("🙋");
       // The current page gets a fill, since an emoji can't take the brand colour.
       expect(screen.getByRole("link", { name: "My Stories" })).toHaveClass("bg-fill-neutral-weak");
       expect(document.querySelectorAll("svg[data-filled]")).toHaveLength(0);
@@ -57,13 +57,23 @@ describe("NavRail", () => {
     expect(shown(rail.container)).toEqual(items);
   });
 
-  it("animates an icon when it is pressed, not when the page loads", async () => {
+  it("animates an icon when the mouse comes onto it, not when the page loads or on a tap", () => {
     renderWithProviders(<NavRail />, { route: "/stories", auth: true });
     expect(document.querySelector("[data-nav-motion]")).toBeNull();
-    await userEvent.click(screen.getByRole("link", { name: "Topics" }));
-    expect(screen.getByRole("link", { name: "Topics" }).querySelector('[data-nav-motion="topics"]')).not.toBeNull();
-    await userEvent.click(screen.getByRole("link", { name: "Chat" }));
-    expect(document.querySelectorAll("[data-nav-motion]")).toHaveLength(1);
+    const topics = screen.getByRole("link", { name: "Topics" });
+    fireEvent.pointerEnter(topics, { pointerType: "touch" });
+    expect(document.querySelector("[data-nav-motion]")).toBeNull();
+    fireEvent.pointerEnter(topics, { pointerType: "mouse" });
+    expect(topics.querySelector('[data-nav-motion="topics"]')).not.toBeNull();
+  });
+
+  it("animates the emoji icons on hover too", () => {
+    setEmojiSidebarIcons(true);
+    renderWithProviders(<NavRail />, { route: "/stories", auth: true });
+    const feedback = screen.getByRole("button", { name: "Feedback" });
+    fireEvent.pointerEnter(feedback, { pointerType: "mouse" });
+    expect(feedback.querySelector('[data-nav-motion="feedback"] [data-nav-emoji]')).toHaveTextContent("🙋");
+    setEmojiSidebarIcons(false);
   });
 
   it("marks the full-screen page, not the one beneath it", () => {

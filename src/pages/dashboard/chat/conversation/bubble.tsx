@@ -4,6 +4,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import dayjs from "dayjs";
 import { ChatDesignIcon } from "@/components/chat-design-icon";
+import { ChatTypingIndicator } from "@/components/chat-typing-indicator";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { snippetReplyText, type ChatReplyQuote } from "@/utility/chat-reply-prompt";
@@ -17,6 +18,7 @@ import { ReactionBadges, ReactionPicker } from "./message-reactions";
 import { hasReactions, type MessageReactions } from "@/features/chat/message-reactions";
 import { parseMementoLink, splitConfirmations } from "./memento-links";
 import { ChatDoneCard } from "./chat-action-cards";
+import { joinReplyBubbles, replyBubbleBreaks, splitReplyBubbles } from "./reply-bubbles";
 
 type ChatAttachment = Pick<IFile, "url" | "name"> &
   Partial<Omit<IFile, "url" | "name">>;
@@ -60,11 +62,65 @@ interface IBubbleProps {
   reactionNames?: { person: string; memento: string }
   /** Set or clear the member's reaction; hidden until the message is saved. */
   onReact?: (emoji: string) => void
+  /** The member's own saved message: delete one of its files from the viewer. */
+  onDeleteFile?: (fileId: string) => Promise<void>
 }
 
 interface ITypingBubbleProps extends Pick<IBubbleProps, "text" | "modelLabel" | "topic"> {
   streamDone: boolean
   onFinish: (text: string) => void
+}
+
+/** One bubble's text: Memento's links become chips, its headings plain bold lines. */
+function ReplyMarkdown({ body, compact, showSourceCards }: { body: string; compact: boolean; showSourceCards: boolean }) {
+  return (
+      <Markdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          p: ({ children, ...props }) => (
+            <p
+              className={
+                compact
+                  ? "text-[14px] leading-relaxed"
+                  : "text-base leading-6 sm:leading-7"
+              }
+              {...props}
+            >
+              {children}
+            </p>
+          ),
+          ul: ({ children }) => <ul className="list-disc space-y-0.5 pl-5 marker:text-text-neutral-weak">{children}</ul>,
+          ol: ({ children }) => <ol className="list-decimal space-y-0.5 pl-5 marker:text-text-neutral-weak">{children}</ol>,
+          li: ({ children }) => <li className="pl-0.5 [&>p]:inline">{children}</li>,
+          h1: ({ children }) => <p className="font-semibold">{children}</p>,
+          h2: ({ children }) => <p className="font-semibold">{children}</p>,
+          h3: ({ children }) => <p className="font-semibold">{children}</p>,
+          blockquote: ({ children }) => <blockquote className="border-l-[3px] border-stroke-neutral-weak pl-3 text-text-neutral-weak">{children}</blockquote>,
+          a: ({ href, children, ...props }) => {
+            const memento = parseMementoLink(href);
+            if (memento?.kind === "share") return <ChatShareCard link={memento} compact={compact} />;
+            // Replies show linked memories as cards underneath, so the title stays plain text.
+            if (memento && showSourceCards) return <>{children}</>;
+            if (memento) return <MementoLinkChip link={memento}>{children}</MementoLinkChip>;
+            return (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                "max-w-full break-all text-text-brand-strong underline underline-offset-2 hover:opacity-80",
+              )}
+              {...props}
+            >
+              {children}
+            </a>
+            );
+          },
+        }}
+      >
+        {body}
+      </Markdown>
+  );
 }
 
 function formatMessageTime(iso?: string) {
@@ -94,6 +150,7 @@ export default function Bubble({
   reactions,
   reactionNames,
   onReact,
+  onDeleteFile,
   card,
   sources,
   allowActions = true,
@@ -117,7 +174,7 @@ export default function Bubble({
       : undefined;
 
   const handleCopy = useCallback(async () => {
-    const t = text?.trim();
+    const t = (isUser ? text : joinReplyBubbles(text ?? "")).trim();
     if (!t) return;
     try {
       await navigator.clipboard.writeText(t);
@@ -125,7 +182,7 @@ export default function Bubble({
     } catch {
       toast.error("Could not copy");
     }
-  }, [text]);
+  }, [isUser, text]);
 
   const { mins, secs } = useMemo(() => {
     if (!is_voice) return getDuration(0)
@@ -145,6 +202,24 @@ export default function Bubble({
   const showSurface =
     !hasTopMedia ||
     Boolean(body.trim() || replyQuote?.text?.trim() || inlineAttachments.length || cards.length || dones.length);
+  // Memento may send a reply as a few bubbles; reactions and actions stay under the last.
+  const bubbleParts = useMemo(() => (isUser ? [body] : splitReplyBubbles(body)), [body, isUser]);
+  const leadingParts = bubbleParts.slice(0, -1);
+  const mainBody = bubbleParts.at(-1) ?? "";
+  const surfaceClass = cn(
+    "w-fit max-w-full",
+    !hostChatDeepDive && "sky-card",
+    !isUser && "chat-reply-surface",
+    topic && !isUser ? "p-0" : "rounded-[16px] px-3 py-2",
+    (!topic || isUser) && (isUser && !compact ? "bg-fill-chat-user" : "bg-fill-neutral-weak"),
+    !isUser && hostChatDeepDive && "border-l-[3px] border-stroke-brand-strong pl-3",
+  );
+  const bodyClass = cn(
+    "flex min-w-0 max-w-full flex-col gap-2 break-words font-geist font-normal text-text-neutral-strong [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto",
+    compact
+      ? "text-[14px] leading-relaxed [&_p]:m-0 [&_p]:text-[14px] [&_p]:leading-relaxed"
+      : "text-base leading-6 sm:leading-7 [&_p]:m-0 [&_p]:text-inherit [&_p]:leading-[inherit]",
+  );
 
   if (!isUser && !card && !text.trim() && !cards.length && !dones.length && isEmpty(attatchments) && !is_voice) return null;
 
@@ -175,7 +250,7 @@ export default function Bubble({
         {card ? <div className={cn("flex w-full min-w-0 flex-col", isUser && "items-end", showSurface && "mb-1.5")}>{card}</div> : null}
         {stackedMedia.length ? (
           <div className={cn((showSurface || sharedUrls.length) && "mb-1.5")}>
-            <ChatMediaGroup attachments={stackedMedia} sharedAt={createdAt} />
+            <ChatMediaGroup attachments={stackedMedia} sharedAt={createdAt} onDeleteFile={isUser ? onDeleteFile : undefined} />
           </div>
         ) : null}
         {sharedUrls.length ? (
@@ -183,18 +258,16 @@ export default function Bubble({
             {sharedUrls.map((url) => <ChatLinkCard key={url} href={url} links={messageLinks} />)}
           </div>
         ) : null}
+        {showSurface ? leadingParts.map((part, index) => (
+          <div key={index} data-chat-surface={topic ? "topic" : "ai"} className={cn(surfaceClass, "mb-1.5")}>
+            <span className={bodyClass}>
+              <ReplyMarkdown body={part} compact={compact} showSourceCards={showSourceCards} />
+            </span>
+          </div>
+        )) : null}
         {showSurface ? <div
           data-chat-surface={isUser ? "user" : topic ? "topic" : "ai"}
-          className={cn(
-            "w-fit max-w-full",
-            !hostChatDeepDive && "sky-card",
-            !isUser && "chat-reply-surface",
-            topic && !isUser ? "p-0" : "rounded-[16px] px-3 py-2",
-            (!topic || isUser) && (isUser && !compact ? "bg-fill-chat-user" : "bg-fill-neutral-weak"),
-            !isUser &&
-              hostChatDeepDive &&
-              "border-l-[3px] border-stroke-brand-strong pl-3",
-          )}
+          className={surfaceClass}
         >
           {isUser && replyQuote?.text?.trim() ? (
             <div className="mb-1 rounded-r-[3px] border-l-[3px] border-stroke-brand-strong bg-fill-neutral-weak pl-1">
@@ -209,63 +282,11 @@ export default function Bubble({
           ) : null}
           {inlineAttachments.length ? (
             <div className={cn(body.trim() && "mb-1.5")}>
-              <ChatMediaGroup attachments={inlineAttachments} sharedAt={createdAt} />
+              <ChatMediaGroup attachments={inlineAttachments} sharedAt={createdAt} onDeleteFile={isUser ? onDeleteFile : undefined} />
             </div>
           ) : null}
-          {body.trim() ? <span
-            className={cn(
-              "flex min-w-0 max-w-full flex-col gap-2 break-words font-geist font-normal text-text-neutral-strong [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto",
-              compact
-                ? "text-[14px] leading-relaxed [&_p]:m-0 [&_p]:text-[14px] [&_p]:leading-relaxed"
-                : "text-base leading-6 sm:leading-7 [&_p]:m-0 [&_p]:text-inherit [&_p]:leading-[inherit]",
-            )}
-          >
-            <Markdown
-              remarkPlugins={[remarkGfm]}
-              components={{
-                p: ({ children, ...props }) => (
-                  <p
-                    className={
-                      compact
-                        ? "text-[14px] leading-relaxed"
-                        : "text-base leading-6 sm:leading-7"
-                    }
-                    {...props}
-                  >
-                    {children}
-                  </p>
-                ),
-                ul: ({ children }) => <ul className="list-disc space-y-0.5 pl-5 marker:text-text-neutral-weak">{children}</ul>,
-                ol: ({ children }) => <ol className="list-decimal space-y-0.5 pl-5 marker:text-text-neutral-weak">{children}</ol>,
-                li: ({ children }) => <li className="pl-0.5 [&>p]:inline">{children}</li>,
-                h1: ({ children }) => <p className="font-semibold">{children}</p>,
-                h2: ({ children }) => <p className="font-semibold">{children}</p>,
-                h3: ({ children }) => <p className="font-semibold">{children}</p>,
-                blockquote: ({ children }) => <blockquote className="border-l-[3px] border-stroke-neutral-weak pl-3 text-text-neutral-weak">{children}</blockquote>,
-                a: ({ href, children, ...props }) => {
-                  const memento = parseMementoLink(href);
-                  if (memento?.kind === "share") return <ChatShareCard link={memento} compact={compact} />;
-                  // Replies show linked memories as cards underneath, so the title stays plain text.
-                  if (memento && showSourceCards) return <>{children}</>;
-                  if (memento) return <MementoLinkChip link={memento}>{children}</MementoLinkChip>;
-                  return (
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      "max-w-full break-all text-text-brand-strong underline underline-offset-2 hover:opacity-80",
-                    )}
-                    {...props}
-                  >
-                    {children}
-                  </a>
-                  );
-                },
-              }}
-            >
-              {body}
-            </Markdown>
+          {mainBody.trim() ? <span className={bodyClass}>
+            <ReplyMarkdown body={mainBody} compact={compact} showSourceCards={showSourceCards} />
           </span> : null}
           {dones.length ? (
             <div className={cn("flex flex-col gap-2", text.trim() && "mt-2")}>
@@ -364,8 +385,13 @@ export default function Bubble({
 }
 
 
+/** How long Memento seems to type before its next bubble. */
+const BUBBLE_PAUSE_MS = 700;
+
 export function TypingBubble({ text, streamDone, onFinish, modelLabel, topic }: ITypingBubbleProps) {
   const [displayLength, setDisplayLength] = useState(0);
+  const [pausing, setPausing] = useState(false);
+  const pausedUntil = useRef(0);
   const finishedTextRef = useRef("");
   const safeText = text || "";
 
@@ -375,13 +401,23 @@ export function TypingBubble({ text, streamDone, onFinish, modelLabel, topic }: 
       finishedTextRef.current = "";
       return;
     }
+    const breaks = replyBubbleBreaks(safeText);
 
     const interval = setInterval(() => {
+      const paused = Date.now() < pausedUntil.current;
+      setPausing(paused);
+      if (paused) return;
       setDisplayLength((prev) => {
         if (prev >= safeText.length) return prev;
         // Reveal 1-3 chars per tick for smoother typing.
-        const next = prev + (safeText.length - prev > 24 ? 3 : 1);
-        return Math.min(next, safeText.length);
+        const next = Math.min(prev + (safeText.length - prev > 24 ? 3 : 1), safeText.length);
+        // At a new bubble: finish this one, then wait a moment as if typing the next.
+        const crossed = breaks.find((gap) => gap.start > prev && gap.start <= next);
+        if (crossed) {
+          pausedUntil.current = Date.now() + BUBBLE_PAUSE_MS;
+          return crossed.end;
+        }
+        return next;
       });
     }, 16);
 
@@ -397,7 +433,12 @@ export function TypingBubble({ text, streamDone, onFinish, modelLabel, topic }: 
     onFinish(safeText);
   }, [displayLength, onFinish, safeText, streamDone]);
 
-  return <Bubble role="ai" topic={topic} text={safeText.slice(0, displayLength)} modelLabel={modelLabel} />
+  return (
+    <>
+      <Bubble role="ai" topic={topic} text={safeText.slice(0, displayLength)} modelLabel={modelLabel} />
+      {pausing ? <ChatTypingIndicator /> : null}
+    </>
+  );
 }
 
 export { ChatTypingIndicator as Typing } from "@/components/chat-typing-indicator";

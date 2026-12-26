@@ -3,8 +3,8 @@ import {
   useEffect,
   useRef,
   useState,
+  type ComponentProps,
   type CSSProperties,
-  type ReactNode,
 } from "react";
 import { Archive } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -19,6 +19,7 @@ import type { IMemory } from "@/utility/interface";
 import { PageHeading } from "@/pages/dashboard/component/page-heading";
 import { useRequestRecovery } from "@/hooks/use-request-recovery";
 import type { EnrichmentCategory } from "@/features/enrichment/enrichment-categories";
+import type { ChatOpener } from "@/features/chat/chat-opener";
 import { EnrichmentFieldsTable } from "@/features/insights/enrichment-fields-table";
 import { getEnrichmentField } from "@/features/insights/enrichment-fields";
 import {
@@ -67,6 +68,71 @@ type View =
   | { kind: "insight"; insight: Insight }
   | { kind: "observation"; item: ObservationItem }
   | { kind: "field"; field: EnrichmentCategory };
+
+/**
+ * Observations or preferences, with their loading, generating, error and empty states. A component,
+ * not a helper called during render: the translation compiler gives anything returning JSX its own
+ * hook, and a helper's hook would change the page's hook count as the shown section switched.
+ */
+function ObservationSection({
+  items,
+  emptyTitle,
+  emptyBody,
+  failed,
+  loading,
+  generating,
+  onRetry,
+  onOpen,
+  onChanged,
+  onForget,
+}: {
+  items: ObservationItem[];
+  emptyTitle: string;
+  emptyBody: string;
+  failed: boolean;
+  loading: boolean;
+  generating: boolean;
+  onRetry: () => void;
+  onOpen: (item: ObservationItem) => void;
+  onChanged: ComponentProps<typeof ObservationList>["onChanged"];
+  onForget: ComponentProps<typeof ObservationList>["onForget"];
+}) {
+  if (failed)
+    return (
+      <div className="insights-empty">
+        <p>Couldn’t load your insights.</p>
+        <Button variant="outline" onClick={onRetry}>
+          Retry insights
+        </Button>
+      </div>
+    );
+  if (loading && !generating && !items.length)
+    return <SwiftCardRowsSkeleton label="Loading your insights" />;
+  if ((loading || generating) && !items.length)
+    return (
+      <div className="insights-empty" role="status">
+        <Spinner />
+        {generating
+          ? "Going through what you’ve shared…"
+          : "Loading your insights…"}
+      </div>
+    );
+  return (
+    <ObservationList
+      items={items}
+      onOpen={onOpen}
+      onChanged={onChanged}
+      onForget={onForget}
+      empty={
+        <div className="insights-empty">
+          <Archive className="size-8 text-icon-neutral-weak" aria-hidden />
+          <p className="text-text-neutral-strong">{emptyTitle}</p>
+          <p>{emptyBody}</p>
+        </div>
+      }
+    />
+  );
+}
 
 export default function InsightsPage() {
   const { push } = useModal();
@@ -142,47 +208,16 @@ export default function InsightsPage() {
     .filter((item) => item.field === "key_preferences")
     .map(toItem);
 
-  function renderList(
-    items: ObservationItem[],
-    emptyTitle: string,
-    emptyBody: string,
-  ): ReactNode {
-    if (error)
-      return (
-        <div className="insights-empty">
-          <p>Couldn’t load your insights.</p>
-          <Button variant="outline" onClick={retry}>
-            Retry insights
-          </Button>
-        </div>
-      );
-    if (isLoading && !generating && !items.length)
-      return <SwiftCardRowsSkeleton label="Loading your insights" />;
-    if ((isLoading || generating) && !items.length)
-      return (
-        <div className="insights-empty" role="status">
-          <Spinner />
-          {generating
-            ? "Going through what you’ve shared…"
-            : "Loading your insights…"}
-        </div>
-      );
-    return (
-      <ObservationList
-        items={items}
-        onOpen={(item) => openView({ kind: "observation", item })}
-        onChanged={() => mutate()}
-        onForget={remove}
-        empty={
-          <div className="insights-empty">
-            <Archive className="size-8 text-icon-neutral-weak" aria-hidden />
-            <p className="text-text-neutral-strong">{emptyTitle}</p>
-            <p>{emptyBody}</p>
-          </div>
-        }
-      />
-    );
-  }
+  // What both observation lists share: how loading went and what a row can do.
+  const listState = {
+    failed: Boolean(error),
+    loading: isLoading,
+    generating,
+    onRetry: retry,
+    onOpen: (item: ObservationItem) => openView({ kind: "observation", item }),
+    onChanged: () => mutate(),
+    onForget: remove,
+  };
 
   const viewSource = async (memory: InsightSource) => {
     if (memory.type === "story") {
@@ -222,6 +257,8 @@ export default function InsightsPage() {
   const reflectOn = (field: EnrichmentCategory) =>
     navigate("/chat", {
       state: {
+        // Memento opens with what it found; the sentence is only for a host with no chat yet.
+        chatOpener: { kind: "field", field } satisfies ChatOpener,
         overviewDiscussion: `I’d like to reflect on ${getEnrichmentField(field).label.toLowerCase()}.`,
       },
     });
@@ -286,16 +323,22 @@ export default function InsightsPage() {
                     value={section}
                     onValueChange={setSection}
                     content={{
-                      observations: renderList(
-                        observations,
-                        "Your observations are taking shape",
-                        "Keep saving memories and reflecting. What Memento notices about you will appear here.",
+                      observations: (
+                        <ObservationSection
+                          {...listState}
+                          items={observations}
+                          emptyTitle="Your observations are taking shape"
+                          emptyBody="Keep saving memories and reflecting. What Memento notices about you will appear here."
+                        />
                       ),
                       insights: <InsightsPanel onOpen={openInsight} />,
-                      preferences: renderList(
-                        preferences,
-                        "No preferences yet",
-                        "As you share what you like and dislike, your preferences will appear here.",
+                      preferences: (
+                        <ObservationSection
+                          {...listState}
+                          items={preferences}
+                          emptyTitle="No preferences yet"
+                          emptyBody="As you share what you like and dislike, your preferences will appear here."
+                        />
                       ),
                       enrichment: (
                         <EnrichmentFieldsTable

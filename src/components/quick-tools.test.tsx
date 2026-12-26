@@ -5,7 +5,7 @@ import { useLocation } from "react-router-dom";
 import { renderWithProviders } from "@/test";
 import { useModal } from "@/hooks/use-modal";
 import { QuickTools } from "./quick-tools";
-import { LAYOUT_STORAGE_KEY, setLayoutMode } from "@/hooks/use-layout-mode";
+import { setLayoutMode } from "@/hooks/use-layout-mode";
 
 const music = vi.hoisted(() => ({ stopTrack: vi.fn(), pauseTrack: vi.fn(), resumeTrack: vi.fn(), setVolume: vi.fn(), isPlaying: true }));
 vi.mock("@/hooks/use-background-music", () => ({
@@ -73,7 +73,6 @@ describe("QuickTools", () => {
     await openTools();
     const button = within(screen.getByRole("region", { name: "Quick actions" })).getByRole("button", { name: "Quick note" });
     expect(button).toHaveClass("w-full", "items-center", "min-h-10");
-    expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeInTheDocument();
   });
 
   it("shows Quick note and Add people without story, voice mode or links", async () => {
@@ -89,20 +88,10 @@ describe("QuickTools", () => {
     expect(within(actions).queryByRole("button", { name: "Add story" })).not.toBeInTheDocument();
   });
 
-  it("picks the theme and layout as pictures, and remembers the layout", async () => {
-    const user = await openTools();
-    const themes = screen.getByRole("radiogroup", { name: "Theme" });
-    await user.click(within(themes).getByRole("radio", { name: "Deep sky" }));
-    expect(within(themes).getByRole("radio", { name: "Deep sky" })).toBeChecked();
-    expect(screen.getByRole("dialog", { name: "Quick tools" })).toBeInTheDocument();
-  });
-
-  it("switches between the Classic and Swift layouts and remembers the choice", async () => {
-    const user = await openTools();
-    const layouts = screen.getByRole("radiogroup", { name: "Layout" });
-    expect(within(layouts).getByRole("radio", { name: "Classic" })).toBeChecked();
-    await user.click(within(layouts).getByRole("radio", { name: "Swift" }));
-    expect(window.localStorage.getItem(LAYOUT_STORAGE_KEY)).toBe("swift");
+  it("leaves the theme and layout to the profile menu", async () => {
+    await openTools();
+    expect(screen.queryByRole("radiogroup", { name: "Theme" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("radiogroup", { name: "Layout" })).not.toBeInTheDocument();
   });
 
   it("uses a bottom sheet on mobile", async () => {

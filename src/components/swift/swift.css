@@ -133,14 +133,14 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   --swift-dock-clearance: 32px;
 }
 
-/* Content fades a little as it passes under the dock, and the veil there blurs it lightly. */
+/* Content fades out as it passes under the dock, the same way it fades under the top bar. */
 .swift-under-dock-fade {
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
 }
 .swift-under-bar-fade.swift-under-dock-fade {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), rgba(0, 0, 0, 0.45) 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
 }
 
 .swift-under-bar-fade {
@@ -148,12 +148,34 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
 }
 
+/*
+ * Settings, Insights and Feedback scroll inside their own box, so the frame can't fade them. They run
+ * down under the dock and fade there themselves, as Topics does, instead of stopping at a hard edge
+ * above it.
+ */
+[data-swift-main]:has(:is(.settings-page, .insights-page) > .insights-scroll, .feedback-page.insights-scroll) {
+  padding-bottom: 0;
+}
+[data-swift-main]:not(.swift-no-dock) :is(:is(.settings-page, .insights-page) > .insights-scroll, .feedback-page.insights-scroll) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
+}
+[data-swift-main] :is(:is(.settings-page, .insights-page) > .insights-scroll, .feedback-page.insights-scroll) .insights-main {
+  padding-bottom: calc(64px + var(--swift-dock-clearance));
+}
+
 /* ---------- Pop-out dock ---------- */
 
 .swift-dock {
   --dock-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Growing, the dock springs open and settles with a small overshoot, like something pulled up. */
+  --dock-spring: linear(0, 0.055, 0.183, 0.341, 0.502, 0.648, 0.77, 0.866, 0.936, 0.984, 1.015, 1.031, 1.038, 1.038, 1.034, 1.028, 1.022, 1.016, 1.011, 1.007, 1.004, 1.001, 1);
+  --dock-grow: 380ms;
+  /* Shrinking, it tucks away quickly and lands without a bounce. */
+  --dock-settle: cubic-bezier(0.32, 0.72, 0, 1);
+  --dock-shrink: 220ms;
   height: var(--swift-dock-height);
-  transition: height 350ms var(--dock-ease);
+  transition: height var(--dock-grow) var(--dock-spring);
   background: var(--swift-dock-bg);
   border: 1px solid var(--swift-dock-edge);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
@@ -184,8 +206,8 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   height: 46px;
   transition:
     transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
-    width 350ms var(--dock-ease),
-    height 350ms var(--dock-ease);
+    width var(--dock-grow) var(--dock-spring) var(--dock-stagger, 0ms),
+    height var(--dock-grow) var(--dock-spring) var(--dock-stagger, 0ms);
   filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.14));
 }
 
@@ -390,15 +412,6 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 :is(.dark, .deep-sky) .swift-chip-on {
   color: #0a0a0a;
   background-color: #ffffff;
-}
-
-/* Under the dock, pages blur as they scroll past it, fading out upwards. */
-.swift-dock-veil {
-  height: calc(var(--swift-dock-clearance) + 8px);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, #000 45%, transparent 100%);
 }
 
 /* ---------- Chat ---------- */
@@ -634,13 +647,9 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 
 /* ---------- The dock on Chat ---------- */
 
-/* Chat tucks its composer just above the dock, and nothing scrolls beneath the dock to blur. */
+/* Chat tucks its composer just above the dock. */
 .swift-shell[data-chat-dock] {
   --swift-dock-clearance: calc(var(--swift-dock-offset) + var(--swift-dock-height) + 14px);
-}
-
-.swift-shell[data-chat-dock] .swift-dock-veil {
-  display: none;
 }
 
 /*
@@ -650,20 +659,43 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
 .swift-dock-label {
   max-height: 13px;
   overflow: hidden;
+  /* The names come back once the dock has mostly opened. */
   transition:
-    max-height 350ms var(--dock-ease),
-    margin 350ms var(--dock-ease),
-    opacity 200ms ease-out;
+    max-height var(--dock-grow) var(--dock-spring),
+    margin var(--dock-grow) var(--dock-spring),
+    opacity 160ms ease-out 70ms;
+}
+
+/* Opening, the places rise one after another from left to right. */
+.swift-dock-link:nth-child(2) { --dock-stagger: 12ms; }
+.swift-dock-link:nth-child(3) { --dock-stagger: 24ms; }
+.swift-dock-link:nth-child(4) { --dock-stagger: 36ms; }
+
+.swift-dock-link,
+.swift-dock-divider {
+  transition:
+    width var(--dock-grow) var(--dock-spring),
+    height var(--dock-grow) var(--dock-spring);
 }
 
 .swift-dock-round {
-  transition-property: transform, background-color, height, width;
-  transition-duration: 150ms, 150ms, 350ms, 350ms;
-  transition-timing-function: ease, ease, var(--dock-ease), var(--dock-ease);
+  transition-property: transform, background-color, height, width, padding, font-size;
+  transition-duration: 150ms, 150ms, var(--dock-grow), var(--dock-grow), var(--dock-grow), var(--dock-grow);
+  transition-timing-function: ease, ease, var(--dock-spring), var(--dock-spring), var(--dock-spring), var(--dock-spring);
+}
+
+/* The Write, Record and Talk glyphs shrink with their buttons, in step with the drawings. */
+.swift-dock-round > svg {
+  width: 20px;
+  height: 20px;
+  transition:
+    width var(--dock-grow) var(--dock-spring),
+    height var(--dock-grow) var(--dock-spring);
 }
 
 .swift-shell[data-dock-min] .swift-dock {
   height: var(--swift-dock-rest-height);
+  transition: height var(--dock-shrink) var(--dock-settle);
 }
 
 /* Where the dock rests small, pages keep room for the small dock; reached for, it grows over that gap. */
@@ -675,24 +707,73 @@ html[data-layout="swift"].light-sky .deep-sky-backdrop {
   padding-bottom: 4px;
 }
 
+/* Shrinking, everything moves together, with no stagger. */
 .swift-shell[data-dock-min] .swift-dock-art {
   width: 34px;
   height: 34px;
+  transition:
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    width var(--dock-shrink) var(--dock-settle),
+    height var(--dock-shrink) var(--dock-settle);
 }
 
-/* Still read out, and shown as a tooltip; only the drawn label goes. */
+.swift-shell[data-dock-min] .swift-dock-link {
+  width: 40px;
+}
+
+.swift-shell[data-dock-min] .swift-dock-divider {
+  height: 24px;
+}
+
+.swift-shell[data-dock-min] :is(.swift-dock-link, .swift-dock-divider) {
+  transition:
+    width var(--dock-shrink) var(--dock-settle),
+    height var(--dock-shrink) var(--dock-settle);
+}
+
+/* Still read out, and shown as a tooltip; only the drawn label goes, fading before the dock shrinks. */
 .swift-shell[data-dock-min] .swift-dock-label {
   max-height: 0;
   margin-top: 0;
   opacity: 0;
+  transition:
+    max-height var(--dock-shrink) var(--dock-settle),
+    margin var(--dock-shrink) var(--dock-settle),
+    opacity 100ms ease-in;
 }
 
 .swift-shell[data-dock-min] .swift-dock-round {
   height: 36px;
+  transition-duration: 150ms, 150ms, var(--dock-shrink), var(--dock-shrink), var(--dock-shrink), var(--dock-shrink);
+  transition-timing-function: ease, ease, var(--dock-settle), var(--dock-settle), var(--dock-settle), var(--dock-settle);
 }
 
 .swift-shell[data-dock-min] .swift-dock-round:not(.swift-dock-talk) {
   width: 36px;
+}
+
+.swift-shell[data-dock-min] .swift-dock-talk {
+  padding-inline: 12px;
+  font-size: 14px;
+}
+
+.swift-shell[data-dock-min] .swift-dock-round > svg {
+  width: 16px;
+  height: 16px;
+  transition:
+    width var(--dock-shrink) var(--dock-settle),
+    height var(--dock-shrink) var(--dock-settle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swift-dock {
+    --dock-grow: 1ms;
+    --dock-shrink: 1ms;
+  }
+
+  .swift-dock-link {
+    --dock-stagger: 0ms !important;
+  }
 }
 
 /* ---------- Dialogs opened from Swift ---------- */

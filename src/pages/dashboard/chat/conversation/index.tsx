@@ -52,10 +52,9 @@ import { ChatSwitcher } from "../chat-switcher";
 import { SwiftChatSettings } from "@/components/swift/chat/swift-chat-settings";
 import { useSwiftChatPanelPlace } from "@/components/swift/chat/swift-chat-layout";
 import { SwiftTopBar } from "@/components/swift/swift-top-bar";
+import { isChatOpener, type ChatOpener } from "@/features/chat/chat-opener";
 
-type StreamlinePayload = {
-  text: string;
-  attachments: string[];
+type StreamlinePayload = ({ text: string; attachments: string[] } | { opener: ChatOpener }) & {
   memory: string;
   signal: AbortSignal;
   onChunk: (chunk: string) => void;
@@ -228,9 +227,10 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
   const sendChatMessage = useCallback(
     async (
       { text, attachments = [], replyTo }: IOnSendPayload,
-      options: { appendUserMessage: boolean },
+      options: { appendUserMessage: boolean; opener?: ChatOpener },
     ) => {
-      if (sendingRef.current || (!text.trim() && attachments.length === 0)) return;
+      const { opener } = options;
+      if (sendingRef.current || (!opener && !text.trim() && attachments.length === 0)) return;
       sendingRef.current = true;
       interrupted.current = false;
       stopSpokenReply();
@@ -249,7 +249,7 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
           setAiMessage("");
         }
 
-        if (options.appendUserMessage) {
+        if (options.appendUserMessage && !opener) {
           const trimmedReply =
             replyTo?.text?.trim() ?
               { role: replyTo.role, text: replyTo.text.trim() } :
@@ -278,8 +278,8 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
           setReplyStatus(undefined);
 
           await sendMessage({
-            text: apiText,
-            attachments: attachments.map((a) => a._id),
+            // With an opener, Memento speaks first and nothing from the host is sent.
+            ...(opener ? { opener } : { text: apiText, attachments: attachments.map((a) => a._id) }),
             memory: memory?._id,
             signal: controller.signal,
             onChunk: (chunk) => { if (mounted.current && !controller.signal.aborted) handleChuckArrival(chunk); },
@@ -371,14 +371,25 @@ function ConversationSession({ id, type = "memory", reflectionEntry }: { id: str
 
   useEffect(() => {
     const text = location.state?.overviewDiscussion;
-    if (typeof text !== "string" || !text.trim() || discussionHandled.current === location.key) return;
+    const opener = isChatOpener(location.state?.chatOpener) ? location.state.chatOpener : undefined;
+    const hasText = typeof text === "string" && Boolean(text.trim());
+    if ((!opener && !hasText) || discussionHandled.current === location.key) return;
     if (loadingMemory || loadingPrompt || (!isNew && !memory?._id)) return;
-    discussionHandled.current = location.key;
-    const remainingState = { ...location.state };
-    delete remainingState.overviewDiscussion;
-    navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: remainingState });
-    handleSend({ text, attachments: [] });
-  }, [location, loadingMemory, loadingPrompt, isNew, memory?._id, navigate, handleSend]);
+    // Sent just after this render settles, not during it: with the chat already cached it would
+    // otherwise go out on the first mount, and StrictMode's rehearsal unmount (in development)
+    // would cancel the reply while the remount saw the message as already sent.
+    const timer = setTimeout(() => {
+      discussionHandled.current = location.key;
+      const remainingState = { ...location.state };
+      delete remainingState.overviewDiscussion;
+      delete remainingState.chatOpener;
+      navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: remainingState });
+      // An opener needs a chat to speak in; a host without one starts it with the sentence.
+      if (opener && memory?._id) void sendChatMessage({ text: "", attachments: [] }, { appendUserMessage: false, opener });
+      else if (hasText) handleSend({ text, attachments: [] });
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [location, loadingMemory, loadingPrompt, isNew, memory?._id, navigate, handleSend, sendChatMessage]);
 
   const handleExportConversation = useCallback(() => {
     const hasStreaming = Boolean(aiMessage?.trim());

@@ -64,7 +64,7 @@ createRoot(document.getElementById("root")!, sentryHandler).render(
     <LingoProvider devWidget={{ enabled: false }}>
     <Phrasebook />
     <ToastPhrasebook />
-    <Sentry.ErrorBoundary fallback={<ErrorPage />}>
+    <Sentry.ErrorBoundary fallback={({ error }) => <ErrorPage error={error} />}>
       <ThemeProvider>
         <StoreProvider>
           <PostHogIdentity />

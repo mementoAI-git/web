@@ -17,7 +17,7 @@ import { themeOptions } from "@/components/theme-options";
 import { useTheme } from "@/contexts/theme";
 import type { ThemePreference } from "@/lib/theme";
 import { layoutIcons } from "@/components/layout-icons";
-import { layoutOptions, setLayoutMode, useLayoutMode } from "@/hooks/use-layout-mode";
+import { layoutOptions, setLayoutMode, useLayoutChoice } from "@/hooks/use-layout-mode";
 import { cn } from "@/utility";
 
 const rowClass =
@@ -60,7 +60,7 @@ export function AccountMenu({
   links: { x: string; discord: string };
 }) {
   const { theme, setTheme } = useTheme();
-  const layout = useLayoutMode();
+  const layout = useLayoutChoice();
   // Picking a theme or layout keeps the menu open, so the change can be seen and undone.
   const stayOpen = (event: Event) => event.preventDefault();
 

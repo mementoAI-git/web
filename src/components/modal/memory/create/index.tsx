@@ -162,6 +162,26 @@ interface CreateMemoryBaseProps extends CreateMemoryProps {
   presentation?: "original" | "overlay-b" | "overlay-c";
 }
 
+/** A component, not a helper: the Lingo compiler adds a hook to it, so calling it per draft would change the hook count. */
+function DraftRow({ rowKey, title, metadata, onLoad, onDelete }: { rowKey: string; title: string; metadata: string; onLoad: () => void; onDelete: () => void }) {
+  return (
+    <div className="drafts-menu-row">
+      <Button type="button" onClick={onLoad} variant="ghost" className="drafts-menu-load">
+        <span className="drafts-menu-thumbnail" aria-hidden="true">
+          <img src={getQuestionIdenticonUrl(rowKey)} alt="" width={40} height={40} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+        </span>
+        <span className="drafts-menu-copy">
+          <span className="drafts-menu-title">{title}</span>
+          <span className="drafts-menu-date">{metadata}</span>
+        </span>
+      </Button>
+      <Button type="button" onClick={onDelete} variant="ghost" size="icon" className="drafts-menu-delete" aria-label="Delete draft" title="Delete draft">
+        <X aria-hidden="true" />
+      </Button>
+    </div>
+  );
+}
+
 export function CreateMemory(props: CreateMemoryProps) {
   const { search } = useLocation();
   const presentation = new URLSearchParams(search).get("storyOverlay") === "C" ? "overlay-c" : "overlay-b";
@@ -921,23 +941,6 @@ function CreateMemoryBase({
     </Button>
   );
 
-  const renderDraftRow = (key: string, title: string, metadata: string, onLoad: () => void, onDelete: () => void) => (
-    <div key={key} className="drafts-menu-row">
-      <Button type="button" onClick={onLoad} variant="ghost" className="drafts-menu-load">
-        <span className="drafts-menu-thumbnail" aria-hidden="true">
-          <img src={getQuestionIdenticonUrl(key)} alt="" width={40} height={40} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
-        </span>
-        <span className="drafts-menu-copy">
-          <span className="drafts-menu-title">{title}</span>
-          <span className="drafts-menu-date">{metadata}</span>
-        </span>
-      </Button>
-      <Button type="button" onClick={onDelete} variant="ghost" size="icon" className="drafts-menu-delete" aria-label="Delete draft" title="Delete draft">
-        <X aria-hidden="true" />
-      </Button>
-    </div>
-  );
-
   const draftsDropdownContent = (
     <DropdownMenuContent
       align="end"
@@ -975,20 +978,26 @@ function CreateMemoryBase({
       {quickCaptureKeys.map((key) => {
         const raw = typeof window !== "undefined" ? localStorage.getItem(key) : null;
         const draft = raw ? parseQuickCaptureDraftJson(raw) : null;
-        return renderDraftRow(
-          key,
-          draft ? quickCaptureDraftPreviewLine(draft) : "(empty note)",
-          quickCaptureDraftKindLabel(key),
-          () => handleLoadQuickCaptureDraft(key),
-          () => handleDeleteQuickCaptureDraft(key),
+        return (
+          <DraftRow
+            key={key}
+            rowKey={key}
+            title={draft ? quickCaptureDraftPreviewLine(draft) : "(empty note)"}
+            metadata={quickCaptureDraftKindLabel(key)}
+            onLoad={() => handleLoadQuickCaptureDraft(key)}
+            onDelete={() => handleDeleteQuickCaptureDraft(key)}
+          />
         );
       })}
-      {listedDrafts.map((draft) => renderDraftRow(
-        draft.id,
-        draft.title || "Untitled draft",
-        new Date(draft.updatedAt).toLocaleString(undefined, { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }),
-        () => handleLoadDraft(draft),
-        () => handleDeleteDraft(draft.id),
+      {listedDrafts.map((draft) => (
+        <DraftRow
+          key={draft.id}
+          rowKey={draft.id}
+          title={draft.title || "Untitled draft"}
+          metadata={new Date(draft.updatedAt).toLocaleString(undefined, { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}
+          onLoad={() => handleLoadDraft(draft)}
+          onDelete={() => handleDeleteDraft(draft.id)}
+        />
       ))}
       {quickCaptureKeys.length === 0 && listedDrafts.length === 0 ? (
         <Empty className="drafts-menu-empty p-6">

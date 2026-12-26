@@ -157,8 +157,9 @@ function DetailFrame({
   children,
 }: {
   categories: EnrichmentCategory[];
-  subtitle: string;
-  note: React.ReactNode;
+  subtitle: React.ReactNode;
+  /** The summary box under the card; an enrichment field has none. */
+  note?: React.ReactNode;
   onBack: () => void;
   action?: React.ReactNode;
   children: React.ReactNode;
@@ -215,17 +216,19 @@ function DetailFrame({
         </div>
         {action}
       </div>
-      <div className="insights-note">
-        <img
-          src={aiFillIcon}
-          alt=""
-          aria-hidden="true"
-          className="size-6 shrink-0 object-contain"
-        />
-        <div className="min-w-0 font-inter text-sm text-text-neutral-strong">
-          {note}
+      {note ? (
+        <div className="insights-note">
+          <img
+            src={aiFillIcon}
+            alt=""
+            aria-hidden="true"
+            className="size-6 shrink-0 object-contain"
+          />
+          <div className="min-w-0 font-inter text-sm text-text-neutral-strong">
+            {note}
+          </div>
         </div>
-      </div>
+      ) : null}
       <div className="mt-6 flex flex-col gap-6">{children}</div>
     </div>
   );
@@ -307,9 +310,9 @@ export function EnrichmentFieldDetail({
   return (
     <DetailFrame
       categories={[field]}
-      subtitle="Memories that shape this field"
+      // What the field is about, under its name; it has no summary box, as insights do.
+      subtitle={getEnrichmentField(field).description}
       onBack={onBack}
-      note={getEnrichmentField(field).description}
       action={
         <Button
           variant="outline"

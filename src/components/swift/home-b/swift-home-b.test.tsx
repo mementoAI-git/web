@@ -17,7 +17,7 @@ vi.mock("./panel-widgets", () => ({
   PanelAmbience: () => null,
   PanelOnThisDay: () => null,
   PanelShortcuts: () => null,
-  PanelHelpLinks: () => null,
+  PanelAppearance: () => <p>Appearance widget</p>,
 }));
 
 const plan = vi.hoisted(() => ({ tier: "free" as string | undefined }));
@@ -34,23 +34,31 @@ function setWidth(width: number) {
 
 const panel = () => document.querySelector('aside[aria-label="Widgets"]');
 
-describe("Swift Home B's widget panel", () => {
+describe("Swift Home's widgets", () => {
   beforeEach(() => {
     localStorage.clear();
     setWidth(1440);
   });
 
-  it("shows on wide screens, hides and shows again, and remembers the choice", async () => {
+  it("opens from the Widgets button by the streak, closes again, and remembers the choice", async () => {
     const user = userEvent.setup();
     const { unmount } = render(<SwiftHomeB />);
     expect(panel()).toHaveAttribute("data-open");
+    const toggle = screen.getByRole("button", { name: "Widgets" });
+    // Dark while open, like the chat settings button.
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    expect(toggle).toHaveClass("swift-chip-on");
+    // The theme and layout sit in the widgets, under the calendar.
+    expect(screen.getByText("Appearance widget")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Hide widgets" }));
+    await user.click(toggle);
     expect(panel()).not.toHaveAttribute("data-open");
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+    expect(toggle).toHaveClass("swift-chip");
     expect(localStorage.getItem(PANEL_STORAGE_KEY)).toBe("hidden");
     unmount();
 
-    // Coming back, it stays hidden until shown again.
+    // Coming back, they stay hidden until opened again.
     render(<SwiftHomeB />);
     expect(panel()).not.toHaveAttribute("data-open");
     await user.click(screen.getByRole("button", { name: "Widgets" }));
@@ -63,7 +71,7 @@ describe("Swift Home B's widget panel", () => {
     setWidth(1000);
     render(<SwiftHomeB />);
     expect(panel()).not.toHaveAttribute("data-open");
-    expect(screen.getByRole("button", { name: "Widgets" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Widgets" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("offers Memento Pro above the insight to accounts not on Pro", () => {
@@ -74,11 +82,5 @@ describe("Swift Home B's widget panel", () => {
     plan.tier = "pro";
     render(<SwiftHomeB />);
     expect(screen.queryByRole("button", { name: "Upgrade to Pro" })).not.toBeInTheDocument();
-  });
-
-  it("marks Edit widgets as coming soon", () => {
-    render(<SwiftHomeB />);
-    expect(screen.getByRole("button", { name: /Edit widgets/ })).toBeDisabled();
-    expect(screen.getByText("Coming soon")).toBeInTheDocument();
   });
 });

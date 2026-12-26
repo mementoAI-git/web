@@ -28,11 +28,9 @@ export default function SideBarItem({
   const ShownIcon = active && ActiveIcon ? ActiveIcon : Icon;
   const label = usePhrase()(title);
 
-  const { iconRef, notePress, playNow } = useNavIconMotion(title, active);
+  const { iconRef, playOnHover } = useNavIconMotion(title);
 
   const handleClick = () => {
-    if (ActiveIcon) notePress();
-    else playNow();
     if (link) {
       navigate(link);
     }
@@ -47,6 +45,7 @@ export default function SideBarItem({
         title={label}
         isActive={active}
         onClick={handleClick}
+        onPointerEnter={playOnHover}
         className={cn(
           "[&_svg]:size-5 h-11 gap-3 px-3 py-2.5 font-inter text-sm font-normal md:h-9 md:gap-2.5 md:py-2 md:[&_svg]:size-[18px]",
           "navigation-button",

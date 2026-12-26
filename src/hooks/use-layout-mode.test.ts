@@ -11,6 +11,14 @@ describe("layout mode", () => {
     expect(layoutOptions.map(({ label }) => label)).toEqual(["Swift", "Classic"]);
   });
 
+  it("moves people who picked the Swift B experiment to Swift, which it became", async () => {
+    window.localStorage.setItem(LAYOUT_STORAGE_KEY, "swift-b");
+    vi.resetModules();
+    const fresh = await import("./use-layout-mode");
+    expect(document.documentElement.dataset.layout).toBe("swift");
+    fresh.setLayoutMode("new");
+  });
+
   it("stores Swift and marks the root element so its sky applies", () => {
     setLayoutMode("swift");
     expect(window.localStorage.getItem(LAYOUT_STORAGE_KEY)).toBe("swift");

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import useSWR from "swr";
 import dayjs from "dayjs";
 import { ChevronRight, Pause, Play, Settings, SkipBack, SkipForward, UserPlus } from "lucide-react";
+import lightBulb from "@/assets/fluent-3d/light_bulb.png";
 import { useModal } from "@/hooks/use-modal";
 import { getPromptAccent } from "@/pages/dashboard/overview/sections/prompt-accent";
 import type { IResponse } from "@/api/interface";
@@ -11,7 +12,12 @@ import { storyDestination } from "@/lib/story-destination";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { IMemory } from "@/utility/interface";
 import { cn } from "@/utility";
-import { DISCORD_URL, X_URL } from "@/utility/community-links";
+import { useTheme } from "@/contexts/theme";
+import type { ThemePreference } from "@/lib/theme";
+import { themeOptions } from "@/components/theme-options";
+import { ThemeScreen } from "@/components/theme-screen";
+import { layoutIcons } from "@/components/layout-icons";
+import { layoutOptions, setLayoutMode, useLayoutChoice } from "@/hooks/use-layout-mode";
 import { WidgetLabel, WidgetNote } from "../home/widget";
 import { SignedPhoto, Vinyl } from "../home/widgets";
 import { SwipeDots, SwipeTrack, type SwipeTrackHandle } from "../home/swipe-track";
@@ -45,7 +51,7 @@ export function PanelCalendar({ className }: { className?: string }) {
           <WidgetLabel id="swift-b-calendar" className="text-[var(--text-success-strong)]">
             {today.format("dddd")}
           </WidgetLabel>
-          <p className="mt-1 font-garamond text-[56px] leading-[56px] tracking-[-0.02em] text-[var(--swift-text)]">{today.date()}</p>
+          <p className="mt-1 font-garamond text-[44px] leading-[44px] tracking-[-0.02em] text-[var(--swift-text)]">{today.date()}</p>
         </div>
         <div className="shrink-0 text-right">
           <time dateTime={now.toISOString()} className="block font-rounded text-[22px] font-normal leading-7 tabular-nums text-[var(--swift-text-body)]">
@@ -73,7 +79,7 @@ export function PanelCalendar({ className }: { className?: string }) {
               <span aria-hidden className={cn("font-azeret text-[11px] leading-4", isToday ? "text-[var(--swift-text)]" : "text-[var(--swift-text-muted)]")}>
                 {WEEKDAYS[i]}
               </span>
-              <span aria-hidden className={cn("font-rounded text-[18px] leading-6 tabular-nums", isToday ? "font-semibold" : "font-normal")}>{day.date()}</span>
+              <span aria-hidden className={cn("font-rounded text-[16px] leading-6 tabular-nums", isToday ? "font-semibold" : "font-normal")}>{day.date()}</span>
               {hasStory ? <span aria-hidden className="absolute bottom-0.5 size-1 rounded-full bg-[var(--text-success-strong)]" /> : null}
             </li>
           );
@@ -112,22 +118,22 @@ export function PanelWeather({ className }: { className?: string }) {
 
 /* ---------- Insight ---------- */
 
-/** Only the insight's key phrase in italic brown, as on the reflection cards; the rest stays plain. */
+/** Only the insight's key phrase in italic, in the theme's accent; the rest stays plain. */
 function InsightTitle({ text }: { text: string }) {
   const accent = getPromptAccent(text);
   if (!accent) return <>{text}</>;
   return (
     <>
       {text.slice(0, accent.start)}
-      <i className="text-[#B44A0C]">{text.slice(accent.start, accent.end)}</i>
+      <i className="text-[var(--swift-accent-text)]">{text.slice(accent.start, accent.end)}</i>
       {text.slice(accent.end)}
     </>
   );
 }
 
 /**
- * The newest insight. The whole card opens it; "All insights", set apart below a hairline, opens the
- * Insights page. The badge says how many stories it comes from.
+ * The newest insight, in the theme's card. A small line says how many stories it comes from, the
+ * insight follows, and "All insights" opens the Insights page. The whole card opens the insight.
  */
 export function PanelInsight({ className }: { className?: string }) {
   const { list, isLoading } = useInsights();
@@ -139,45 +145,47 @@ export function PanelInsight({ className }: { className?: string }) {
   return (
     <section
       aria-labelledby="swift-b-insight"
-      className={cn("swift-insight swift-insight-b relative isolate flex min-w-0 flex-col rounded-[22px] p-6 pb-4", insight && "transition-transform active:scale-[0.99]", className)}
+      className={cn("swift-card swift-panel-card relative isolate flex min-w-0 flex-col", insight && "transition-transform active:scale-[0.99]", className)}
     >
-      <header className="flex items-center justify-between gap-3">
-        <WidgetLabel id="swift-b-insight" className="text-[rgba(10,10,10,0.55)]">
+      <header className="flex min-w-0 items-center gap-1.5">
+        <img src={lightBulb} alt="" aria-hidden draggable={false} className="pointer-events-none size-5 shrink-0 select-none" />
+        <h2 id="swift-b-insight" className="min-w-0 truncate font-rounded text-[13px] font-medium leading-5 text-[var(--swift-text-muted)]">
           Insight
-        </WidgetLabel>
-        {insight ? (
-          <span className="rounded-full bg-[rgba(10,10,10,0.06)] px-2.5 py-0.5 font-rounded text-[12px] font-medium text-[rgba(10,10,10,0.6)]">
-            {insight.source_count} {insight.source_count === 1 ? "story" : "stories"}
-          </span>
-        ) : null}
+          {insight ? (
+            // An explicit space: the translation compiler drops a bare one between two values.
+            <span className="swift-insight-count">
+              {" "}
+              · {insight.source_count}{" "}
+              {insight.source_count === 1 ? "story" : "stories"}
+            </span>
+          ) : null}
+        </h2>
       </header>
       {isLoading ? (
-        <Skeleton className="mt-4 h-16 w-full bg-black/5" />
+        <Skeleton className="mt-3 h-12 w-full" />
       ) : insight ? (
         <button
           type="button"
           onClick={openInsight}
-          className="mt-3 cursor-pointer text-left font-garamond text-[26px] font-normal leading-8 text-[#0a0a0a] outline-none after:absolute after:inset-0 after:rounded-[22px] focus-visible:after:ring-2 focus-visible:after:ring-[#0a0a0a]"
+          className="mt-2 cursor-pointer text-left font-garamond text-[19px] font-normal leading-6 text-[var(--swift-text)] outline-none after:absolute after:inset-0 after:rounded-[22px] focus-visible:after:ring-2 focus-visible:after:ring-[var(--swift-text)]"
         >
-          <span className="line-clamp-4">
+          <span className="line-clamp-3">
             <InsightTitle text={insight.title} />
           </span>
         </button>
       ) : (
-        <p className="mt-3 font-garamond text-[22px] leading-7 text-[#0a0a0a]">
+        <p className="mt-2 font-garamond text-[19px] leading-6 text-[var(--swift-text)]">
           {list?.generating ? "Finding patterns in your stories…" : "Insights appear once you’ve shared a few stories."}
         </p>
       )}
-      <div className="relative z-10 mt-5 flex justify-end border-t border-black/10 pt-3">
-        <button
-          type="button"
-          onClick={() => navigate("/insights")}
-          className="flex h-10 cursor-pointer items-center gap-1 rounded-full px-3 font-rounded text-[15px] font-medium text-[rgba(10,10,10,0.7)] transition-[background-color,color,transform] hover:text-[#0a0a0a] hover:bg-[rgba(10,10,10,0.06)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0a0a0a]"
-        >
-          All insights
-          <ChevronRight className="size-4" strokeWidth={2} aria-hidden />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => navigate("/insights")}
+        className="relative z-10 -ml-2.5 mt-2 flex h-8 w-fit cursor-pointer items-center gap-0.5 rounded-full px-2.5 font-rounded text-[13px] font-medium text-[var(--swift-text-muted)] transition-[background-color,color,transform] hover:bg-[var(--swift-soft)] hover:text-[var(--swift-text)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--swift-text)]"
+      >
+        All insights
+        <ChevronRight className="size-3.5" strokeWidth={2.2} aria-hidden />
+      </button>
     </section>
   );
 }
@@ -258,9 +266,8 @@ export function PanelOnThisDay({ className }: { className?: string }) {
                 <SignedPhoto file={file} memoryId={memory._id} className="pointer-events-none absolute inset-0 size-full object-cover" />
                 <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[130px] bg-gradient-to-t from-[rgba(10,10,10,0.8)] to-transparent" />
                 <span className="absolute inset-x-0 bottom-0 flex flex-col gap-1 px-6 pb-5 pr-20">
-                  <WidgetLabel className="text-white/75">
-                    {heading} · {dayjs(memory.created_at).format(useRecent ? "D MMM" : "YYYY")}
-                  </WidgetLabel>
+                  {/* Always from your stories, so only the date; the heading stays the section's name. */}
+                  <WidgetLabel className="text-white/75">{dayjs(memory.created_at).format(useRecent ? "D MMM" : "D MMM YYYY")}</WidgetLabel>
                   <span className="line-clamp-2 font-garamond text-[26px] font-medium leading-8 text-white">{memory.title || "Untitled story"}</span>
                 </span>
               </button>
@@ -279,6 +286,65 @@ export function PanelOnThisDay({ className }: { className?: string }) {
   );
 }
 
+/* ---------- Appearance (trial) ---------- */
+
+/**
+ * The theme and layout, out of the profile menu and into the widgets, to try whether the profile
+ * picture can go straight to Settings. The same pictures and choices as the profile menu.
+ */
+export function PanelAppearance({ className }: { className?: string }) {
+  const { theme, setTheme } = useTheme();
+  const layout = useLayoutChoice();
+  return (
+    <section aria-labelledby="swift-b-appearance" className={cn("swift-card swift-panel-card flex min-w-0 flex-col gap-3 !px-3 !py-4", className)}>
+      <WidgetLabel id="swift-b-appearance" className="px-1">Appearance</WidgetLabel>
+      <div role="radiogroup" aria-labelledby="swift-b-appearance" className="flex gap-1">
+        {themeOptions.map(({ value, label }) => {
+          const selected = theme === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              data-state={selected ? "checked" : "unchecked"}
+              onClick={() => setTheme(value as ThemePreference)}
+              className="group/tile flex min-w-0 flex-1 cursor-pointer flex-col items-center gap-1.5 rounded-xl p-1 outline-none focus-visible:ring-2 focus-visible:ring-[var(--swift-text)]"
+            >
+              <ThemeScreen theme={value} className="h-10" />
+              <span className="font-rounded text-[12px] leading-4 text-[var(--swift-text-muted)] group-data-[state=checked]/tile:font-semibold group-data-[state=checked]/tile:text-[var(--swift-text)]">
+                {label}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <div role="radiogroup" aria-label="Layout" className="flex gap-1 rounded-xl bg-[var(--swift-soft)] p-1">
+        {layoutOptions.map(({ value, label }) => {
+          const Icon = layoutIcons[value];
+          const selected = layout === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => setLayoutMode(value)}
+              className={cn(
+                "flex h-8 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg font-rounded text-[13px] font-medium text-[var(--swift-text-muted)] outline-none transition-colors hover:text-[var(--swift-text)] focus-visible:ring-2 focus-visible:ring-[var(--swift-text)]",
+                selected && "bg-[var(--swift-card)] text-[var(--swift-text)] shadow-sm",
+              )}
+            >
+              <Icon aria-hidden className="size-3.5" strokeWidth={1.8} />
+              {label}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 /**
  * Two things that used to sit two taps away behind the profile: inviting friends and Settings. A
  * grouped list as in iOS Settings, each row with its coloured icon tile and a chevron.
@@ -287,50 +353,25 @@ export function PanelShortcuts({ className }: { className?: string }) {
   const navigate = useNavigate();
   const { open } = useModal();
   const rows = [
-    { label: "Invite friends", detail: "Share Memento with people you love", Icon: UserPlus, tile: "bg-[#ff7a2f]", onClick: () => open("invite-friends") },
-    { label: "Settings", detail: "Account, privacy and your Memento", Icon: Settings, tile: "bg-[#8e8e93]", onClick: () => navigate("/settings") },
+    { label: "Invite friends", Icon: UserPlus, tone: "text-[#ff7a2f]", onClick: () => open("invite-friends") },
+    { label: "Settings", Icon: Settings, tone: "text-[var(--swift-text-muted)]", onClick: () => navigate("/settings") },
   ];
   return (
     <nav aria-label="Shortcuts" className={cn("swift-card swift-panel-card swift-card-rows flex min-w-0 flex-col !p-0", className)}>
-      {rows.map(({ label, detail, Icon, tile, onClick }) => (
+      {rows.map(({ label, Icon, tone, onClick }) => (
         <button
           key={label}
           type="button"
           onClick={onClick}
-          className="flex min-h-[64px] w-full cursor-pointer items-center gap-3 px-4 py-3 text-left outline-none transition-colors first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)]"
+          className="flex min-h-[52px] w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left outline-none transition-colors first:rounded-t-[inherit] last:rounded-b-[inherit] hover:bg-[var(--swift-soft)] focus-visible:bg-[var(--swift-soft)]"
         >
-          <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center rounded-[9px] text-white", tile)}>
-            <Icon className="size-[18px]" strokeWidth={2} />
+          {/* The icon sits straight on the card, in its own colour, without a filled tile. */}
+          <span aria-hidden className={cn("flex size-8 shrink-0 items-center justify-center", tone)}>
+            <Icon className="size-[22px]" strokeWidth={2} />
           </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="font-rounded text-[16px] font-semibold leading-5 text-[var(--swift-text)]">{label}</span>
-            <span className="truncate font-rounded text-[13px] leading-[18px] text-[var(--swift-text-muted)]">{detail}</span>
-          </span>
+          <span className="min-w-0 flex-1 font-rounded text-[16px] font-semibold leading-5 text-[var(--swift-text)]">{label}</span>
           <ChevronRight aria-hidden className="size-4 shrink-0 text-[var(--swift-text-muted)] opacity-70" strokeWidth={2.4} />
         </button>
-      ))}
-    </nav>
-  );
-}
-
-/** Help and community, at the foot of the panel: quiet links. Contact us opens its dialog; the rest open outside. */
-export function PanelHelpLinks({ className }: { className?: string }) {
-  const { open } = useModal();
-  const linkClass =
-    "cursor-pointer rounded font-rounded text-[13px] leading-[18px] text-[var(--swift-text-muted)] transition-colors hover:text-[var(--swift-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
-  const links = [
-    { label: "Follow us on X", href: X_URL },
-    { label: "Join the community", href: DISCORD_URL },
-  ];
-  return (
-    <nav aria-label="Help and community" className={cn("flex flex-wrap justify-center gap-x-4 gap-y-1 px-4 pb-2", className)}>
-      <button type="button" onClick={() => open("contact-us")} className={linkClass}>
-        Contact us
-      </button>
-      {links.map(({ label, href }) => (
-        <a key={label} href={href} target="_blank" rel="noopener noreferrer" className={linkClass}>
-          {label}
-        </a>
       ))}
     </nav>
   );

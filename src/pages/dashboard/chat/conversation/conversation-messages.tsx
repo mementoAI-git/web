@@ -37,6 +37,7 @@ export function ConversationMessages<Message extends ConversationMessage>({
   onRetry,
   onReact,
   onReply,
+  onDeleteFile,
   renderMessage,
 }: {
   messages: Message[];
@@ -46,6 +47,8 @@ export function ConversationMessages<Message extends ConversationMessage>({
   hostChatDeepDive?: boolean;
   onRetry?: (message: Message) => void;
   onReact?: (message: Message, emoji: string) => void;
+  /** Delete a file from the member's own message. */
+  onDeleteFile?: (message: Message, fileId: string) => Promise<void>;
   onReply?: (message: Message, quote: ChatReplyQuote) => void;
   /** Adds to a message; start from the props every chat uses. */
   renderMessage?: (message: Message, props: BubbleProps) => ReactNode;
@@ -109,6 +112,7 @@ export function ConversationMessages<Message extends ConversationMessage>({
           hostChatDeepDive: hostChatDeepDive && m.role !== "user",
           reactions: m.reactions,
           onReact: onReact && m._id && !failed ? (emoji) => onReact(m, emoji) : undefined,
+          onDeleteFile: onDeleteFile && m._id && m.role === "user" && !failed ? (fileId) => onDeleteFile(m, fileId) : undefined,
           onReply:
             onReply && replyBody
               ? () => onReply(m, { role: m.role === "user" ? "user" : "ai", text: replyBody })

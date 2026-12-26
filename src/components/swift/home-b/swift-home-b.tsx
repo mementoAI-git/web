@@ -1,7 +1,7 @@
 import "./swift-home-b.css";
 import { useSubscriptionSummary } from "@/features/pricing/use-subscription-summary";
 import { PlanSummaryCard } from "@/features/insights/plan-summary-card";
-import { ChevronsLeft, LayoutGrid, SlidersHorizontal } from "lucide-react";
+import { LayoutGrid } from "lucide-react";
 import { Wordmark } from "@/components/wordmark";
 import WelcomeSection from "@/pages/dashboard/overview/sections/welcome-section";
 import DailyPromptSection from "@/pages/dashboard/overview/sections/daily-prompt-section";
@@ -9,10 +9,16 @@ import RecentStoriesSection from "@/pages/dashboard/overview/sections/recent-sto
 import BrowseTopics from "@/pages/dashboard/overview/sections/browse-topics";
 import { cn } from "@/utility";
 import { SwiftAccountControls } from "../swift-top-bar";
-import { PanelAmbience, PanelCalendar, PanelInsight, PanelHelpLinks, PanelOnThisDay, PanelShortcuts, PanelWeather } from "./panel-widgets";
+import { PanelAmbience, PanelAppearance, PanelCalendar, PanelInsight, PanelOnThisDay, PanelShortcuts, PanelWeather } from "./panel-widgets";
 import { usePanelOpen } from "./use-panel-open";
+import { memo, useRef } from "react";
+import { flushSync } from "react-dom";
 
-/** The panel's hide and show controls wear the streak chip's frosted pill, so the top row reads as one set. */
+/** The panel's slide, shared by the drawer (in CSS) and the feed and dock that make room for it. */
+const PANEL_MS = 400;
+const PANEL_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+
+/** The Widgets button wears the streak chip's frosted pill, so the top row reads as one set. */
 const chip =
   "swift-chip flex h-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full font-rounded text-base font-semibold transition-[background-color,transform] duration-150 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-neutral-strong";
 
@@ -29,27 +35,112 @@ function PanelWidgets({ row = false }: { row?: boolean }) {
   const size = row ? "w-[300px] shrink-0 snap-start" : undefined;
   return (
     <>
-      <PanelCalendar className={size} />
-      <PanelWeather className={size} />
-      <PanelUpgrade className={size} />
-      <PanelInsight className={size} />
-      <PanelAmbience className={size} />
-      <PanelOnThisDay className={size} />
-      <PanelShortcuts className={size} />
+      {/* The swift-widget-* names lay them out as small tiles. */}
+      <PanelCalendar className={cn(size, "swift-widget-wide")} />
+      {/* The theme and layout, under the calendar, instead of in the profile menu. */}
+      {row ? null : <PanelAppearance className="swift-widget-wide" />}
+      <PanelWeather className={cn(size, "swift-widget-weather")} />
+      <PanelUpgrade className={cn(size, "swift-widget-wide")} />
+      <PanelInsight className={cn(size, "swift-widget-insight")} />
+      <PanelAmbience className={cn(size, "swift-widget-ambience")} />
+      <PanelOnThisDay className={cn(size, "swift-widget-on-this-day")} />
+      <PanelShortcuts className={cn(size, "swift-widget-wide")} />
     </>
   );
 }
 
 /**
- * Swift Home B: a widget panel on the left that can be hidden, and a calm feed on the right with the
- * greeting, the writing box, today's reflections, recent stories and more topics. Phones get the feed
- * only, with the widgets in a row under the greeting.
+ * The panel's widgets and the feed don't change when the panel opens or closes, so they skip that
+ * render and only the frame around them updates; a toggle then answers in the very next frame.
+ */
+const PanelContent = memo(function PanelContent() {
+  return (
+    <>
+      <PanelWidgets />
+    </>
+  );
+});
+
+const FeedContent = memo(function FeedContent() {
+  return (
+    <>
+      <WelcomeSection
+        variant="swift"
+        belowGreeting={
+          <div className="hide-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 items-start gap-3 overflow-x-auto px-4 md:hidden">
+            <PanelWidgets row />
+          </div>
+        }
+      />
+      <DailyPromptSection />
+      <RecentStoriesSection layout="cards" />
+      <BrowseTopics shuffle={false} />
+    </>
+  );
+});
+
+/**
+ * Swift Home: a calm feed with the greeting, the writing box, today's reflections, recent stories and
+ * more topics, and a column of widget tiles on the right, opened from a button beside the streak as
+ * the chat settings are. Phones get the feed only, with the widgets in a row under the greeting.
  */
 export function SwiftHomeB() {
-  const [panelOpen, setPanelOpen] = usePanelOpen();
+  const [panelOpen, setOpen] = usePanelOpen();
+  const feedRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const glides = useRef<Animation[]>([]);
+
+  /**
+   * Opening or closing the panel moves the feed and the dock. Changing the layout frame by frame
+   * stutters, so the layout changes at once and each one glides from where it was to where it lands.
+   */
+  const setPanelOpen = (next: boolean) => {
+    // The feed is measured but its scroll box is moved, so the box's clipped edge travels with it.
+    const dock = document.querySelector<HTMLElement>(".swift-dock");
+    const movers = [
+      { measure: feedRef.current, move: scrollRef.current },
+      { measure: dock, move: dock },
+    ].filter((mover): mover is { measure: HTMLElement; move: HTMLElement } => Boolean(mover.measure && mover.move));
+    const before = movers.map(({ measure }) => measure.getBoundingClientRect().left);
+    for (const glide of glides.current) glide.cancel();
+    glides.current = [];
+    flushSync(() => setOpen(next));
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    movers.forEach(({ measure, move }, index) => {
+      const shift = before[index] - measure.getBoundingClientRect().left;
+      if (Math.abs(shift) < 1 || typeof move.animate !== "function") return;
+      glides.current.push(
+        move.animate([{ transform: `translateX(${shift}px)` }, { transform: "translateX(0)" }], {
+          duration: PANEL_MS,
+          easing: PANEL_EASE,
+        }),
+      );
+    });
+  };
 
   return (
-    <div className="swift-home-b relative flex h-full min-h-0 w-full" data-panel={panelOpen ? "open" : "closed"}>
+    <div className="swift-home-b relative flex h-full flex-row-reverse min-h-0 w-full" data-panel={panelOpen ? "open" : "closed"}>
+      {/* The wordmark, top left of the page. It belongs to the page, not the feed, so it stays put while
+          the feed makes room for the widgets. */}
+      <div className="absolute left-6 top-6 z-20 flex items-center max-md:hidden">
+        <Wordmark className="-translate-y-0.5 text-[var(--swift-text)]" />
+      </div>
+      {/* The Widgets button, then search, streak and profile, top right of the page, over the tiles it
+          opens, as the chat settings button sits over its panel. */}
+      <div className="absolute right-4 top-4 z-20 flex items-center gap-3 sm:right-6 sm:top-6">
+        <button
+            type="button"
+            aria-label="Widgets"
+            title="Widgets"
+            aria-pressed={panelOpen}
+            onClick={() => setPanelOpen(!panelOpen)}
+            // Dark while open, like the chat settings button; the swap keeps the chip's hover off it.
+            className={cn(panelOpen ? chip.replace("swift-chip ", "swift-chip-on ") : chip, "w-12 max-md:hidden")}
+          >
+            <LayoutGrid className="size-5" strokeWidth={2} aria-hidden />
+        </button>
+        <SwiftAccountControls />
+      </div>
       <aside
         aria-label="Widgets"
         data-open={panelOpen ? "" : undefined}
@@ -57,62 +148,18 @@ export function SwiftHomeB() {
         aria-hidden={!panelOpen}
         className="swift-home-b-panel max-md:hidden"
       >
-        <div className="swift-home-b-panel-inner flex h-full w-[440px] flex-col">
-          <div className="flex shrink-0 items-center justify-between px-6 pt-6">
-            <Wordmark className="-translate-y-0.5 text-[var(--swift-text)]" />
-            <button type="button" aria-label="Hide widgets" title="Hide widgets" onClick={() => setPanelOpen(false)} className={cn(chip, "w-12")}>
-              <ChevronsLeft className="size-5" strokeWidth={2} aria-hidden />
-            </button>
-          </div>
-          <div className="swift-home-b-panel-scroll hide-scrollbar flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto [&>*]:shrink-0 px-6 pt-7 pb-[calc(var(--swift-dock-clearance)+8px)]">
-            <PanelWidgets />
-            {/* Not built yet, so it says so instead of doing nothing. */}
-            <button
-              type="button"
-              disabled
-              className="mx-auto mt-1 flex h-10 shrink-0 cursor-default items-center gap-2 rounded-full px-4 font-rounded text-[15px] font-medium text-[var(--swift-text-muted)] opacity-70"
-            >
-              <SlidersHorizontal className="size-4" strokeWidth={2} aria-hidden />
-              Edit widgets
-              <span className="rounded-full bg-[var(--swift-soft)] px-2 py-0.5 text-[12px] font-semibold">Coming soon</span>
-            </button>
-            {/* Help and community close the panel, quietly. */}
-            <PanelHelpLinks />
+        <div className="swift-home-b-panel-inner flex flex-col">
+          <div className="swift-home-b-panel-scroll hide-scrollbar min-h-0 flex-1 overflow-y-auto pb-[calc(var(--swift-dock-clearance)+8px)]">
+            <PanelContent />
           </div>
         </div>
       </aside>
 
       <div className="swift-home-b-main relative flex min-h-0 min-w-0 flex-1 flex-col">
-        {/* With the panel hidden, its button and the wordmark wait top left. */}
-        <div
-          className={cn(
-            "absolute left-6 top-6 z-20 flex items-center gap-4 transition-opacity duration-300 max-md:hidden",
-            panelOpen ? "pointer-events-none opacity-0" : "opacity-100",
-          )}
-          aria-hidden={panelOpen}
-          inert={panelOpen}
-        >
-          <Wordmark className="-translate-y-0.5 text-[var(--swift-text)]" />
-          <button type="button" onClick={() => setPanelOpen(true)} className={cn(chip, "pl-4 pr-[18px]")}>
-            <LayoutGrid className="size-[18px]" strokeWidth={2} aria-hidden />
-            Widgets
-          </button>
-        </div>
-        <SwiftAccountControls className="absolute right-4 top-4 z-20 sm:right-6 sm:top-6" />
 
-        <div className="swift-home-b-scroll hide-scrollbar mt-[72px] min-h-0 flex-1 overflow-y-auto sm:mt-20">
-          <div className="swift-home-b-feed swift-feed mx-auto flex w-full max-w-[808px] flex-col gap-12 px-4 pb-[var(--swift-dock-clearance)] sm:px-6">
-            <WelcomeSection
-              variant="swift"
-              belowGreeting={
-                <div className="hide-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 items-start gap-3 overflow-x-auto px-4 md:hidden">
-                  <PanelWidgets row />
-                </div>
-              }
-            />
-            <DailyPromptSection />
-            <RecentStoriesSection layout="cards" />
-            <BrowseTopics shuffle={false} />
+        <div ref={scrollRef} className="swift-home-b-scroll hide-scrollbar mt-[72px] min-h-0 flex-1 overflow-y-auto sm:mt-20">
+          <div ref={feedRef} className="swift-home-b-feed swift-feed mx-auto flex w-full max-w-[808px] flex-col gap-12 px-4 pb-[var(--swift-dock-clearance)] sm:px-6">
+            <FeedContent />
           </div>
         </div>
       </div>

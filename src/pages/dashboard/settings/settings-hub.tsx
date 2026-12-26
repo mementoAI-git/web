@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { pageTitleProps } from "@/pages/dashboard/component/page-title";
-import { ChevronRight, LockKeyhole, LogOut, MessageSquareText, ShieldCheck, SlidersHorizontal, UserRound, UsersRound } from "lucide-react";
+import { ChevronRight, Globe, LockKeyhole, LogOut, MessageSquareText, ShieldCheck, SlidersHorizontal, UserRound, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { useFeatureFlags } from "@/contexts/feature-flags";
@@ -21,6 +21,7 @@ const sections = [
   { to: "/settings/beneficiary", label: "People & Groups", Icon: UsersRound },
   { to: "/settings/privacy", label: "Privacy & Account", Icon: ShieldCheck },
   { to: "/settings/preferences", label: "Preferences", Icon: SlidersHorizontal },
+  { to: "/settings/community", label: "Community", Icon: Globe },
 ];
 
 const rowClass = "settings-tray-row font-inter text-[15px] font-medium text-text-neutral-strong";

@@ -9,7 +9,7 @@ import { initialStates, StoreValueProvider } from "@/hooks/use-store";
 import { SubscriptionProvider } from "@/contexts/subscription";
 import { ThemeProvider, useTheme } from "@/contexts/theme";
 import { BackgroundMusicProvider } from "@/hooks/use-background-music";
-import { setLayoutMode, type LayoutMode } from "@/hooks/use-layout-mode";
+import { setLayoutMode, type LayoutChoice } from "@/hooks/use-layout-mode";
 import type { ThemePreference } from "@/lib/theme";
 import { createMockUser } from "@/test/fixtures";
 import photo1 from "@/assets/image/image-1.jpeg";
@@ -78,7 +78,7 @@ function sample(url: string) {
 function Frame({ theme, route = "/overview", layout = "swift", freePlan = false, children }: {
   theme: ThemePreference;
   route?: string;
-  layout?: LayoutMode;
+  layout?: LayoutChoice;
   /** Signed in on the free plan, for widgets that show only then (the Pro upgrade). */
   freePlan?: boolean;
   children: ReactNode;
@@ -131,10 +131,10 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** Home: the widget panel beside a feed. */
-const home = (theme: ThemePreference): Story => ({
+/** Home: a feed with a column of widget tiles on the right. */
+const home = (theme: ThemePreference, layout: LayoutChoice = "swift"): Story => ({
   render: () => (
-    <Frame theme={theme} freePlan>
+    <Frame theme={theme} layout={layout} freePlan>
       <SwiftShell hideTopBar fillsFrame>
         <SwiftHomeB />
       </SwiftShell>
@@ -225,7 +225,7 @@ export const StoriesPageLightSky = storiesPage("light-sky");
 export const StoriesPageDeepSky = storiesPage("deep-sky");
 
 /** The same page in the New layout, without its sidebar. */
-const plainStoriesPage = (layout: LayoutMode, theme: ThemePreference): Story => ({
+const plainStoriesPage = (layout: LayoutChoice, theme: ThemePreference): Story => ({
   render: () => (
     <Frame theme={theme} route="/stories" layout={layout}>
       <div className="min-h-0 flex-1 bg-background">

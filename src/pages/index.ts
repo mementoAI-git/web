@@ -19,7 +19,7 @@ export { default as SettingsPage } from "./dashboard/settings";
 export { default as InsightsPage } from "./dashboard/insights";
 export { default as PricingPage } from "./pricing";
 export { default as NotFoundPage } from "./404";
-export { default as ErrorPage } from "./error";
+export { default as ErrorPage, RouteErrorPage } from "./error";
 export { default as CapsuleViewPage } from "./capsule-view";
 
 export { default as PeoplePage } from "./dashboard/people";

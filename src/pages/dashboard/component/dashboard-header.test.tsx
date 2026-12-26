@@ -12,6 +12,7 @@ import {
 } from "@/contexts/conversation-chrome";
 import { ChatSidebarProvider } from "@/contexts/chat-sidebar";
 import { useStore } from "@/hooks/use-store";
+import { useTheme } from "@/contexts/theme";
 import { DashboardHeader } from "./dashboard-header";
 import type { IMemory } from "@/utility/interface";
 
@@ -68,6 +69,12 @@ function DashboardHeaderWithTitle({ title }: { title: string }) {
   return <DashboardHeader />;
 }
 
+/** Switches the theme, now that Quick tools no longer offers it. */
+function UseLightSky() {
+  const { setTheme } = useTheme();
+  return <button type="button" onClick={() => setTheme("light-sky")}>Use Light sky</button>;
+}
+
 function renderDashboardHeader(ui: ReactElement, options?: { route?: string }) {
   return renderWithProviders(
     <ChatSidebarProvider>
@@ -93,27 +100,27 @@ describe("DashboardHeader", () => {
     expect(onOpenSettings).toHaveBeenCalledOnce();
   });
 
-  it("keeps the theme in Quick tools and leaves the logo to the sidebar", async () => {
+  it("leaves the theme to the profile menu and the logo to the sidebar", async () => {
     const user = userEvent.setup();
     renderDashboardHeader(<DashboardHeader />);
     expect(screen.queryByRole("button", { name: "Choose theme" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Memento home" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Quick tools" }));
-    expect(await screen.findByRole("radiogroup", { name: "Theme" })).toBeVisible();
+    expect(await screen.findByRole("region", { name: "Quick actions" })).toBeVisible();
+    expect(screen.queryByRole("radiogroup", { name: "Theme" })).not.toBeInTheDocument();
   });
 
   it("renders the original inline SVG icons and switches their colours with the theme", async () => {
     const user = userEvent.setup();
-    renderDashboardHeader(<DashboardHeader />);
+    renderDashboardHeader(<><DashboardHeader /><UseLightSky /></>);
     const toolsButton = screen.getByRole("button", { name: "Quick tools" });
     const originalToolsFill = toolsButton.querySelector("svg path")?.getAttribute("fill");
     expect(toolsButton.querySelector("svg path")).not.toBeNull();
     expect(screen.getByRole("img", { name: "Streak" }).tagName.toLowerCase()).toBe("svg");
     expect(screen.getByRole("img", { name: "Streak" }).querySelector("linearGradient")).not.toBeNull();
     expect(toolsButton.querySelector("img")).toBeNull();
-    await user.click(toolsButton);
     // Dark is the default, so switch to a light theme.
-    await user.click(await screen.findByRole("radio", { name: "Light sky" }));
+    await user.click(screen.getByRole("button", { name: "Use Light sky" }));
     expect(toolsButton.querySelector("svg path")?.getAttribute("fill")).not.toBe(originalToolsFill);
   });
 

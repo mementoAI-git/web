@@ -1,4 +1,4 @@
-import { mergeSavedMessages, saveMessageReaction, toggleReaction } from "@/features/chat/message-reactions";
+import { CHAT_FILE_DELETED, deleteMessageFile, mergeSavedMessages, saveMessageReaction, toggleReaction, withoutFile, type ChatFileDeleted } from "@/features/chat/message-reactions";
 import { fetcher } from "@/api/fetcher";
 import { plainTextFromQuickCaptureNote } from "@/lib/quick-capture-drafts";
 import { Button } from "@/components/ui/button";
@@ -190,6 +190,23 @@ export default function History({
     [setMessages],
   );
 
+  const deleteFile = useCallback(async (message: Partial<IMessage>, fileId: string) => {
+    if (message._id) await deleteMessageFile(message._id, fileId);
+  }, []);
+  // Deleted here or from the chat's Files: either way the file leaves the chat.
+  useEffect(() => {
+    const onDeleted = (event: Event) => {
+      const { messageId, fileId, deleted } = (event as CustomEvent<ChatFileDeleted>).detail;
+      setMessages((prev) => prev.flatMap((row) => {
+        if (row._id !== messageId) return [row];
+        const next = withoutFile(row, fileId, deleted);
+        return next ? [next] : [];
+      }));
+    };
+    window.addEventListener(CHAT_FILE_DELETED, onDeleted);
+    return () => window.removeEventListener(CHAT_FILE_DELETED, onDeleted);
+  }, [setMessages]);
+
   // This effect now handles both the initial and subsequent infinite scroll fetches
   useEffect(() => {
     // We only fetch if the element is intersecting, there's a 'next' page, and we are not already loading
@@ -239,6 +256,7 @@ export default function History({
           hostChatDeepDive={hostChatDeepDive}
           onRetry={onRetryFailedMessage}
           onReact={react}
+          onDeleteFile={deleteFile}
           onReply={onReplyToMessage ? (_, quote) => onReplyToMessage(quote) : undefined}
         />
         {children}

@@ -1,7 +1,8 @@
-import { LayoutDashboard, LayoutPanelLeft } from "lucide-react";
-import type { LayoutMode } from "@/hooks/use-layout-mode";
+import { LayoutPanelLeft, PanelRight } from "lucide-react";
+import type { LayoutChoice } from "@/hooks/use-layout-mode";
 
-export const layoutIcons: Record<LayoutMode, typeof LayoutPanelLeft> = {
-  swift: LayoutDashboard,
+/** Swift's widgets open on the right; Classic's sidebar sits on the left. */
+export const layoutIcons: Record<LayoutChoice, typeof LayoutPanelLeft> = {
+  swift: PanelRight,
   new: LayoutPanelLeft,
 };

@@ -16,7 +16,8 @@ const sidebarEmojis: Record<string, { emoji: string } | { src: string }> = {
   Insights: { src: lightBulbIcon },
   Settings: { src: gearIcon },
   "Invite friends": { src: linkIcon },
-  Feedback: { emoji: "📝" },
+  // A raised hand: something to say, or something to ask.
+  Feedback: { emoji: "🙋" },
   "Upgrade plan": { src: upArrowIcon },
 };
 
@@ -26,8 +27,8 @@ export function SidebarIcon({ title, lineIcon }: { title: string; lineIcon: Reac
   const icon = sidebarEmojis[title];
   if (!emojiPicked || !icon) return <>{lineIcon}</>;
   return "emoji" in icon ? (
-    <span aria-hidden className="select-none text-[19px] leading-none">{icon.emoji}</span>
+    <span aria-hidden data-nav-emoji="" className="select-none text-[19px] leading-none">{icon.emoji}</span>
   ) : (
-    <img src={icon.src} alt="" aria-hidden className="size-5 shrink-0 object-contain" />
+    <img src={icon.src} alt="" aria-hidden data-nav-emoji="" className="size-5 shrink-0 object-contain" />
   );
 }

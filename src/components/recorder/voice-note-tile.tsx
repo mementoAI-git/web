@@ -125,6 +125,7 @@ export function VoiceNoteTile({
   duration,
   label,
   compact = false,
+  layout = "tile",
   interactive = true,
   onOpen,
   onRemove,
@@ -145,6 +146,8 @@ export function VoiceNoteTile({
   /** What the clip is called, for screen readers. */
   label: string;
   compact?: boolean;
+  /** "row": a full-width player (play, name, waveform, time), as in the story reader. */
+  layout?: "tile" | "row";
   /** False when a parent control already opens the clip, as nested buttons aren't allowed. */
   interactive?: boolean;
   onOpen?: () => void;
@@ -156,13 +159,56 @@ export function VoiceNoteTile({
   const playable = localUrl || src;
   const shape = useAudioPeaks(id, playable);
   const { playing, position, toggle } = useClipPlayback(playable, onError);
-  const barCount = compact ? 18 : 28;
+  const barCount = layout === "row" ? 24 : compact ? 18 : 28;
   const bars = shape
     ? resamplePeaks(shape.peaks, barCount)
     : placeholderPeaks(id, barCount);
   const total = shape?.duration || duration || 0;
   const played = total ? Math.min(1, position / total) : 0;
   const playIcon = compact ? "size-3.5" : "size-5";
+
+  if (layout === "row") {
+    return (
+      <div
+        data-testid="voice-note-tile"
+        className={cn(
+          "flex w-full min-w-0 items-center gap-3 rounded-[22px] bg-bg-neutral-solid/80 py-2.5 pl-2.5 pr-4 text-left shadow-[0_1px_3px_rgba(0,0,0,0.05)]",
+          className,
+        )}
+      >
+        <button
+          type="button"
+          aria-label={playing ? `Pause ${label}` : `Play ${label}`}
+          onClick={toggle}
+          className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-text-neutral-strong text-bg-neutral-solid transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stroke-brand-strong focus-visible:ring-offset-2"
+        >
+          {playing ? (
+            <Pause aria-hidden fill="currentColor" stroke="none" className="size-4 fill-current" />
+          ) : (
+            <Play aria-hidden fill="currentColor" stroke="none" className="size-4 translate-x-px fill-current" />
+          )}
+        </button>
+        <div className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="truncate font-geist text-[15px] font-semibold leading-5 text-text-neutral-strong">{label}</span>
+          <div aria-hidden className="flex h-4 items-center gap-[3px] overflow-hidden">
+            {bars.map((level, index) => (
+              <span
+                key={index}
+                className={cn(
+                  "w-[3px] rounded-full transition-colors duration-100",
+                  (index + 0.5) / bars.length <= played ? "bg-text-neutral-strong" : "bg-text-neutral-weak/50",
+                )}
+                style={{ height: `${Math.max(18, level * 100)}%` }}
+              />
+            ))}
+          </div>
+        </div>
+        <span className="shrink-0 font-geist text-sm tabular-nums text-text-neutral-weak">
+          {formatClipTime(playing || position ? position : total)}
+        </span>
+      </div>
+    );
+  }
 
   return (
     <div

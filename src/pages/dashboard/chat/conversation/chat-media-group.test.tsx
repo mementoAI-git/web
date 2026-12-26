@@ -51,7 +51,16 @@ describe("ChatMediaGroup", () => {
     expect(push).toHaveBeenCalledWith("file-preview", {
       files: files.map((file) => ({ ...file, sharedAt: "2026-07-13T13:34:00.000Z" })),
       startIndex: 2,
+      readOnly: true,
     });
+  });
+
+  it("lets the viewer delete files from the member's own message", async () => {
+    const onDeleteFile = vi.fn().mockResolvedValue(undefined);
+    const files = [{ _id: "f1", name: "mine.jpg", type: "image/jpeg", url: "/mine.jpg", size: 1 }];
+    render(<ChatMediaGroup attachments={files} onDeleteFile={onDeleteFile} />);
+    await userEvent.click(screen.getByRole("button", { name: /open mine.jpg in viewer/i }));
+    expect(push).toHaveBeenCalledWith("file-preview", { files: [{ ...files[0], sharedAt: undefined }], startIndex: 0, onDeleteFile });
   });
 
   it("renders audio as a playable voice tile and documents as compact rows", () => {

@@ -9,16 +9,19 @@ import { setEmojiSidebarIcons } from "./use-sidebar-icons";
  */
 export type LayoutMode = "new" | "swift";
 
+/** What's picked in the layout menus. */
+export type LayoutChoice = LayoutMode;
+
 export const LAYOUT_STORAGE_KEY = "memento:layout";
 
-export const layoutOptions: { value: LayoutMode; label: string }[] = [
+export const layoutOptions: { value: LayoutChoice; label: string }[] = [
   { value: "swift", label: "Swift" },
   { value: "new", label: "Classic" },
 ];
 
 const listeners = new Set<() => void>();
 
-function read(): LayoutMode {
+function read(): LayoutChoice {
   try {
     const stored = window.localStorage.getItem(LAYOUT_STORAGE_KEY);
     // Classic was retired: its people move to New and keep the emoji icons they had.
@@ -27,27 +30,28 @@ function read(): LayoutMode {
       setEmojiSidebarIcons(true);
       return "new";
     }
-    // Swift is the default until someone picks Classic.
-    return stored === "new" ? stored : "swift";
+    // Swift is the default until someone picks Classic. The Swift B experiment became Swift, so
+    // anyone who had picked it lands there too.
+    return stored === "new" ? "new" : "swift";
   } catch {
     return "swift";
   }
 }
 
 /** Lets layout-wide styles, such as Swift's own sky, key off the root element. */
-function mark(mode: LayoutMode) {
+function mark(choice: LayoutChoice) {
   if (typeof document === "undefined") return;
-  document.documentElement.dataset.layout = mode;
+  document.documentElement.dataset.layout = choice;
 }
 
-let current: LayoutMode = typeof window === "undefined" ? "swift" : read();
+let current: LayoutChoice = typeof window === "undefined" ? "swift" : read();
 mark(current);
 
-export function setLayoutMode(mode: LayoutMode) {
-  current = mode;
-  mark(mode);
+export function setLayoutMode(choice: LayoutChoice) {
+  current = choice;
+  mark(choice);
   try {
-    window.localStorage.setItem(LAYOUT_STORAGE_KEY, mode);
+    window.localStorage.setItem(LAYOUT_STORAGE_KEY, choice);
   } catch {
     // Keep the choice for this visit when storage is unavailable.
   }
@@ -70,8 +74,12 @@ function subscribe(listener: () => void) {
   };
 }
 
-export function useLayoutMode(): LayoutMode {
+/** The layout as picked; for the layout menus. */
+export function useLayoutChoice(): LayoutChoice {
   return useSyncExternalStore(subscribe, () => current, () => "swift");
 }
+
+/** How the dashboard is framed. */
+export const useLayoutMode = useLayoutChoice;
 
 export const useIsSwiftLayout = () => useLayoutMode() === "swift";

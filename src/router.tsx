@@ -32,7 +32,7 @@ import {
   SettingsPage,
   InsightsPage,
   NotFoundPage,
-  ErrorPage,
+  RouteErrorPage,
   OAuthCallbackPage,
   PricingPage,
   CapsuleViewPage,
@@ -42,7 +42,7 @@ export const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
-    errorElement: <ErrorPage />,
+    errorElement: <RouteErrorPage />,
     children: [
       { path: "login", element: <LoginPage /> },
       { path: "signup", element: <Navigate to="/register" replace /> },

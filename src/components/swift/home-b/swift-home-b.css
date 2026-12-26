@@ -1,57 +1,207 @@
-/* ---------- Swift Home B: widget panel beside a feed ---------- */
+/* ---------- Swift Home: a feed with a column of widget tiles on the right ---------- */
 
-/* The panel: a soft frosted strip, full height, that folds away to the left. */
+/*
+ * The column opens on the right at the chat settings' width and place, under the top row, with no
+ * strip behind it: just the tiles on the sky. The Widgets button docks it in and out at the right edge.
+ * The aside only holds its room in the layout, which changes at once; the column moves on transform
+ * alone, and the feed glides over from its old place (see SwiftHomeB), so nothing reflows mid-slide.
+ * The aside is invisible and spans the full height, over the search, streak and profile buttons, so it
+ * lets clicks through; only the tiles take them.
+ */
 .swift-home-b-panel {
+  --panel-dur: 400ms;
   --panel-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
-  display: flex;
+  z-index: 30;
   flex-shrink: 0;
   width: 0;
   height: 100%;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.16);
-  -webkit-backdrop-filter: blur(20px);
-  backdrop-filter: blur(20px);
-  border-right: 1px solid transparent;
-  transition:
-    width 350ms var(--panel-ease),
-    border-color 350ms var(--panel-ease);
+  pointer-events: none;
 }
 
+/* 336px of tiles and the 24px page margin. The feed is centred in the rest, so the space between it
+   and the tiles matches the space on its left. */
 .swift-home-b-panel[data-open] {
-  width: 440px;
-  border-right-color: rgba(255, 255, 255, 0.4);
-  transition-duration: 400ms;
+  width: 360px;
 }
 
-:is(.dark, .deep-sky) .swift-home-b-panel {
-  background: rgba(255, 255, 255, 0.03);
-}
-
-:is(.dark, .deep-sky) .swift-home-b-panel[data-open] {
-  border-right-color: rgba(255, 255, 255, 0.08);
-}
-
-/* transitions.dev panel reveal: the contents slide and sharpen in as the strip opens. */
+/* Closed, the column docks away past the right edge; it slides back in whole, without fading. */
 .swift-home-b-panel-inner {
-  flex-shrink: 0;
-  opacity: 0;
-  filter: blur(2px);
-  transform: translateX(-40px);
+  position: absolute;
+  top: 80px;
+  bottom: 0;
+  right: 24px;
+  width: 336px;
+  pointer-events: auto;
+  transform: translateX(calc(100% + 24px));
+  visibility: hidden;
   transition:
-    opacity 350ms var(--panel-ease),
-    filter 350ms var(--panel-ease),
-    transform 350ms var(--panel-ease);
+    transform var(--panel-dur) var(--panel-ease),
+    visibility 0s linear var(--panel-dur);
 }
 
 .swift-home-b-panel[data-open] .swift-home-b-panel-inner {
-  opacity: 1;
-  filter: blur(0);
-  transform: translateX(0);
-  transition-duration: 400ms;
+  transform: none;
+  visibility: visible;
+  transition:
+    transform var(--panel-dur) var(--panel-ease),
+    visibility 0s;
 }
 
-/* The widgets scroll on their own and fade out softly under the header and over the last 70px. */
+.swift-home-b-panel-scroll {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row dense;
+  /* Rows take their content's height, so a card that clips its overflow (the plan) can't collapse. */
+  grid-auto-rows: max-content;
+  align-content: start;
+  align-items: start;
+  gap: 12px;
+  padding-top: 20px;
+}
+
+/*
+ * Each tile follows the column in, 45ms apart, with a short slide, fade and 2px blur, as the chat
+ * settings cards do, so it settles from the top down. On the way out they leave together.
+ */
+.swift-home-b-panel-scroll > * {
+  opacity: 0;
+  translate: 18px 0;
+  filter: blur(2px);
+  /* translate, not transform, so a card's own press (scale) still works; its timing is kept here. */
+  transition:
+    opacity 200ms var(--panel-ease),
+    translate 200ms var(--panel-ease),
+    filter 200ms var(--panel-ease),
+    scale 150ms ease 0s;
+}
+
+.swift-home-b-panel[data-open] .swift-home-b-panel-scroll > * {
+  opacity: 1;
+  translate: none;
+  filter: none;
+  transition-duration: 420ms, 420ms, 420ms, 150ms;
+  transition-delay: calc(60ms + var(--i, 0) * 45ms), calc(60ms + var(--i, 0) * 45ms), calc(60ms + var(--i, 0) * 45ms), 0s;
+}
+
+.swift-home-b-panel-scroll > :nth-child(1) { --i: 1; }
+.swift-home-b-panel-scroll > :nth-child(2) { --i: 2; }
+.swift-home-b-panel-scroll > :nth-child(3) { --i: 3; }
+.swift-home-b-panel-scroll > :nth-child(4) { --i: 4; }
+.swift-home-b-panel-scroll > :nth-child(5) { --i: 5; }
+.swift-home-b-panel-scroll > :nth-child(n + 6) { --i: 6; }
+
+/* The calendar's week, the appearance, the plan and the shortcuts need the full width. */
+.swift-home-b .swift-home-b-panel-scroll > .swift-widget-wide {
+  grid-column: 1 / -1;
+}
+
+/* Every other widget is a square tile, half the column wide: (336px - 12px gap) / 2. A fixed size,
+   not aspect-ratio, so the photo carousel's own measuring can't feed back into the tile's height. */
+.swift-home-b :is(.swift-widget-weather, .swift-widget-ambience, .swift-widget-insight, .swift-widget-on-this-day) {
+  width: 162px;
+  height: 162px;
+  min-height: 0;
+  padding: 16px;
+}
+
+/* Weather: where and how it is at the top, the temperature large at the foot. */
+.swift-home-b .swift-widget-weather {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.swift-home-b .swift-widget-weather > div {
+  max-width: 100%;
+}
+
+.swift-home-b .swift-widget-weather > p {
+  font-size: 44px;
+  line-height: 44px;
+}
+
+/* Sound: the record peeks in from the top corner; the name and controls sit at the foot. */
+.swift-home-b .swift-widget-ambience {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.swift-home-b .swift-widget-ambience > :last-child {
+  position: absolute;
+  top: -22px;
+  right: -22px;
+  width: 92px;
+  height: 92px;
+}
+
+.swift-home-b .swift-widget-ambience p {
+  font-size: 18px;
+  line-height: 22px;
+}
+
+.swift-home-b .swift-widget-ambience p + div {
+  margin-top: 8px;
+}
+
+/* Insight: just "Insight" over the line, in plain text rather than the serif, up to four lines. */
+.swift-home-b .swift-widget-insight {
+  overflow: hidden;
+}
+
+.swift-home-b .swift-insight-count {
+  display: none;
+}
+
+.swift-home-b .swift-widget-insight :is(button, p).font-garamond {
+  font-family: var(--font-rounded);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.swift-home-b .swift-widget-insight :is(button, p).font-garamond i {
+  font-style: normal;
+  color: inherit;
+}
+
+.swift-home-b .swift-widget-insight .line-clamp-3 {
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+/* The plan: its title smaller, so "memento. free" fits beside the button in the narrower column. */
+.swift-home-b .swift-plan-card .plan-card-top :is(h2, h2 > span) {
+  font-size: 21px;
+  line-height: 28px;
+}
+
+.swift-home-b .swift-plan-card .plan-card-top {
+  gap: 12px;
+  padding-left: 20px;
+}
+
+/* On this day: the photo fills the tile, the title smaller, the dots up in the corner. */
+.swift-home-b .swift-widget-on-this-day {
+  padding: 0;
+}
+
+.swift-home-b .swift-widget-on-this-day button > span:last-child {
+  padding: 0 14px 14px;
+}
+
+.swift-home-b .swift-widget-on-this-day .line-clamp-2 {
+  font-size: 17px;
+  line-height: 21px;
+}
+
+.swift-home-b .swift-widget-on-this-day > .absolute.z-10 {
+  top: 12px;
+  right: 12px;
+  bottom: auto;
+}
+
+/* The widgets scroll on their own and fade out softly at the top and over the last 70px. */
 .swift-home-b-panel-scroll {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 70px), transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 70px), transparent);
@@ -93,10 +243,10 @@
   padding-top: 20px;
 }
 
-/* A short, soft edge where the feed scrolls out. */
+/* A short, soft edge where the feed scrolls out at the top, and a fade under the dock at the foot. */
 .swift-home-b-scroll {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 20px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 20px, #000 calc(100% - var(--swift-dock-clearance)), transparent 100%);
 }
 
 @media (max-width: 767px) {
@@ -139,12 +289,8 @@
 /* The dock sits under the feed, not under the panel. */
 @media (min-width: 768px) {
   .swift-shell:has(.swift-home-b[data-panel="open"]) .swift-dock-slot {
-    padding-left: 440px;
+    padding-right: 360px;
   }
-}
-
-.swift-dock-slot {
-  transition: padding-left 400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ---------- The shared Overview sections, dressed for the feed ---------- */
@@ -184,8 +330,9 @@
 
 /* Reflection cards: frosted like the panel's, the question in 19px serif. */
 .swift-feed [aria-labelledby="reflection-heading"] article.sky-card {
-  /* A tenth shorter than the shared 250px. */
-  height: 225px;
+  /* Just tall enough for three lines of the question above the topic and replies, inside the padding:
+     1px border + 19px + three 26px lines (85px with the highlight) + 16px gap + 46px footer + 19px + 1px. */
+  height: 187px;
   border-radius: 22px;
   background-color: var(--swift-card);
   -webkit-backdrop-filter: blur(24px);
@@ -209,6 +356,11 @@
 }
 
 .swift-feed [aria-labelledby="reflection-heading"] article p.font-garamond {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
   font-size: 19px;
   line-height: 26px;
 }
@@ -239,10 +391,36 @@
   }
 }
 
+/*
+ * Entrances on Home: the greeting and cards rise and fade in, without the recipe's blur, which is
+ * costly over frosted cards, and the cards follow one another from left to right.
+ */
+.swift-feed .t-stagger-line,
+.swift-feed .t-stagger.is-shown .t-stagger-line {
+  --stagger-dur: 360ms;
+  --stagger-distance: 8px;
+  --stagger-blur: 0px;
+  filter: none;
+  will-change: auto;
+}
+
+.swift-feed :is(.overview-reflections-reveal, .overview-topics-reveal) > .t-stagger-line:nth-child(2) {
+  transition-delay: 40ms;
+}
+
+.swift-feed :is(.overview-reflections-reveal, .overview-topics-reveal) > .t-stagger-line:nth-child(3) {
+  transition-delay: 80ms;
+}
+
+.swift-feed :is(.overview-reflections-reveal, .overview-topics-reveal) > .t-stagger-line:nth-child(n + 4) {
+  transition-delay: 120ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .swift-home-b-panel,
   .swift-home-b-panel-inner,
-  .swift-dock-slot {
+  .swift-home-b-panel-scroll > *,
+  .swift-home-b-panel[data-open] .swift-home-b-panel-scroll > *,
+  .swift-home-b-panel[data-open] .swift-home-b-panel-inner {
     transition: none;
   }
 }
@@ -269,3 +447,4 @@
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
 }
+

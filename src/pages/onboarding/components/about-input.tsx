@@ -95,14 +95,18 @@ export function AboutInput({ value, onChange, onBusyChange }: {
     </div>
   </div>;
 
+  // Build both every render: the Lingo compiler adds a hook to editor(), so the call count must not change.
+  const inlineEditor = editor(false);
+  const dialogEditor = editor(true);
+
   return <div className="flex flex-col gap-2">
     <label htmlFor={expanded ? "onboarding-about-expanded" : "onboarding-about"} className="text-sm font-medium">Enter About info</label>
-    {!expanded ? editor(false) : <div className="h-[196px]" aria-hidden />}
+    {!expanded ? inlineEditor : <div className="h-[196px]" aria-hidden />}
     <Dialog open={expanded} onOpenChange={setExpanded}>
       <DialogContent showCloseButton={false} aria-describedby={undefined} className="sm:max-w-3xl motion-reduce:animate-none"
         onCloseAutoFocus={(event) => { event.preventDefault(); expandRef.current?.focus(); }}>
         <DialogTitle className="sr-only">About yourself</DialogTitle>
-        {editor(true)}
+        {dialogEditor}
       </DialogContent>
     </Dialog>
   </div>;

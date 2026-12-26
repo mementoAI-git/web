@@ -679,6 +679,7 @@ it("shows only memory sources on an enrichment field and can start a reflection"
   const location = screen.getByTestId("location");
   expect(location).toHaveTextContent("/chat");
   expect(location.dataset.state).toContain("everyday life");
+  expect(JSON.parse(location.dataset.state ?? "{}").chatOpener).toEqual({ kind: "field", field: "everyday_life" });
 });
 
 

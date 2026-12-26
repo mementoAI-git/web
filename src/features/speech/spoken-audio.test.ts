@@ -10,6 +10,7 @@ describe("spoken audio", () => {
     expect(chunks.every(chunk => chunk.length <= 480)).toBe(true);
     expect(chunks.join(" ")).toBe(text);
     expect(spokenReplyChunks("```js\nsecret();\n```\n![photo](url)")).toEqual([]);
+    expect(spokenReplyChunks("First bubble.\n---\nSecond bubble.").join(" ")).not.toContain("-");
   });
   it("releases the first complete sentence before the response finishes", () => {
     expect(takeSpokenStream("The first sentence is ready. The next part", false, true)).toEqual({chunks: ["The first sentence is ready."], remainder: " The next part"});

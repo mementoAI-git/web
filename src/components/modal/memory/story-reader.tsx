@@ -3,6 +3,8 @@ import dayjs from "dayjs";
 import { CalendarDays } from "lucide-react";
 import calendarIcon from "@/assets/icon/uim_calendar.svg";
 import FileGallery from "@/components/file-gallery";
+import { SavedVoiceNoteTile } from "@/components/recorder/voice-note-tile";
+import { classifyConversationFile } from "@/pages/dashboard/chat/conversation/conversation-assets";
 import albumArtwork from "@/assets/image/HD Album story bg memento.webp";
 import darkAlbumArtwork from "@/assets/image/HD Album story bg memento dark.webp";
 import paperGrain from "@/assets/image/story-paper-grain.svg";
@@ -38,7 +40,7 @@ export function StoryReaderFrame({
           "story-viewer-layout grid min-h-0 gap-5 xl:gap-7",
           narrowMedia
             ? "grid-cols-[minmax(0,1fr)_100px]"
-            : "grid-cols-[minmax(0,1fr)_250px]",
+            : "grid-cols-[minmax(0,1fr)_clamp(240px,32%,380px)]",
         )}
       >
         {children}
@@ -139,14 +141,29 @@ export function StoryReaderMedia({
   action?: ReactNode;
   readOnly?: boolean;
 }) {
+  // Photos, videos and documents stack as polaroids; voice notes play in their own rows below.
+  const voiceNotes = files?.filter((file) => classifyConversationFile(file) === "audio") ?? [];
+  const pictures = files?.filter((file) => classifyConversationFile(file) !== "audio") ?? [];
   return (
     <aside
       aria-label="Story attachments"
-      className="story-viewer-media flex min-h-0 min-w-0 flex-col items-center justify-between pt-16"
+      className="story-viewer-media flex min-h-0 min-w-0 flex-col justify-between pt-2"
     >
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center pb-12">
-        {files && files.length > 0 ? (
-          <FileGallery files={files} variant="stacked" readOnly={readOnly} />
+      <div className="hide-scrollbar flex min-h-0 flex-1 flex-col items-center gap-10 overflow-y-auto px-5 pb-6 pt-4">
+        {pictures.length > 0 ? (
+          <FileGallery files={pictures} variant="polaroid" readOnly={readOnly} />
+        ) : null}
+        {voiceNotes.length > 0 ? (
+          <div className="flex w-full max-w-[390px] flex-col gap-3">
+            {voiceNotes.map((file, index) => (
+              <SavedVoiceNoteTile
+                key={file._id || index}
+                file={file}
+                label={voiceNotes.length > 1 ? `Voice note ${index + 1}` : "Voice note"}
+                layout="row"
+              />
+            ))}
+          </div>
         ) : null}
       </div>
       {action ? <div className="self-end pb-2">{action}</div> : null}

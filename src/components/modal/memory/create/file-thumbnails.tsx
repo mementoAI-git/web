@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { parseBlob, selectCover } from "music-metadata";
-import { getDocument, GlobalWorkerOptions, version as pdfjsVersion } from "pdfjs-dist";
 import { TimesIcon } from "@/components/icons";
 import type { IOnUploadPayload } from "@/utility/interface";
 import { cn } from "@/lib/utils";
@@ -12,7 +11,14 @@ import { VoiceNoteTile } from "@/components/recorder/voice-note-tile";
 import { useModal } from "@/hooks/use-modal";
 import { getUploadDisplayKind, resolveUploadMimeType } from "./upload-display";
 
-GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsVersion}/pdf.worker.min.mjs`;
+/** The PDF library loads only when a PDF tile needs its first page drawn. */
+async function loadPdfjs() {
+  const pdfjs = await import("pdfjs-dist");
+  if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+    pdfjs.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjs.version}/pdf.worker.min.mjs`;
+  }
+  return pdfjs;
+}
 
 function formatFileSize(bytes: number): string {
   if (bytes >= 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
@@ -88,6 +94,7 @@ function usePdfThumbnail(pdfSource: File | string | null | undefined): string | 
           typeof pdfSource === "string"
             ? { url: pdfSource }
             : { data: await pdfSource.arrayBuffer() };
+        const { getDocument } = await loadPdfjs();
         const pdf = await getDocument(src).promise;
         const page = await pdf.getPage(1);
         const baseViewport = page.getViewport({ scale: 1 });
@@ -345,6 +352,8 @@ export interface FileThumbnailsProps {
   files: IOnUploadPayload[];
   onRemove: (id: string) => void;
   onRetry?: (file: IOnUploadPayload) => void;
+  /** Opens a file to view it. Without it, tiles aren't clickable. */
+  onOpen?: (id: string) => void;
   variant?: "default" | "composer-rail" | "media-inline";
 }
 
@@ -352,6 +361,7 @@ export function FileThumbnails({
   files,
   onRemove,
   onRetry,
+  onOpen,
   variant = "default",
 }: FileThumbnailsProps) {
   const { push } = useModal();
@@ -391,7 +401,7 @@ export function FileThumbnails({
                   duration={file.duration ?? uploaded?.duration}
                   label={label}
                   onRemove={() => onRemove(file.id)}
-                  onOpen={uploaded?._id ? () => push?.("file-preview", { files: [{ ...uploaded, duration: file.duration ?? uploaded.duration }], readOnly: true }) : undefined}
+                  onOpen={onOpen ? () => onOpen(file.id) : uploaded?._id ? () => push?.("file-preview", { files: [{ ...uploaded, duration: file.duration ?? uploaded.duration }], readOnly: true }) : undefined}
                 />
                 {file.uploadFailed && onRetry ? (
                   <div className="absolute inset-0 z-30 flex items-end justify-center rounded-2xl bg-overlay-backdrop p-1">
@@ -433,10 +443,10 @@ export function FileThumbnails({
                 onClick={() => onRemove(file.id)}
                 className={
                   isMediaInline ?
-                    "absolute right-1 top-1 z-50 flex size-5 items-center justify-center rounded-full bg-black/55 text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-black/70"
+                    "absolute right-1 top-1 z-50 flex size-5 items-center justify-center rounded-full bg-red-500 text-white shadow-md ring-2 ring-white transition-colors hover:bg-red-600"
                   : isComposerRail ?
-                    "absolute right-1.5 top-1.5 z-50 flex size-5 items-center justify-center rounded-full bg-black/55 text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-black/70"
-                  : "absolute right-1 top-1 z-50 flex size-6 items-center justify-center rounded-full bg-black/55 text-white shadow-sm backdrop-blur-sm transition-colors hover:bg-black/70"
+                    "absolute right-1.5 top-1.5 z-50 flex size-5 items-center justify-center rounded-full bg-red-500 text-white shadow-md ring-2 ring-white transition-colors hover:bg-red-600"
+                  : "absolute right-1 top-1 z-50 flex size-6 items-center justify-center rounded-full bg-red-500 text-white shadow-md ring-2 ring-white transition-colors hover:bg-red-600"
                 }
                 aria-label="Remove attachment"
               >
@@ -461,12 +471,21 @@ export function FileThumbnails({
                   <FileInfoTile file={file} mimeType={mimeType} compact={compact} />
                 )}
 
+                {onOpen && !file.uploadFailed ? (
+                  <button
+                    type="button"
+                    onClick={() => onOpen(file.id)}
+                    aria-label={`View ${file.file?.name ?? file.uploadedFile?.name ?? "attachment"}`}
+                    className="absolute inset-0 z-10 cursor-zoom-in rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-stroke-neutral-strong"
+                  />
+                ) : null}
+
                 {file.uploadFailed && onRetry ? (
-                  <div className="absolute inset-0 flex items-end justify-center bg-overlay-backdrop p-1">
+                  <div className="absolute inset-0 z-20 flex items-end justify-center bg-overlay-backdrop p-1">
                     <button type="button" aria-label={`Retry ${file.file?.name ?? file.uploadedFile?.name ?? "attachment"}`} onClick={() => onRetry(file)} className="min-h-8 rounded-full bg-bg-neutral-solid px-2 text-xs font-semibold text-text-neutral-strong focus-visible:outline-2 focus-visible:outline-stroke-neutral-strong">Retry</button>
                   </div>
                 ) : isUploading ? (
-                  <div className="absolute inset-0 flex flex-col justify-end bg-black/35">
+                  <div className="pointer-events-none absolute inset-0 flex flex-col justify-end bg-black/35">
                     <div className={isMediaInline ? "px-2 pb-2 pt-6" : "px-2 pb-2 pt-8"}>
                       <div className="mb-1 flex items-center justify-between">
                         <span className="font-inter text-[10px] font-semibold text-white">

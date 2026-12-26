@@ -144,11 +144,10 @@ export function SwiftShell({
         {aside}
       </div>
       {noDock ? null : <>
-      <div aria-hidden className="swift-dock-veil pointer-events-none fixed inset-x-0 bottom-0 z-[45]" />
       <div
         className="swift-dock-slot pointer-events-none fixed inset-x-0 bottom-[var(--swift-dock-offset)] z-[46] flex justify-center px-2"
-        onPointerEnter={(event) => event.pointerType === "mouse" && reach(true, 120)}
-        onPointerLeave={() => reach(false, 200)}
+        onPointerEnter={(event) => event.pointerType === "mouse" && reach(true, 50)}
+        onPointerLeave={() => reach(false, 0)}
         onFocus={() => reach(true, 0)}
         onBlur={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) reach(false, 0);
